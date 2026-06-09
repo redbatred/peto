@@ -24,6 +24,7 @@ import { BusinessStatCard } from './components/BusinessStatCard';
 import { Badge, type BadgeTone } from '@/components/feedback/Badge';
 import { QuickActionCard } from '@/components/cards/QuickActionCard';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
+import { PetChatBubble } from '@/components/buttons/PetChatBubble';
 import { SectionHeader } from '@/components/layout/SectionHeader';
 import { BusinessHeader } from './components/BusinessHeader';
 import { resolveToneColors, type QuickActionTone } from '@/utils/toneUtils';
@@ -388,6 +389,12 @@ export const BusinessDashboardScreen: React.FC = () => {
           </Card>
         </View>
       </ScrollView>
+
+      {/* Shared floating chat bubble (same as the consumer side) */}
+      <PetChatBubble
+        unreadCount={unreadMessages}
+        onPress={() => router.push('/business-messages' as any)}
+      />
     </ScreenContainer>
   );
 };

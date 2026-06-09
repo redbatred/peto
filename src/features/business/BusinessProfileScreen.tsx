@@ -30,6 +30,7 @@ import { Badge } from '@/components/feedback/Badge';
 import { useDialog } from '@/components/feedback/DialogProvider';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
+import { ProfileFooterScene } from '@/components/decor/ProfileFooterScene';
 import { TextInputField } from '@/components/inputs/TextInputField';
 import { TextAreaField } from '@/components/inputs/TextAreaField';
 import { SelectField } from '@/components/inputs/SelectField';
@@ -562,6 +563,9 @@ export const BusinessProfileScreen: React.FC = () => {
         {activeTab === 'app'   && <AppTab   />}
 
         <DangerZone />
+
+        {/* Decorative scene at the very bottom of the page */}
+        <ProfileFooterScene marginTop={8} />
       </ScrollView>
     </ScreenContainer>
   );

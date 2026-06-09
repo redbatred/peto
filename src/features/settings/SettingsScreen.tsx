@@ -16,6 +16,7 @@ import {
 
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { Header } from '@/components/layout/Header';
+import { ProfileFooterScene } from '@/components/decor/ProfileFooterScene';
 import { AppText } from '@/components/typography/AppText';
 import { Card } from '@/components/cards/Card';
 import { useTheme, useThemeController } from '@/theme';
@@ -31,8 +32,6 @@ import { api } from '@/lib/apiClient';
 import { APP_VERSION_LABEL } from '@/lib/appInfo';
 import { registerPushNotifications } from '@/lib/registerPushNotifications';
 import { getPushTokenRef, setPushTokenRef } from '@/lib/pushTokenRef';
-
-const PROFILE_SCENE = require('../../../public/assets/profile-scene.png');
 
 // ── Theme chip options ────────────────────────────────────────────────────────
 
@@ -185,17 +184,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
 
   return (
     <ScreenContainer padded={false}>
-      {/* Edge-to-edge decorative scene pinned to the bottom, behind everything.
-          Absolute, so it never shifts or scales the profile content. */}
-      <View pointerEvents="none" style={styles.sceneLayer}>
-        <Image
-          source={PROFILE_SCENE}
-          style={styles.profileScene}
-          resizeMode="contain"
-          accessibilityIgnoresInvertColors
-        />
-      </View>
-
       {/* Header */}
       <Animated.View entering={FadeInDown.delay(0).duration(400).springify()}>
         <Header
@@ -464,6 +452,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
           </Pressable>
         </Animated.View>
         )}
+
+        {/* Decorative scene at the very bottom of the page */}
+        <ProfileFooterScene marginTop={8} />
       </ScrollView>
 
       {/* ── Delete confirmation ──────────────────────────────────────────── */}
@@ -493,16 +484,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
 // ── Styles ────────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-  sceneLayer: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  profileScene: {
-    width: '100%',
-    aspectRatio: 1513 / 697,
-  },
   scroll: {
     paddingBottom: 40,
     gap: 24,
