@@ -9,6 +9,7 @@ import { usePickMedia } from '@/hooks/usePickMedia';
 import { usePickDocument } from '@/hooks/usePickDocument';
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder';
 import { useDialog } from '@/components/feedback/DialogProvider';
+import { MAX_DOCUMENT_BYTES, formatBytes } from '@/lib/uploadLimits';
 import type { PickedFile } from '@/features/chat/createChatHooks';
 import type { ChatMessage, ChatSender } from '@/types';
 
@@ -66,26 +67,25 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
 
   const canSend = text.trim().length > 0 && !disabled;
 
-  const handleAttach = async () => {
-    if (!onSendMedia && !onSendFile) return;
-    // With both available, let the user choose; otherwise go straight in.
-    let choice: string | null = onSendMedia ? 'media' : 'file';
-    if (onSendMedia && onSendFile) {
-      choice = await dialog.choose({
-        title: 'Attach',
-        options: [
-          { label: 'Photo or Video', value: 'media' },
-          { label: 'Document', value: 'file' },
-        ],
+  const handlePhoto = async () => {
+    if (!onSendMedia) return;
+    const picked = await pickMedia();
+    if (picked) onSendMedia(picked.uri, picked.mediaType);
+  };
+
+  const handleDocument = async () => {
+    if (!onSendFile) return;
+    const file = await pickDocument();
+    if (!file) return;
+    if (file.size > MAX_DOCUMENT_BYTES) {
+      void dialog.alert({
+        title: 'File too large',
+        message: `Documents can be up to ${formatBytes(MAX_DOCUMENT_BYTES)}. This one is ${formatBytes(file.size)}.`,
+        tone: 'danger',
       });
+      return;
     }
-    if (choice === 'media' && onSendMedia) {
-      const picked = await pickMedia();
-      if (picked) onSendMedia(picked.uri, picked.mediaType);
-    } else if (choice === 'file' && onSendFile) {
-      const file = await pickDocument();
-      if (file) onSendFile(file);
-    }
+    onSendFile(file);
   };
 
   // ── Voice recording ────────────────────────────────────────────────────────
@@ -203,34 +203,31 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           <AppText variant="bodySm" color="secondary" style={{ marginLeft: 10, flex: 1 }}>Recording…</AppText>
         </View>
       ) : (
-        <>
-          {onSendMedia || onSendFile ? (
-            <Pressable
-              onPress={handleAttach}
-              disabled={disabled}
-              accessibilityRole="button"
-              accessibilityLabel="Attach a photo, video, or document"
-              style={[styles.attachBtn, { backgroundColor: theme.colors.inputBackground, borderColor: theme.colors.inputBorder }]}
-            >
-              <Feather name="paperclip" size={20} color={theme.colors.primary} />
+        <View style={[styles.inputWrap, { backgroundColor: theme.colors.inputBackground, borderColor: theme.colors.inputBorder }]}>
+          <TextInput
+            value={text}
+            onChangeText={handleChange}
+            onBlur={stopTyping}
+            placeholder="Type a message…"
+            placeholderTextColor={theme.colors.textTertiary}
+            style={[styles.input, { color: theme.colors.textPrimary }]}
+            multiline
+            onSubmitEditing={submit}
+            returnKeyType="send"
+            blurOnSubmit={false}
+          />
+          {/* In-bubble actions, WhatsApp-style: document + camera. */}
+          {onSendFile ? (
+            <Pressable onPress={handleDocument} disabled={disabled} hitSlop={6} accessibilityRole="button" accessibilityLabel="Attach a document" style={styles.inlineBtn}>
+              <Feather name="paperclip" size={21} color={theme.colors.textSecondary} />
             </Pressable>
           ) : null}
-
-          <View style={[styles.inputWrap, { backgroundColor: theme.colors.inputBackground, borderColor: theme.colors.inputBorder }]}>
-            <TextInput
-              value={text}
-              onChangeText={handleChange}
-              onBlur={stopTyping}
-              placeholder="Type a message…"
-              placeholderTextColor={theme.colors.textTertiary}
-              style={[styles.input, { color: theme.colors.textPrimary }]}
-              multiline
-              onSubmitEditing={submit}
-              returnKeyType="send"
-              blurOnSubmit={false}
-            />
-          </View>
-        </>
+          {onSendMedia ? (
+            <Pressable onPress={handlePhoto} disabled={disabled} hitSlop={6} accessibilityRole="button" accessibilityLabel="Send a photo or video" style={styles.inlineBtn}>
+              <Feather name="camera" size={21} color={theme.colors.textSecondary} />
+            </Pressable>
+          ) : null}
+        </View>
       )}
 
       {/* Trailing action: send (typing / recording) or mic (idle, empty). */}
@@ -305,25 +302,25 @@ const styles = StyleSheet.create({
   recDot: { width: 11, height: 11, borderRadius: 6, backgroundColor: '#E5484D' },
   inputWrap: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'flex-end',
     borderRadius: 22,
     borderWidth: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-    justifyContent: 'center',
+    paddingLeft: 16,
+    paddingRight: 6,
+    paddingVertical: 5,
+    minHeight: 44,
   },
   input: {
+    flex: 1,
     fontSize: 15,
     maxHeight: 120,
-    paddingTop: 4,
-    paddingBottom: 4,
+    paddingTop: 6,
+    paddingBottom: 6,
   },
-  attachBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+  inlineBtn: {
+    paddingHorizontal: 6,
+    paddingBottom: 6,
   },
   sendBtn: {
     width: 44,

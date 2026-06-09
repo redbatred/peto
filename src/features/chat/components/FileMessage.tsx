@@ -3,6 +3,7 @@ import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-n
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
+import { formatBytes } from '@/lib/uploadLimits';
 import type { ChatMessage } from '@/types';
 
 type FeatherName = React.ComponentProps<typeof Feather>['name'];
@@ -15,13 +16,6 @@ function iconFor(name: string): FeatherName {
   if (['mp3', 'wav', 'aac', 'flac'].includes(ext)) return 'music';
   if (['pdf', 'doc', 'docx', 'txt', 'rtf', 'odt', 'pages'].includes(ext)) return 'file-text';
   return 'file';
-}
-
-function fmtSize(bytes: number): string {
-  if (!bytes) return '';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
 interface FileMessageProps {
@@ -51,7 +45,7 @@ export const FileMessage: React.FC<FileMessageProps> = ({ message, mine, uploadi
     ? 'Tap to retry'
     : uploading
       ? `${Math.round(progress * 100)}%`
-      : [ext, fmtSize(message.fileSize ?? 0)].filter(Boolean).join('  ·  ');
+      : [ext, message.fileSize ? formatBytes(message.fileSize) : ''].filter(Boolean).join('  ·  ');
 
   return (
     <Pressable onPress={onPress} style={styles.row} accessibilityRole="button" accessibilityLabel={`Document ${name}`}>

@@ -5,7 +5,7 @@ import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 import { IconButton } from '@/components/buttons/IconButton';
 import { RemindersIcon } from '@/components/icons';
-import { ChatCircleIcon } from 'phosphor-react-native';
+import { ChatCircleIcon, MagnifyingGlassIcon } from 'phosphor-react-native';
 
 function getGreeting(): string {
   const h = new Date().getHours();
@@ -22,6 +22,8 @@ interface HomeHeaderProps {
   unreadMessages?: number;
   onMessagesPress?: () => void;
   onNotificationsPress?: () => void;
+  /** Opens the "Find clinics" discovery screen. */
+  onDiscoverPress?: () => void;
 }
 
 export const HomeHeader: React.FC<HomeHeaderProps> = ({
@@ -32,6 +34,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
   unreadMessages = 0,
   onMessagesPress,
   onNotificationsPress,
+  onDiscoverPress,
 }) => {
   const theme  = useTheme();
   const first  = fullName.split(' ')[0] || 'there';
@@ -80,6 +83,15 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
 
       {/* Right actions */}
       <View style={styles.rightActions}>
+        {onDiscoverPress ? (
+          <IconButton
+            accessibilityLabel="Find clinics"
+            variant="soft"
+            tone="neutral"
+            onPress={onDiscoverPress}
+            icon={<MagnifyingGlassIcon size={20} color={theme.colors.textPrimary} weight="regular" />}
+          />
+        ) : null}
         <View>
           <IconButton
             accessibilityLabel="Messages"

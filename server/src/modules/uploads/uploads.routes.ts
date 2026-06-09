@@ -228,11 +228,12 @@ const documentUpload = multer({
   },
 });
 
-// Chat document/file attachments: any file type, up to 100 MB. Exported so the
+// Chat document/file attachments: any file type, up to 32 MB (keep in sync with
+// the app's MAX_DOCUMENT_BYTES in src/lib/uploadLimits.ts). Exported so the
 // business module can reuse it behind business auth.
 export const fileUpload = multer({
   storage,
-  limits: { fileSize: 100 * 1024 * 1024 },
+  limits: { fileSize: 32 * 1024 * 1024 },
 });
 
 /** JSON for a chat file/document upload (keeps the original name + size). */
