@@ -48,6 +48,9 @@ async function sendDayBeforeAlerts() {
 export function startScheduler() {
   // Run every day at 08:00 server local time
   cron.schedule('0 8 * * *', () => {
-    sendDayBeforeAlerts().catch(() => {});
+    sendDayBeforeAlerts().catch((err) => {
+      // eslint-disable-next-line no-console
+      console.error('[scheduler] day-before alerts failed:', err);
+    });
   });
 }

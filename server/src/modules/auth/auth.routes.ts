@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { passwordResetLimiter } from '@/middleware/rateLimiters';
 import { authService } from './auth.service';
 import { businessService } from '@/modules/business/business.service';
 import { HttpError } from '@/middleware/error';
@@ -82,7 +83,7 @@ router.post('/google', async (req, res, next) => {
   }
 });
 
-router.post('/forgot-password', async (req, res, next) => {
+router.post('/forgot-password', passwordResetLimiter, async (req, res, next) => {
   try {
     const { email } = forgotPasswordSchema.parse(req.body);
     const result = await authService.requestPasswordReset(email);
@@ -92,7 +93,7 @@ router.post('/forgot-password', async (req, res, next) => {
   }
 });
 
-router.post('/reset-password', async (req, res, next) => {
+router.post('/reset-password', passwordResetLimiter, async (req, res, next) => {
   try {
     const { email, code, password } = resetPasswordSchema.parse(req.body);
     await authService.resetPassword(email, code, password);

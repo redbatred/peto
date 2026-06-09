@@ -11,6 +11,21 @@ const UPLOADS_DIR = path.join(process.cwd(), 'uploads');
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
 /**
+ * Delete an uploaded file (and its video poster, if any) given its public
+ * `/uploads/<name>` URL. Best-effort and traversal-safe: only files that resolve
+ * inside the uploads dir are touched. Use when a record referencing a file is deleted.
+ */
+export function deleteUploadByUrl(url: string | null | undefined): void {
+  if (!url) return;
+  const name = url.split('/').pop();
+  if (!name) return;
+  const abs = path.join(UPLOADS_DIR, name);
+  if (!abs.startsWith(UPLOADS_DIR + path.sep)) return; // never escape the uploads dir
+  fs.promises.unlink(abs).catch(() => undefined);
+  fs.promises.unlink(`${abs}.jpg`).catch(() => undefined); // generated video poster, if present
+}
+
+/**
  * Remux a video so its `moov` atom (index) sits at the FRONT of the file
  * (`+faststart`). Without this, phone-recorded MP4s put the index at the end,
  * forcing a streaming player to download the whole file before it can play a

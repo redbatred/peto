@@ -6,6 +6,7 @@ import { requireBusinessAuth, type BusinessAuthedRequest } from '@/middleware/bu
 import { imageUpload, mediaUpload, mediaUploadResponse, fileUpload, fileUploadResponse } from '@/modules/uploads/uploads.routes';
 import { businessService } from './business.service';
 import { appointmentsService } from '@/modules/appointments/appointments.service';
+import { passwordResetLimiter } from '@/middleware/rateLimiters';
 import { hashPassword } from '@/utils/password';
 import { notifyUser } from '@/utils/notify';
 import { emitToUser } from '@/realtime/io';
@@ -65,7 +66,7 @@ router.post('/auth/refresh', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-router.post('/auth/forgot-password', async (req, res, next) => {
+router.post('/auth/forgot-password', passwordResetLimiter, async (req, res, next) => {
   try {
     const { email } = BusinessForgotPasswordSchema.parse(req.body);
     const result = await businessService.requestPasswordReset(email);
@@ -73,7 +74,7 @@ router.post('/auth/forgot-password', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-router.post('/auth/reset-password', async (req, res, next) => {
+router.post('/auth/reset-password', passwordResetLimiter, async (req, res, next) => {
   try {
     const { email, code, password } = BusinessResetPasswordSchema.parse(req.body);
     await businessService.resetPassword(email, code, password);
