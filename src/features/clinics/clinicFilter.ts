@@ -1,0 +1,46 @@
+import type { Clinic, ClinicKind } from '@/types';
+
+/** How the clinic results are ordered. */
+export type ClinicSort = 'rating' | 'name' | 'reviews';
+
+export interface ClinicFilterOptions {
+  /** Free-text match against name, city and address. */
+  query?: string;
+  /** Restrict to a care kind; 'both' clinics always match a specific kind. */
+  kind?: ClinicKind | 'all';
+  sort?: ClinicSort;
+}
+
+export const CLINIC_SORTS: { value: ClinicSort; label: string }[] = [
+  { value: 'rating',  label: 'Top rated' },
+  { value: 'reviews', label: 'Most reviewed' },
+  { value: 'name',    label: 'A to Z' },
+];
+
+const matchesKind = (clinic: Clinic, kind: ClinicKind | 'all'): boolean =>
+  kind === 'all' || clinic.kind === kind || clinic.kind === 'both';
+
+const matchesQuery = (clinic: Clinic, q: string): boolean =>
+  !q ||
+  clinic.name.toLowerCase().includes(q) ||
+  clinic.city.toLowerCase().includes(q) ||
+  clinic.addressLine.toLowerCase().includes(q);
+
+/**
+ * Pure filter + sort over a clinic list. Kept transport-agnostic so it works on
+ * the cached list today and could move server-side unchanged if the dataset grows.
+ */
+export function filterAndSortClinics(clinics: Clinic[], opts: ClinicFilterOptions = {}): Clinic[] {
+  const q = opts.query?.trim().toLowerCase() ?? '';
+  const kind = opts.kind ?? 'all';
+  const sort = opts.sort ?? 'rating';
+
+  const filtered = clinics.filter((c) => matchesKind(c, kind) && matchesQuery(c, q));
+
+  return [...filtered].sort((a, b) => {
+    if (sort === 'name') return a.name.localeCompare(b.name);
+    if (sort === 'reviews') return b.reviewCount - a.reviewCount || b.rating - a.rating;
+    // 'rating' (default): best rating first, ties broken by review count.
+    return b.rating - a.rating || b.reviewCount - a.reviewCount;
+  });
+}

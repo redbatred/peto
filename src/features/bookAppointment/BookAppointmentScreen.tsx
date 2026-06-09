@@ -37,6 +37,8 @@ import { usePets } from '@/store/PetsContext';
 import { useCreateAppointment } from '@/features/appointments/hooks/useCreateAppointment';
 import { useClinics } from '@/features/clinics/hooks/useClinics';
 import { useServices } from '@/features/clinics/hooks/useServices';
+import { ClinicFilterBar } from '@/features/clinics/components/ClinicFilterBar';
+import { filterAndSortClinics, type ClinicSort } from '@/features/clinics/clinicFilter';
 import type { AppointmentType, Clinic, Pet, Service } from '@/types';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -195,6 +197,14 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
     const eligibleClinicIds = new Set(availableClinics.map((c) => c.id));
     return services.filter((s) => eligibleClinicIds.has(s.clinicId));
   }, [services, availableClinics, form.appointmentType]);
+
+  // Clinic step search + sort (over the kind-eligible clinics).
+  const [clinicQuery, setClinicQuery] = React.useState('');
+  const [clinicSort, setClinicSort] = React.useState<ClinicSort>('rating');
+  const displayedClinics = React.useMemo(
+    () => filterAndSortClinics(availableClinics, { query: clinicQuery, sort: clinicSort }),
+    [availableClinics, clinicQuery, clinicSort],
+  );
 
   // ── Validation ──────────────────────────────────────────────────────────────
 
@@ -642,8 +652,23 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
         </AppText>
       ) : null}
 
+      {availableClinics.length > 3 ? (
+        <ClinicFilterBar
+          query={clinicQuery}
+          onQueryChange={setClinicQuery}
+          sort={clinicSort}
+          onSortChange={setClinicSort}
+        />
+      ) : null}
+
+      {displayedClinics.length === 0 ? (
+        <AppText variant="bodySm" color="secondary" style={{ marginTop: 16, textAlign: 'center' }}>
+          No clinics match your search.
+        </AppText>
+      ) : null}
+
       <View style={styles.clinicList}>
-        {availableClinics.map((clinic) => {
+        {displayedClinics.map((clinic) => {
           const isSelected = form.clinic?.id === clinic.id;
           return (
             <Pressable
@@ -1186,6 +1211,7 @@ const styles = StyleSheet.create({
   // Clinic step
   clinicList: {
     gap: 12,
+    marginTop: 14,
   },
   // Always-present transparent ring so selecting doesn't shift layout.
   selectableWrap: {
