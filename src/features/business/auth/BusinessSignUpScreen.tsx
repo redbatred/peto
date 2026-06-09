@@ -134,30 +134,13 @@ export const BusinessSignUpScreen: React.FC = () => {
             <StepProgressBar steps={STEPS} currentStep={step} />
           </View>
 
-          {/* ── Hero (step 0 only) ───────────────────────────────────── */}
-          {step === 0 && (
-            <View style={styles.hero}>
-              <Image
-                source={SIGNUP_HERO}
-                style={styles.heroImage}
-                resizeMode="contain"
-                accessibilityIgnoresInvertColors
-              />
-              <AppText variant="h2" style={styles.heroTitle}>Register Your Business</AppText>
-              <AppText variant="bodySm" color="secondary" style={styles.heroSub}>
-                Start managing appointments, pets & services.
-              </AppText>
-            </View>
-          )}
-
           {step === 0 ? (
-            <>
-              <AppText variant="h3" style={{ marginBottom: 4 }}>Your Business</AppText>
-              <AppText variant="bodySm" color="secondary" style={{ marginBottom: theme.spacing.md }}>
-                Tell us about your clinic or salon.
-              </AppText>
-
-              <Card style={{ marginBottom: theme.spacing.lg }}>
+            <View style={styles.cardRegion}>
+              <Card style={[styles.heroCard, { marginBottom: theme.spacing.lg }]}>
+                <AppText variant="h2" style={styles.cardHeading}>Register Your Business</AppText>
+                <AppText variant="bodySm" color="secondary" style={styles.cardSub}>
+                  Start managing appointments, pets & services.
+                </AppText>
                 <TextInputField
                   label="Business Name"
                   placeholder="e.g. Happy Paws Vet"
@@ -200,15 +183,17 @@ export const BusinessSignUpScreen: React.FC = () => {
                   style={styles.field}
                 />
               </Card>
-            </>
+              <View pointerEvents="none" style={styles.heroOverlay}>
+                <Image source={SIGNUP_HERO} style={styles.heroImg} resizeMode="contain" accessibilityIgnoresInvertColors />
+              </View>
+            </View>
           ) : (
-            <>
-              <AppText variant="h3" style={{ marginBottom: 4 }}>Your Account</AppText>
-              <AppText variant="bodySm" color="secondary" style={{ marginBottom: theme.spacing.md }}>
-                Create your login credentials.
-              </AppText>
-
-              <Card style={{ marginBottom: theme.spacing.lg }}>
+            <View style={styles.cardRegion}>
+              <Card style={[styles.heroCard, { marginBottom: theme.spacing.lg }]}>
+                <AppText variant="h2" style={styles.cardHeading}>Your Account</AppText>
+                <AppText variant="bodySm" color="secondary" style={styles.cardSub}>
+                  Create your login credentials.
+                </AppText>
                 <TextInputField
                   label="Your Full Name"
                   placeholder="e.g. Arta Kelmendi"
@@ -256,7 +241,10 @@ export const BusinessSignUpScreen: React.FC = () => {
                   </AppText>
                 ) : null}
               </Card>
-            </>
+              <View pointerEvents="none" style={styles.heroOverlay}>
+                <Image source={SIGNUP_HERO} style={styles.heroImg} resizeMode="contain" accessibilityIgnoresInvertColors />
+              </View>
+            </View>
           )}
 
           <PrimaryButton
@@ -310,8 +298,11 @@ const styles = StyleSheet.create({
   field:     { marginBottom: 12 },
   footer:    { flexDirection: 'row', justifyContent: 'center', marginTop: 24 },
   terms:     { marginTop: 16, paddingHorizontal: 8, lineHeight: 17 },
-  hero:      { alignItems: 'center', marginBottom: 28, marginTop: 4 },
-  heroImage: { width: 200, height: 150, marginBottom: 10 },
-  heroTitle: { textAlign: 'center', marginBottom: 6 },
-  heroSub:   { textAlign: 'center' },
+  cardRegion:  { marginTop: -60 },
+  // card slides up under the illustration; paddingTop clears the overlapping image
+  heroCard:    { marginTop: 240, paddingTop: 120 },
+  heroOverlay: { position: 'absolute', top: 30, left: 0, right: 0, alignItems: 'center' },
+  heroImg:     { width: 428, height: 321 },
+  cardHeading: { marginBottom: 6 },
+  cardSub:     { marginBottom: 20 },
 });
