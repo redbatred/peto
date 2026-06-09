@@ -478,8 +478,8 @@ export const BusinessCustomersScreen: React.FC = () => {
 // ── Styles ────────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-  heroBanner:   { position: 'relative', justifyContent: 'center', padding: 20, minHeight: 150 },
-  heroIllustration: { position: 'absolute', right: -10, top: 0, bottom: 0, width: 200, zIndex: 0 },
+  heroBanner:   { position: 'relative', justifyContent: 'center', padding: 20, minHeight: 158 },
+  heroIllustration: { position: 'absolute', right: -12, bottom: -4, width: 200, height: 158, zIndex: 0 },
   heroText:     { zIndex: 1, alignSelf: 'flex-start' },
   statCard:     { width: 160, paddingTop: 12, paddingBottom: 12, paddingHorizontal: 12 },
   statRow:      { flexDirection: 'row', alignItems: 'center' },

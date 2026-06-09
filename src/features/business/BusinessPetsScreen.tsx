@@ -339,14 +339,14 @@ const styles = StyleSheet.create({
     padding: 20,
     position: 'relative',
     justifyContent: 'center',
-    minHeight: 150,
+    minHeight: 158,
   },
   bannerIllustration: {
     position: 'absolute',
-    right: -10,
-    top: 0,
-    bottom: 0,
+    right: -12,
+    bottom: -4,
     width: 200,
+    height: 158,
     zIndex: 0,
   },
   bannerText: {
