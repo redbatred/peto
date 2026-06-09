@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
   bannerIllustration: {
     position: 'absolute',
     right: -12,
-    bottom: -18,
+    bottom: -30,
     width: 200,
     height: 158,
     zIndex: 0,
