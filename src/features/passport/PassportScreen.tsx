@@ -1,6 +1,6 @@
 import React from 'react';
 import { goBack } from '@/lib/goBack';
-import { Platform, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Image, Platform, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
@@ -38,6 +38,8 @@ import { useUploadDocument } from '@/features/documents/hooks/useUploadDocument'
 import { useDeleteDocument } from '@/features/documents/hooks/useDeleteDocument';
 import { useMarkVaccineAdministered } from '@/features/vaccines/hooks/useMarkVaccineAdministered';
 import { DocumentCard } from '@/components/cards/DocumentCard';
+
+const PASSPORT_ILLUSTRATION = require('../../../public/assets/pet-passport.png');
 import { DeleteDocumentModal } from '@/features/documents/components/DeleteDocumentModal';
 import type { PetDocument } from '@/types';
 
@@ -188,14 +190,12 @@ export const PassportScreen: React.FC<PassportScreenProps> = ({ petId }) => {
             keyboardShouldPersistTaps="handled"
           >
             <Animated.View entering={FadeInDown.duration(350).springify()} style={styles.issueContent}>
-              <View
-                style={[
-                  styles.issueIcon,
-                  { borderRadius: theme.radii.pill },
-                ]}
-              >
-                <Feather name="book-open" size={36} color={theme.colors.primary} />
-              </View>
+              <Image
+                source={PASSPORT_ILLUSTRATION}
+                style={styles.issueIllustration}
+                resizeMode="contain"
+                accessibilityIgnoresInvertColors
+              />
               <AppText variant="h2" align="center">No passport yet</AppText>
               <AppText variant="bodySm" color="secondary" align="center" style={styles.issueSubtitle}>
                 Issue an official pet passport to share {pet.name}'s health history.
@@ -533,12 +533,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  issueIcon: {
-    width: 80,
-    height: 80,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 8,
+  issueIllustration: {
+    width: 240,
+    height: 180,
+    marginBottom: 4,
   },
   issueSubtitle: {
     marginBottom: 8,
