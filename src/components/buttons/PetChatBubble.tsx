@@ -12,7 +12,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { ChatTeardropDotsIcon, PawPrintIcon } from 'phosphor-react-native';
+import { Feather } from '@expo/vector-icons';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 
@@ -157,7 +157,7 @@ export const PetChatBubble: React.FC<PetChatBubbleProps> = ({
     transform: [
       { translateX: posX.value },
       { translateY: posY.value - bob.value * 5 },
-      { rotate: `${wiggle.value * 9}deg` },
+      { rotate: `${wiggle.value * 6}deg` },
       { scale: press.value * appear.value },
     ],
     opacity: appear.value,
@@ -176,21 +176,13 @@ export const PetChatBubble: React.FC<PetChatBubbleProps> = ({
               style={[styles.pulse, { backgroundColor: theme.colors.primary }, pulseStyle]}
               pointerEvents="none"
             />
-            {/* little ears peeking out from behind, so it reads as a cute creature */}
-            <View style={[styles.ear, styles.earLeft, { backgroundColor: theme.colors.primary }]} />
-            <View style={[styles.ear, styles.earRight, { backgroundColor: theme.colors.primary }]} />
-
             <View
               style={[
                 styles.bubble,
                 { backgroundColor: theme.colors.primary, shadowColor: theme.colors.primary },
               ]}
             >
-              <ChatTeardropDotsIcon size={28} color={theme.colors.textOnPrimary} weight="fill" />
-              {/* little paw accent so it reads as a PET chat */}
-              <View style={[styles.pawAccent, { backgroundColor: theme.colors.background }]}>
-                <PawPrintIcon size={12} color={theme.colors.primary} weight="fill" />
-              </View>
+              <Feather name="message-circle" size={26} color={theme.colors.textOnPrimary} />
             </View>
 
             {unreadCount > 0 ? (
@@ -231,38 +223,13 @@ const styles = StyleSheet.create({
   bubble: {
     width: SIZE,
     height: SIZE,
-    // squishy "blob" rather than a plain circle (organic, cuter)
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 30,
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 20,
+    borderRadius: SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
     shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.4,
+    shadowOpacity: 0.32,
     shadowRadius: 10,
     elevation: 7,
-  },
-  ear: {
-    position: 'absolute',
-    top: -6,
-    width: 20,
-    height: 20,
-    borderRadius: 7,
-    transform: [{ rotate: '45deg' }],
-    elevation: 5,
-  },
-  earLeft: { left: 9 },
-  earRight: { right: 9 },
-  pawAccent: {
-    position: 'absolute',
-    bottom: -3,
-    left: -3,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   badge: {
     position: 'absolute',
