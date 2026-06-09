@@ -1,31 +1,35 @@
-import React, { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
+  runOnJS,
   useAnimatedStyle,
   useSharedValue,
+  withDelay,
   withRepeat,
   withSequence,
   withSpring,
   withTiming,
-  ZoomIn,
 } from 'react-native-reanimated';
 import { PawPrintIcon } from 'phosphor-react-native';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
 interface PetChatBubbleProps {
   onPress: () => void;
   unreadCount?: number;
-  /** Distance from the bottom of the content area (sits above the tab bar). */
+  /** Resting distance from the bottom of the content area. */
   bottom?: number;
 }
 
+const SIZE = 60;
+const MARGIN = 14;
+
 /**
- * A cute, pet-themed floating chat bubble. It gently bobs, wiggles its little
- * paw now and then, and pulses a friendly ring when there are unread messages.
+ * A cute, pet-themed floating chat bubble that you can DRAG anywhere. It bobs,
+ * wiggles its paw, pulses on unread, and snaps to the nearest side edge when you
+ * let go (Messenger "chat head" style). A tap (no drag) opens Messages.
  */
 export const PetChatBubble: React.FC<PetChatBubbleProps> = ({
   onPress,
@@ -33,13 +37,30 @@ export const PetChatBubble: React.FC<PetChatBubbleProps> = ({
   bottom = 20,
 }) => {
   const theme = useTheme();
+
+  // Drag position (top-left of the bubble within the overlay).
+  const posX = useSharedValue(0);
+  const posY = useSharedValue(0);
+  const startX = useSharedValue(0);
+  const startY = useSharedValue(0);
+  // Overlay bounds, kept on the UI thread for clamping inside the gesture.
+  const boundsW = useSharedValue(0);
+  const boundsH = useSharedValue(0);
+
+  // Personality + interaction.
   const bob = useSharedValue(0);
   const wiggle = useSharedValue(0);
   const pulse = useSharedValue(0);
   const press = useSharedValue(1);
+  const appear = useSharedValue(0);
 
-  // Idle personality: a slow bob + an occasional happy wiggle.
+  const [placed, setPlaced] = useState(false);
+  const placedRef = useRef(false);
+  const pressRef = useRef(onPress);
+  pressRef.current = onPress;
+
   useEffect(() => {
+    appear.value = withDelay(400, withSpring(1, { damping: 11 }));
     bob.value = withRepeat(
       withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.quad) }),
       -1,
@@ -56,9 +77,8 @@ export const PetChatBubble: React.FC<PetChatBubbleProps> = ({
       -1,
       false,
     );
-  }, [bob, wiggle]);
+  }, [appear, bob, wiggle]);
 
-  // Pulse ring only when there is something to read.
   useEffect(() => {
     if (unreadCount > 0) {
       pulse.value = withRepeat(
@@ -71,12 +91,70 @@ export const PetChatBubble: React.FC<PetChatBubbleProps> = ({
     }
   }, [unreadCount, pulse]);
 
-  const bubbleStyle = useAnimatedStyle(() => ({
+  const onLayout = (e: { nativeEvent: { layout: { width: number; height: number } } }) => {
+    const { width, height } = e.nativeEvent.layout;
+    boundsW.value = width;
+    boundsH.value = height;
+    if (!placedRef.current) {
+      posX.value = width - SIZE - MARGIN - 4;
+      posY.value = height - SIZE - bottom;
+      placedRef.current = true;
+      setPlaced(true);
+    }
+  };
+
+  const gesture = useMemo(() => {
+    const pan = Gesture.Pan()
+      .onBegin(() => {
+        press.value = withSpring(0.9, { damping: 12 });
+      })
+      .onStart(() => {
+        startX.value = posX.value;
+        startY.value = posY.value;
+      })
+      .onUpdate((e) => {
+        const maxX = boundsW.value - SIZE - MARGIN;
+        const maxY = boundsH.value - SIZE - MARGIN;
+        posX.value = Math.min(Math.max(startX.value + e.translationX, MARGIN), maxX);
+        posY.value = Math.min(Math.max(startY.value + e.translationY, MARGIN), maxY);
+      })
+      .onEnd(() => {
+        // Snap to whichever side edge is closer.
+        const center = posX.value + SIZE / 2;
+        const toLeft = center < boundsW.value / 2;
+        posX.value = withSpring(toLeft ? MARGIN : boundsW.value - SIZE - MARGIN, {
+          damping: 16,
+          stiffness: 160,
+        });
+      })
+      .onFinalize(() => {
+        press.value = withSpring(1, { damping: 9 });
+      });
+
+    const tap = Gesture.Tap()
+      .maxDistance(12)
+      .onBegin(() => {
+        press.value = withSpring(0.86, { damping: 12 });
+      })
+      .onEnd((_e, success) => {
+        if (success) runOnJS(pressRef.current)();
+      })
+      .onFinalize(() => {
+        press.value = withSpring(1, { damping: 9 });
+      });
+
+    // Pan has priority; a pure tap (no movement) falls through to the tap.
+    return Gesture.Exclusive(pan, tap);
+  }, [boundsW, boundsH, posX, posY, startX, startY, press]);
+
+  const wrapStyle = useAnimatedStyle(() => ({
     transform: [
-      { translateY: -bob.value * 5 },
+      { translateX: posX.value },
+      { translateY: posY.value - bob.value * 5 },
       { rotate: `${wiggle.value * 9}deg` },
-      { scale: press.value },
+      { scale: press.value * appear.value },
     ],
+    opacity: appear.value,
   }));
   const pulseStyle = useAnimatedStyle(() => ({
     transform: [{ scale: 1 + pulse.value * 0.7 }],
@@ -84,58 +162,48 @@ export const PetChatBubble: React.FC<PetChatBubbleProps> = ({
   }));
 
   return (
-    <AnimatedPressable
-      entering={ZoomIn.springify().damping(11).delay(500)}
-      onPress={onPress}
-      onPressIn={() => {
-        press.value = withSpring(0.86, { damping: 12 });
-      }}
-      onPressOut={() => {
-        press.value = withSpring(1, { damping: 9 });
-      }}
-      style={[styles.wrap, { bottom }]}
-      accessibilityRole="button"
-      accessibilityLabel={unreadCount > 0 ? `Messages, ${unreadCount} unread` : 'Messages'}
-    >
-      <Animated.View
-        style={[styles.pulse, { backgroundColor: theme.colors.primary }, pulseStyle]}
-        pointerEvents="none"
-      />
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none" onLayout={onLayout}>
+      {placed ? (
+        <GestureDetector gesture={gesture}>
+          <Animated.View style={[styles.wrap, wrapStyle]}>
+            <Animated.View
+              style={[styles.pulse, { backgroundColor: theme.colors.primary }, pulseStyle]}
+              pointerEvents="none"
+            />
+            <View
+              style={[
+                styles.bubble,
+                { backgroundColor: theme.colors.primary, shadowColor: theme.colors.primary },
+              ]}
+            >
+              <PawPrintIcon size={27} color={theme.colors.textOnPrimary} weight="fill" />
+              <View style={[styles.tail, { backgroundColor: theme.colors.primary }]} />
+            </View>
 
-      <Animated.View
-        style={[
-          styles.bubble,
-          { backgroundColor: theme.colors.primary, shadowColor: theme.colors.primary },
-          bubbleStyle,
-        ]}
-      >
-        <PawPrintIcon size={27} color={theme.colors.textOnPrimary} weight="fill" />
-        {/* speech-bubble tail */}
-        <View style={[styles.tail, { backgroundColor: theme.colors.primary }]} />
-      </Animated.View>
-
-      {unreadCount > 0 ? (
-        <View
-          style={[
-            styles.badge,
-            { backgroundColor: theme.colors.accent, borderColor: theme.colors.background },
-          ]}
-        >
-          <AppText style={[styles.badgeText, { color: theme.colors.textOnPrimary }]}>
-            {unreadCount > 99 ? '99+' : unreadCount}
-          </AppText>
-        </View>
+            {unreadCount > 0 ? (
+              <View
+                style={[
+                  styles.badge,
+                  { backgroundColor: theme.colors.accent, borderColor: theme.colors.background },
+                ]}
+              >
+                <AppText style={[styles.badgeText, { color: theme.colors.textOnPrimary }]}>
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </AppText>
+              </View>
+            ) : null}
+          </Animated.View>
+        </GestureDetector>
       ) : null}
-    </AnimatedPressable>
+    </View>
   );
 };
-
-const SIZE = 60;
 
 const styles = StyleSheet.create({
   wrap: {
     position: 'absolute',
-    right: 18,
+    top: 0,
+    left: 0,
     width: SIZE,
     height: SIZE,
     alignItems: 'center',
