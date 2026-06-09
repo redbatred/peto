@@ -20,7 +20,7 @@ interface ProfileFooterSceneProps {
  */
 export const ProfileFooterScene: React.FC<ProfileFooterSceneProps> = ({
   marginTop = 8,
-  pullDown = 120,
+  pullDown = 48,
   style,
 }) => {
   const { width } = useWindowDimensions();
