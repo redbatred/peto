@@ -12,7 +12,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { PawPrintIcon } from 'phosphor-react-native';
+import { ChatTeardropDotsIcon, PawPrintIcon } from 'phosphor-react-native';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 
@@ -60,7 +60,8 @@ export const PetChatBubble: React.FC<PetChatBubbleProps> = ({
   pressRef.current = onPress;
 
   useEffect(() => {
-    appear.value = withDelay(400, withSpring(1, { damping: 11 }));
+    // Gentle, controlled entrance (a soft pop, not a big bouncy jump).
+    appear.value = withDelay(350, withTiming(1, { duration: 430, easing: Easing.out(Easing.back(1.15)) }));
     bob.value = withRepeat(
       withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.quad) }),
       -1,
@@ -176,8 +177,11 @@ export const PetChatBubble: React.FC<PetChatBubbleProps> = ({
                 { backgroundColor: theme.colors.primary, shadowColor: theme.colors.primary },
               ]}
             >
-              <PawPrintIcon size={27} color={theme.colors.textOnPrimary} weight="fill" />
-              <View style={[styles.tail, { backgroundColor: theme.colors.primary }]} />
+              <ChatTeardropDotsIcon size={29} color={theme.colors.textOnPrimary} weight="fill" />
+              {/* little paw accent so it reads as a PET chat */}
+              <View style={[styles.pawAccent, { backgroundColor: theme.colors.background }]}>
+                <PawPrintIcon size={12} color={theme.colors.primary} weight="fill" />
+              </View>
             </View>
 
             {unreadCount > 0 ? (
@@ -226,14 +230,15 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 7,
   },
-  tail: {
+  pawAccent: {
     position: 'absolute',
-    bottom: -2,
-    left: 12,
-    width: 15,
-    height: 15,
-    borderRadius: 4,
-    transform: [{ rotate: '45deg' }],
+    bottom: -3,
+    left: -3,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   badge: {
     position: 'absolute',
