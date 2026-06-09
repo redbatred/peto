@@ -27,6 +27,8 @@ import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import type { BusinessCustomer, CustomerStatus } from '@/types';
 
+const CUSTOMERS_ILLUSTRATION = require('../../../public/assets/customers.png');
+
 const H_PAD = 20;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -320,7 +322,12 @@ export const BusinessCustomersScreen: React.FC = () => {
                   {'Thank you for being part of\ntheir happy tails!'}
                 </AppText>
               </View>
-              <FontAwesome5 name="paw" size={64} color={theme.colors.primary} />
+              <Image
+                source={CUSTOMERS_ILLUSTRATION}
+                style={styles.heroIllustration}
+                resizeMode="contain"
+                accessibilityIgnoresInvertColors
+              />
             </View>
           </Card>
 
@@ -469,6 +476,7 @@ export const BusinessCustomersScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   heroBanner:   { flexDirection: 'row', alignItems: 'center' },
+  heroIllustration: { width: 132, height: 100 },
   statCard:     { width: 160, paddingTop: 12, paddingBottom: 12, paddingHorizontal: 12 },
   statRow:      { flexDirection: 'row', alignItems: 'center' },
   statIconBox:  { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
