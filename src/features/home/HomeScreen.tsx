@@ -23,6 +23,7 @@ import { useTheme } from '@/theme';
 import { resolveToneColors, type QuickActionTone } from '@/utils/toneUtils';
 import type { Reminder, Vaccine } from '@/types';
 import { HomeHeader } from './components/HomeHeader';
+import { PetChatBubble } from '@/components/buttons/PetChatBubble';
 import { useConversations } from '@/features/chat/hooks';
 import { useRequireAuth } from '@/lib/auth/AuthPromptProvider';
 import { HomePetRow } from './components/HomePetRow';
@@ -168,20 +169,12 @@ export const HomeScreen: React.FC = () => {
             avatarUrl={user?.avatarUrl}
             subtitle={subtitle}
             hasUnread={hasOverdue}
-            unreadMessages={unreadMessages}
-            onMessagesPress={() =>
-              requireAuth(() => router.push('/messages' as unknown as Href), {
-                title: 'Sign in to message',
-                message: 'Create a free account to message clinics and see your conversations.',
-              })
-            }
             onNotificationsPress={() =>
               requireAuth(() => router.push('/notifications' as unknown as Href), {
                 title: 'Sign in for notifications',
                 message: 'Create a free account to get reminders and updates about your visits.',
               })
             }
-            onDiscoverPress={() => router.navigate('/(tabs)/vets' as never)}
           />
         </Animated.View>
 
@@ -360,6 +353,17 @@ export const HomeScreen: React.FC = () => {
           </AppText>
         </Animated.View>
       </ScrollView>
+
+      {/* Cute floating chat bubble (replaces the old header chat icon) */}
+      <PetChatBubble
+        unreadCount={unreadMessages}
+        onPress={() =>
+          requireAuth(() => router.push('/messages' as unknown as Href), {
+            title: 'Sign in to message',
+            message: 'Create a free account to message clinics and see your conversations.',
+          })
+        }
+      />
     </ScreenContainer>
   );
 };

@@ -5,7 +5,6 @@ import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 import { IconButton } from '@/components/buttons/IconButton';
 import { RemindersIcon } from '@/components/icons';
-import { ChatCircleIcon, MagnifyingGlassIcon } from 'phosphor-react-native';
 
 function getGreeting(): string {
   const h = new Date().getHours();
@@ -19,11 +18,7 @@ interface HomeHeaderProps {
   avatarUrl?: string | null;
   subtitle?: string;
   hasUnread?: boolean;
-  unreadMessages?: number;
-  onMessagesPress?: () => void;
   onNotificationsPress?: () => void;
-  /** Opens the "Find clinics" discovery screen. */
-  onDiscoverPress?: () => void;
 }
 
 export const HomeHeader: React.FC<HomeHeaderProps> = ({
@@ -31,10 +26,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
   avatarUrl,
   subtitle,
   hasUnread = false,
-  unreadMessages = 0,
-  onMessagesPress,
   onNotificationsPress,
-  onDiscoverPress,
 }) => {
   const theme  = useTheme();
   const first  = fullName.split(' ')[0] || 'there';
@@ -83,31 +75,6 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
 
       {/* Right actions */}
       <View style={styles.rightActions}>
-        {onDiscoverPress ? (
-          <IconButton
-            accessibilityLabel="Find clinics"
-            variant="soft"
-            tone="neutral"
-            onPress={onDiscoverPress}
-            icon={<MagnifyingGlassIcon size={20} color={theme.colors.textPrimary} weight="regular" />}
-          />
-        ) : null}
-        <View>
-          <IconButton
-            accessibilityLabel="Messages"
-            variant="soft"
-            tone="neutral"
-            onPress={onMessagesPress}
-            icon={<ChatCircleIcon size={20} color={theme.colors.textPrimary} weight="regular" />}
-          />
-          {unreadMessages > 0 ? (
-            <View style={[styles.countBadge, { backgroundColor: theme.colors.accent, borderColor: theme.colors.background }]}>
-              <AppText style={[styles.countText, { color: theme.colors.textOnPrimary }]}>
-                {unreadMessages > 99 ? '99+' : unreadMessages}
-              </AppText>
-            </View>
-          ) : null}
-        </View>
         <IconButton
           accessibilityLabel="Notifications"
           variant="soft"
@@ -162,22 +129,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-  },
-  countBadge: {
-    position: 'absolute',
-    top: -3,
-    right: -3,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    paddingHorizontal: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-  },
-  countText: {
-    fontSize: 10,
-    fontWeight: '700',
-    lineHeight: 14,
   },
 });
