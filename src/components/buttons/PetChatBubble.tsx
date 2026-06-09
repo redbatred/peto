@@ -34,7 +34,7 @@ const MARGIN = 14;
 export const PetChatBubble: React.FC<PetChatBubbleProps> = ({
   onPress,
   unreadCount = 0,
-  bottom = 20,
+  bottom = 26,
 }) => {
   const theme = useTheme();
 
@@ -55,9 +55,12 @@ export const PetChatBubble: React.FC<PetChatBubbleProps> = ({
   const appear = useSharedValue(0);
 
   const [placed, setPlaced] = useState(false);
-  const placedRef = useRef(false);
+  const draggedRef = useRef(false);
   const pressRef = useRef(onPress);
   pressRef.current = onPress;
+  const markDragged = () => {
+    draggedRef.current = true;
+  };
 
   useEffect(() => {
     // Gentle, controlled entrance (a soft pop, not a big bouncy jump).
@@ -96,12 +99,13 @@ export const PetChatBubble: React.FC<PetChatBubbleProps> = ({
     const { width, height } = e.nativeEvent.layout;
     boundsW.value = width;
     boundsH.value = height;
-    if (!placedRef.current) {
+    // Rest at the bottom-right. Recompute on every layout until the user drags
+    // it, so an early/stale measurement can't leave it stuck under the tab bar.
+    if (!draggedRef.current) {
       posX.value = width - SIZE - MARGIN - 4;
       posY.value = height - SIZE - bottom;
-      placedRef.current = true;
-      setPlaced(true);
     }
+    if (!placed) setPlaced(true);
   };
 
   const gesture = useMemo(() => {
@@ -110,6 +114,7 @@ export const PetChatBubble: React.FC<PetChatBubbleProps> = ({
         press.value = withSpring(0.9, { damping: 12 });
       })
       .onStart(() => {
+        runOnJS(markDragged)();
         startX.value = posX.value;
         startY.value = posY.value;
       })
@@ -171,13 +176,17 @@ export const PetChatBubble: React.FC<PetChatBubbleProps> = ({
               style={[styles.pulse, { backgroundColor: theme.colors.primary }, pulseStyle]}
               pointerEvents="none"
             />
+            {/* little ears peeking out from behind, so it reads as a cute creature */}
+            <View style={[styles.ear, styles.earLeft, { backgroundColor: theme.colors.primary }]} />
+            <View style={[styles.ear, styles.earRight, { backgroundColor: theme.colors.primary }]} />
+
             <View
               style={[
                 styles.bubble,
                 { backgroundColor: theme.colors.primary, shadowColor: theme.colors.primary },
               ]}
             >
-              <ChatTeardropDotsIcon size={29} color={theme.colors.textOnPrimary} weight="fill" />
+              <ChatTeardropDotsIcon size={28} color={theme.colors.textOnPrimary} weight="fill" />
               {/* little paw accent so it reads as a PET chat */}
               <View style={[styles.pawAccent, { backgroundColor: theme.colors.background }]}>
                 <PawPrintIcon size={12} color={theme.colors.primary} weight="fill" />
@@ -222,7 +231,11 @@ const styles = StyleSheet.create({
   bubble: {
     width: SIZE,
     height: SIZE,
-    borderRadius: SIZE / 2,
+    // squishy "blob" rather than a plain circle (organic, cuter)
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 30,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     shadowOffset: { width: 0, height: 5 },
@@ -230,6 +243,17 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 7,
   },
+  ear: {
+    position: 'absolute',
+    top: -6,
+    width: 20,
+    height: 20,
+    borderRadius: 7,
+    transform: [{ rotate: '45deg' }],
+    elevation: 5,
+  },
+  earLeft: { left: 9 },
+  earRight: { right: 9 },
   pawAccent: {
     position: 'absolute',
     bottom: -3,
