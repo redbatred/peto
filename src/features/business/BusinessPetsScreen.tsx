@@ -145,7 +145,15 @@ export const BusinessPetsScreen: React.FC = () => {
             padded={false}
           >
             <View style={styles.bannerContent}>
-              <View style={{ flex: 1, paddingRight: 12 }}>
+              {/* Decorative illustration sits behind the text (absolute, so it can
+                  grow without ever squeezing the copy). */}
+              <Image
+                source={BUSINESS_PETS_ILLUSTRATION}
+                style={styles.bannerIllustration}
+                resizeMode="contain"
+                accessibilityIgnoresInvertColors
+              />
+              <View style={styles.bannerText}>
                 <AppText variant="h1" style={{ lineHeight: 28 }}>
                   Happy pets.
                 </AppText>
@@ -156,12 +164,6 @@ export const BusinessPetsScreen: React.FC = () => {
                   Manage your furry guests
                 </AppText>
               </View>
-              <Image
-                source={BUSINESS_PETS_ILLUSTRATION}
-                style={styles.bannerIllustration}
-                resizeMode="contain"
-                accessibilityIgnoresInvertColors
-              />
             </View>
           </Card>
         </View>
@@ -334,13 +336,22 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   bannerContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
     padding: 20,
+    position: 'relative',
+    justifyContent: 'center',
+    minHeight: 150,
   },
   bannerIllustration: {
-    width: 138,
-    height: 108,
+    position: 'absolute',
+    right: -10,
+    top: 0,
+    bottom: 0,
+    width: 200,
+    zIndex: 0,
+  },
+  bannerText: {
+    zIndex: 1,
+    alignSelf: 'flex-start',
   },
   statCard: {
     width: 150,

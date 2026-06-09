@@ -306,6 +306,7 @@ export const BusinessCustomersScreen: React.FC = () => {
         >
           {/* ── Hero Banner ──────────────────────────────────────────────── */}
           <Card
+            padded={false}
             style={{
               marginHorizontal: H_PAD,
               marginBottom: theme.spacing.lg,
@@ -314,7 +315,15 @@ export const BusinessCustomersScreen: React.FC = () => {
             }}
           >
             <View style={styles.heroBanner}>
-              <View style={{ flex: 1, paddingRight: 8 }}>
+              {/* Illustration behind the text (absolute, so growing it never
+                  squeezes the copy). */}
+              <Image
+                source={CUSTOMERS_ILLUSTRATION}
+                style={styles.heroIllustration}
+                resizeMode="contain"
+                accessibilityIgnoresInvertColors
+              />
+              <View style={styles.heroText}>
                 <AppText variant="h2" color="brand">
                   {'Happy clients,\nhealthier pets'}
                 </AppText>
@@ -322,12 +331,6 @@ export const BusinessCustomersScreen: React.FC = () => {
                   {'Thank you for being part of\ntheir happy tails!'}
                 </AppText>
               </View>
-              <Image
-                source={CUSTOMERS_ILLUSTRATION}
-                style={styles.heroIllustration}
-                resizeMode="contain"
-                accessibilityIgnoresInvertColors
-              />
             </View>
           </Card>
 
@@ -475,8 +478,9 @@ export const BusinessCustomersScreen: React.FC = () => {
 // ── Styles ────────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-  heroBanner:   { flexDirection: 'row', alignItems: 'center' },
-  heroIllustration: { width: 132, height: 100 },
+  heroBanner:   { position: 'relative', justifyContent: 'center', padding: 20, minHeight: 150 },
+  heroIllustration: { position: 'absolute', right: -10, top: 0, bottom: 0, width: 200, zIndex: 0 },
+  heroText:     { zIndex: 1, alignSelf: 'flex-start' },
   statCard:     { width: 160, paddingTop: 12, paddingBottom: 12, paddingHorizontal: 12 },
   statRow:      { flexDirection: 'row', alignItems: 'center' },
   statIconBox:  { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
