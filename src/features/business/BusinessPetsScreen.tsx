@@ -8,7 +8,6 @@ import {
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { FontAwesome5 } from '@expo/vector-icons';
 import {
   format,
   isToday,
@@ -29,6 +28,8 @@ import { TopTabs } from '@/components/navigation/TopTabs';
 import { SearchInput } from '@/components/inputs/SearchInput';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import type { BusinessPet } from '@/types';
+
+const BUSINESS_PETS_ILLUSTRATION = require('../../../public/assets/business-pets.png');
 
 const H_PAD = 20;
 
@@ -155,9 +156,12 @@ export const BusinessPetsScreen: React.FC = () => {
                   Manage your furry guests
                 </AppText>
               </View>
-              <View style={styles.bannerIllustration}>
-                <FontAwesome5 name="paw" size={72} color={theme.colors.primary} style={{ opacity: 0.15 }} />
-              </View>
+              <Image
+                source={BUSINESS_PETS_ILLUSTRATION}
+                style={styles.bannerIllustration}
+                resizeMode="contain"
+                accessibilityIgnoresInvertColors
+              />
             </View>
           </Card>
         </View>
@@ -335,10 +339,8 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   bannerIllustration: {
-    width: 80,
-    height: 80,
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: 138,
+    height: 108,
   },
   statCard: {
     width: 150,
