@@ -183,6 +183,7 @@ export const PetChatBubble: React.FC<PetChatBubbleProps> = ({
               ]}
             >
               <Feather name="message-circle" size={26} color={theme.colors.textOnPrimary} />
+              <View style={[styles.tail, { backgroundColor: theme.colors.primary }]} />
             </View>
 
             {unreadCount > 0 ? (
@@ -230,6 +231,15 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.32,
     shadowRadius: 10,
     elevation: 7,
+  },
+  tail: {
+    position: 'absolute',
+    bottom: -3,
+    left: 10,
+    width: 16,
+    height: 16,
+    borderBottomLeftRadius: 5,
+    transform: [{ rotate: '45deg' }],
   },
   badge: {
     position: 'absolute',

@@ -1,5 +1,5 @@
 import React from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { format, isToday, isTomorrow, startOfDay } from 'date-fns';
 import { PlusIcon } from 'phosphor-react-native';
@@ -10,10 +10,9 @@ import { SectionHeader } from '@/components/layout/SectionHeader';
 import { TopTabs, type TopTabItem } from '@/components/navigation/TopTabs';
 import { AppointmentCard } from '@/components/cards/AppointmentCard';
 import { FloatingActionButton } from '@/components/buttons/FloatingActionButton';
-import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { ErrorState } from '@/components/feedback/ErrorState';
-import { AppointmentsIcon } from '@/components/icons';
+import { AppText } from '@/components/typography/AppText';
 import { useRouter, type Href } from 'expo-router';
 import { useTheme } from '@/theme';
 import { useAppointments } from '@/store/AppointmentsContext';
@@ -36,6 +35,8 @@ interface DateGroup {
 }
 
 // ── Constants ─────────────────────────────────────────────────────────────────
+
+const VISITS_ILLUSTRATION = require('../../../public/assets/visits.png');
 
 const TABS: TopTabItem[] = [
   { key: 'upcoming',  label: 'Upcoming'  },
@@ -222,13 +223,30 @@ export const AppointmentsScreen: React.FC = () => {
 
       {isEmpty ? (
         <View style={styles.emptyWrap}>
-          <EmptyState
-            icon={<AppointmentsIcon size={32} variant={theme.mode} />}
-            title={EMPTY_COPY[activeTab].title}
-            description={EMPTY_COPY[activeTab].description}
+          <Image
+            source={VISITS_ILLUSTRATION}
+            style={styles.emptyIllustration}
+            resizeMode="contain"
+            accessibilityIgnoresInvertColors
           />
+          <AppText variant="h3" align="center" style={{ marginTop: 8 }}>
+            {EMPTY_COPY[activeTab].title}
+          </AppText>
+          <AppText variant="body" color="secondary" align="center" style={{ marginTop: 6 }}>
+            {EMPTY_COPY[activeTab].description}
+          </AppText>
         </View>
       ) : (
+        <View style={{ flex: 1 }}>
+          {/* Calendar illustration stays in the background; visit cards cover it */}
+          <View pointerEvents="none" style={styles.bgLayer}>
+            <Image
+              source={VISITS_ILLUSTRATION}
+              style={styles.bgIllustration}
+              resizeMode="contain"
+              accessibilityIgnoresInvertColors
+            />
+          </View>
         <ScrollView
           contentContainerStyle={[
             styles.scroll,
@@ -277,6 +295,7 @@ export const AppointmentsScreen: React.FC = () => {
             ))}
           </Animated.View>
         </ScrollView>
+        </View>
       )}
 
       <FloatingActionButton
@@ -321,6 +340,21 @@ const styles = StyleSheet.create({
   emptyWrap: {
     flex: 1,
     justifyContent: 'center',
+    alignItems: 'center',
     paddingHorizontal: 24,
+  },
+  emptyIllustration: {
+    width: 210,
+    height: 210,
+  },
+  bgLayer: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bgIllustration: {
+    width: 250,
+    height: 250,
+    opacity: 0.45,
   },
 });
