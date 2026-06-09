@@ -454,7 +454,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
         )}
 
         {/* Decorative scene at the very bottom of the page */}
-        <ProfileFooterScene marginTop={-20} />
+        <ProfileFooterScene marginTop={-100} />
       </ScrollView>
 
       {/* ── Delete confirmation ──────────────────────────────────────────── */}

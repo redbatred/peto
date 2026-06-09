@@ -448,17 +448,6 @@ export const BusinessProfileScreen: React.FC = () => {
         <AppText variant="body" style={{ flex: 1, color: theme.colors.danger }}>Log Out</AppText>
         <Feather name="chevron-right" size={16} color={theme.colors.danger} />
       </Pressable>
-
-      <Pressable
-        onPress={handleDeleteAccount}
-        style={({ pressed }) => [styles.dangerRow, { marginTop: 4 }, pressed && { opacity: 0.7 }]}
-      >
-        <View style={[styles.menuIconBox, { borderRadius: theme.radii.md }]}>
-          <Feather name="trash-2" size={18} color={theme.colors.danger} />
-        </View>
-        <AppText variant="body" style={{ flex: 1, color: theme.colors.danger }}>Delete Account</AppText>
-        <Feather name="chevron-right" size={16} color={theme.colors.danger} />
-      </Pressable>
     </Card>
   );
 
@@ -564,6 +553,13 @@ export const BusinessProfileScreen: React.FC = () => {
 
         <DangerZone />
 
+        {/* Delete Account, same treatment as the user profile (centered red link) */}
+        <Pressable onPress={handleDeleteAccount} accessibilityRole="button" style={styles.deleteLink}>
+          <AppText variant="bodySm" align="center" style={{ color: theme.colors.danger }}>
+            Delete Account
+          </AppText>
+        </Pressable>
+
         {/* Decorative scene at the very bottom of the page */}
         <ProfileFooterScene />
       </ScrollView>
@@ -603,4 +599,5 @@ const styles = StyleSheet.create({
   themeChip:    { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 10, borderWidth: 1 },
   menuIconBox:  { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   dangerRow:    { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  deleteLink:   { paddingVertical: 8, marginBottom: 8 },
 });
