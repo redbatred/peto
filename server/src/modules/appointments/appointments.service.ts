@@ -6,6 +6,34 @@ import { RT } from '@/realtime/events';
 import type { CreateAppointmentInput, UpdateAppointmentInput } from './appointments.schemas';
 
 export const appointmentsService = {
+  /** Reject bookings in the past (small grace for clock skew). */
+  assertFutureBooking(startsAt: Date) {
+    if (startsAt.getTime() < Date.now() - 60_000) {
+      throw new HttpError(400, 'Please pick a time in the future.');
+    }
+  },
+
+  /**
+   * Ensure a pet isn't already booked during [startsAt, endsAt). A pet can only
+   * be in one place at a time, so any overlapping non-cancelled appointment is a
+   * conflict. Reusable across the consumer and business booking paths.
+   */
+  async assertPetAvailable(petId: string, startsAt: Date, endsAt: Date, excludeId?: string) {
+    const conflict = await prisma.appointment.findFirst({
+      where: {
+        petId,
+        status:   { not: 'canceled' },
+        startsAt: { lt: endsAt },
+        endsAt:   { gt: startsAt },
+        ...(excludeId ? { NOT: { id: excludeId } } : {}),
+      },
+      select: { id: true },
+    });
+    if (conflict) {
+      throw new HttpError(409, 'This pet already has an appointment during that time.');
+    }
+  },
+
   async listAppointments(userId: string, petId?: string) {
     if (petId) {
       const pet = await prisma.pet.findFirst({ where: { id: petId, ownerId: userId } });
@@ -30,6 +58,9 @@ export const appointmentsService = {
 
     const startsAt = new Date(input.startsAt);
     const endsAt   = new Date(startsAt.getTime() + service.durationMin * 60_000);
+
+    this.assertFutureBooking(startsAt);
+    await this.assertPetAvailable(input.petId, startsAt, endsAt);
 
     const appointment = await prisma.appointment.create({
       data: {

@@ -5,6 +5,7 @@ import { prisma } from '@/prisma/client';
 import { requireBusinessAuth, type BusinessAuthedRequest } from '@/middleware/businessAuth';
 import { imageUpload, mediaUpload, mediaUploadResponse, fileUpload, fileUploadResponse } from '@/modules/uploads/uploads.routes';
 import { businessService } from './business.service';
+import { appointmentsService } from '@/modules/appointments/appointments.service';
 import { hashPassword } from '@/utils/password';
 import { notifyUser } from '@/utils/notify';
 import { emitToUser } from '@/realtime/io';
@@ -246,6 +247,9 @@ router.post('/bookings', requireBusinessAuth, async (req: BusinessAuthedRequest,
 
     const startsAt = new Date(input.startsAt);
     const endsAt   = new Date(startsAt.getTime() + service.durationMin * 60_000);
+
+    appointmentsService.assertFutureBooking(startsAt);
+    await appointmentsService.assertPetAvailable(input.petId, startsAt, endsAt);
 
     const booking = await prisma.appointment.create({
       data: {

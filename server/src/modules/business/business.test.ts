@@ -50,6 +50,18 @@ describe('business', () => {
     const list = await api.get('/api/business/bookings').set(bearer(bizToken));
     expect(list.body).toHaveLength(1);
     expect(list.body[0].id).toBe(booking.body.id);
+
+    // Double-booking the same pet for an overlapping slot is rejected (409).
+    const clash = await api.post('/api/business/bookings').set(bearer(bizToken)).send({
+      petId: pet.body.id, serviceId, type: 'vet', startsAt: '2999-01-01T10:15:00.000Z',
+    });
+    expect(clash.status).toBe(409);
+
+    // A past booking is rejected (400).
+    const past = await api.post('/api/business/bookings').set(bearer(bizToken)).send({
+      petId: pet.body.id, serviceId, type: 'vet', startsAt: '2000-01-01T10:00:00.000Z',
+    });
+    expect(past.status).toBe(400);
   });
 
   it("rejects a booking with a service from another clinic", async () => {
