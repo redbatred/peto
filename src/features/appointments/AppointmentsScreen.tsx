@@ -355,6 +355,6 @@ const styles = StyleSheet.create({
   bgIllustration: {
     width: 250,
     height: 250,
-    opacity: 0.45,
+    opacity: 0.5,
   },
 });
