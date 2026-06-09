@@ -1,0 +1,602 @@
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  View,
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import { Feather } from '@expo/vector-icons';
+import { uploadClinicPhoto } from '@/lib/uploadClinicPhoto';
+import { uploadBusinessChatMedia } from '@/lib/uploadChatMedia';
+import { usePickImage } from '@/hooks/usePickImage';
+import { MediaGalleryEditor } from '@/components/media/MediaGalleryEditor';
+
+import { useTheme, useThemeController } from '@/theme';
+import type { ThemePreference } from '@/theme/ThemeProvider';
+import { useBusinessAuthStore } from '@/store/businessAuthStore';
+import { useDeleteBusinessAccount } from './hooks/useDeleteBusinessAccount';
+import { useQueryClient } from '@tanstack/react-query';
+import { useBusinessProfile } from './hooks/useBusinessProfile';
+import { useUpdateBusinessProfile } from './hooks/useUpdateBusinessProfile';
+import { useBusinessBookings } from './hooks/useBusinessBookings';
+import { useBusinessCustomers } from './hooks/useBusinessCustomers';
+import { AppText } from '@/components/typography/AppText';
+import { Card } from '@/components/cards/Card';
+import { Badge } from '@/components/feedback/Badge';
+import { useDialog } from '@/components/feedback/DialogProvider';
+import { LoadingState } from '@/components/feedback/LoadingState';
+import { ScreenContainer } from '@/components/layout/ScreenContainer';
+import { TextInputField } from '@/components/inputs/TextInputField';
+import { TextAreaField } from '@/components/inputs/TextAreaField';
+import { SelectField } from '@/components/inputs/SelectField';
+import { PrimaryButton } from '@/components/buttons/PrimaryButton';
+import { BusinessHeader } from './components/BusinessHeader';
+import { BusinessStatCard } from './components/BusinessStatCard';
+import { TopTabs, type TopTabItem } from '@/components/navigation/TopTabs';
+import type { OpeningHourSlot, ClinicMedia } from '@/types';
+
+const H_PAD = 20;
+const STAR_YELLOW = '#F59E0B';
+
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+const KIND_OPTIONS = [
+  { label: 'Veterinary Clinic', value: 'vet'      },
+  { label: 'Grooming Salon',    value: 'grooming' },
+  { label: 'Vet & Grooming',    value: 'both'     },
+];
+
+const KIND_LABEL: Record<string, string> = {
+  vet:      'Veterinary Clinic',
+  grooming: 'Grooming Salon',
+  both:     'Vet & Grooming',
+};
+
+const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
+  { value: 'light',  label: 'Light'  },
+  { value: 'system', label: 'System' },
+  { value: 'dark',   label: 'Dark'   },
+];
+
+const DAYS = [
+  'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
+] as const;
+
+const DEFAULT_HOURS: OpeningHourSlot[] = DAYS.map((_, i) => ({
+  day:      i as OpeningHourSlot['day'],
+  opensAt:  '09:00',
+  closesAt: '17:00',
+  isClosed: i === 0 || i === 6,
+}));
+
+type ProfileTab = 'info' | 'hours' | 'app';
+
+const PROFILE_TABS: TopTabItem[] = [
+  { key: 'info',  label: 'Info'  },
+  { key: 'hours', label: 'Hours' },
+  { key: 'app',   label: 'App'   },
+];
+
+type FeatherName = React.ComponentProps<typeof Feather>['name'];
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function clinicInitials(name: string) {
+  return name.split(' ').slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
+}
+
+function formatRevenue(cents: number) {
+  const val = cents / 100;
+  if (val >= 1_000_000) return `$${(val / 1_000_000).toFixed(1)}M`;
+  if (val >= 1_000)     return `$${(val / 1_000).toFixed(1)}K`;
+  return `$${val.toFixed(0)}`;
+}
+
+function todaySlot(openingHours?: OpeningHourSlot[]) {
+  if (!openingHours?.length) return null;
+  const day = new Date().getDay() as OpeningHourSlot['day'];
+  return openingHours.find((h) => h.day === day) ?? null;
+}
+
+function isOpenNow(openingHours?: OpeningHourSlot[]): boolean {
+  const slot = todaySlot(openingHours);
+  if (!slot || slot.isClosed) return false;
+  const now = new Date();
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+  const [oh, om] = slot.opensAt.split(':').map(Number);
+  const [ch, cm] = slot.closesAt.split(':').map(Number);
+  return nowMins >= oh * 60 + om && nowMins < ch * 60 + cm;
+}
+
+// ── Screen ────────────────────────────────────────────────────────────────────
+
+export const BusinessProfileScreen: React.FC = () => {
+  const theme  = useTheme();
+  const router = useRouter();
+  const dialog = useDialog();
+
+  const { clinic, clearAuth } = useBusinessAuthStore();
+  const queryClient = useQueryClient();
+  const { deleteAccount } = useDeleteBusinessAccount();
+  const { preference, setPreference } = useThemeController();
+  const { isLoading: profileLoading } = useBusinessProfile();
+  const { updateProfile, isPending: savingProfile } = useUpdateBusinessProfile();
+  const { bookings }  = useBusinessBookings();
+  const { customers } = useBusinessCustomers();
+  const pickImage = usePickImage();
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+
+  const handleChangePhoto = async () => {
+    const localUri = await pickImage();
+    if (!localUri) return;
+
+    setUploadingPhoto(true);
+    try {
+      const url = await uploadClinicPhoto(localUri);
+      updateProfile({ imageUrl: url });
+    } catch (e) {
+      void dialog.alert({
+        title: 'Upload failed',
+        message: e instanceof Error ? e.message : 'Could not upload the photo.',
+        tone: 'danger',
+      });
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  // ── Tab state ──────────────────────────────────────────────────────────────
+  const [activeTab, setActiveTab] = useState<ProfileTab>('info');
+
+  // ── Info form ──────────────────────────────────────────────────────────────
+  const [name,        setName]        = useState(clinic?.name        ?? '');
+  const [addressLine, setAddressLine] = useState(clinic?.addressLine ?? '');
+  const [city,        setCity]        = useState(clinic?.city        ?? '');
+  const [phone,       setPhone]       = useState(clinic?.phone       ?? '');
+  const [email,       setEmail]       = useState(clinic?.email       ?? '');
+  const [websiteUrl,  setWebsiteUrl]  = useState(clinic?.websiteUrl  ?? '');
+  const [description, setDescription] = useState(clinic?.description ?? '');
+  const [kind,        setKind]        = useState(clinic?.kind        ?? '');
+
+  const [gallery, setGallery] = useState<ClinicMedia[]>(clinic?.gallery ?? []);
+
+  // ── Hours form ─────────────────────────────────────────────────────────────
+  const [hours, setHours] = useState<OpeningHourSlot[]>(
+    clinic?.openingHours && clinic.openingHours.length === 7
+      ? clinic.openingHours
+      : DEFAULT_HOURS,
+  );
+
+  // ── Stats ──────────────────────────────────────────────────────────────────
+  const totalBookings = bookings.length;
+  const totalClients  = customers.length;
+  const rating        = clinic?.rating ?? 0;
+  const revenueCents  = bookings
+    .filter((b) => b.status === 'completed')
+    .reduce((sum, b) => sum + (b.service?.priceCents ?? 0), 0);
+
+  const STATS: Array<{ icon: FeatherName; toneColor: string; value: string; label: string }> = [
+    { icon: 'calendar',    toneColor: theme.colors.primary, value: String(totalBookings),       label: 'Bookings' },
+    { icon: 'users',       toneColor: theme.colors.success, value: String(totalClients),        label: 'Clients'  },
+    { icon: 'star',        toneColor: STAR_YELLOW,           value: rating.toFixed(1),          label: 'Rating'   },
+    { icon: 'dollar-sign', toneColor: theme.colors.primary, value: formatRevenue(revenueCents), label: 'Revenue'  },
+  ];
+
+  // ── Open-status ────────────────────────────────────────────────────────────
+  const openNow    = isOpenNow(clinic?.openingHours);
+  const slot       = todaySlot(clinic?.openingHours);
+  const hoursLabel = slot && !slot.isClosed ? `${slot.opensAt} - ${slot.closesAt}` : null;
+
+  // ── Handlers ──────────────────────────────────────────────────────────────
+  const saveFeedback = {
+    onSuccess: () => void dialog.alert({ title: 'Saved', message: 'Your changes have been saved.', tone: 'success' }),
+    onError: (e: unknown) => void dialog.alert({
+      title: 'Could not save',
+      message: e instanceof Error ? e.message : 'Please try again.',
+      tone: 'danger',
+    }),
+  };
+
+  const handleSaveInfo = () => {
+    if (!name.trim()) { void dialog.alert({ title: 'Validation', message: 'Business name is required.', tone: 'danger' }); return; }
+    updateProfile({
+      name: name.trim(), addressLine: addressLine.trim(), city: city.trim(),
+      phone: phone.trim() || undefined, email: email.trim() || undefined,
+      websiteUrl: websiteUrl.trim() || undefined, description: description.trim() || undefined,
+      kind: kind as 'vet' | 'grooming' | 'both' | undefined,
+      gallery,
+    }, saveFeedback);
+  };
+
+  const setHourField = (idx: number, key: keyof OpeningHourSlot, value: string | boolean) => {
+    setHours((prev) => prev.map((h, i) => (i === idx ? { ...h, [key]: value } : h)));
+  };
+
+  const handleSaveHours = () => {
+    updateProfile({ openingHours: hours }, saveFeedback);
+  };
+
+  const handleSignOut = async () => {
+    if (await dialog.confirm({
+      title: 'Log Out',
+      message: 'Are you sure you want to log out?',
+      confirmLabel: 'Log Out',
+      tone: 'danger',
+    })) {
+      clearAuth(); queryClient.clear(); router.replace('/sign-in' as any);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (await dialog.confirm({
+      title: 'Delete Account',
+      message: 'This permanently deletes your clinic and all its services, bookings, reviews, and messages. This can’t be undone.',
+      confirmLabel: 'Delete Account',
+      tone: 'danger',
+    })) {
+      deleteAccount();
+    }
+  };
+
+  // ── Loading guard ──────────────────────────────────────────────────────────
+  if (!clinic) return <LoadingState />;
+
+  // ── Tab components ─────────────────────────────────────────────────────────
+
+  const InfoTab = () => (
+    <View style={{ paddingHorizontal: H_PAD, paddingBottom: 32 }}>
+      <Card style={{ marginBottom: theme.spacing.md }}>
+        <AppText variant="body" style={{ marginBottom: 4 }}>Gallery</AppText>
+        <AppText variant="caption" color="secondary" style={{ marginBottom: 12 }}>
+          Show off your space, team, and work. Customers see this on your profile.
+        </AppText>
+        <MediaGalleryEditor items={gallery} onChange={setGallery} upload={uploadBusinessChatMedia} />
+      </Card>
+
+      <Card style={{ marginBottom: theme.spacing.md }}>
+        <TextInputField
+          label="Business Name"
+          value={name}
+          onChangeText={setName}
+          placeholder="e.g. Happy Paws Vet"
+          style={styles.field}
+        />
+        <SelectField
+          label="Type"
+          options={KIND_OPTIONS}
+          value={kind || undefined}
+          onChange={setKind}
+          placeholder="Select type…"
+          style={styles.field}
+        />
+        <TextInputField
+          label="Street Address"
+          value={addressLine}
+          onChangeText={setAddressLine}
+          placeholder="e.g. Rruga e Elbasanit 12"
+          style={styles.field}
+        />
+        <TextInputField
+          label="City"
+          value={city}
+          onChangeText={setCity}
+          placeholder="e.g. Tirana"
+          style={styles.field}
+        />
+        <TextInputField
+          label="Phone"
+          value={phone}
+          onChangeText={setPhone}
+          keyboardType="phone-pad"
+          placeholder="+355 69 123 4567"
+          style={styles.field}
+        />
+        <TextInputField
+          label="Email"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          placeholder="clinic@email.com"
+          style={styles.field}
+        />
+        <TextInputField
+          label="Website"
+          value={websiteUrl}
+          onChangeText={setWebsiteUrl}
+          keyboardType="url"
+          autoCapitalize="none"
+          placeholder="https://mypawsclinic.com"
+          style={styles.field}
+        />
+        <TextAreaField
+          label="Description"
+          value={description}
+          onChangeText={setDescription}
+          placeholder="Tell clients about your clinic…"
+          style={styles.field}
+        />
+      </Card>
+      <PrimaryButton
+        label="Save Changes"
+        fullWidth
+        loading={savingProfile}
+        onPress={handleSaveInfo}
+      />
+    </View>
+  );
+
+  const HoursTab = () => (
+    <View style={{ paddingHorizontal: H_PAD, paddingBottom: 32 }}>
+      {hours.map((s, idx) => (
+        <Card key={s.day} style={{ marginBottom: 8, paddingVertical: 12, paddingHorizontal: 16 }}>
+          <View style={styles.hourRow}>
+            <AppText variant="body" style={styles.dayLabel}>{DAYS[s.day]}</AppText>
+            <Switch
+              value={!s.isClosed}
+              onValueChange={(v) => setHourField(idx, 'isClosed', !v)}
+              trackColor={{ true: theme.colors.primary, false: theme.colors.border }}
+              thumbColor="#FFFFFF"
+            />
+            {s.isClosed ? (
+              <AppText variant="bodySm" color="secondary" style={styles.closedLabel}>Closed</AppText>
+            ) : (
+              <View style={styles.timeRow}>
+                <TextInputField
+                  value={s.opensAt}
+                  onChangeText={(v) => setHourField(idx, 'opensAt', v)}
+                  placeholder="09:00"
+                  style={styles.timeInput}
+                  keyboardType="numbers-and-punctuation"
+                />
+                <AppText variant="caption" color="secondary">-</AppText>
+                <TextInputField
+                  value={s.closesAt}
+                  onChangeText={(v) => setHourField(idx, 'closesAt', v)}
+                  placeholder="17:00"
+                  style={styles.timeInput}
+                  keyboardType="numbers-and-punctuation"
+                />
+              </View>
+            )}
+          </View>
+        </Card>
+      ))}
+      <PrimaryButton
+        label="Save Hours"
+        fullWidth
+        loading={savingProfile}
+        onPress={handleSaveHours}
+        style={{ marginTop: 8 }}
+      />
+    </View>
+  );
+
+  const AppTab = () => (
+    <View style={{ paddingHorizontal: H_PAD, paddingBottom: 32 }}>
+      <Card>
+        <AppText variant="body" style={{ marginBottom: 14 }}>Theme</AppText>
+        <View style={styles.themeChipRow}>
+          {THEME_OPTIONS.map((opt) => {
+            const active = preference === opt.value;
+            return (
+              <Pressable
+                key={opt.value}
+                onPress={() => setPreference(opt.value)}
+                style={[
+                  styles.themeChip,
+                  {
+                    backgroundColor: active ? theme.colors.primary : theme.colors.surface,
+                    borderColor:     active ? theme.colors.primary : theme.colors.border,
+                  },
+                ]}
+              >
+                <AppText
+                  variant="bodySm"
+                  style={{
+                    color: active ? theme.colors.textOnPrimary : theme.colors.textPrimary,
+                    fontWeight: '600',
+                  }}
+                >
+                  {opt.label}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Card>
+    </View>
+  );
+
+  const DangerZone = () => (
+    <Card style={{ marginHorizontal: H_PAD, marginTop: theme.spacing.xl, marginBottom: 40 }}>
+      <AppText variant="label" color="secondary" style={{ marginBottom: 12 }}>LEGAL</AppText>
+      <Pressable
+        onPress={() => router.push('/legal?doc=privacy' as any)}
+        style={({ pressed }) => [styles.dangerRow, pressed && { opacity: 0.7 }]}
+      >
+        <View style={[styles.menuIconBox, { borderRadius: theme.radii.md }]}>
+          <Feather name="shield" size={18} color={theme.colors.primary} />
+        </View>
+        <AppText variant="body" style={{ flex: 1 }}>Privacy Policy</AppText>
+        <Feather name="chevron-right" size={16} color={theme.colors.textTertiary} />
+      </Pressable>
+      <Pressable
+        onPress={() => router.push('/legal?doc=terms' as any)}
+        style={({ pressed }) => [styles.dangerRow, { marginTop: 4 }, pressed && { opacity: 0.7 }]}
+      >
+        <View style={[styles.menuIconBox, { borderRadius: theme.radii.md }]}>
+          <Feather name="file-text" size={18} color={theme.colors.primary} />
+        </View>
+        <AppText variant="body" style={{ flex: 1 }}>Terms of Service</AppText>
+        <Feather name="chevron-right" size={16} color={theme.colors.textTertiary} />
+      </Pressable>
+
+      <AppText variant="label" color="secondary" style={{ marginBottom: 12, marginTop: 20 }}>ACCOUNT</AppText>
+      <Pressable
+        onPress={handleSignOut}
+        style={({ pressed }) => [styles.dangerRow, pressed && { opacity: 0.7 }]}
+      >
+        <View style={[styles.menuIconBox, { borderRadius: theme.radii.md }]}>
+          <Feather name="log-out" size={18} color={theme.colors.danger} />
+        </View>
+        <AppText variant="body" style={{ flex: 1, color: theme.colors.danger }}>Log Out</AppText>
+        <Feather name="chevron-right" size={16} color={theme.colors.danger} />
+      </Pressable>
+
+      <Pressable
+        onPress={handleDeleteAccount}
+        style={({ pressed }) => [styles.dangerRow, { marginTop: 4 }, pressed && { opacity: 0.7 }]}
+      >
+        <View style={[styles.menuIconBox, { borderRadius: theme.radii.md }]}>
+          <Feather name="trash-2" size={18} color={theme.colors.danger} />
+        </View>
+        <AppText variant="body" style={{ flex: 1, color: theme.colors.danger }}>Delete Account</AppText>
+        <Feather name="chevron-right" size={16} color={theme.colors.danger} />
+      </Pressable>
+    </Card>
+  );
+
+  // ── Render ─────────────────────────────────────────────────────────────────
+  return (
+    <ScreenContainer padded={false} keyboardAvoiding>
+      <BusinessHeader title="Settings" />
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 40 }}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* ── Clinic Hero Card ───────────────────────────────────────────── */}
+        <Card style={{ marginHorizontal: H_PAD, marginBottom: theme.spacing.lg }}>
+          <View style={styles.heroRow}>
+            <Pressable
+              onPress={handleChangePhoto}
+              disabled={uploadingPhoto}
+              accessibilityRole="button"
+              accessibilityLabel="Change clinic photo"
+              style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}
+            >
+              {clinic.imageUrl ? (
+                <Image source={{ uri: clinic.imageUrl }} style={styles.avatarImg} />
+              ) : (
+                <AppText variant="h2" color="brand">{clinicInitials(clinic.name)}</AppText>
+              )}
+              {uploadingPhoto ? (
+                <View style={[styles.avatarOverlay, { borderRadius: 36 }]}>
+                  <ActivityIndicator color="#fff" />
+                </View>
+              ) : (
+                <View
+                  style={[
+                    styles.avatarBadge,
+                    { backgroundColor: theme.colors.primary, borderColor: theme.colors.card },
+                  ]}
+                >
+                  <Feather name="camera" size={12} color="#fff" />
+                </View>
+              )}
+            </Pressable>
+
+            <View style={styles.heroInfo}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+                <AppText variant="h3">{clinic.name}</AppText>
+                <Feather name="check-circle" size={16} color={theme.colors.primary} />
+              </View>
+              <AppText variant="bodySm" color="secondary" style={{ marginTop: 2 }}>
+                {KIND_LABEL[clinic.kind] ?? 'Clinic'}
+              </AppText>
+              <View style={styles.ratingRow}>
+                <Feather name="star" size={13} color={STAR_YELLOW} />
+                <AppText variant="bodySm" style={{ marginLeft: 4 }}>{rating.toFixed(1)}</AppText>
+                <AppText variant="caption" color="secondary" style={{ marginLeft: 4 }}>
+                  · {clinic.reviewCount} reviews
+                </AppText>
+              </View>
+              {hoursLabel && (
+                <View style={styles.openRow}>
+                  <Badge tone={openNow ? 'success' : 'neutral'} label={openNow ? 'Open today' : 'Closed'} />
+                  <AppText variant="caption" color="secondary">
+                    {openNow ? `Closes ${slot?.closesAt}` : `Opens ${slot?.opensAt}`}
+                  </AppText>
+                </View>
+              )}
+            </View>
+          </View>
+        </Card>
+
+        {/* ── Stats Row ─────────────────────────────────────────────────── */}
+        <View style={{ marginBottom: theme.spacing.lg }}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ paddingHorizontal: H_PAD, gap: 10, alignItems: 'flex-start' }}
+          >
+            {STATS.map((s) => (
+              <BusinessStatCard
+                key={s.label}
+                icon={s.icon}
+                color={s.toneColor}
+                value={s.value}
+                label={s.label}
+                width={160}
+              />
+            ))}
+          </ScrollView>
+        </View>
+
+        {/* ── Tab navigation ────────────────────────────────────────────── */}
+        <TopTabs
+          tabs={PROFILE_TABS}
+          activeKey={activeTab}
+          onTabPress={(k) => setActiveTab(k as ProfileTab)}
+          style={{ marginHorizontal: H_PAD, marginBottom: theme.spacing.md }}
+        />
+
+        {activeTab === 'info'  && <InfoTab  />}
+        {activeTab === 'hours' && <HoursTab />}
+        {activeTab === 'app'   && <AppTab   />}
+
+        <DangerZone />
+      </ScrollView>
+    </ScreenContainer>
+  );
+};
+
+// ── Styles ────────────────────────────────────────────────────────────────────
+
+const styles = StyleSheet.create({
+  heroRow:      { flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginBottom: 4 },
+  heroInfo:     { flex: 1 },
+  avatar:       { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', overflow: 'visible' },
+  avatarImg:    { width: 72, height: 72, borderRadius: 36 },
+  avatarOverlay: {
+    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+    alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.45)',
+  },
+  avatarBadge: {
+    position: 'absolute', bottom: -2, right: -2,
+    width: 24, height: 24, borderRadius: 12, borderWidth: 2,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  ratingRow:    { flexDirection: 'row', alignItems: 'center', marginTop: 6 },
+  openRow:      { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
+  statCard:     { width: 150 },
+  statRow:      { flexDirection: 'row', alignItems: 'center' },
+  statIconBox:  { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  field:        { marginBottom: 12 },
+  hourRow:      { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  dayLabel:     { width: 88, fontWeight: '600' },
+  closedLabel:  { flex: 1, textAlign: 'right' },
+  timeRow:      { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  timeInput:    { flex: 1 },
+  themeChipRow: { flexDirection: 'row', gap: 10 },
+  themeChip:    { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 10, borderWidth: 1 },
+  menuIconBox:  { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  dangerRow:    { flexDirection: 'row', alignItems: 'center', gap: 12 },
+});

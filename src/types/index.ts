@@ -1,0 +1,373 @@
+/**
+ * Shared domain types used by both the app and (mirrored on) the backend.
+ * Dates are ISO strings on the wire; UI code converts via `date-fns`.
+ */
+
+export type ID = string;
+export type ISODateString = string;
+
+// ---------- User ----------
+export interface User {
+  id: ID;
+  email: string;
+  fullName: string;
+  phone?: string;
+  avatarUrl?: string;
+  locale: 'en' | 'sq';
+  createdAt: ISODateString;
+}
+
+// ---------- Auth ----------
+export interface AuthResponse {
+  user: User;
+  accessToken: string;
+  refreshToken: string;
+}
+
+// ---------- Pet ----------
+export type PetSpecies = 'dog' | 'cat' | 'bird' | 'rabbit' | 'other';
+export type PetGender = 'male' | 'female' | 'unknown';
+
+export interface Pet {
+  id: ID;
+  ownerId: ID;
+  name: string;
+  species: PetSpecies;
+  breed?: string;
+  gender: PetGender;
+  birthDate?: ISODateString;
+  weightKg?: number;
+  colorHex?: string;          // accent color for the pet card
+  photoUrl?: string;
+  microchipId?: string;
+  passportId?: string;        // links to PetPassport
+  notes?: string;
+}
+
+// ---------- Pet Passport ----------
+export interface PetPassport {
+  id: ID;
+  petId: ID;
+  passportNumber: string;     // e.g. "PT-2025-0001"
+  issuedAt: ISODateString;
+  issuedBy: string;           // clinic/authority name
+  country: string;
+}
+
+// ---------- Clinic ----------
+export type ClinicKind = 'vet' | 'grooming' | 'both';
+
+export interface OpeningHourSlot {
+  day: 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0 = Sun, 1 = Mon … 6 = Sat
+  opensAt: string;   // "09:00"
+  closesAt: string;  // "18:00"
+  isClosed: boolean;
+}
+
+/** A photo or video in a clinic gallery or attached to a service. */
+export interface ClinicMedia {
+  url: string;
+  type: 'image' | 'video';
+}
+
+export interface Clinic {
+  id: ID;
+  name: string;
+  kind: ClinicKind;
+  rating: number;             // 0..5
+  reviewCount: number;
+  addressLine: string;
+  city: string;
+  phone?: string;
+  imageUrl?: string;
+  distanceKm?: number;
+  isOpenNow?: boolean;
+  description?: string;
+  email?: string;
+  websiteUrl?: string;
+  openingHours?: OpeningHourSlot[];
+  gallery?: ClinicMedia[];
+  services?: Service[];
+}
+
+// ---------- Service ----------
+export type ServiceCategory =
+  | 'consultation'
+  | 'vaccination'
+  | 'surgery'
+  | 'dental'
+  | 'grooming-full'
+  | 'grooming-bath'
+  | 'nail-trim'
+  | 'other';
+
+export interface Service {
+  id: ID;
+  clinicId: ID;
+  name: string;
+  category: ServiceCategory;
+  durationMin: number;
+  priceCents: number;
+  currency: 'ALL' | 'EUR' | 'USD';
+  description?: string;
+  media?: ClinicMedia[];
+}
+
+// ---------- Appointment ----------
+export type AppointmentStatus =
+  | 'upcoming'
+  | 'completed'
+  | 'canceled'
+  | 'no_show';
+
+export type AppointmentType = 'vet' | 'grooming';
+
+export interface Appointment {
+  id: ID;
+  petId: ID;
+  clinicId: ID;
+  serviceId: ID;
+  type: AppointmentType;
+  status: AppointmentStatus;
+  startsAt: ISODateString;
+  endsAt: ISODateString;
+  notes?: string;
+}
+
+// ---------- Medical Record ----------
+export type MedicalRecordKind =
+  | 'checkup'
+  | 'vaccination'
+  | 'surgery'
+  | 'dental'
+  | 'deworming'
+  | 'allergy'
+  | 'medication'
+  | 'other';
+
+export interface MedicalRecord {
+  id: ID;
+  petId: ID;
+  kind: MedicalRecordKind;
+  title: string;
+  date: ISODateString;
+  clinicId?: ID;
+  vetName?: string;
+  summary?: string;
+}
+
+// ---------- Vaccine ----------
+export type VaccineStatus = 'upcoming' | 'completed' | 'overdue';
+
+export interface Vaccine {
+  id: ID;
+  petId: ID;
+  name: string;               // e.g. "Rabies", "DHPP"
+  status: VaccineStatus;
+  administeredAt?: ISODateString;
+  dueAt?: ISODateString;
+  clinicId?: ID;
+  batchNumber?: string;
+}
+
+// ---------- Reminder ----------
+export type ReminderKind =
+  | 'vaccine'
+  | 'medication'
+  | 'appointment'
+  | 'grooming'
+  | 'custom';
+
+export type ReminderStatus = 'upcoming' | 'overdue' | 'done';
+
+export interface Reminder {
+  id: ID;
+  petId: ID;
+  kind: ReminderKind;
+  title: string;
+  dueAt: ISODateString;
+  status: ReminderStatus;
+  notes?: string;
+}
+
+// ---------- Pet Document ----------
+export interface PetDocument {
+  id:        ID;
+  petId:     ID;
+  name:      string;
+  fileUrl:   string;
+  mimeType:  string;
+  sizeBytes: number;
+  createdAt: ISODateString;
+}
+
+// ---------- Business ----------
+export interface BusinessUser {
+  id: ID;
+  email: string;
+  fullName: string;
+  phone?: string;
+  clinicId: ID;
+}
+
+export interface BusinessAuthResponse {
+  businessUser: BusinessUser;
+  clinic: Clinic;
+  accessToken: string;
+  refreshToken: string;
+}
+
+export interface BusinessBooking {
+  id: ID;
+  clinicId: ID;
+  status: AppointmentStatus;
+  startsAt: ISODateString;
+  endsAt: ISODateString;
+  notes?: string;
+  type: AppointmentType;
+  service: Service;
+  pet: {
+    id: ID;
+    name: string;
+    species: string;
+    breed?: string;
+    birthDate?: ISODateString | null;
+    photoUrl?: string;
+    owner: {
+      id: ID;
+      fullName: string;
+      email: string;
+      phone?: string;
+    };
+  };
+}
+
+export type CustomerStatus = 'vip' | 'new' | 'active' | 'follow_up' | 'inactive';
+
+export interface BusinessCustomer {
+  id: ID;
+  fullName: string;
+  email: string;
+  phone?: string;
+  pets: Array<{ id: ID; name: string; species: string; photoUrl?: string }>;
+  lastBooking: ISODateString;
+  firstBookingAt: ISODateString;
+  totalBookings: number;
+  nextBookingAt: ISODateString | null;
+  loyaltyPoints: number;
+  status: CustomerStatus;
+}
+
+export interface BusinessPet {
+  id: ID;
+  name: string;
+  species: string;
+  breed?: string;
+  gender?: string;
+  birthDate?: ISODateString;
+  photoUrl?: string;
+  owner: { id: ID; fullName: string; avatarUrl?: string };
+  totalBookings: number;
+  lastBookingAt?: ISODateString;
+  nextBookingAt?: ISODateString;
+  avgRating?: number;
+  recordsUpToDate: boolean;
+}
+
+// ---------- Chat ----------
+export type ChatSender = 'user' | 'business';
+
+/** Lightweight preview of a quoted message shown above a reply. */
+export interface ChatReplyPreview {
+  id: ID;
+  senderType: ChatSender;
+  body: string;
+  mediaUrl?: string | null;
+  mediaType?: 'image' | 'video' | 'audio' | 'file' | null;
+}
+
+export interface ChatMessage {
+  id: ID;
+  conversationId: ID;
+  senderType: ChatSender;
+  body: string;
+  mediaUrl?: string | null;
+  mediaType?: 'image' | 'video' | 'audio' | 'file' | null;
+  /** Original name + size for a document/file attachment. */
+  fileName?: string | null;
+  fileSize?: number | null;
+  /** Set once the recipient's device has received this message (double tick). */
+  deliveredAt?: ISODateString | null;
+  readAt: ISODateString | null;
+  createdAt: ISODateString;
+  /** Quoted message this one replies to (preview only). */
+  replyTo?: ChatReplyPreview | null;
+  /**
+   * Client-only transient state for an outgoing media message that is still
+   * uploading (or failed). Never set by the server; used to render the
+   * WhatsApp-style progress overlay on the optimistic bubble. While uploading,
+   * `mediaUrl` points at the local device URI so it previews instantly.
+   */
+  uploadState?: 'uploading' | 'failed';
+  /** Upload progress 0..1 (only while uploadState === 'uploading'). */
+  uploadProgress?: number;
+}
+
+export interface ChatClinicRef {
+  id: ID;
+  name: string;
+  imageUrl?: string | null;
+  kind: ClinicKind;
+}
+
+export interface ChatCustomerRef {
+  id: ID;
+  fullName: string;
+  avatarUrl?: string | null;
+}
+
+/** Conversation summary as seen by a pet owner. */
+export interface UserConversation {
+  id: ID;
+  clinic: ChatClinicRef;
+  lastMessage: ChatMessage | null;
+  lastMessageAt: ISODateString;
+  unreadCount: number;
+}
+
+/** Conversation summary as seen by a business. */
+export interface BusinessConversation {
+  id: ID;
+  customer: ChatCustomerRef;
+  lastMessage: ChatMessage | null;
+  lastMessageAt: ISODateString;
+  unreadCount: number;
+}
+
+/** Full thread payload (both sides share the shape). */
+export interface ChatThread {
+  conversationId: ID;
+  clinic: ChatClinicRef | null;
+  customer: ChatCustomerRef | null;
+  blocked: boolean;
+  blockedByMe: boolean;
+  messages: ChatMessage[];
+}
+
+export type ReportReason = 'spam' | 'harassment' | 'inappropriate' | 'other';
+export type ReportTargetType = 'message' | 'review' | 'conversation' | 'user' | 'clinic';
+
+// ---------- Review ----------
+export interface Review {
+  id: ID;
+  clinicId: ID;
+  userId: ID;
+  rating: number;    // 1-5
+  comment?: string;
+  createdAt: ISODateString;
+  user: {
+    id: ID;
+    fullName: string;
+    avatarUrl?: string;
+  };
+}

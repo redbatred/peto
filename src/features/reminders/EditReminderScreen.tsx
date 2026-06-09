@@ -1,0 +1,549 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { goBack } from '@/lib/goBack';
+import {
+  Image,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import Animated, {
+  FadeInDown,
+  FadeInLeft,
+  FadeInRight,
+  FadeOutLeft,
+  FadeOutRight,
+} from 'react-native-reanimated';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { format } from 'date-fns';
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from 'phosphor-react-native';
+import { Feather } from '@expo/vector-icons';
+import { FontAwesome5 } from '@expo/vector-icons';
+
+import { AppText } from '@/components/typography/AppText';
+import { PrimaryButton } from '@/components/buttons/PrimaryButton';
+import { SecondaryButton } from '@/components/buttons/SecondaryButton';
+import { Card } from '@/components/cards/Card';
+import { TextInputField } from '@/components/inputs/TextInputField';
+import { TextAreaField } from '@/components/inputs/TextAreaField';
+import { DatePickerField } from '@/components/inputs/DatePickerField';
+import {
+  StepProgressBar,
+  type StepConfig,
+} from '@/components/navigation/StepProgressBar';
+import { useTheme } from '@/theme';
+import { usePets } from '@/store/PetsContext';
+import { useReminders } from '@/store/RemindersContext';
+import { useUpdateReminder } from './hooks/useUpdateReminder';
+import { ReminderSuccessModal } from './components/ReminderSuccessModal';
+import type { Pet, ReminderKind } from '@/types';
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+type ReminderForm = {
+  pet:   Pet | null;
+  kind:  ReminderKind | null;
+  title: string;
+  date:  Date | undefined;
+  notes: string;
+};
+
+type FormErrors = Partial<Record<'pet' | 'kind' | 'title' | 'date', string>>;
+
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+const REMINDER_STEPS: StepConfig[] = [
+  { label: 'About',    renderIcon: (c) => <FontAwesome5 name="paw" size={18} color={c} /> },
+  { label: 'Schedule', renderIcon: (c) => <Feather name="calendar" size={20} color={c} /> },
+];
+
+const KIND_OPTIONS: {
+  kind: ReminderKind;
+  label: string;
+  icon: React.ComponentProps<typeof Feather>['name'];
+}[] = [
+  { kind: 'vaccine',     label: 'Vaccine',     icon: 'activity'    },
+  { kind: 'medication',  label: 'Medication',  icon: 'plus-circle' },
+  { kind: 'appointment', label: 'Appointment', icon: 'calendar'    },
+  { kind: 'grooming',    label: 'Grooming',    icon: 'scissors'    },
+  { kind: 'custom',      label: 'Custom',      icon: 'bell'        },
+];
+
+const SPECIES_ICON: Record<string, string> = {
+  dog:    'dog',
+  cat:    'cat',
+  bird:   'dove',
+  rabbit: 'carrot',
+  other:  'paw',
+};
+
+// ── SummaryRow ────────────────────────────────────────────────────────────────
+
+interface SummaryRowProps {
+  label: string;
+  value: string;
+  last?: boolean;
+}
+
+const SummaryRow: React.FC<SummaryRowProps> = ({ label, value, last }) => {
+  const theme = useTheme();
+  return (
+    <View
+      style={[
+        srStyles.row,
+        !last && {
+          borderBottomWidth: theme.borderWidths.hairline,
+          borderBottomColor: theme.colors.divider,
+        },
+      ]}
+    >
+      <AppText variant="bodySm" color="secondary" style={srStyles.label}>
+        {label}
+      </AppText>
+      <AppText variant="bodySm" numberOfLines={2} style={srStyles.value}>
+        {value}
+      </AppText>
+    </View>
+  );
+};
+
+const srStyles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+  },
+  label: { flex: 1 },
+  value: { flex: 2, textAlign: 'right' },
+});
+
+// ── Screen ────────────────────────────────────────────────────────────────────
+
+export const EditReminderScreen: React.FC = () => {
+  const theme   = useTheme();
+  const insets  = useSafeAreaInsets();
+  const router  = useRouter();
+  const { id }  = useLocalSearchParams<{ id: string }>();
+  const { pets }      = usePets();
+  const { reminders } = useReminders();
+  const { updateReminder, isPending } = useUpdateReminder();
+
+  const reminder = reminders.find((r) => r.id === id);
+
+  // Guard: stale navigation - reminder no longer exists
+  useEffect(() => {
+    if (!reminder) goBack(router);
+  }, [reminder, router]);
+
+  const initialPet = reminder ? (pets.find((p) => p.id === reminder.petId) ?? null) : null;
+
+  const [step, setStep]     = useState(0);
+  const [forward, setForward] = useState(true);
+  const [saved, setSaved]   = useState(false);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [form, setFormState] = useState<ReminderForm>({
+    pet:   initialPet,
+    kind:  (reminder?.kind as ReminderKind) ?? null,
+    title: reminder?.title ?? '',
+    date:  reminder ? new Date(reminder.dueAt) : undefined,
+    notes: reminder?.notes ?? '',
+  });
+
+  if (!reminder) return null;
+
+  const setField = <K extends keyof ReminderForm>(key: K, value: ReminderForm[K]) => {
+    setFormState((prev) => ({ ...prev, [key]: value }));
+    if (errors[key as keyof FormErrors]) {
+      setErrors((prev) => ({ ...prev, [key]: undefined }));
+    }
+  };
+
+  const goTo = useCallback(
+    (next: number) => {
+      setForward(next > step);
+      setStep(next);
+    },
+    [step],
+  );
+
+  const enterAnim = forward
+    ? FadeInRight.delay(0).duration(350).springify()
+    : FadeInLeft.delay(0).duration(350).springify();
+
+  const exitAnim = forward
+    ? FadeOutLeft.delay(0).duration(350).springify()
+    : FadeOutRight.delay(0).duration(350).springify();
+
+  const handleContinue = () => {
+    if (step === 0) {
+      const newErrors: FormErrors = {};
+      if (!form.pet)           newErrors.pet   = 'Please select a pet.';
+      if (!form.kind)          newErrors.kind  = 'Please select a reminder type.';
+      if (!form.title.trim())  newErrors.title = 'Please enter a title.';
+      if (Object.keys(newErrors).length > 0) { setErrors(newErrors); return; }
+      goTo(1);
+    } else {
+      if (!form.date) { setErrors({ date: 'Please select a due date.' }); return; }
+      updateReminder(
+        {
+          id:    id!,
+          kind:  form.kind!,
+          title: form.title.trim(),
+          dueAt: form.date.toISOString(),
+          notes: form.notes.trim() || undefined,
+        },
+        { onSuccess: () => setSaved(true) },
+      );
+    }
+  };
+
+  // ── Step 0 ─────────────────────────────────────────────────────────────────
+
+  const renderStep0 = () => (
+    <Animated.View key="step-about" entering={enterAnim} exiting={exitAnim}>
+      <AppText variant="h3" style={styles.sectionTitle}>Select a pet</AppText>
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: 12, paddingVertical: 8 }}
+      >
+        {pets.map((pet) => {
+          const isSelected = form.pet?.id === pet.id;
+          return (
+            <Pressable
+              key={pet.id}
+              onPress={() => setField('pet', pet)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
+              style={[
+                styles.petCard,
+                {
+                  borderRadius: theme.radii.lg,
+                  borderWidth: isSelected ? 2 : 1,
+                  borderColor: isSelected ? theme.colors.primary : theme.colors.border,
+                  backgroundColor: isSelected ? theme.colors.primarySoft : theme.colors.surface,
+                },
+              ]}
+            >
+              <View style={styles.petPhotoWrap}>
+                {pet.photoUrl ? (
+                  <Image source={{ uri: pet.photoUrl }} style={styles.petPhoto} />
+                ) : (
+                  <View
+                    style={[
+                      styles.petPhoto,
+                      {
+                        backgroundColor: pet.colorHex ?? theme.colors.primarySoft,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      },
+                    ]}
+                  >
+                    <FontAwesome5
+                      name={SPECIES_ICON[pet.species] ?? 'paw'}
+                      size={28}
+                      color="#fff"
+                    />
+                  </View>
+                )}
+                {isSelected && (
+                  <View style={[styles.checkBadge, { backgroundColor: theme.colors.primary }]}>
+                    <Feather name="check" size={12} color={theme.colors.textOnPrimary} />
+                  </View>
+                )}
+              </View>
+
+              <AppText variant="body" align="center" numberOfLines={1} style={[styles.petCardText, { fontWeight: '700' }]}>
+                {pet.name}
+              </AppText>
+              {pet.breed ? (
+                <AppText variant="bodySm" color="secondary" align="center" numberOfLines={1} style={styles.petCardText}>
+                  {pet.breed}
+                </AppText>
+              ) : null}
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+
+      {errors.pet ? (
+        <AppText variant="caption" style={{ color: theme.colors.danger, marginBottom: 8 }}>
+          {errors.pet}
+        </AppText>
+      ) : null}
+
+      <AppText variant="h3" style={[styles.sectionTitle, { marginTop: 20 }]}>Reminder type</AppText>
+      <View style={styles.kindChipRow}>
+        {KIND_OPTIONS.map(({ kind, label, icon }) => {
+          const active = form.kind === kind;
+          return (
+            <Pressable
+              key={kind}
+              onPress={() => setField('kind', kind)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              style={[
+                styles.kindChip,
+                {
+                  backgroundColor: active ? theme.colors.primary : theme.colors.surface,
+                  borderRadius: theme.radii.pill,
+                  borderWidth: active ? 0 : 1,
+                  borderColor: theme.colors.border,
+                },
+              ]}
+            >
+              <Feather
+                name={icon}
+                size={14}
+                color={active ? theme.colors.textOnPrimary : theme.colors.textSecondary}
+              />
+              <AppText
+                variant="bodySm"
+                style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary }}
+              >
+                {label}
+              </AppText>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {errors.kind ? (
+        <AppText variant="caption" style={{ color: theme.colors.danger, marginBottom: 8 }}>
+          {errors.kind}
+        </AppText>
+      ) : null}
+
+      <AppText variant="h3" style={[styles.sectionTitle, { marginTop: 20 }]}>Title</AppText>
+      <TextInputField
+        label="Title"
+        placeholder="e.g. Rabies booster"
+        value={form.title}
+        onChangeText={(t) => setField('title', t)}
+        error={errors.title}
+      />
+    </Animated.View>
+  );
+
+  // ── Step 1 ─────────────────────────────────────────────────────────────────
+
+  const kindLabel = KIND_OPTIONS.find((o) => o.kind === form.kind)?.label ?? '-';
+
+  const renderStep1 = () => (
+    <Animated.View key="step-schedule" entering={enterAnim} exiting={exitAnim}>
+      <DatePickerField
+        label="Due date"
+        value={form.date}
+        onChange={(d) => setField('date', d)}
+        placeholder="Select date"
+        style={styles.fieldSpacing}
+      />
+      {errors.date ? (
+        <AppText variant="caption" style={{ color: theme.colors.danger, marginBottom: 8 }}>
+          {errors.date}
+        </AppText>
+      ) : null}
+
+      <TextAreaField
+        label="Notes (optional)"
+        placeholder="Any extra details…"
+        value={form.notes}
+        onChangeText={(t) => setField('notes', t)}
+        style={styles.fieldSpacing}
+      />
+
+      <Card padded style={styles.summaryCard}>
+        <SummaryRow label="Pet"           value={form.pet?.name ?? '-'} />
+        <SummaryRow label="Reminder type" value={kindLabel} />
+        <SummaryRow label="Title"         value={form.title || '-'} />
+        <SummaryRow
+          label="Due"
+          value={form.date ? format(form.date, 'dd MMM yyyy') : '-'}
+          last
+        />
+      </Card>
+    </Animated.View>
+  );
+
+  // ── Footer ─────────────────────────────────────────────────────────────────
+
+  const renderFooter = () => {
+    if (step === 0) {
+      return (
+        <>
+          <PrimaryButton
+            label="Continue"
+            fullWidth
+            rightIcon={<ArrowRightIcon size={18} color={theme.colors.textOnPrimary} />}
+            onPress={handleContinue}
+          />
+          <Pressable onPress={() => goBack(router)} accessibilityRole="button">
+            <AppText variant="body" color="secondary" align="center">Cancel</AppText>
+          </Pressable>
+        </>
+      );
+    }
+    return (
+      <View style={styles.footerRow}>
+        <SecondaryButton label="Back" style={{ flex: 1 }} onPress={() => goTo(0)} />
+        <PrimaryButton
+          label="Save Changes"
+          style={{ flex: 2 }}
+          loading={isPending}
+          rightIcon={<CheckIcon size={18} color={theme.colors.textOnPrimary} />}
+          onPress={handleContinue}
+        />
+      </View>
+    );
+  };
+
+  // ── Render ─────────────────────────────────────────────────────────────────
+
+  return (
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior="padding"
+    >
+      {/* Drag handle */}
+      <View style={[styles.handle, { backgroundColor: theme.colors.divider }]} />
+
+      {/* Header */}
+      <View style={[styles.headerRow, { paddingHorizontal: theme.spacing.lg }]}>
+        <Pressable
+          onPress={() => goBack(router)}
+          accessibilityRole="button"
+          style={[styles.closeBtn, { borderColor: theme.colors.border }]}
+        >
+          <ArrowLeftIcon size={18} color={theme.colors.textSecondary} />
+        </Pressable>
+        <View style={{ flex: 1 }}>
+          <AppText variant="h2">Edit Reminder</AppText>
+          <AppText variant="bodySm" color="secondary">Update this care reminder</AppText>
+        </View>
+      </View>
+
+      {/* Step progress */}
+      {!saved && (
+        <View style={{ paddingHorizontal: theme.spacing.lg, paddingBottom: 8 }}>
+          <StepProgressBar steps={REMINDER_STEPS} currentStep={step} />
+        </View>
+      )}
+
+      {/* Content */}
+      <ScrollView
+        style={{ flex: 1 }}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: theme.spacing.lg, paddingBottom: 24 }}
+        keyboardShouldPersistTaps="handled"
+      >
+        {step === 0 ? renderStep0() : renderStep1()}
+      </ScrollView>
+
+      {/* Footer */}
+      <View
+        style={[
+          styles.footer,
+          { paddingHorizontal: theme.spacing.lg, paddingBottom: insets.bottom + 16, borderTopColor: theme.colors.divider },
+        ]}
+      >
+        {renderFooter()}
+      </View>
+
+      <ReminderSuccessModal
+        visible={saved}
+        title="Reminder Updated"
+        onDone={() => goBack(router)}
+      />
+    </KeyboardAvoidingView>
+  );
+};
+
+// ── Styles ────────────────────────────────────────────────────────────────────
+
+const styles = StyleSheet.create({
+  handle: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    alignSelf: 'center',
+    marginTop: 12,
+    marginBottom: 4,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    paddingBottom: 12,
+    gap: 12,
+  },
+  closeBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  footer: {
+    paddingTop: 12,
+    paddingBottom: 32,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    gap: 10,
+  },
+  footerRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  sectionTitle: {
+    marginBottom: 10,
+  },
+  petCard: {
+    width: 130,
+    padding: 12,
+    alignItems: 'center',
+    gap: 8,
+  },
+  petPhotoWrap: {
+    position: 'relative',
+  },
+  petPhoto: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+  },
+  checkBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  petCardText: {
+    width: '100%',
+  },
+  kindChipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 4,
+  },
+  kindChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  fieldSpacing: {
+    marginBottom: 12,
+  },
+  summaryCard: {
+    marginTop: 12,
+  },
+});

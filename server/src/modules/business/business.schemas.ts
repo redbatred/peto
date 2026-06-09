@@ -1,0 +1,76 @@
+import { z } from 'zod';
+
+export const BusinessRegisterSchema = z.object({
+  clinicName:  z.string().min(2),
+  kind:        z.enum(['vet', 'grooming', 'both']),
+  addressLine: z.string().min(3),
+  city:        z.string().min(2),
+  phone:       z.string().optional(),
+  fullName:    z.string().min(2),
+  email:       z.string().email(),
+  password:    z.string().min(8),
+});
+export type BusinessRegisterInput = z.infer<typeof BusinessRegisterSchema>;
+
+export const BusinessLoginSchema = z.object({
+  email:    z.string().email(),
+  password: z.string().min(1),
+});
+export type BusinessLoginInput = z.infer<typeof BusinessLoginSchema>;
+
+export const BusinessForgotPasswordSchema = z.object({
+  email: z.string().email(),
+});
+export type BusinessForgotPasswordInput = z.infer<typeof BusinessForgotPasswordSchema>;
+
+export const BusinessResetPasswordSchema = z.object({
+  email:    z.string().email(),
+  code:     z.string().length(6),
+  password: z.string().min(8),
+});
+export type BusinessResetPasswordInput = z.infer<typeof BusinessResetPasswordSchema>;
+
+export const UpdateProfileSchema = z.object({
+  name:         z.string().min(2).optional(),
+  description:  z.string().optional(),
+  phone:        z.string().optional(),
+  email:        z.string().email().optional(),
+  websiteUrl:   z.string().url().optional().or(z.literal('')),
+  addressLine:  z.string().min(3).optional(),
+  city:         z.string().min(2).optional(),
+  imageUrl:     z.string().optional(),
+  openingHours: z.array(z.object({
+    day:      z.number().int().min(0).max(6),
+    opensAt:  z.string().regex(/^\d{2}:\d{2}$/),
+    closesAt: z.string().regex(/^\d{2}:\d{2}$/),
+    isClosed: z.boolean(),
+  })).optional(),
+  gallery: z.array(z.object({
+    url:  z.string().min(1),
+    type: z.enum(['image', 'video']),
+  })).max(30).optional(),
+});
+export type UpdateProfileInput = z.infer<typeof UpdateProfileSchema>;
+
+export const CreateBookingSchema = z.object({
+  petId:     z.string().min(1),
+  serviceId: z.string().min(1),
+  startsAt:  z.string().datetime(),
+  type:      z.enum(['vet', 'grooming']),
+  notes:     z.string().max(500).optional(),
+});
+export type CreateBookingInput = z.infer<typeof CreateBookingSchema>;
+
+export const UpsertServiceSchema = z.object({
+  name:        z.string().min(2),
+  category:    z.string().min(2),
+  durationMin: z.number().int().positive(),
+  priceCents:  z.number().int().nonnegative(),
+  currency:    z.enum(['ALL', 'EUR', 'USD']).default('ALL'),
+  description: z.string().optional(),
+  media: z.array(z.object({
+    url:  z.string().min(1),
+    type: z.enum(['image', 'video']),
+  })).max(20).optional(),
+});
+export type UpsertServiceInput = z.infer<typeof UpsertServiceSchema>;

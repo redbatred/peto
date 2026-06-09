@@ -1,0 +1,232 @@
+import React from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Stack } from 'expo-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ThemeProvider, useTheme } from '@/theme';
+import { AppErrorBoundary } from '@/components/feedback/AppErrorBoundary';
+import { OtaUpdater } from '@/components/feedback/OtaUpdater';
+import { DialogProvider } from '@/components/feedback/DialogProvider';
+import { RealtimeProvider } from '@/lib/realtime/RealtimeProvider';
+import { AuthPromptProvider } from '@/lib/auth/AuthPromptProvider';
+import { useHydrateUser } from '@/features/auth/hooks/useHydrateUser';
+import { PetsProvider } from '@/store/PetsContext';
+import { AppointmentsProvider } from '@/store/AppointmentsContext';
+import { VaccinesProvider } from '@/store/VaccinesContext';
+import { RemindersProvider } from '@/store/RemindersContext';
+import { MedicalRecordsProvider } from '@/store/MedicalRecordsContext';
+import { PassportProvider } from '@/store/PassportContext';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+function RouterStack() {
+  const theme = useTheme();
+  useHydrateUser();
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: theme.colors.background },
+        animation: 'fade',
+      }}
+    >
+      <Stack.Screen
+        name="onboarding"
+        options={{ headerShown: false, animation: 'fade' }}
+      />
+      <Stack.Screen
+        name="sign-in"
+        options={{ headerShown: false, animation: 'fade' }}
+      />
+      <Stack.Screen
+        name="sign-up"
+        options={{ headerShown: false, animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="add-pet"
+        options={{
+          presentation: 'modal',
+          animation: 'slide_from_bottom',
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="book-appointment"
+        options={{
+          presentation: 'modal',
+          animation: 'slide_from_bottom',
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="add-reminder"
+        options={{
+          presentation: 'modal',
+          animation: 'slide_from_bottom',
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="edit-reminder"
+        options={{
+          presentation: 'modal',
+          animation: 'slide_from_bottom',
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="edit-profile"
+        options={{
+          presentation: 'modal',
+          animation: 'slide_from_bottom',
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="edit-vaccine"
+        options={{
+          presentation: 'modal',
+          animation: 'slide_from_bottom',
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="edit-pet"
+        options={{
+          presentation: 'modal',
+          animation: 'slide_from_bottom',
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="settings"
+        options={{ animation: 'slide_from_right', headerShown: false }}
+      />
+      <Stack.Screen
+        name="add-vaccine"
+        options={{
+          presentation: 'modal',
+          animation: 'slide_from_bottom',
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="add-record"
+        options={{
+          presentation: 'modal',
+          animation: 'slide_from_bottom',
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="edit-record"
+        options={{
+          presentation: 'modal',
+          animation: 'slide_from_bottom',
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="pet/[id]"
+        options={{ animation: 'slide_from_right', headerShown: false }}
+      />
+      <Stack.Screen
+        name="appointment/[id]"
+        options={{ animation: 'slide_from_right', headerShown: false }}
+      />
+      <Stack.Screen
+        name="forgot-password"
+        options={{ animation: 'slide_from_right', headerShown: false }}
+      />
+      <Stack.Screen
+        name="legal"
+        options={{ animation: 'slide_from_right', headerShown: false }}
+      />
+      <Stack.Screen
+        name="notifications"
+        options={{ animation: 'slide_from_right', headerShown: false }}
+      />
+      <Stack.Screen
+        name="messages"
+        options={{ animation: 'slide_from_right', headerShown: false }}
+      />
+      <Stack.Screen
+        name="chat/[id]"
+        options={{ animation: 'slide_from_right', headerShown: false }}
+      />
+      <Stack.Screen
+        name="business-messages"
+        options={{ animation: 'slide_from_right', headerShown: false }}
+      />
+      <Stack.Screen
+        name="business-notifications"
+        options={{ animation: 'slide_from_right', headerShown: false }}
+      />
+      <Stack.Screen
+        name="business-new-booking"
+        options={{ presentation: 'modal', animation: 'slide_from_bottom', headerShown: false }}
+      />
+      <Stack.Screen
+        name="business-chat/[id]"
+        options={{ animation: 'slide_from_right', headerShown: false }}
+      />
+      <Stack.Screen
+        name="business-sign-up"
+        options={{ headerShown: false, animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="business-forgot-password"
+        options={{ headerShown: false, animation: 'slide_from_right' }}
+      />
+      <Stack.Screen
+        name="(business)"
+        options={{ headerShown: false, gestureEnabled: false }}
+      />
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <KeyboardProvider>
+      <SafeAreaProvider>
+        <QueryClientProvider client={queryClient}>
+          <ThemeProvider>
+            <AppErrorBoundary>
+              <OtaUpdater />
+              <DialogProvider>
+              <RealtimeProvider>
+                <AuthPromptProvider>
+                <PetsProvider>
+                  <AppointmentsProvider>
+                    <VaccinesProvider>
+                      <RemindersProvider>
+                        <MedicalRecordsProvider>
+                          <PassportProvider>
+                            <RouterStack />
+                          </PassportProvider>
+                        </MedicalRecordsProvider>
+                      </RemindersProvider>
+                    </VaccinesProvider>
+                  </AppointmentsProvider>
+                </PetsProvider>
+                </AuthPromptProvider>
+              </RealtimeProvider>
+              </DialogProvider>
+            </AppErrorBoundary>
+          </ThemeProvider>
+        </QueryClientProvider>
+      </SafeAreaProvider>
+      </KeyboardProvider>
+    </GestureHandlerRootView>
+  );
+}

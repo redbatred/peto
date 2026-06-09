@@ -1,0 +1,120 @@
+import React from 'react';
+import { View } from 'react-native';
+import { Slot, useSegments, useRouter } from 'expo-router';
+import {
+  SafeAreaView,
+  SafeAreaInsetsContext,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
+import {
+  PawPrintIcon,
+  CalendarCheckIcon,
+  BellSimpleIcon,
+  HandHeartIcon,
+  UserIcon,
+} from 'phosphor-react-native';
+import { BottomTabBar, type TabItem } from '@/components/navigation/BottomTabBar';
+import { useTheme } from '@/theme';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
+import { useTabBarBackHandler } from '@/hooks/useTabBarBackHandler';
+import { useReminders } from '@/store/RemindersContext';
+
+export default function TabLayout() {
+  const router       = useRouter();
+  const segments     = useSegments();
+  const theme        = useTheme();
+  const insets       = useSafeAreaInsets();
+  const { reminders } = useReminders();
+
+  usePushNotifications();
+
+  const overdueCount = reminders.filter((r) => r.status === 'overdue').length;
+
+  // segments inside this group look like ['(tabs)'] (home) or ['(tabs)', 'pets'].
+  const screen   = (segments as string[])[1];
+  const activeKey = screen ? `/${screen}` : '/';
+
+  const tabs: TabItem[] = [
+    {
+      key: '/',
+      label: 'Home',
+      renderIcon: ({ color, size, active }) => (
+        <HandHeartIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+      ),
+    },
+    {
+      key: '/appointments',
+      label: 'Visits',
+      renderIcon: ({ color, size, active }) => (
+        <CalendarCheckIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+      ),
+    },
+    {
+      key: '/pets',
+      label: 'My Pets',
+      raised: true,
+      renderIcon: ({ color, size, active }) => (
+        <PawPrintIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+      ),
+    },
+    {
+      key: '/reminders',
+      label: 'Care',
+      renderIcon: ({ color, size, active }) => (
+        <View style={{ position: 'relative' }}>
+          <BellSimpleIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+          {overdueCount > 0 && (
+            <View
+              style={{
+                position:        'absolute',
+                top:             -2,
+                right:           -4,
+                width:           8,
+                height:          8,
+                borderRadius:    4,
+                backgroundColor: theme.colors.accent,
+              }}
+            />
+          )}
+        </View>
+      ),
+    },
+    {
+      key: '/profile',
+      label: 'Profile',
+      renderIcon: ({ color, size, active }) => (
+        <UserIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+      ),
+    },
+  ];
+
+  const navigate = (key: string) => {
+    const route = key === '/' ? '/(tabs)/' : `/(tabs)${key}`;
+    router.navigate(route as never);
+  };
+
+  const isHome = activeKey === '/';
+  useTabBarBackHandler({
+    isTabRoot: tabs.some((t) => t.key === activeKey),
+    isHome,
+    goHome: () => router.navigate('/(tabs)/' as never),
+  });
+
+  return (
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: theme.colors.background }}
+      edges={['bottom']}
+    >
+      <SafeAreaInsetsContext.Provider value={{ ...insets, bottom: 0 }}>
+        <View style={{ flex: 1 }}>
+          <Slot />
+        </View>
+      </SafeAreaInsetsContext.Provider>
+      <BottomTabBar
+        tabs={tabs}
+        activeKey={activeKey}
+        onTabPress={navigate}
+      />
+    </SafeAreaView>
+  );
+}

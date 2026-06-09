@@ -1,0 +1,326 @@
+import React from 'react';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+import { format, isToday, isTomorrow, startOfDay } from 'date-fns';
+import { PlusIcon } from 'phosphor-react-native';
+
+import { ScreenContainer } from '@/components/layout/ScreenContainer';
+import { Header } from '@/components/layout/Header';
+import { SectionHeader } from '@/components/layout/SectionHeader';
+import { TopTabs, type TopTabItem } from '@/components/navigation/TopTabs';
+import { AppointmentCard } from '@/components/cards/AppointmentCard';
+import { FloatingActionButton } from '@/components/buttons/FloatingActionButton';
+import { EmptyState } from '@/components/feedback/EmptyState';
+import { LoadingState } from '@/components/feedback/LoadingState';
+import { ErrorState } from '@/components/feedback/ErrorState';
+import { AppointmentsIcon } from '@/components/icons';
+import { useRouter, type Href } from 'expo-router';
+import { useTheme } from '@/theme';
+import { useAppointments } from '@/store/AppointmentsContext';
+import { usePets } from '@/store/PetsContext';
+import { useClinics } from '@/features/clinics/hooks/useClinics';
+import { useRequireAuth } from '@/lib/auth/AuthPromptProvider';
+import { useAuthStore } from '@/store/authStore';
+import { GuestGate } from '@/components/feedback/GuestGate';
+import { useCancelAppointment } from './hooks/useCancelAppointment';
+import type { Appointment } from '@/types';
+import { CancelAppointmentModal } from './components/CancelAppointmentModal';
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+type TabKey = 'upcoming' | 'past' | 'cancelled';
+
+interface DateGroup {
+  dateLabel: string;
+  items: Appointment[];
+}
+
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+const TABS: TopTabItem[] = [
+  { key: 'upcoming',  label: 'Upcoming'  },
+  { key: 'past',      label: 'Past'      },
+  { key: 'cancelled', label: 'Cancelled' },
+];
+
+const EMPTY_COPY: Record<TabKey, { title: string; description: string }> = {
+  upcoming:  {
+    title: 'No upcoming visits',
+    description: 'Tap + to book a vet or grooming appointment.',
+  },
+  past: {
+    title: 'No past visits',
+    description: 'Completed and no-show appointments will appear here.',
+  },
+  cancelled: {
+    title: 'No cancelled visits',
+    description: "Cancelled appointments will appear here if you've ever had one.",
+  },
+};
+
+const APPOINTMENT_TYPE_LABEL: Record<Appointment['type'], string> = {
+  vet: 'Vet Checkup',
+  grooming: 'Grooming Visit',
+};
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function dateLabel(isoDate: string): string {
+  const d = new Date(isoDate);
+  if (isToday(d))     return 'Today';
+  if (isTomorrow(d))  return 'Tomorrow';
+  return format(d, 'EEE, d MMM');
+}
+
+function groupByDate(appointments: Appointment[]): DateGroup[] {
+  const buckets = new Map<string, Appointment[]>();
+
+  for (const a of appointments) {
+    const key = startOfDay(new Date(a.startsAt)).toISOString();
+    const existing = buckets.get(key);
+    if (existing) {
+      existing.push(a);
+    } else {
+      buckets.set(key, [a]);
+    }
+  }
+
+  return Array.from(buckets.entries()).map(([key, items]) => ({
+    dateLabel: dateLabel(key),
+    items,
+  }));
+}
+
+// ── Screen ────────────────────────────────────────────────────────────────────
+
+export const AppointmentsScreen: React.FC = () => {
+  const theme = useTheme();
+  const router = useRouter();
+  const { appointments, isLoading, isError, refetch } = useAppointments();
+  const { pets } = usePets();
+  const { clinics } = useClinics();
+  const { cancelAppointment, isPending: cancelling } = useCancelAppointment();
+  const { requireAuth } = useRequireAuth();
+  const isGuest = useAuthStore((s) => s.isGuest);
+
+  const handleBook = () =>
+    requireAuth(() => router.push('/book-appointment' as unknown as Href), {
+      title: 'Sign in to book',
+      message: 'Create a free account to book appointments and track your visits.',
+    });
+  const [activeTab, setActiveTab] = React.useState<TabKey>('upcoming');
+  const [appointmentToCancel, setAppointmentToCancel] = React.useState<Appointment | null>(null);
+  const [refreshing, setRefreshing] = React.useState(false);
+  const onRefresh = React.useCallback(async () => {
+    setRefreshing(true);
+    await refetch();
+    setRefreshing(false);
+  }, [refetch]);
+
+  const clinicById = React.useMemo(
+    () => new Map(clinics.map((c) => [c.id, c])),
+    [clinics],
+  );
+
+  const petById = React.useMemo(
+    () => new Map(pets.map((p) => [p.id, p])),
+    [pets],
+  );
+
+  const groups = React.useMemo<DateGroup[]>(() => {
+    let filtered: Appointment[];
+
+    if (activeTab === 'upcoming') {
+      filtered = appointments
+        .filter((a) => a.status === 'upcoming')
+        .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
+    } else if (activeTab === 'past') {
+      filtered = appointments
+        .filter((a) => a.status === 'completed' || a.status === 'no_show')
+        .sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime());
+    } else {
+      filtered = appointments
+        .filter((a) => a.status === 'canceled')
+        .sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime());
+    }
+
+    return groupByDate(filtered);
+  }, [activeTab, appointments]);
+
+  const isEmpty = groups.length === 0;
+
+  // Flat index counter used for continuous stagger across all groups
+  let flatIndex = 0;
+
+  if (isGuest) {
+    return (
+      <GuestGate
+        title="Visits"
+        icon="calendar"
+        headline="Book and track visits"
+        message="Sign in to book appointments with clinics and groomers and keep all your visits in one place."
+      />
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <ScreenContainer padded={false}>
+        <Header title="Appointments" style={{ paddingHorizontal: theme.spacing.lg }} />
+        <LoadingState />
+      </ScreenContainer>
+    );
+  }
+
+  if (isError) {
+    return (
+      <ScreenContainer padded={false}>
+        <Header title="Appointments" style={{ paddingHorizontal: theme.spacing.lg }} />
+        <ErrorState onRetry={refetch} />
+      </ScreenContainer>
+    );
+  }
+
+  const selectedPet = appointmentToCancel
+    ? petById.get(appointmentToCancel.petId)
+    : undefined;
+
+  const handleConfirmCancel = () => {
+    if (!appointmentToCancel) return;
+    cancelAppointment(appointmentToCancel.id, {
+      onSuccess: () => setAppointmentToCancel(null),
+    });
+  };
+
+  return (
+    <ScreenContainer padded={false}>
+      {/* Header */}
+      <Animated.View entering={FadeInDown.delay(0).duration(400).springify()}>
+        <Header
+          title="Appointments"
+          style={{ paddingHorizontal: theme.spacing.lg }}
+        />
+      </Animated.View>
+
+      {/* Tab bar */}
+      <Animated.View
+        entering={FadeInDown.delay(60).duration(400).springify()}
+        style={[
+          styles.tabsBar,
+          {
+            borderBottomColor: theme.colors.divider,
+            paddingHorizontal: theme.spacing.lg,
+          },
+        ]}
+      >
+        <TopTabs
+          tabs={TABS}
+          activeKey={activeTab}
+          onTabPress={(key) => setActiveTab(key as TabKey)}
+        />
+      </Animated.View>
+
+      {isEmpty ? (
+        <View style={styles.emptyWrap}>
+          <EmptyState
+            icon={<AppointmentsIcon size={32} variant={theme.mode} />}
+            title={EMPTY_COPY[activeTab].title}
+            description={EMPTY_COPY[activeTab].description}
+          />
+        </View>
+      ) : (
+        <ScrollView
+          contentContainerStyle={[
+            styles.scroll,
+            { paddingHorizontal: theme.spacing.lg },
+          ]}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={theme.colors.primary}
+            />
+          }
+        >
+          <Animated.View
+            key={activeTab}
+            entering={FadeInDown.delay(0).duration(300).springify()}
+          >
+            {groups.map((group) => (
+              <View key={group.dateLabel} style={styles.group}>
+                <SectionHeader title={group.dateLabel} />
+                {group.items.map((apt) => {
+                  const delay = 80 + flatIndex * 55;
+                  flatIndex += 1;
+                  return (
+                    <Animated.View
+                      key={apt.id}
+                      entering={FadeInDown.delay(delay).duration(400).springify()}
+                      style={styles.cardWrap}
+                    >
+                      <AppointmentCard
+                        appointment={apt}
+                        clinic={clinicById.get(apt.clinicId)}
+                        pet={petById.get(apt.petId)}
+                        onPress={() => router.push(`/appointment/${apt.id}`)}
+                        onCancelPress={
+                          activeTab === 'upcoming' && !cancelling
+                            ? () => setAppointmentToCancel(apt)
+                            : undefined
+                        }
+                      />
+                    </Animated.View>
+                  );
+                })}
+              </View>
+            ))}
+          </Animated.View>
+        </ScrollView>
+      )}
+
+      <FloatingActionButton
+        accessibilityLabel="Book appointment"
+        icon={<PlusIcon size={26} color={theme.colors.textOnPrimary} weight="bold" />}
+        onPress={handleBook}
+      />
+
+      <CancelAppointmentModal
+        visible={!!appointmentToCancel}
+        appointmentTypeLabel={
+          appointmentToCancel ? APPOINTMENT_TYPE_LABEL[appointmentToCancel.type] : 'Appointment'
+        }
+        startsAt={appointmentToCancel?.startsAt ?? new Date().toISOString()}
+        petName={selectedPet?.name}
+        petPhotoUrl={selectedPet?.photoUrl}
+        onKeep={() => setAppointmentToCancel(null)}
+        onConfirmCancel={handleConfirmCancel}
+        isSubmitting={cancelling}
+      />
+    </ScreenContainer>
+  );
+};
+
+// ── Styles ────────────────────────────────────────────────────────────────────
+
+const styles = StyleSheet.create({
+  tabsBar: {
+    paddingVertical: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  scroll: {
+    paddingTop: 20,
+    paddingBottom: 120,
+  },
+  group: {
+    marginBottom: 24,
+  },
+  cardWrap: {
+    marginBottom: 10,
+  },
+  emptyWrap: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+  },
+});

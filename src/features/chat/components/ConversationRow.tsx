@@ -1,0 +1,92 @@
+import React from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { formatDistanceToNowStrict } from 'date-fns';
+import { useTheme } from '@/theme';
+import { AppText } from '@/components/typography/AppText';
+import { Avatar } from './Avatar';
+
+interface ConversationRowProps {
+  title: string;
+  avatarName: string;
+  avatarUri?: string | null;
+  lastMessage?: string | null;
+  lastMessageAt: string;
+  unreadCount: number;
+  onPress: () => void;
+}
+
+export const ConversationRow: React.FC<ConversationRowProps> = ({
+  title,
+  avatarName,
+  avatarUri,
+  lastMessage,
+  lastMessageAt,
+  unreadCount,
+  onPress,
+}) => {
+  const theme = useTheme();
+  const hasUnread = unreadCount > 0;
+
+  const when = (() => {
+    try { return formatDistanceToNowStrict(new Date(lastMessageAt), { addSuffix: false }); }
+    catch { return ''; }
+  })();
+
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Conversation with ${title}`}
+      style={({ pressed }) => [
+        styles.row,
+        { backgroundColor: pressed ? theme.colors.surface : 'transparent' },
+      ]}
+    >
+      <Avatar name={avatarName} uri={avatarUri} size={52} />
+      <View style={styles.middle}>
+        <AppText variant="body" weight="600" numberOfLines={1}>{title}</AppText>
+        <AppText
+          variant="bodySm"
+          color={hasUnread ? 'primary' : 'secondary'}
+          numberOfLines={1}
+          style={{ marginTop: 2, fontWeight: hasUnread ? '600' : '400' }}
+        >
+          {lastMessage ?? 'No messages yet'}
+        </AppText>
+      </View>
+      <View style={styles.right}>
+        <AppText variant="caption" color="tertiary">{when}</AppText>
+        {hasUnread ? (
+          <View style={[styles.badge, { backgroundColor: theme.colors.primary }]}>
+            <AppText variant="caption" style={{ color: theme.colors.textOnPrimary, fontWeight: '700' }}>
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </AppText>
+          </View>
+        ) : (
+          <View style={styles.badgeSpacer} />
+        )}
+      </View>
+    </Pressable>
+  );
+};
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  middle: { flex: 1 },
+  right: { alignItems: 'flex-end', gap: 6 },
+  badge: {
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeSpacer: { height: 22 },
+});

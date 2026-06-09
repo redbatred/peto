@@ -1,0 +1,133 @@
+import { describe, it, expect } from 'vitest';
+import { api, registerUser, registerBusiness, bearer } from '@/test/helpers';
+
+describe('business', () => {
+  it('signs up a business and returns clinic + tokens', async () => {
+    const { token, clinic } = await registerBusiness('signup@test.dev');
+    expect(token).toBeTruthy();
+    expect(clinic.id).toBeTruthy();
+  });
+
+  it('refresh returns the full auth payload (user + clinic + tokens)', async () => {
+    const signup = await api.post('/api/business/auth/signup').send({
+      email: 'refresh-biz@test.dev', password: 'password123', fullName: 'Owner',
+      clinicName: 'Refresh Clinic', kind: 'both', addressLine: 'St 2', city: 'Tirana', phone: '+355690000001',
+    });
+    const refreshToken = signup.body.refreshToken;
+    const res = await api.post('/api/business/auth/refresh').send({ refreshToken });
+    expect(res.status).toBe(200);
+    expect(res.body.businessUser).toBeTruthy();
+    expect(res.body.clinic).toBeTruthy();
+    expect(res.body.accessToken).toBeTruthy();
+  });
+
+  it('manages services and creates a booking for a customer', async () => {
+    const { token: bizToken, clinic } = await registerBusiness('booking-biz@test.dev');
+
+    // Create a service.
+    const svc = await api.post('/api/business/services').set(bearer(bizToken)).send({
+      name: 'Checkup', category: 'consultation', durationMin: 30, priceCents: 2000, currency: 'ALL',
+    });
+    expect(svc.status).toBe(201);
+    const serviceId = svc.body.id as string;
+
+    // A customer with a pet to book for.
+    const { token: userToken } = await registerUser('petowner@test.dev');
+    const pet = await api.post('/api/pets').set(bearer(userToken)).send({
+      name: 'Rex', species: 'dog', gender: 'male',
+    });
+    expect(pet.status).toBe(201);
+
+    // Business creates the booking.
+    const booking = await api.post('/api/business/bookings').set(bearer(bizToken)).send({
+      petId: pet.body.id, serviceId, type: 'vet', startsAt: '2999-01-01T10:00:00.000Z',
+    });
+    expect(booking.status).toBe(201);
+    expect(booking.body).toMatchObject({ status: 'upcoming', serviceId });
+    expect(booking.body.pet.name).toBe('Rex');
+
+    // It shows up in the clinic's bookings list.
+    const list = await api.get('/api/business/bookings').set(bearer(bizToken));
+    expect(list.body).toHaveLength(1);
+    expect(list.body[0].id).toBe(booking.body.id);
+  });
+
+  it("rejects a booking with a service from another clinic", async () => {
+    const { token: bizA } = await registerBusiness('clinicA@test.dev');
+    const svcA = await api.post('/api/business/services').set(bearer(bizA)).send({
+      name: 'Service A', category: 'consultation', durationMin: 30, priceCents: 1000, currency: 'ALL',
+    });
+    expect(svcA.status).toBe(201);
+    const { token: bizB } = await registerBusiness('clinicB@test.dev');
+    const { token: userToken } = await registerUser('p2@test.dev');
+    const pet = await api.post('/api/pets').set(bearer(userToken)).send({ name: 'Mia', species: 'cat', gender: 'female' });
+
+    // Clinic B tries to book using Clinic A's service.
+    const res = await api.post('/api/business/bookings').set(bearer(bizB)).send({
+      petId: pet.body.id, serviceId: svcA.body.id, type: 'vet', startsAt: '2999-01-01T10:00:00.000Z',
+    });
+    expect(res.status).toBe(404);
+  });
+
+  it('blocks business endpoints without a business token', async () => {
+    const res = await api.get('/api/business/bookings');
+    expect(res.status).toBe(401);
+  });
+
+  describe('forgot/reset password', () => {
+    it('issues a single-use code that resets the business password', async () => {
+      await registerBusiness('biz-reset@test.dev');
+
+      const forgot = await api.post('/api/business/auth/forgot-password').send({ email: 'biz-reset@test.dev' });
+      expect(forgot.status).toBe(200);
+      const code = forgot.body.devCode as string;
+      expect(code).toMatch(/^\d{6}$/);
+
+      const reset = await api.post('/api/business/auth/reset-password').send({
+        email: 'biz-reset@test.dev', code, password: 'brandnew123',
+      });
+      expect(reset.status).toBe(200);
+
+      // old password no longer works, new one does
+      const oldLogin = await api.post('/api/business/auth/login').send({ email: 'biz-reset@test.dev', password: 'password123' });
+      expect(oldLogin.status).toBe(401);
+      const newLogin = await api.post('/api/business/auth/login').send({ email: 'biz-reset@test.dev', password: 'brandnew123' });
+      expect(newLogin.status).toBe(200);
+
+      // the code is single-use
+      const reuse = await api.post('/api/business/auth/reset-password').send({
+        email: 'biz-reset@test.dev', code, password: 'another123',
+      });
+      expect(reuse.status).toBe(400);
+    });
+
+    it('does not reveal whether a business email exists', async () => {
+      const res = await api.post('/api/business/auth/forgot-password').send({ email: 'ghost-biz@test.dev' });
+      expect(res.status).toBe(200);
+      expect(res.body.devCode).toBeUndefined();
+    });
+  });
+
+  it('deletes the clinic and all its bookings/services (required by app stores)', async () => {
+    const { token: bizToken, clinic } = await registerBusiness('del-biz@test.dev');
+    const svc = await api.post('/api/business/services').set(bearer(bizToken)).send({
+      name: 'Checkup', category: 'consultation', durationMin: 30, priceCents: 2000, currency: 'ALL',
+    });
+    const { token: userToken } = await registerUser('delpet@test.dev');
+    const pet = await api.post('/api/pets').set(bearer(userToken)).send({ name: 'Rex', species: 'dog', gender: 'male' });
+    // a booking exists (Appointment→Clinic is RESTRICT, so deletion must clear it first)
+    await api.post('/api/business/bookings').set(bearer(bizToken)).send({
+      petId: pet.body.id, serviceId: svc.body.id, type: 'vet', startsAt: '2999-01-01T10:00:00.000Z',
+    });
+
+    const del = await api.delete('/api/business/account').set(bearer(bizToken));
+    expect(del.status).toBe(204);
+
+    // the business login no longer works
+    const login = await api.post('/api/business/auth/login').send({ email: 'del-biz@test.dev', password: 'password123' });
+    expect(login.status).toBe(401);
+    // the clinic is gone from public listings
+    const clinics = await api.get('/api/clinics');
+    expect((clinics.body as { id: string }[]).some((c) => c.id === clinic.id)).toBe(false);
+  });
+});

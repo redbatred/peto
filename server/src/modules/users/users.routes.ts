@@ -1,0 +1,36 @@
+import { Router } from 'express';
+import { requireAuth, type AuthedRequest } from '@/middleware/auth';
+import { updateProfileSchema } from './users.schemas';
+import { usersService } from './users.service';
+
+const router = Router();
+
+router.get('/me', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    const user = await usersService.getProfile(req.userId!);
+    res.json(user);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/me', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    const data = updateProfileSchema.parse(req.body);
+    const user = await usersService.updateProfile(req.userId!, data);
+    res.json(user);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/me', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    await usersService.deleteAccount(req.userId!);
+    res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+});
+
+export default router;

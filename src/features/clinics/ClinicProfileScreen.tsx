@@ -1,0 +1,817 @@
+import React from 'react';
+import { goBack } from '@/lib/goBack';
+import {
+  Image,
+  Linking,
+  Platform,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import { Feather } from '@expo/vector-icons';
+
+import { useTheme } from '@/theme';
+import type { OpeningHourSlot, Service } from '@/types';
+import { useClinic } from './hooks/useClinic';
+import { useClinicReviews } from './hooks/useClinicReviews';
+import { useAppointments } from '@/features/appointments/hooks/useAppointments';
+import { useStartConversation, useReport } from '@/features/chat/hooks';
+import type { ReportReason } from '@/types';
+import { useAuthStore } from '@/store/authStore';
+import { useRequireAuth } from '@/lib/auth/AuthPromptProvider';
+import { useDialog } from '@/components/feedback/DialogProvider';
+import { WriteReviewModal } from './components/WriteReviewModal';
+
+import { ScreenContainer } from '@/components/layout/ScreenContainer';
+import { Header } from '@/components/layout/Header';
+import { AppText } from '@/components/typography/AppText';
+import { Card } from '@/components/cards/Card';
+import { Badge } from '@/components/feedback/Badge';
+import { PrimaryButton } from '@/components/buttons/PrimaryButton';
+import { LoadingState } from '@/components/feedback/LoadingState';
+import { ErrorState } from '@/components/feedback/ErrorState';
+import { SectionHeader } from '@/components/layout/SectionHeader';
+import { MediaThumb } from '@/components/media/MediaThumb';
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+
+const KIND_LABEL: Record<string, string> = {
+  vet: 'Veterinary',
+  grooming: 'Grooming',
+  both: 'Vet & Grooming',
+};
+
+function computeIsOpen(hours: OpeningHourSlot[]): boolean {
+  const now = new Date();
+  const day = now.getDay() as OpeningHourSlot['day'];
+  const slot = hours.find((h) => h.day === day);
+  if (!slot || slot.isClosed) return false;
+  const [oh, om] = slot.opensAt.split(':').map(Number);
+  const [ch, cm] = slot.closesAt.split(':').map(Number);
+  const mins = now.getHours() * 60 + now.getMinutes();
+  return mins >= oh * 60 + om && mins < ch * 60 + cm;
+}
+
+function formatPrice(priceCents: number, currency: string): string {
+  return `${currency} ${(priceCents / 100).toFixed(0)}`;
+}
+
+// ── Props ─────────────────────────────────────────────────────────────────────
+
+interface ClinicProfileScreenProps {
+  clinicId: string;
+}
+
+// ── Screen ────────────────────────────────────────────────────────────────────
+
+export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
+  clinicId,
+}) => {
+  const theme = useTheme();
+  const router = useRouter();
+  const { clinic, isLoading, isError, refetch } = useClinic(clinicId);
+  const { mutate: startConversation } = useStartConversation();
+  const { mutate: report } = useReport();
+  const { requireAuth } = useRequireAuth();
+  const dialog = useDialog();
+
+  const handleReportReview = async (reviewId: string) => {
+    const submit = (reason: ReportReason) =>
+      report(
+        { targetType: 'review', targetId: reviewId, reason },
+        {
+          onSuccess: () =>
+            void dialog.alert({
+              title: 'Report submitted',
+              message: 'Thanks, our team will review this.',
+              tone: 'success',
+            }),
+        },
+      );
+    const choice = await dialog.choose({
+      title: 'Report review',
+      message: 'Why are you reporting this review?',
+      options: [
+        { label: 'Spam', value: 'spam' },
+        { label: 'Inappropriate', value: 'inappropriate' },
+      ],
+    });
+    if (choice === 'spam') submit('spam');
+    else if (choice === 'inappropriate') submit('inappropriate');
+  };
+
+  const handleReportClinic = async () => {
+    const submit = (reason: ReportReason) =>
+      report(
+        { targetType: 'clinic', targetId: clinicId, reason },
+        {
+          onSuccess: () =>
+            void dialog.alert({
+              title: 'Report submitted',
+              message: 'Thanks, our team will review this.',
+              tone: 'success',
+            }),
+        },
+      );
+    const choice = await dialog.choose({
+      title: 'Report this clinic',
+      message: 'Why are you reporting this clinic?',
+      options: [
+        { label: 'Inappropriate content', value: 'inappropriate' },
+        { label: 'Spam or scam', value: 'spam' },
+        { label: 'Harassment', value: 'harassment' },
+      ],
+    });
+    if (choice === 'inappropriate') submit('inappropriate');
+    else if (choice === 'spam') submit('spam');
+    else if (choice === 'harassment') submit('harassment');
+  };
+  const { reviews, refetch: refetchReviews } = useClinicReviews(clinicId);
+  const { appointments } = useAppointments();
+  const { user } = useAuthStore();
+
+  // Contact details (phone, exact address, directions, website) unlock only once
+  // the user has an active booking with this clinic. Pre-booking we keep the
+  // funnel on-platform: in-app Message + Book, plus the general area, so people
+  // book here instead of calling the clinic directly. Industry-standard
+  // anti-disintermediation pattern.
+  const hasBooking = React.useMemo(
+    () =>
+      appointments.some(
+        (a) => a.clinicId === clinicId && a.status !== 'canceled',
+      ),
+    [appointments, clinicId],
+  );
+  const [refreshing, setRefreshing] = React.useState(false);
+  const [showReviewModal, setShowReviewModal] = React.useState(false);
+
+  const hasReviewed = React.useMemo(
+    () => reviews.some((r) => r.userId === user?.id),
+    [reviews, user],
+  );
+
+  const onRefresh = React.useCallback(async () => {
+    setRefreshing(true);
+    await Promise.all([refetch(), refetchReviews()]);
+    setRefreshing(false);
+  }, [refetch, refetchReviews]);
+
+  const isOpen = React.useMemo(
+    () =>
+      clinic?.openingHours && clinic.openingHours.length > 0
+        ? computeIsOpen(clinic.openingHours)
+        : undefined,
+    [clinic],
+  );
+
+  // Grouped services
+  const groupedServices = React.useMemo<[string, Service[]][]>(() => {
+    const map = new Map<string, Service[]>();
+    (clinic?.services ?? []).forEach((s) => {
+      const arr = map.get(s.category) ?? [];
+      arr.push(s);
+      map.set(s.category, arr);
+    });
+    return Array.from(map.entries());
+  }, [clinic]);
+
+  // ── Guards ────────────────────────────────────────────────────────────────
+
+  if (isLoading) {
+    return (
+      <ScreenContainer padded={false}>
+        <Header
+          title=""
+          onBack={() => goBack(router)}
+          style={{ paddingHorizontal: theme.spacing.lg }}
+        />
+        <LoadingState />
+      </ScreenContainer>
+    );
+  }
+
+  if (isError || !clinic) {
+    return (
+      <ScreenContainer padded={false}>
+        <Header
+          title=""
+          onBack={() => goBack(router)}
+          style={{ paddingHorizontal: theme.spacing.lg }}
+        />
+        <ErrorState onRetry={refetch} />
+      </ScreenContainer>
+    );
+  }
+
+  // ── Helpers (tap actions) ─────────────────────────────────────────────────
+
+  const handleCall = () => {
+    if (clinic.phone) Linking.openURL(`tel:${clinic.phone}`);
+  };
+
+  const handleDirections = () => {
+    const address = encodeURIComponent(
+      `${clinic.addressLine}, ${clinic.city}`,
+    );
+    const url =
+      Platform.OS === 'ios'
+        ? `maps:?q=${address}`
+        : `https://maps.google.com/?q=${address}`;
+    Linking.openURL(url);
+  };
+
+  const handleWebsite = () => {
+    if (clinic.websiteUrl) Linking.openURL(clinic.websiteUrl);
+  };
+
+  const handleBook = () => {
+    requireAuth(
+      () => router.push(`/book-appointment?clinicId=${clinic.id}` as any),
+      { title: 'Sign in to book', message: 'Create a free account to book this appointment and keep track of your visits.' },
+    );
+  };
+
+  const handleMessage = () => {
+    requireAuth(
+      () =>
+        startConversation(clinic.id, {
+          onSuccess: ({ id }) => router.push(`/chat/${id}` as any),
+        }),
+      { title: 'Sign in to message', message: 'Create a free account to message this clinic and get replies in-app.' },
+    );
+  };
+
+  // ── Render ────────────────────────────────────────────────────────────────
+
+  return (
+    <ScreenContainer padded={false}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      >
+        {/* ── Hero ── */}
+        <View style={styles.heroContainer}>
+          {clinic.imageUrl ? (
+            <Image
+              source={{ uri: clinic.imageUrl }}
+              style={styles.heroImage}
+              resizeMode="cover"
+            />
+          ) : (
+            <View
+              style={[
+                styles.heroImage,
+                { backgroundColor: theme.colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+              ]}
+            >
+              <Feather
+                name={clinic.kind === 'grooming' ? 'scissors' : 'activity'}
+                size={56}
+                color={theme.colors.primary}
+              />
+            </View>
+          )}
+
+          {/* Gradient overlay for text readability */}
+          <View style={styles.heroOverlay} />
+
+          {/* Back button */}
+          <Pressable
+            onPress={() => goBack(router)}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+            style={[
+              styles.backButton,
+              { backgroundColor: theme.colors.card, borderRadius: theme.radii.md },
+            ]}
+          >
+            <Feather name="arrow-left" size={20} color={theme.colors.textPrimary} />
+          </Pressable>
+
+          {/* Open/closed badge */}
+          {isOpen !== undefined && (
+            <View style={styles.openBadge}>
+              <Badge
+                label={isOpen ? 'Open' : 'Closed'}
+                tone={isOpen ? 'success' : 'neutral'}
+              />
+            </View>
+          )}
+        </View>
+
+        {/* ── Identity section ── */}
+        <View
+          style={[
+            styles.identitySection,
+            { backgroundColor: theme.colors.background, paddingHorizontal: theme.spacing.lg },
+          ]}
+        >
+          <AppText variant="h2" style={{ marginBottom: 4 }}>
+            {clinic.name}
+          </AppText>
+
+          <View style={styles.identityMeta}>
+            <Badge label={KIND_LABEL[clinic.kind] ?? clinic.kind} tone="primary" />
+            <View style={styles.ratingRow}>
+              <Feather name="star" size={14} color={theme.colors.warning} />
+              <AppText
+                variant="bodySm"
+                style={{ color: theme.colors.warning, marginLeft: 4 }}
+              >
+                {clinic.rating.toFixed(1)}
+              </AppText>
+              <AppText variant="bodySm" color="secondary" style={{ marginLeft: 4 }}>
+                ({clinic.reviewCount} reviews)
+              </AppText>
+            </View>
+          </View>
+
+          <View style={styles.addressRow}>
+            <Feather name="map-pin" size={14} color={theme.colors.textSecondary} />
+            <AppText variant="bodySm" color="secondary" style={{ marginLeft: 6 }}>
+              {clinic.addressLine}, {clinic.city}
+            </AppText>
+          </View>
+        </View>
+
+        {/* ── Quick-action pills ── */}
+        <View
+          style={[
+            styles.pillRow,
+            { paddingHorizontal: theme.spacing.lg, marginTop: theme.spacing.md },
+          ]}
+        >
+          <ActionPill icon="message-circle" label="Message" onPress={handleMessage} />
+          <ActionPill icon="navigation" label="Directions" onPress={handleDirections} />
+          {hasBooking && clinic.phone ? (
+            <ActionPill icon="phone" label="Call" onPress={handleCall} />
+          ) : null}
+          {hasBooking && clinic.websiteUrl ? (
+            <ActionPill icon="globe" label="Website" onPress={handleWebsite} />
+          ) : null}
+        </View>
+
+        {!hasBooking && clinic.phone ? (
+          <AppText
+            variant="caption"
+            color="tertiary"
+            style={{ paddingHorizontal: theme.spacing.lg, marginTop: 6 }}
+          >
+            Phone unlocks after you book. Message the clinic in-app for any questions.
+          </AppText>
+        ) : null}
+
+        {/* ── Book CTA ── */}
+        <View
+          style={{
+            paddingHorizontal: theme.spacing.lg,
+            marginTop: theme.spacing.md,
+          }}
+        >
+          <PrimaryButton label="Book Appointment" onPress={handleBook} fullWidth />
+        </View>
+
+        {/* ── About ── */}
+        {clinic.description ? (
+          <View
+            style={{
+              paddingHorizontal: theme.spacing.lg,
+              marginTop: theme.spacing.xl,
+            }}
+          >
+            <SectionHeader title="About" />
+            <Card padded>
+              <AppText variant="body" color="secondary">
+                {clinic.description}
+              </AppText>
+            </Card>
+          </View>
+        ) : null}
+
+        {/* ── Gallery ── */}
+        {clinic.gallery && clinic.gallery.length > 0 ? (
+          <View style={{ marginTop: theme.spacing.xl }}>
+            <View style={{ paddingHorizontal: theme.spacing.lg }}>
+              <SectionHeader title="Gallery" />
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 10, paddingHorizontal: theme.spacing.lg }}
+            >
+              {clinic.gallery.map((m, i) => (
+                <MediaThumb key={`${m.url}-${i}`} item={m} size={130} />
+              ))}
+            </ScrollView>
+          </View>
+        ) : null}
+
+        {/* ── Opening Hours ── */}
+        {clinic.openingHours && clinic.openingHours.length > 0 ? (
+          <View
+            style={{
+              paddingHorizontal: theme.spacing.lg,
+              marginTop: theme.spacing.xl,
+            }}
+          >
+            <SectionHeader title="Opening Hours" />
+            <Card padded>
+              {([0, 1, 2, 3, 4, 5, 6] as OpeningHourSlot['day'][]).map((day) => {
+                const slot = clinic.openingHours!.find((h) => h.day === day);
+                const todayDay = new Date().getDay() as OpeningHourSlot['day'];
+                const isToday = day === todayDay;
+                return (
+                  <View
+                    key={day}
+                    style={[
+                      styles.hoursRow,
+                      isToday && {
+                        backgroundColor: theme.colors.primarySoft,
+                        borderRadius: theme.radii.sm,
+                        paddingHorizontal: theme.spacing.sm,
+                      },
+                    ]}
+                  >
+                    <AppText
+                      variant="bodySm"
+                      style={{
+                        fontWeight: isToday ? '700' : '400',
+                        color: isToday
+                          ? theme.colors.primary
+                          : theme.colors.textPrimary,
+                        width: 40,
+                      }}
+                    >
+                      {DAY_LABELS[day]}
+                    </AppText>
+                    <AppText
+                      variant="bodySm"
+                      color={slot?.isClosed ? 'secondary' : undefined}
+                      style={{
+                        fontWeight: isToday ? '600' : '400',
+                        color: slot?.isClosed
+                          ? theme.colors.textSecondary
+                          : isToday
+                          ? theme.colors.primary
+                          : theme.colors.textPrimary,
+                      }}
+                    >
+                      {!slot || slot.isClosed
+                        ? 'Closed'
+                        : `${slot.opensAt} - ${slot.closesAt}`}
+                    </AppText>
+                  </View>
+                );
+              })}
+            </Card>
+          </View>
+        ) : null}
+
+        {/* ── Services ── */}
+        {groupedServices.length > 0 ? (
+          <View
+            style={{
+              paddingHorizontal: theme.spacing.lg,
+              marginTop: theme.spacing.xl,
+            }}
+          >
+            <SectionHeader title="Services" />
+            {groupedServices.map(([category, svcs]) => (
+              <View key={category} style={{ marginBottom: theme.spacing.md }}>
+                <AppText
+                  variant="caption"
+                  style={{
+                    textTransform: 'uppercase',
+                    color: theme.colors.textSecondary,
+                    marginBottom: theme.spacing.xs,
+                    letterSpacing: 0.5,
+                  }}
+                >
+                  {category.replace(/-/g, ' ')}
+                </AppText>
+                <Card>
+                  {svcs.map((svc, idx) => (
+                    <View key={svc.id}>
+                      <View style={styles.serviceRow}>
+                        <View style={{ flex: 1 }}>
+                          <AppText variant="body" style={{ fontWeight: '600' }}>
+                            {svc.name}
+                          </AppText>
+                          <AppText variant="bodySm" color="secondary">
+                            {svc.durationMin} min
+                          </AppText>
+                        </View>
+                        <AppText
+                          variant="body"
+                          style={{
+                            fontWeight: '700',
+                            color: theme.colors.primary,
+                          }}
+                        >
+                          {formatPrice(svc.priceCents, svc.currency)}
+                        </AppText>
+                      </View>
+                      {svc.media && svc.media.length > 0 ? (
+                        <ScrollView
+                          horizontal
+                          showsHorizontalScrollIndicator={false}
+                          contentContainerStyle={{ gap: 8, paddingBottom: 10 }}
+                        >
+                          {svc.media.map((m, i) => (
+                            <MediaThumb key={`${m.url}-${i}`} item={m} size={72} />
+                          ))}
+                        </ScrollView>
+                      ) : null}
+                      {idx < svcs.length - 1 ? (
+                        <View
+                          style={[
+                            styles.divider,
+                            { backgroundColor: theme.colors.divider },
+                          ]}
+                        />
+                      ) : null}
+                    </View>
+                  ))}
+                </Card>
+              </View>
+            ))}
+          </View>
+        ) : null}
+
+        {/* ── Contact section (address always; phone/website after booking) ── */}
+        <View
+          style={{
+            paddingHorizontal: theme.spacing.lg,
+            marginTop: theme.spacing.xl,
+            marginBottom: theme.spacing.xxl,
+          }}
+        >
+          <SectionHeader title="Contact" />
+          <Card>
+            {hasBooking && clinic.phone ? (
+              <Pressable onPress={handleCall} style={styles.contactRow}>
+                <Feather name="phone" size={18} color={theme.colors.primary} />
+                <AppText variant="body" style={{ marginLeft: theme.spacing.md, color: theme.colors.primary }}>
+                  {clinic.phone}
+                </AppText>
+              </Pressable>
+            ) : null}
+            <Pressable onPress={handleDirections} style={styles.contactRow}>
+              <Feather name="map-pin" size={18} color={theme.colors.textSecondary} />
+              <AppText variant="body" color="secondary" style={{ marginLeft: theme.spacing.md, flex: 1 }}>
+                {clinic.addressLine}, {clinic.city}
+              </AppText>
+            </Pressable>
+            {hasBooking && clinic.email ? (
+              <Pressable
+                onPress={() => Linking.openURL(`mailto:${clinic.email}`)}
+                style={styles.contactRow}
+              >
+                <Feather name="mail" size={18} color={theme.colors.textSecondary} />
+                <AppText variant="body" color="secondary" style={{ marginLeft: theme.spacing.md }}>
+                  {clinic.email}
+                </AppText>
+              </Pressable>
+            ) : null}
+            {hasBooking && clinic.websiteUrl ? (
+              <Pressable onPress={handleWebsite} style={styles.contactRow}>
+                <Feather name="globe" size={18} color={theme.colors.primary} />
+                <AppText
+                  variant="body"
+                  style={{ marginLeft: theme.spacing.md, color: theme.colors.primary }}
+                  numberOfLines={1}
+                >
+                  {clinic.websiteUrl.replace(/^https?:\/\//, '')}
+                </AppText>
+              </Pressable>
+            ) : null}
+          </Card>
+        </View>
+
+        {/* ── Reviews ── */}
+        <View
+          style={{
+            paddingHorizontal: theme.spacing.lg,
+            marginTop: theme.spacing.xl,
+            marginBottom: theme.spacing.xxl,
+          }}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: theme.spacing.sm }}>
+            <AppText variant="h2" style={{ flex: 1 }}>Reviews</AppText>
+            {!hasReviewed ? (
+              <Pressable onPress={() => setShowReviewModal(true)}>
+                <AppText variant="bodySm" style={{ color: theme.colors.primary, fontWeight: '600' }}>
+                  Write a Review
+                </AppText>
+              </Pressable>
+            ) : null}
+          </View>
+
+          {reviews.length === 0 ? (
+            <Card padded>
+              <AppText variant="bodySm" color="secondary" style={{ textAlign: 'center' }}>
+                No reviews yet. Be the first!
+              </AppText>
+            </Card>
+          ) : (
+            reviews.map((review) => (
+              <Card padded key={review.id} style={{ marginBottom: 8 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
+                  <View style={[styles.avatarCircle, { backgroundColor: theme.colors.primary }]}>
+                    <AppText variant="caption" style={{ color: '#fff', fontWeight: '700' }}>
+                      {review.user.fullName.slice(0, 1).toUpperCase()}
+                    </AppText>
+                  </View>
+                  <View style={{ flex: 1, marginLeft: 8 }}>
+                    <AppText variant="body" style={{ fontWeight: '700' }}>{review.user.fullName}</AppText>
+                    <View style={{ flexDirection: 'row', gap: 2 }}>
+                      {[1,2,3,4,5].map((s) => (
+                        <Feather
+                          key={s}
+                          name="star"
+                          size={12}
+                          color={s <= review.rating ? theme.colors.warning : theme.colors.border}
+                        />
+                      ))}
+                    </View>
+                  </View>
+                  {review.userId !== user?.id ? (
+                    <Pressable
+                      onPress={() => handleReportReview(review.id)}
+                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel="Report review"
+                    >
+                      <Feather name="flag" size={15} color={theme.colors.textTertiary} />
+                    </Pressable>
+                  ) : null}
+                </View>
+                {review.comment ? (
+                  <AppText variant="bodySm" color="secondary">{review.comment}</AppText>
+                ) : null}
+              </Card>
+            ))
+          )}
+        </View>
+
+        <Pressable
+          onPress={handleReportClinic}
+          style={styles.reportClinic}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Report this clinic"
+        >
+          <Feather name="flag" size={14} color={theme.colors.textTertiary} />
+          <AppText variant="caption" color="tertiary">Report this clinic</AppText>
+        </Pressable>
+      </ScrollView>
+
+      <WriteReviewModal
+        clinicId={clinic.id}
+        visible={showReviewModal}
+        onClose={() => setShowReviewModal(false)}
+      />
+    </ScreenContainer>
+  );
+};
+
+// ── ActionPill ────────────────────────────────────────────────────────────────
+
+interface ActionPillProps {
+  icon: React.ComponentProps<typeof Feather>['name'];
+  label: string;
+  onPress: () => void;
+}
+
+const ActionPill: React.FC<ActionPillProps> = ({ icon, label, onPress }) => {
+  const theme = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [
+        styles.actionPill,
+        {
+          backgroundColor: pressed
+            ? theme.colors.primarySoft
+            : theme.colors.surface,
+          borderColor: theme.colors.border,
+          borderRadius: theme.radii.lg,
+        },
+      ]}
+    >
+      <Feather name={icon} size={20} color={theme.colors.primary} />
+      <AppText
+        variant="caption"
+        style={{ color: theme.colors.primary, marginTop: 4, fontWeight: '600' }}
+      >
+        {label}
+      </AppText>
+    </Pressable>
+  );
+};
+
+// ── Styles ────────────────────────────────────────────────────────────────────
+
+const styles = StyleSheet.create({
+  reportClinic: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 18,
+    marginTop: 4,
+  },
+  heroContainer: {
+    height: 220,
+    position: 'relative',
+  },
+  heroImage: {
+    width: '100%',
+    height: '100%',
+  },
+  heroOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.20)',
+  },
+  backButton: {
+    position: 'absolute',
+    top: 16,
+    left: 16,
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  openBadge: {
+    position: 'absolute',
+    top: 16,
+    right: 16,
+  },
+  identitySection: {
+    paddingTop: 16,
+    paddingBottom: 8,
+  },
+  identityMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 6,
+  },
+  ratingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  addressRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  pillRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  actionPill: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    borderWidth: 1,
+  },
+  hoursRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 6,
+    gap: 12,
+  },
+  serviceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    marginHorizontal: 16,
+  },
+  contactRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  avatarCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

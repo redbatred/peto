@@ -1,0 +1,114 @@
+import React from 'react';
+import { View } from 'react-native';
+import { Redirect, Slot, useSegments, useRouter } from 'expo-router';
+import {
+  SafeAreaView,
+  SafeAreaInsetsContext,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
+import {
+  HouseIcon,
+  CalendarCheckIcon,
+  PawPrintIcon,
+  UsersIcon,
+  UserIcon,
+} from 'phosphor-react-native';
+
+import { useTheme } from '@/theme';
+import { useBusinessAuthStore } from '@/store/businessAuthStore';
+import { useBusinessPushToken } from '@/features/business/hooks/useBusinessPushToken';
+import { useBusinessNotifications } from '@/features/business/hooks/useBusinessNotifications';
+import { useBusinessProfile } from '@/features/business/hooks/useBusinessProfile';
+import { BottomTabBar, type TabItem } from '@/components/navigation/BottomTabBar';
+import { useTabBarBackHandler } from '@/hooks/useTabBarBackHandler';
+
+export default function BusinessLayout() {
+  const { accessToken } = useBusinessAuthStore();
+  const router   = useRouter();
+  const segments = useSegments();
+  const theme    = useTheme();
+  const insets   = useSafeAreaInsets();
+
+  // Register push token so the business receives booking notifications
+  useBusinessPushToken();
+  // Foreground handler + tap routing for booking/chat notifications
+  useBusinessNotifications();
+  // Fetch + sync clinic data into the auth store (avoids SecureStore size limit)
+  useBusinessProfile();
+
+  // segments inside this group look like ['(business)'] (dashboard) or
+  // ['(business)', 'bookings']; detail screens are ['(business)', 'booking', '[id]'].
+  const screen    = (segments as string[])[1];
+  const activeKey = screen ? `/(business)/${screen}` : '/(business)';
+
+  const tabs: TabItem[] = [
+    {
+      key: '/(business)',
+      label: 'Dashboard',
+      renderIcon: ({ color, size, active }) => (
+        <HouseIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+      ),
+    },
+    {
+      key: '/(business)/bookings',
+      label: 'Bookings',
+      renderIcon: ({ color, size, active }) => (
+        <CalendarCheckIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+      ),
+    },
+    {
+      key: '/(business)/pets',
+      label: 'Pets',
+      raised: true,
+      renderIcon: ({ color, size, active }) => (
+        <PawPrintIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+      ),
+    },
+    {
+      key: '/(business)/customers',
+      label: 'Customers',
+      renderIcon: ({ color, size, active }) => (
+        <UsersIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+      ),
+    },
+    {
+      key: '/(business)/profile',
+      label: 'Profile',
+      renderIcon: ({ color, size, active }) => (
+        <UserIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+      ),
+    },
+  ];
+
+  const navigate = (key: string) => {
+    router.navigate(key as never);
+  };
+
+  useTabBarBackHandler({
+    isTabRoot: tabs.some((t) => t.key === activeKey),
+    isHome: activeKey === '/(business)',
+    goHome: () => router.navigate('/(business)' as never),
+  });
+
+  if (!accessToken) {
+    return <Redirect href={'/sign-in' as any} />;
+  }
+
+  return (
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: theme.colors.background }}
+      edges={['bottom']}
+    >
+      <SafeAreaInsetsContext.Provider value={{ ...insets, bottom: 0 }}>
+        <View style={{ flex: 1 }}>
+          <Slot />
+        </View>
+      </SafeAreaInsetsContext.Provider>
+      <BottomTabBar
+        tabs={tabs}
+        activeKey={activeKey}
+        onTabPress={navigate}
+      />
+    </SafeAreaView>
+  );
+}

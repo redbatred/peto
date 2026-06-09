@@ -1,0 +1,364 @@
+import React, { useState } from 'react';
+import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
+import { Ionicons, Feather } from '@expo/vector-icons';
+import { format } from 'date-fns';
+import { useTheme } from '@/theme';
+import { AppText } from '@/components/typography/AppText';
+import { VideoPlayerModal } from '@/components/media/VideoPlayerModal';
+import { VideoThumb } from '@/components/media/VideoThumb';
+import { VoiceMessage } from './VoiceMessage';
+import { FileMessage } from './FileMessage';
+import { SwipeToReply } from './SwipeToReply';
+import type { GestureType } from 'react-native-gesture-handler';
+import type { ChatMessage, ChatSender } from '@/types';
+
+interface MessageBubbleProps {
+  message: ChatMessage;
+  isMine: boolean;
+  /** The viewer's own side, used to label quoted replies ("You" vs the peer). */
+  meSide: ChatSender;
+  /** Display name of the other party (for quoted-reply author labels). */
+  peerName?: string;
+  /** The chat list's native scroll gesture (so swipe-to-reply yields to scrolling). */
+  scrollGesture?: GestureType;
+  /** Retry a failed media upload (only set for the current viewer's own bubbles). */
+  onRetry?: (message: ChatMessage) => void;
+  /** Open a photo in the shared conversation gallery (swipe across all photos). */
+  onOpenImage?: (messageId: string) => void;
+  /** Swipe-to-reply: quote this message. */
+  onReply?: (message: ChatMessage) => void;
+  /** Tap a quoted reply to jump to the original message. */
+  onJumpTo?: (messageId: string) => void;
+  /** Briefly highlighted because it was jumped to. */
+  highlighted?: boolean;
+}
+
+const MEDIA_W = 230;
+const READ_TICK = '#4FC3F7'; // bright blue "seen" ticks, like WhatsApp
+const HIGHLIGHT = '#F59E0B'; // amber flash when jumped-to (shows on both bubble colors)
+
+export const MessageBubble: React.FC<MessageBubbleProps> = ({
+  message,
+  isMine,
+  meSide,
+  peerName,
+  scrollGesture,
+  onRetry,
+  onOpenImage,
+  onReply,
+  onJumpTo,
+  highlighted,
+}) => {
+  const theme = useTheme();
+  const [playing, setPlaying] = useState(false);
+
+  const time = (() => {
+    try { return format(new Date(message.createdAt), 'HH:mm'); }
+    catch { return ''; }
+  })();
+
+  const metaColor = isMine ? 'rgba(255,255,255,0.7)' : theme.colors.textTertiary;
+  const isAudio = message.mediaType === 'audio';
+  const isFile = message.mediaType === 'file';
+  // "Visual" media (image/video) gets the edge-to-edge media bubble; audio and
+  // files sit in a normal padded bubble.
+  const hasMedia = !!message.mediaUrl && !isAudio && !isFile;
+  const hasBody = message.body.trim().length > 0;
+
+  const uploading = message.uploadState === 'uploading';
+  const failed = message.uploadState === 'failed';
+  const pending = uploading || message.id.startsWith('optimistic-') || message.id.startsWith('uploading-');
+  const pct = Math.round((message.uploadProgress ?? 0) * 100);
+
+  // ── Read-receipt ticks (only on my own messages) ──────────────────────────
+  const renderTicks = () => {
+    if (!isMine) return null;
+    const tickIdle = 'rgba(255,255,255,0.9)';
+    if (failed) return <Ionicons name="alert-circle" size={16} color="#FFD9D9" style={styles.check} />;
+    if (pending) return <Ionicons name="time-outline" size={15} color="rgba(255,255,255,0.7)" style={styles.check} />;
+    const read = !!message.readAt;
+    const delivered = read || !!message.deliveredAt;
+    return (
+      <Ionicons
+        name={delivered ? 'checkmark-done' : 'checkmark'}
+        size={18}
+        color={read ? READ_TICK : tickIdle}
+        style={styles.check}
+      />
+    );
+  };
+
+  // ── Quoted reply preview ──────────────────────────────────────────────────
+  const renderQuote = () => {
+    const reply = message.replyTo;
+    if (!reply) return null;
+    const accent = isMine ? '#FFFFFF' : theme.colors.primary;
+    const author = reply.senderType === meSide ? 'You' : (peerName ?? 'Them');
+    const subColor = isMine ? 'rgba(255,255,255,0.85)' : theme.colors.textSecondary;
+    const hasText = reply.body.trim().length > 0;
+    const snippet = hasText
+      ? reply.body.trim()
+      : reply.mediaType === 'video'
+        ? 'Video'
+        : reply.mediaType === 'image'
+          ? 'Photo'
+          : 'Message';
+    const thumbUri =
+      reply.mediaType === 'image'
+        ? reply.mediaUrl ?? null
+        : reply.mediaType === 'video' && reply.mediaUrl
+          ? `${reply.mediaUrl}.jpg`
+          : null;
+    return (
+      <Pressable
+        onPress={() => onJumpTo?.(reply.id)}
+        style={[
+          styles.quote,
+          { backgroundColor: isMine ? 'rgba(255,255,255,0.18)' : theme.colors.surface },
+          thumbUri ? styles.quoteWithThumb : null,
+        ]}
+        accessibilityRole="button"
+        accessibilityLabel="Go to quoted message"
+      >
+        <View style={[styles.quoteBar, { backgroundColor: accent }]} />
+        <View style={styles.quoteBody}>
+          <AppText variant="caption" numberOfLines={1} style={{ color: accent, fontWeight: '700' }}>
+            {author}
+          </AppText>
+          <View style={styles.quoteSnippet}>
+            {reply.mediaType && !hasText ? (
+              <Feather
+                name={reply.mediaType === 'video' ? 'video' : 'image'}
+                size={12}
+                color={subColor}
+                style={{ marginRight: 4 }}
+              />
+            ) : null}
+            <AppText variant="caption" numberOfLines={1} style={{ color: subColor, flexShrink: 1 }}>
+              {snippet}
+            </AppText>
+          </View>
+        </View>
+        {thumbUri ? <Image source={{ uri: thumbUri }} style={styles.quoteThumb} resizeMode="cover" /> : null}
+      </Pressable>
+    );
+  };
+
+  // ── Media (image / video) with upload + retry overlays ────────────────────
+  const overlayNode = uploading ? (
+    <View style={styles.overlayCenter}>
+      <ActivityIndicator color="#fff" />
+      <AppText variant="caption" style={styles.overlayText}>{pct}%</AppText>
+    </View>
+  ) : failed ? (
+    <View style={styles.overlayCenter}>
+      <Feather name="rotate-ccw" size={22} color="#fff" />
+      <AppText variant="caption" style={styles.overlayText}>Tap to retry</AppText>
+    </View>
+  ) : null;
+
+  const handleMediaPress = () => {
+    if (uploading) return;
+    if (failed) { onRetry?.(message); return; }
+    if (message.mediaType === 'video') setPlaying(true);
+    else onOpenImage?.(message.id);
+  };
+
+  const renderMedia = () => {
+    if (!message.mediaUrl || isAudio || isFile) return null;
+
+    if (message.mediaType === 'video') {
+      return (
+        <Pressable
+          onPress={handleMediaPress}
+          style={styles.videoTile}
+          accessibilityRole="button"
+          accessibilityLabel={failed ? 'Retry video upload' : 'Play video'}
+        >
+          <VideoThumb uri={message.mediaUrl} style={StyleSheet.absoluteFill} />
+          <View style={styles.videoScrim} />
+          {overlayNode ?? (
+            <View style={styles.playCircle}>
+              <Feather name="play" size={22} color="#fff" style={{ marginLeft: 3 }} />
+            </View>
+          )}
+        </Pressable>
+      );
+    }
+
+    return (
+      <Pressable onPress={handleMediaPress} accessibilityRole="imagebutton" accessibilityLabel={failed ? 'Retry photo upload' : 'View photo'}>
+        <Image source={{ uri: message.mediaUrl }} style={styles.image} resizeMode="cover" />
+        {overlayNode ? <View style={styles.imageOverlay}>{overlayNode}</View> : null}
+      </Pressable>
+    );
+  };
+
+  const bubble = (
+    <View style={[styles.row, isMine ? styles.rowMine : styles.rowTheirs]}>
+      <View
+        style={[
+          styles.bubble,
+          hasMedia ? styles.bubbleMedia : null,
+          // A quoted reply reads better with a fuller bubble (WhatsApp-style).
+          message.replyTo && !hasMedia ? { minWidth: message.replyTo.mediaType ? 200 : 150 } : null,
+          // Constant 1.5px border so the jump-to highlight only swaps colour,
+          // never changes layout (which would yank the list to the bottom).
+          { borderWidth: 1.5 },
+          isMine
+            ? { backgroundColor: theme.colors.primary, borderBottomRightRadius: 4, borderColor: highlighted ? HIGHLIGHT : 'transparent' }
+            : { backgroundColor: theme.colors.card, borderBottomLeftRadius: 4, borderColor: highlighted ? HIGHLIGHT : theme.colors.border },
+        ]}
+      >
+        {renderQuote()}
+        {renderMedia()}
+
+        {isAudio && message.mediaUrl ? (
+          failed ? (
+            <Pressable onPress={() => onRetry?.(message)} style={styles.audioFailed} accessibilityRole="button" accessibilityLabel="Retry voice message">
+              <Feather name="rotate-ccw" size={16} color={isMine ? '#fff' : theme.colors.danger} />
+              <AppText variant="bodySm" style={{ color: isMine ? '#fff' : theme.colors.danger, marginLeft: 8 }}>Tap to retry</AppText>
+            </Pressable>
+          ) : (
+            <VoiceMessage uri={message.mediaUrl} mine={isMine} />
+          )
+        ) : null}
+
+        {isFile ? (
+          <FileMessage
+            message={message}
+            mine={isMine}
+            uploading={uploading}
+            failed={failed}
+            progress={message.uploadProgress ?? 0}
+            onRetry={() => onRetry?.(message)}
+          />
+        ) : null}
+
+        {hasBody ? (
+          <AppText
+            variant="body"
+            style={{
+              color: isMine ? theme.colors.textOnPrimary : theme.colors.textPrimary,
+              marginHorizontal: hasMedia ? 10 : 0,
+              marginTop: hasMedia ? 8 : 0,
+            }}
+          >
+            {message.body}
+          </AppText>
+        ) : null}
+
+        <View style={[styles.meta, hasMedia && !hasBody ? styles.metaOnMedia : null]}>
+          <AppText variant="caption" style={{ color: hasMedia && !hasBody ? '#fff' : metaColor }}>{time}</AppText>
+          {renderTicks()}
+        </View>
+      </View>
+
+      {playing && message.mediaUrl ? (
+        <VideoPlayerModal uri={message.mediaUrl} onClose={() => setPlaying(false)} />
+      ) : null}
+    </View>
+  );
+
+  // Swipe right to reply (disabled for still-uploading / failed bubbles).
+  if (onReply && !pending && !failed) {
+    return (
+      <SwipeToReply mine={isMine} scrollGesture={scrollGesture} onReply={() => onReply(message)}>
+        {bubble}
+      </SwipeToReply>
+    );
+  }
+  return bubble;
+};
+
+const styles = StyleSheet.create({
+  row: { width: '100%', paddingHorizontal: 16, marginBottom: 8 },
+  rowMine: { alignItems: 'flex-end' },
+  rowTheirs: { alignItems: 'flex-start' },
+  bubble: {
+    maxWidth: '80%',
+    borderRadius: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+  },
+  bubbleMedia: {
+    padding: 4,
+    overflow: 'hidden',
+  },
+  quote: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    alignSelf: 'stretch',
+    borderRadius: 7,
+    overflow: 'hidden',
+    marginBottom: 4,
+  },
+  // Taller quote so a media reply can show a big, square, edge-to-edge thumb.
+  quoteWithThumb: { minHeight: 54 },
+  quoteBar: { width: 3 },
+  quoteBody: { flex: 1, paddingHorizontal: 8, paddingVertical: 4, justifyContent: 'center' },
+  quoteThumb: { width: 54, backgroundColor: 'rgba(0,0,0,0.06)' },
+  quoteSnippet: { flexDirection: 'row', alignItems: 'center', marginTop: 1 },
+  image: {
+    width: MEDIA_W,
+    height: MEDIA_W * 0.78,
+    borderRadius: 14,
+    backgroundColor: 'rgba(0,0,0,0.05)',
+  },
+  videoTile: {
+    width: MEDIA_W,
+    height: MEDIA_W * 0.62,
+    borderRadius: 14,
+    backgroundColor: '#0D1B2A',
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  videoScrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.22)',
+  },
+  playCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  imageOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: 14,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  overlayCenter: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  overlayText: {
+    color: '#fff',
+    fontWeight: '700',
+  },
+  meta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+    marginTop: 4,
+    gap: 4,
+  },
+  metaOnMedia: {
+    position: 'absolute',
+    right: 10,
+    bottom: 8,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 8,
+    marginTop: 0,
+  },
+  check: { marginBottom: -1 },
+  audioFailed: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, width: 200 },
+});

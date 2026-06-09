@@ -1,0 +1,426 @@
+import React from 'react';
+import { goBack } from '@/lib/goBack';
+import {
+  Image,
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { format } from 'date-fns';
+import { Feather } from '@expo/vector-icons';
+import { FontAwesome5 } from '@expo/vector-icons';
+
+import { useTheme } from '@/theme';
+import { useBusinessCustomers } from './hooks/useBusinessCustomers';
+import { useBusinessBookings } from './hooks/useBusinessBookings';
+import { useStartBusinessConversation, useBusinessReport } from '@/features/chat/hooks';
+import { useDialog } from '@/components/feedback/DialogProvider';
+import type { ReportReason } from '@/types';
+import { AppText } from '@/components/typography/AppText';
+import { Card } from '@/components/cards/Card';
+import { Badge, type BadgeTone } from '@/components/feedback/Badge';
+import { ScreenContainer } from '@/components/layout/ScreenContainer';
+import { LoadingState } from '@/components/feedback/LoadingState';
+import { EmptyState } from '@/components/feedback/EmptyState';
+import { PrimaryButton } from '@/components/buttons/PrimaryButton';
+import { SecondaryButton } from '@/components/buttons/SecondaryButton';
+import { BusinessHeader } from './components/BusinessHeader';
+import type { BusinessCustomer, BusinessBooking, CustomerStatus } from '@/types';
+
+// ── Constants ──────────────────────────────────────────────────────────────────
+
+const H_PAD      = 20;
+const VIP_GOLD   = '#F59E0B';
+
+type FeatherName = React.ComponentProps<typeof Feather>['name'];
+
+const STATUS_BADGE: Record<string, { label: string; tone: BadgeTone }> = {
+  upcoming:  { label: 'Upcoming',  tone: 'primary' },
+  completed: { label: 'Completed', tone: 'success' },
+  canceled:  { label: 'Cancelled', tone: 'danger'  },
+  no_show:   { label: 'No Show',   tone: 'warning' },
+};
+
+const SERVICE_ICON: Record<string, FeatherName> = {
+  consultation:    'activity',
+  vaccination:     'shield',
+  surgery:         'activity',
+  dental:          'smile',
+  'grooming-full': 'scissors',
+  'grooming-bath': 'scissors',
+  'nail-trim':     'scissors',
+  other:           'list',
+};
+
+// ── Helpers ────────────────────────────────────────────────────────────────────
+
+function customerInitials(name: string): string {
+  return name.split(' ').slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
+}
+
+function petDescriptor(c: BusinessCustomer): string {
+  if (c.pets.length === 0) return 'No Pets';
+  if (c.pets.length >= 3)  return 'Multi-Pet Parent';
+  const sp = c.pets[0].species;
+  return `${sp.charAt(0).toUpperCase() + sp.slice(1)} Parent`;
+}
+
+function formatSpend(cents: number): string {
+  const v = cents / 100;
+  if (v >= 1000) return `${(v / 1000).toFixed(1)}K`;
+  return v.toFixed(0);
+}
+
+// ── Screen ─────────────────────────────────────────────────────────────────────
+
+export const BusinessCustomerDetailScreen: React.FC = () => {
+  const { id }   = useLocalSearchParams<{ id: string }>();
+  const theme    = useTheme();
+  const router   = useRouter();
+
+  const { customers, isLoading: loadingCustomers } = useBusinessCustomers();
+  const { bookings,  isLoading: loadingBookings  } = useBusinessBookings();
+  const { mutate: startConversation } = useStartBusinessConversation();
+  const { mutate: report } = useBusinessReport();
+  const dialog = useDialog();
+
+  const handleReportCustomer = async () => {
+    const submit = (reason: ReportReason) =>
+      report(
+        { targetType: 'user', targetId: id, reason },
+        {
+          onSuccess: () =>
+            void dialog.alert({
+              title: 'Report submitted',
+              message: 'Thanks, our team will review this.',
+              tone: 'success',
+            }),
+        },
+      );
+    const choice = await dialog.choose({
+      title: 'Report this customer',
+      message: 'Why are you reporting this customer?',
+      options: [
+        { label: 'Harassment', value: 'harassment' },
+        { label: 'Inappropriate behavior', value: 'inappropriate' },
+        { label: 'Spam', value: 'spam' },
+      ],
+    });
+    if (choice === 'harassment') submit('harassment');
+    else if (choice === 'inappropriate') submit('inappropriate');
+    else if (choice === 'spam') submit('spam');
+  };
+
+  const customer: BusinessCustomer | undefined = customers.find((c) => c.id === id);
+
+  const customerBookings: BusinessBooking[] = bookings
+    .filter((b) => b.pet.owner.id === id)
+    .sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime());
+
+  if (loadingCustomers || loadingBookings) {
+    return (
+      <ScreenContainer padded={false}>
+        <BusinessHeader title="Customer" backMode onLeftPress={() => goBack(router)} />
+        <LoadingState />
+      </ScreenContainer>
+    );
+  }
+
+  if (!customer) return null;
+
+  // ── Derived stats ────────────────────────────────────────────────────────────
+  const totalSpentCents = customerBookings
+    .filter((b) => b.status === 'completed')
+    .reduce((sum, b) => sum + b.service.priceCents, 0);
+
+  const lastVisitLabel = customer.lastBooking
+    ? format(new Date(customer.lastBooking), 'MMM d')
+    : '-';
+
+  const nextVisitLabel = customer.nextBookingAt
+    ? format(new Date(customer.nextBookingAt), 'MMM d')
+    : 'None';
+
+  const STATS: Array<{ icon: FeatherName; toneColor: string; value: string; label: string }> = [
+    { icon: 'calendar',    toneColor: theme.colors.primary, value: String(customer.totalBookings), label: 'Bookings'    },
+    { icon: 'dollar-sign', toneColor: theme.colors.success, value: formatSpend(totalSpentCents),   label: 'Total Spent' },
+    { icon: 'clock',       toneColor: theme.colors.primary, value: lastVisitLabel,                 label: 'Last Visit'  },
+    { icon: 'arrow-right', toneColor: customer.nextBookingAt ? theme.colors.warning : theme.colors.textSecondary, value: nextVisitLabel, label: 'Next Visit' },
+  ];
+
+  const petVisitCount = (petId: string) =>
+    customerBookings.filter((b) => b.pet.id === petId).length;
+
+  // ── Status badge overlay ──────────────────────────────────────────────────────
+  const statusBadgeOverlay = (status: CustomerStatus) => {
+    if (status === 'vip') {
+      return (
+        <View style={[styles.statusDot, { backgroundColor: VIP_GOLD }]}>
+          <FontAwesome5 name="crown" size={10} color="white" />
+        </View>
+      );
+    }
+    if (status === 'new') {
+      return (
+        <View style={[styles.statusDot, { backgroundColor: theme.colors.success }]}>
+          <AppText style={{ color: 'white', fontSize: 7, fontWeight: '700' }}>NEW</AppText>
+        </View>
+      );
+    }
+    if (status === 'inactive') {
+      return (
+        <View style={[styles.statusDot, { backgroundColor: theme.colors.border }]}>
+          <Feather name="minus" size={10} color="white" />
+        </View>
+      );
+    }
+    return (
+      <View style={[styles.statusDot, { backgroundColor: theme.colors.primary }]}>
+        <Feather name="check" size={10} color="white" />
+      </View>
+    );
+  };
+
+  // ── Render ────────────────────────────────────────────────────────────────────
+  return (
+    <ScreenContainer padded={false}>
+      <BusinessHeader title="Customer" backMode onLeftPress={() => goBack(router)} />
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 40 }}
+      >
+
+        {/* ── Customer Hero Card ─────────────────────────────────────────── */}
+        <Card style={{ marginHorizontal: H_PAD, marginBottom: theme.spacing.md }}>
+          <View style={styles.heroRow}>
+            <View style={styles.avatarWrap}>
+              <View style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}>
+                <AppText variant="h2" color="brand">{customerInitials(customer.fullName)}</AppText>
+              </View>
+              {statusBadgeOverlay(customer.status)}
+            </View>
+
+            <View style={styles.heroInfo}>
+              <View style={styles.heroNameRow}>
+                <AppText variant="h2">{customer.fullName}</AppText>
+                <Feather
+                  name="check-circle"
+                  size={14}
+                  color={theme.colors.primary}
+                  style={{ marginLeft: 4 }}
+                />
+              </View>
+
+              <AppText variant="bodySm" color="secondary">{petDescriptor(customer)}</AppText>
+
+              <AppText variant="caption" color="secondary">
+                Customer since {format(new Date(customer.firstBookingAt), 'MMMM yyyy')}
+              </AppText>
+
+              <View style={[styles.loyaltyPill, { backgroundColor: `${VIP_GOLD}18` }]}>
+                <Feather name="star" size={12} color={VIP_GOLD} />
+                <AppText
+                  variant="caption"
+                  style={{ color: VIP_GOLD, marginLeft: 4, fontWeight: '700' }}
+                >
+                  {customer.loyaltyPoints.toLocaleString()} pts
+                </AppText>
+              </View>
+            </View>
+          </View>
+        </Card>
+
+        {/* ── Stats Row ─────────────────────────────────────────────────── */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{
+            paddingHorizontal: H_PAD,
+            gap: 10,
+            paddingBottom: 4,
+            marginBottom: theme.spacing.lg,
+          }}
+        >
+          {STATS.map((s) => (
+            <Card key={s.label} style={styles.statCard}>
+              <View style={styles.statIconBox}>
+                <Feather name={s.icon} size={16} color={s.toneColor} />
+              </View>
+              <AppText variant="h3" style={{ color: s.toneColor, marginTop: 8 }}>{s.value}</AppText>
+              <AppText variant="caption" color="secondary">{s.label}</AppText>
+            </Card>
+          ))}
+        </ScrollView>
+
+        {/* ── Contact Action Bar ────────────────────────────────────────── */}
+        <View style={styles.contactBar}>
+          <View style={{ flex: 1 }}>
+            <PrimaryButton
+              label="Message"
+              fullWidth
+              onPress={() => startConversation(customer.id, {
+                onSuccess: ({ id }) => router.push(`/business-chat/${id}` as any),
+              })}
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <SecondaryButton
+              label="Email"
+              fullWidth
+              onPress={() => Linking.openURL(`mailto:${customer.email}`)}
+            />
+          </View>
+        </View>
+
+        {/* ── Pets Section ─────────────────────────────────────────────── */}
+        {customer.pets.length > 0 && (
+          <>
+            <AppText
+              variant="caption"
+              color="secondary"
+              style={styles.sectionHeader}
+            >
+              PETS
+            </AppText>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{
+                paddingHorizontal: H_PAD,
+                gap: 10,
+                marginBottom: theme.spacing.lg,
+              }}
+            >
+              {customer.pets.map((pet) => (
+                <Card key={pet.id} style={styles.petCard}>
+                  {pet.photoUrl ? (
+                    <Image source={{ uri: pet.photoUrl }} style={styles.petAvatarImg} />
+                  ) : (
+                    <View style={[styles.petAvatar, { backgroundColor: theme.colors.primarySoft }]}>
+                      <FontAwesome5 name="paw" size={20} color={theme.colors.primary} />
+                    </View>
+                  )}
+                  <AppText variant="h4" style={{ textAlign: 'center' }}>{pet.name}</AppText>
+                  <AppText variant="caption" color="secondary" style={{ textTransform: 'capitalize' }}>
+                    {pet.species}
+                  </AppText>
+                  <AppText variant="caption" color="secondary">
+                    {petVisitCount(pet.id)} visits
+                  </AppText>
+                </Card>
+              ))}
+            </ScrollView>
+          </>
+        )}
+
+        {/* ── Booking History Section ───────────────────────────────────── */}
+        <View style={styles.historyHeader}>
+          <AppText variant="caption" color="secondary" style={{ letterSpacing: 1 }}>HISTORY</AppText>
+          <AppText variant="caption" color="brand">{customerBookings.length} total</AppText>
+        </View>
+
+        {customerBookings.length === 0 ? (
+          <EmptyState
+            title="No bookings yet"
+            description="Bookings will appear here after their first visit."
+          />
+        ) : (
+          <View style={{ paddingHorizontal: H_PAD, gap: 10 }}>
+            {customerBookings.map((b) => {
+              const badge = STATUS_BADGE[b.status] ?? { label: b.status, tone: 'neutral' as BadgeTone };
+              const iconName: FeatherName = SERVICE_ICON[b.service.category] ?? 'list';
+              return (
+                <Card
+                  key={b.id}
+                  onPress={() => router.push(`/(business)/booking/${b.id}` as any)}
+                >
+                  <View style={styles.bookingCard}>
+                    <View style={styles.bookingIconBox}>
+                      <Feather name={iconName} size={20} color={theme.colors.primary} />
+                    </View>
+
+                    <View style={styles.bookingInfo}>
+                      <AppText variant="h4">{b.service.name}</AppText>
+                      <AppText variant="caption" color="secondary">
+                        {b.pet.name} · {format(new Date(b.startsAt), 'dd MMM yyyy')}
+                      </AppText>
+                      <AppText variant="caption" color="secondary">
+                        {b.service.currency} {(b.service.priceCents / 100).toFixed(0)}
+                      </AppText>
+                    </View>
+
+                    <View style={styles.bookingRight}>
+                      <Badge label={badge.label} tone={badge.tone} />
+                      <Feather name="chevron-right" size={14} color={theme.colors.textSecondary} />
+                    </View>
+                  </View>
+                </Card>
+              );
+            })}
+          </View>
+        )}
+
+        <Pressable
+          onPress={handleReportCustomer}
+          style={styles.reportCustomer}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Report this customer"
+        >
+          <Feather name="flag" size={14} color={theme.colors.textTertiary} />
+          <AppText variant="caption" color="tertiary">Report this customer</AppText>
+        </Pressable>
+      </ScrollView>
+    </ScreenContainer>
+  );
+};
+
+// ── Styles ─────────────────────────────────────────────────────────────────────
+
+const styles = StyleSheet.create({
+  reportCustomer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 18,
+    marginTop: 4,
+  },
+  // Hero
+  heroRow:      { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
+  avatarWrap:   { position: 'relative' },
+  avatar:       { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
+  statusDot: {
+    position: 'absolute', bottom: -2, right: -2,
+    width: 22, height: 22, borderRadius: 11,
+    alignItems: 'center', justifyContent: 'center',
+    borderWidth: 2, borderColor: 'white',
+  },
+  heroInfo:     { flex: 1, gap: 4 },
+  heroNameRow:  { flexDirection: 'row', alignItems: 'center' },
+  loyaltyPill: {
+    flexDirection: 'row', alignItems: 'center',
+    paddingHorizontal: 10, paddingVertical: 4,
+    borderRadius: 999, alignSelf: 'flex-start',
+  },
+  // Stats
+  statCard:     { width: 110, paddingVertical: 14, paddingHorizontal: 12 },
+  statIconBox:  { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  // Contact
+  contactBar:   { flexDirection: 'row', gap: 10, marginHorizontal: H_PAD, marginBottom: 16 },
+  // Pets
+  sectionHeader: { letterSpacing: 1, marginBottom: 8, marginHorizontal: H_PAD },
+  petCard:      { width: 100, paddingVertical: 14, paddingHorizontal: 12, alignItems: 'center', gap: 4 },
+  petAvatar:    { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  petAvatarImg: { width: 40, height: 40, borderRadius: 20, marginBottom: 4 },
+  // History
+  historyHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: H_PAD, marginBottom: 8 },
+  bookingCard:  { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  bookingIconBox: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  bookingInfo:  { flex: 1, gap: 2 },
+  bookingRight: { alignItems: 'flex-end', gap: 4 },
+});

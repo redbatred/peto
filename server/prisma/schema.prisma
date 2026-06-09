@@ -1,0 +1,316 @@
+// Prisma schema for Peto.
+// Run `npx prisma migrate dev` after setting DATABASE_URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String?  // null for SSO-only accounts (e.g. Google sign-in)
+  googleId     String?  @unique
+  fullName     String
+  phone        String?
+  avatarUrl    String?
+  locale       String   @default("en")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  pets           Pet[]
+  pushTokens     PushToken[]
+  reviews        Review[]
+  conversations  Conversation[]
+  passwordResets PasswordReset[]
+  blocks         Block[]
+}
+
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model PushToken {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Pet {
+  id          String   @id @default(cuid())
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name        String
+  species     String   // dog | cat | bird | rabbit | other
+  breed       String?
+  gender      String   // male | female | unknown
+  birthDate   DateTime?
+  weightKg    Float?
+  colorHex    String?
+  photoUrl    String?
+  microchipId String?
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  passport       PetPassport?
+  appointments   Appointment[]
+  medicalRecords MedicalRecord[]
+  vaccines       Vaccine[]
+  reminders      Reminder[]
+  documents      PetDocument[]
+
+  @@index([ownerId])
+}
+
+model PetPassport {
+  id             String   @id @default(cuid())
+  petId          String   @unique
+  pet            Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+  passportNumber String   @unique
+  issuedAt       DateTime
+  issuedBy       String
+  country        String
+}
+
+model Clinic {
+  id           String   @id @default(cuid())
+  name         String
+  kind         String   // vet | grooming | both
+  rating       Float    @default(0)
+  reviewCount  Int      @default(0)
+  addressLine  String
+  city         String
+  phone        String?
+  imageUrl     String?
+  description  String?
+  email        String?
+  websiteUrl   String?
+  openingHours Json?    // OpeningHourSlot[]
+  gallery      Json?    // ClinicMedia[]: { url, type: 'image' | 'video' }
+
+  services     Service[]
+  appointments Appointment[]
+  reviews      Review[]
+  businessUser BusinessUser?
+  conversations Conversation[]
+  blocks        Block[]
+}
+
+model BusinessUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  phone        String?
+  pushToken    String?
+  clinicId     String   @unique
+  clinic       Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  passwordResets BusinessPasswordReset[]
+}
+
+model BusinessPasswordReset {
+  id             String       @id @default(cuid())
+  businessUserId String
+  businessUser   BusinessUser @relation(fields: [businessUserId], references: [id], onDelete: Cascade)
+  codeHash       String
+  expiresAt      DateTime
+  usedAt         DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([businessUserId])
+}
+
+model Service {
+  id          String  @id @default(cuid())
+  clinicId    String
+  clinic      Clinic  @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  name        String
+  category    String
+  durationMin Int
+  priceCents  Int
+  currency    String  @default("ALL")
+  description String?
+  media       Json?   // ClinicMedia[]: { url, type: 'image' | 'video' }
+
+  appointments Appointment[]
+
+  @@index([clinicId])
+}
+
+model Appointment {
+  id        String   @id @default(cuid())
+  petId     String
+  pet       Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+  clinicId  String
+  clinic    Clinic   @relation(fields: [clinicId], references: [id])
+  serviceId String
+  service   Service  @relation(fields: [serviceId], references: [id])
+  type      String   // vet | grooming
+  status    String   // upcoming | completed | canceled | no_show
+  startsAt  DateTime
+  endsAt    DateTime
+  notes     String?
+  createdAt DateTime @default(now())
+
+  @@index([petId, startsAt])
+}
+
+model MedicalRecord {
+  id       String   @id @default(cuid())
+  petId    String
+  pet      Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+  kind     String
+  title    String
+  date     DateTime
+  clinicId String?
+  vetName  String?
+  summary  String?
+
+  @@index([petId, date])
+}
+
+model Vaccine {
+  id             String    @id @default(cuid())
+  petId          String
+  pet            Pet       @relation(fields: [petId], references: [id], onDelete: Cascade)
+  name           String
+  status         String    // upcoming | completed | overdue
+  administeredAt DateTime?
+  dueAt          DateTime?
+  clinicId       String?
+  batchNumber    String?
+
+  @@index([petId])
+}
+
+model Reminder {
+  id     String   @id @default(cuid())
+  petId  String
+  pet    Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+  kind   String   // vaccine | medication | appointment | grooming | custom
+  title  String
+  dueAt  DateTime
+  status String   // upcoming | overdue | done
+  notes  String?
+
+  @@index([petId, dueAt])
+}
+
+model PetDocument {
+  id        String   @id @default(cuid())
+  petId     String
+  pet       Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+  name      String
+  fileUrl   String
+  mimeType  String
+  sizeBytes Int
+  createdAt DateTime @default(now())
+
+  @@index([petId])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  clinicId  String
+  clinic    Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int      // 1-5
+  comment   String?
+  createdAt DateTime @default(now())
+
+  @@unique([clinicId, userId])
+  @@index([clinicId])
+}
+
+// ── Chat ──────────────────────────────────────────────────────────────────────
+// A conversation is a 1:1 thread between a pet owner (User) and a Clinic.
+// Exactly one thread can exist per (user, clinic) pair.
+model Conversation {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clinicId      String
+  clinic        Clinic    @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  createdAt     DateTime  @default(now())
+  lastMessageAt DateTime  @default(now())
+
+  messages      Message[]
+
+  @@unique([userId, clinicId])
+  @@index([userId, lastMessageAt])
+  @@index([clinicId, lastMessageAt])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderType     String       // 'user' | 'business'
+  body           String       @default("")
+  mediaUrl       String?      // attached image / video / audio / file URL
+  mediaType      String?      // 'image' | 'video' | 'audio' | 'file'
+  fileName       String?      // original name for document attachments
+  fileSize       Int?         // bytes, for document attachments
+  deliveredAt    DateTime?    // set when the OTHER party's device received it
+  readAt         DateTime?    // set when the OTHER party has read it
+  createdAt      DateTime     @default(now())
+
+  // Optional quoted reply to an earlier message in the same thread.
+  replyToId      String?
+  replyTo        Message?     @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies        Message[]    @relation("MessageReplies")
+
+  @@index([conversationId, createdAt])
+}
+
+// ── Moderation (App Store / Play UGC requirements) ──────────────────────────────
+// A block between a pet owner and a clinic. While present, neither side can
+// message the other. `blockedBy` records which side initiated it.
+model Block {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clinicId  String
+  clinic    Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  blockedBy String   // 'user' | 'business'
+  createdAt DateTime @default(now())
+
+  @@unique([userId, clinicId])
+  @@index([clinicId])
+}
+
+// A user-submitted report of objectionable content or a person. Kept as a
+// moderation record (no FK so it survives content/account deletion).
+model Report {
+  id           String   @id @default(cuid())
+  reporterType String   // 'user' | 'business'
+  reporterId   String   // userId or clinicId
+  targetType   String   // 'message' | 'review' | 'conversation' | 'user' | 'clinic'
+  targetId     String
+  reason       String   // 'spam' | 'harassment' | 'inappropriate' | 'other'
+  note         String?
+  createdAt    DateTime @default(now())
+
+  @@index([targetType, targetId])
+}
