@@ -7,6 +7,8 @@ const RATIO = 697 / 1513; // trimmed scene aspect (height / width)
 interface ProfileFooterSceneProps {
   /** Extra spacing above the scene. */
   marginTop?: number;
+  /** How far to pull the scene down (its lower part tucks under the tab bar). */
+  pullDown?: number;
   style?: StyleProp<ImageStyle>;
 }
 
@@ -17,14 +19,18 @@ interface ProfileFooterSceneProps {
  * window-width and centered, so it bleeds symmetrically past the padding).
  */
 export const ProfileFooterScene: React.FC<ProfileFooterSceneProps> = ({
-  marginTop = 16,
+  marginTop = 8,
+  pullDown = 120,
   style,
 }) => {
   const { width } = useWindowDimensions();
   return (
     <Image
       source={PROFILE_SCENE}
-      style={[{ width, height: width * RATIO, alignSelf: 'center', marginTop }, style]}
+      style={[
+        { width, height: width * RATIO, alignSelf: 'center', marginTop, marginBottom: -pullDown },
+        style,
+      ]}
       resizeMode="contain"
       accessibilityIgnoresInvertColors
     />

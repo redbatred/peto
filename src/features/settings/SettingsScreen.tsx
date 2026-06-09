@@ -454,7 +454,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
         )}
 
         {/* Decorative scene at the very bottom of the page */}
-        <ProfileFooterScene marginTop={8} />
+        <ProfileFooterScene />
       </ScrollView>
 
       {/* ── Delete confirmation ──────────────────────────────────────────── */}
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
   scroll: {
     paddingBottom: 40,
     gap: 24,
-    paddingTop: 8,
+    paddingTop: 32,
   },
   modalOverlay: {
     flex: 1,

@@ -565,7 +565,7 @@ export const BusinessProfileScreen: React.FC = () => {
         <DangerZone />
 
         {/* Decorative scene at the very bottom of the page */}
-        <ProfileFooterScene marginTop={8} />
+        <ProfileFooterScene />
       </ScrollView>
     </ScreenContainer>
   );
