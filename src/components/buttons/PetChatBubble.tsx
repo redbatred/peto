@@ -6,6 +6,7 @@ import Animated, {
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
+  withDecay,
   withDelay,
   withRepeat,
   withSequence,
@@ -124,14 +125,26 @@ export const PetChatBubble: React.FC<PetChatBubbleProps> = ({
         posX.value = Math.min(Math.max(startX.value + e.translationX, MARGIN), maxX);
         posY.value = Math.min(Math.max(startY.value + e.translationY, MARGIN), maxY);
       })
-      .onEnd(() => {
-        // Snap to whichever side edge is closer.
-        const center = posX.value + SIZE / 2;
-        const toLeft = center < boundsW.value / 2;
-        posX.value = withSpring(toLeft ? MARGIN : boundsW.value - SIZE - MARGIN, {
-          damping: 16,
-          stiffness: 160,
+      .onEnd((e) => {
+        const maxX = boundsW.value - SIZE - MARGIN;
+        const maxY = boundsH.value - SIZE - MARGIN;
+        // Fling: keep moving with the throw's momentum (clamped to the screen),
+        // then settle onto whichever side edge it ends up nearest.
+        posY.value = withDecay({
+          velocity: e.velocityY,
+          clamp: [MARGIN, maxY],
+          deceleration: 0.997,
         });
+        posX.value = withDecay(
+          { velocity: e.velocityX, clamp: [MARGIN, maxX], deceleration: 0.997 },
+          () => {
+            const toLeft = posX.value + SIZE / 2 < boundsW.value / 2;
+            posX.value = withSpring(toLeft ? MARGIN : maxX, {
+              damping: 18,
+              stiffness: 180,
+            });
+          },
+        );
       })
       .onFinalize(() => {
         press.value = withSpring(1, { damping: 9 });

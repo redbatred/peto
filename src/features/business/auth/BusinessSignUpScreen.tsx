@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { goBack } from '@/lib/goBack';
 import {
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -11,7 +12,6 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
-import { FontAwesome5 } from '@expo/vector-icons';
 
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
@@ -21,6 +21,8 @@ import { SelectField } from '@/components/inputs/SelectField';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { StepProgressBar, type StepConfig } from '@/components/navigation/StepProgressBar';
 import { useBusinessSignUp } from '@/features/business/hooks/useBusinessSignUp';
+
+const SIGNUP_HERO = require('../../../../public/assets/business-signup.png');
 
 const KIND_OPTIONS = [
   { label: 'Veterinary Clinic', value: 'vet' as const },
@@ -135,9 +137,12 @@ export const BusinessSignUpScreen: React.FC = () => {
           {/* ── Hero (step 0 only) ───────────────────────────────────── */}
           {step === 0 && (
             <View style={styles.hero}>
-              <View style={[styles.logoBox, { backgroundColor: theme.colors.primarySoft }]}>
-                <FontAwesome5 name="paw" size={30} color={theme.colors.primary} solid />
-              </View>
+              <Image
+                source={SIGNUP_HERO}
+                style={styles.heroImage}
+                resizeMode="contain"
+                accessibilityIgnoresInvertColors
+              />
               <AppText variant="h2" style={styles.heroTitle}>Register Your Business</AppText>
               <AppText variant="bodySm" color="secondary" style={styles.heroSub}>
                 Start managing appointments, pets & services.
@@ -306,7 +311,7 @@ const styles = StyleSheet.create({
   footer:    { flexDirection: 'row', justifyContent: 'center', marginTop: 24 },
   terms:     { marginTop: 16, paddingHorizontal: 8, lineHeight: 17 },
   hero:      { alignItems: 'center', marginBottom: 28, marginTop: 4 },
-  logoBox:   { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  heroImage: { width: 200, height: 150, marginBottom: 10 },
   heroTitle: { textAlign: 'center', marginBottom: 6 },
   heroSub:   { textAlign: 'center' },
 });

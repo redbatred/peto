@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
   },
   profileScene: {
     width: '100%',
-    aspectRatio: 1536 / 1024,
+    aspectRatio: 1513 / 697,
   },
   scroll: {
     paddingBottom: 40,
