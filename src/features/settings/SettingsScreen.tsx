@@ -28,6 +28,7 @@ import { SecondaryButton } from '@/components/buttons/SecondaryButton';
 import { useQueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { api } from '@/lib/apiClient';
+import { APP_VERSION_LABEL } from '@/lib/appInfo';
 import { registerPushNotifications } from '@/lib/registerPushNotifications';
 import { getPushTokenRef, setPushTokenRef } from '@/lib/pushTokenRef';
 
@@ -406,7 +407,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
                 />
               }
               label="About"
-              value="Version 1.0.0"
+              value={APP_VERSION_LABEL}
               last
             />
           </Card>
