@@ -7,7 +7,7 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import {
-  PawPrintIcon,
+  StethoscopeIcon,
   CalendarCheckIcon,
   BellSimpleIcon,
   HandHeartIcon,
@@ -50,11 +50,11 @@ export default function TabLayout() {
       ),
     },
     {
-      key: '/pets',
-      label: 'My Pets',
+      key: '/vets',
+      label: 'Vets',
       raised: true,
       renderIcon: ({ color, size, active }) => (
-        <PawPrintIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+        <StethoscopeIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
       ),
     },
     {

@@ -151,10 +151,6 @@ function RouterStack() {
         options={{ animation: 'slide_from_right', headerShown: false }}
       />
       <Stack.Screen
-        name="clinics"
-        options={{ animation: 'slide_from_right', headerShown: false }}
-      />
-      <Stack.Screen
         name="notifications"
         options={{ animation: 'slide_from_right', headerShown: false }}
       />

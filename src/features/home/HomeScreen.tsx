@@ -181,7 +181,7 @@ export const HomeScreen: React.FC = () => {
                 message: 'Create a free account to get reminders and updates about your visits.',
               })
             }
-            onDiscoverPress={() => router.push('/clinics' as unknown as Href)}
+            onDiscoverPress={() => router.navigate('/(tabs)/vets' as never)}
           />
         </Animated.View>
 
