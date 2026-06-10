@@ -23,6 +23,8 @@ import { differenceInYears } from 'date-fns';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { AppText } from '@/components/typography/AppText';
 import { DatePickerField } from '@/components/inputs/DatePickerField';
+import { useClinicAvailability } from './hooks/useClinicAvailability';
+import { slotStatus, isClinicClosedOn } from './availability';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { SecondaryButton } from '@/components/buttons/SecondaryButton';
 import { Card } from '@/components/cards/Card';
@@ -205,6 +207,30 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
     () => filterAndSortClinics(availableClinics, { query: clinicQuery, sort: clinicSort }),
     [availableClinics, clinicQuery, clinicSort],
   );
+
+  // ── Availability (disable booked / closed / past slots) ─────────────────────
+  const { busy } = useClinicAvailability(form.clinic?.id, form.date);
+  const slotDurationMin = form.service?.durationMin ?? 30;
+
+  const isSlotDisabled = React.useCallback(
+    (slot: string) =>
+      !!form.date &&
+      slotStatus({
+        slot,
+        date: form.date,
+        durationMin: slotDurationMin,
+        openingHours: form.clinic?.openingHours,
+        busy,
+      }).disabled,
+    [form.date, form.clinic?.openingHours, slotDurationMin, busy],
+  );
+
+  // If the chosen slot becomes unavailable (date/clinic change, new booking), clear it.
+  React.useEffect(() => {
+    if (form.timeSlot && isSlotDisabled(form.timeSlot)) {
+      setField('timeSlot', null);
+    }
+  }, [form.timeSlot, isSlotDisabled]);
 
   // ── Validation ──────────────────────────────────────────────────────────────
 
@@ -746,6 +772,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
           value={form.date}
           onChange={(d) => setField('date', d)}
           minimumDate={new Date()}
+          isDateDisabled={(d) => isClinicClosedOn(form.clinic?.openingHours, d)}
           placeholder="Select date"
           style={styles.dateField}
         />
@@ -769,21 +796,27 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
         >
           {TIME_SLOTS.map((slot) => {
             const active = form.timeSlot === slot;
+            const disabled = isSlotDisabled(slot);
             return (
               <Pressable
                 key={slot}
                 onPress={() => setField('timeSlot', slot)}
+                disabled={disabled}
                 accessibilityRole="button"
-                accessibilityState={{ selected: active }}
+                accessibilityState={{ selected: active, disabled }}
                 style={[
                   styles.timeSlotChip,
                   {
                     backgroundColor: active
                       ? theme.colors.primary
-                      : theme.colors.surface,
+                      : disabled
+                        ? theme.colors.disabled
+                        : theme.colors.surface,
                     borderColor: active
                       ? theme.colors.primary
-                      : theme.colors.border,
+                      : disabled
+                        ? theme.colors.disabled
+                        : theme.colors.border,
                     borderRadius: theme.radii.pill,
                   },
                 ]}
@@ -793,8 +826,11 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
                   style={{
                     color: active
                       ? theme.colors.textOnPrimary
-                      : theme.colors.textPrimary,
+                      : disabled
+                        ? theme.colors.disabledText
+                        : theme.colors.textPrimary,
                     fontWeight: '600',
+                    textDecorationLine: disabled ? 'line-through' : 'none',
                   }}
                 >
                   {slot}

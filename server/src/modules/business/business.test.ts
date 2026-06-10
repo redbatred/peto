@@ -64,6 +64,40 @@ describe('business', () => {
     expect(past.status).toBe(400);
   });
 
+  it('exposes clinic availability (busy intervals) for a day', async () => {
+    const { token: bizToken, clinic } = await registerBusiness('avail-biz@test.dev');
+    const svc = await api.post('/api/business/services').set(bearer(bizToken)).send({
+      name: 'Checkup', category: 'consultation', durationMin: 30, priceCents: 2000, currency: 'ALL',
+    });
+    const { token: userToken } = await registerUser('avail-user@test.dev');
+    const pet = await api.post('/api/pets').set(bearer(userToken)).send({
+      name: 'Rex', species: 'dog', gender: 'male',
+    });
+
+    await api.post('/api/business/bookings').set(bearer(bizToken)).send({
+      petId: pet.body.id, serviceId: svc.body.id, type: 'vet', startsAt: '2999-01-01T10:00:00.000Z',
+    });
+
+    // The booked day reports the busy interval.
+    const busyDay = await api
+      .get(`/api/clinics/${clinic.id}/availability?date=2999-01-01`)
+      .set(bearer(userToken));
+    expect(busyDay.status).toBe(200);
+    expect(busyDay.body.busy).toHaveLength(1);
+    expect(new Date(busyDay.body.busy[0].startsAt).toISOString()).toBe('2999-01-01T10:00:00.000Z');
+
+    // A different day is free.
+    const freeDay = await api
+      .get(`/api/clinics/${clinic.id}/availability?date=2999-01-02`)
+      .set(bearer(userToken));
+    expect(freeDay.status).toBe(200);
+    expect(freeDay.body.busy).toHaveLength(0);
+
+    // Availability requires auth.
+    const noAuth = await api.get(`/api/clinics/${clinic.id}/availability?date=2999-01-01`);
+    expect(noAuth.status).toBe(401);
+  });
+
   it("rejects a booking with a service from another clinic", async () => {
     const { token: bizA } = await registerBusiness('clinicA@test.dev');
     const svcA = await api.post('/api/business/services').set(bearer(bizA)).send({

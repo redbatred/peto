@@ -23,6 +23,8 @@ interface DatePickerFieldProps {
   error?: string;
   minimumDate?: Date;
   maximumDate?: Date;
+  /** Disable specific calendar days (e.g. clinic closed days). */
+  isDateDisabled?: (date: Date) => boolean;
   style?: ViewStyle;
 }
 
@@ -43,6 +45,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
   error,
   minimumDate,
   maximumDate,
+  isDateDisabled,
   style,
 }) => {
   const theme = useTheme();
@@ -62,6 +65,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
     const day = startOfDay(d);
     if (min && day < min) return true;
     if (max && day > max) return true;
+    if (isDateDisabled?.(day)) return true;
     return false;
   };
 

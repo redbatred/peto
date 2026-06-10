@@ -76,4 +76,35 @@ router.post('/:id/reviews', requireAuth, async (req: AuthedRequest, res, next) =
   } catch (err) { next(err); }
 });
 
+// ── Availability ─────────────────────────────────────────────────────────────
+
+const availabilityQuery = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'date must be YYYY-MM-DD'),
+});
+
+// GET /clinics/:id/availability?date=YYYY-MM-DD
+// Returns only the busy time intervals for that clinic on that day so the
+// booking UI can disable taken slots. No pet/customer data is exposed
+// (anti-disintermediation safe).
+router.get('/:id/availability', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    const { date } = availabilityQuery.parse(req.query);
+    const dayStart = new Date(`${date}T00:00:00.000`);
+    const dayEnd = new Date(`${date}T23:59:59.999`);
+
+    const appointments = await prisma.appointment.findMany({
+      where: {
+        clinicId: req.params.id,
+        status:   { notIn: ['canceled', 'no_show'] },
+        startsAt: { lte: dayEnd },
+        endsAt:   { gte: dayStart },
+      },
+      select:  { startsAt: true, endsAt: true },
+      orderBy: { startsAt: 'asc' },
+    });
+
+    res.json({ date, busy: appointments });
+  } catch (err) { next(err); }
+});
+
 export default router;
