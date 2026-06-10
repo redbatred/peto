@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 import { X } from 'phosphor-react-native';
+import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/typography/AppText';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { SecondaryButton } from '@/components/buttons/SecondaryButton';
@@ -59,6 +60,7 @@ export const PopupModal: React.FC<PopupModalProps> = ({
   dismissOnBackdropPress = true,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const accentColor =
     VARIANT_ACCENT[variant] === 'accent'
       ? theme.colors.accent
@@ -131,7 +133,7 @@ export const PopupModal: React.FC<PopupModalProps> = ({
           >
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Close modal"
+              accessibilityLabel={t('common.close')}
               onPress={onClose}
               disabled={closeDisabled}
               style={[

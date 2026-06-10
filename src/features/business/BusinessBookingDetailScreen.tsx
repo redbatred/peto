@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { goBack } from '@/lib/goBack';
 import {
   Image,
@@ -39,11 +40,11 @@ const H_PAD = 20;
 
 type FeatherName = React.ComponentProps<typeof Feather>['name'];
 
-const STATUS_BADGE: Record<string, { label: string; tone: BadgeTone }> = {
-  upcoming:  { label: 'Upcoming',  tone: 'primary' },
-  completed: { label: 'Completed', tone: 'success' },
-  canceled:  { label: 'Cancelled', tone: 'danger'  },
-  no_show:   { label: 'No Show',   tone: 'warning' },
+const STATUS_BADGE: Record<string, { labelKey: string; tone: BadgeTone }> = {
+  upcoming:  { labelKey: 'business.statusUpcoming',  tone: 'primary' },
+  completed: { labelKey: 'business.statusCompleted', tone: 'success' },
+  canceled:  { labelKey: 'business.statusCancelled', tone: 'danger'  },
+  no_show:   { labelKey: 'business.statusNoShow',    tone: 'warning' },
 };
 
 const SERVICE_ICON: Record<string, FeatherName> = {
@@ -58,15 +59,15 @@ const SERVICE_ICON: Record<string, FeatherName> = {
 };
 
 const TIMELINE_STEPS = [
-  { label: 'Booked'    },
-  { label: 'Confirmed' },
-  { label: 'Done'      },
+  { labelKey: 'business.timelineBooked'    },
+  { labelKey: 'business.timelineConfirmed' },
+  { labelKey: 'business.timelineDone'      },
 ] as const;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function petAge(birthDate?: string): string {
-  if (!birthDate) return 'Age unknown';
+function petAge(birthDate: string | undefined, ageUnknownLabel: string): string {
+  if (!birthDate) return ageUnknownLabel;
   const years = differenceInYears(new Date(), new Date(birthDate));
   if (years >= 1) return `${years} yr${years !== 1 ? 's' : ''}`;
   const months = differenceInMonths(new Date(), new Date(birthDate));
@@ -87,6 +88,7 @@ function ownerInitials(name: string): string {
 // ── Screen ────────────────────────────────────────────────────────────────────
 
 export const BusinessBookingDetailScreen: React.FC = () => {
+  const { t }     = useTranslation();
   const { id }    = useLocalSearchParams<{ id: string }>();
   const theme     = useTheme();
   const router    = useRouter();
@@ -101,7 +103,7 @@ export const BusinessBookingDetailScreen: React.FC = () => {
   if (isLoading) {
     return (
       <ScreenContainer padded={false}>
-        <BusinessHeader title="Booking Detail" backMode onLeftPress={() => goBack(router)} />
+        <BusinessHeader title={t('business.bookingDetailTitle')} backMode onLeftPress={() => goBack(router)} />
         <LoadingState />
       </ScreenContainer>
     );
@@ -109,7 +111,8 @@ export const BusinessBookingDetailScreen: React.FC = () => {
 
   if (!booking) return null;
 
-  const badge    = STATUS_BADGE[booking.status] ?? { label: booking.status, tone: 'neutral' as BadgeTone };
+  const badge    = STATUS_BADGE[booking.status] ?? { labelKey: '', tone: 'neutral' as BadgeTone };
+  const badgeLabel = badge.labelKey ? t(badge.labelKey) : booking.status;
   const durationMins = differenceInMinutes(new Date(booking.endsAt), new Date(booking.startsAt));
   const serviceIcon  = SERVICE_ICON[booking.service.category] ?? 'list';
   const isCanceledOrNoShow = booking.status === 'canceled' || booking.status === 'no_show';
@@ -117,16 +120,16 @@ export const BusinessBookingDetailScreen: React.FC = () => {
 
   const handleStatus = async (status: AppointmentStatus) => {
     const messages: Record<string, string> = {
-      completed: 'Mark this booking as completed?',
-      no_show:   'Mark client as no-show?',
-      canceled:  'Cancel this booking?',
+      completed: t('business.bookingDetailConfirmCompleted'),
+      no_show:   t('business.bookingDetailConfirmNoShow'),
+      canceled:  t('business.bookingDetailConfirmCancel'),
     };
     const destructive = status === 'canceled' || status === 'no_show';
     if (await dialog.confirm({
-      title: 'Confirm',
-      message: messages[status] ?? 'Update status?',
-      confirmLabel: 'Yes',
-      cancelLabel: 'No',
+      title: t('common.confirm'),
+      message: messages[status] ?? t('business.bookingDetailConfirmStatus'),
+      confirmLabel: t('common.yes'),
+      cancelLabel: t('common.no'),
       tone: destructive ? 'danger' : 'primary',
     })) {
       updateStatus({ id: booking.id, status });
@@ -136,7 +139,7 @@ export const BusinessBookingDetailScreen: React.FC = () => {
   return (
     <ScreenContainer padded={false}>
       <BusinessHeader
-        title="Booking Detail"
+        title={t('business.bookingDetailTitle')}
         backMode
         onLeftPress={() => goBack(router)}
       />
@@ -148,7 +151,7 @@ export const BusinessBookingDetailScreen: React.FC = () => {
 
         {/* ── Status strip ──────────────────────────────────────────────── */}
         <View style={styles.statusStrip}>
-          <Badge label={badge.label} tone={badge.tone} />
+          <Badge label={badgeLabel} tone={badge.tone} />
         </View>
 
         {/* ── Pet Hero Card ──────────────────────────────────────────────── */}
@@ -174,12 +177,12 @@ export const BusinessBookingDetailScreen: React.FC = () => {
               </View>
               <AppText variant="bodySm" color="secondary" style={{ textTransform: 'capitalize' }}>
                 {booking.pet.species}
-                {booking.pet.breed ? ` · ${booking.pet.breed}` : ' · Mixed Breed'}
+                {booking.pet.breed ? ` · ${booking.pet.breed}` : ` · ${t('business.bookingDetailMixedBreed')}`}
               </AppText>
               <View style={styles.ageRow}>
                 <Feather name="calendar" size={12} color={theme.colors.textSecondary} />
                 <AppText variant="caption" color="secondary" style={{ marginLeft: 4 }}>
-                  {petAge(booking.pet.birthDate ?? undefined)}
+                  {petAge(booking.pet.birthDate ?? undefined, t('business.bookingDetailAgeUnknown'))}
                 </AppText>
               </View>
             </View>
@@ -208,7 +211,7 @@ export const BusinessBookingDetailScreen: React.FC = () => {
                 style={[styles.contactBtn, { borderColor: theme.colors.border }]}
                 hitSlop={6}
                 accessibilityRole="button"
-                accessibilityLabel="Message customer"
+                accessibilityLabel={t('business.bookingDetailMessageCustomer')}
               >
                 <Feather name="message-circle" size={14} color={theme.colors.primary} />
               </Pressable>
@@ -285,7 +288,7 @@ export const BusinessBookingDetailScreen: React.FC = () => {
           <Card style={styles.card}>
             <View style={styles.notesRow}>
               <Feather name="file-text" size={16} color={theme.colors.primary} />
-              <AppText variant="caption" color="secondary" style={{ marginLeft: 6 }}>NOTES</AppText>
+              <AppText variant="caption" color="secondary" style={{ marginLeft: 6 }}>{t('business.bookingDetailNotes')}</AppText>
             </View>
             <AppText variant="body">{booking.notes}</AppText>
           </Card>
@@ -295,11 +298,11 @@ export const BusinessBookingDetailScreen: React.FC = () => {
         <Card style={styles.card}>
           {isCanceledOrNoShow ? (
             <View style={styles.canceledCenter}>
-              <Badge label={badge.label} tone={badge.tone} />
+              <Badge label={badgeLabel} tone={badge.tone} />
               <AppText variant="caption" color="secondary" style={{ marginTop: 6, textAlign: 'center' }}>
                 {booking.status === 'canceled'
-                  ? 'This booking was cancelled.'
-                  : 'Client did not show up.'}
+                  ? t('business.bookingDetailWasCancelled')
+                  : t('business.bookingDetailNoShowText')}
               </AppText>
             </View>
           ) : (
@@ -307,7 +310,7 @@ export const BusinessBookingDetailScreen: React.FC = () => {
               {TIMELINE_STEPS.map((step, idx) => {
                 const isPastOrActive = idx <= timelineActiveIdx;
                 return (
-                  <React.Fragment key={step.label}>
+                  <React.Fragment key={step.labelKey}>
                     <View style={styles.timelineStep}>
                       <View
                         style={[
@@ -326,7 +329,7 @@ export const BusinessBookingDetailScreen: React.FC = () => {
                         )}
                       </View>
                       <AppText variant="caption" color="secondary" style={styles.timelineLabel}>
-                        {step.label}
+                        {t(step.labelKey)}
                       </AppText>
                     </View>
                     {idx < TIMELINE_STEPS.length - 1 && (
@@ -361,19 +364,19 @@ export const BusinessBookingDetailScreen: React.FC = () => {
         {booking.status === 'upcoming' ? (
           <>
             <PrimaryButton
-              label="Mark Completed"
+              label={t('business.bookingDetailMarkCompleted')}
               fullWidth
               loading={isPending}
               onPress={() => handleStatus('completed')}
             />
             <View style={styles.actionRow}>
               <SecondaryButton
-                label="No Show"
+                label={t('business.bookingDetailNoShowBtn')}
                 style={{ flex: 1 }}
                 onPress={() => handleStatus('no_show')}
               />
               <SecondaryButton
-                label="Cancel Booking"
+                label={t('business.bookingDetailCancelBtn')}
                 style={{ flex: 1 }}
                 onPress={() => handleStatus('canceled')}
               />
@@ -381,7 +384,7 @@ export const BusinessBookingDetailScreen: React.FC = () => {
           </>
         ) : (
           <SecondaryButton
-            label="Rebook Same Service"
+            label={t('business.bookingDetailRebook')}
             fullWidth
             onPress={() => goBack(router)}
           />

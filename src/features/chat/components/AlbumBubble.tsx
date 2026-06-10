@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
@@ -25,6 +26,7 @@ interface AlbumBubbleProps {
  * any photo opens the swipeable fullscreen gallery at that index.
  */
 export const AlbumBubble: React.FC<AlbumBubbleProps> = ({ messages, isMine, highlighted, onOpenImage }) => {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   const last = messages[messages.length - 1];
@@ -38,7 +40,7 @@ export const AlbumBubble: React.FC<AlbumBubbleProps> = ({ messages, isMine, high
   const delivered = read || !!last.deliveredAt;
 
   const cell = (msg: ChatMessage, i: number, w: number, h: number, plus?: number) => (
-    <Pressable key={msg.id} onPress={() => onOpenImage?.(msg.id)} style={{ width: w, height: h }} accessibilityRole="imagebutton" accessibilityLabel="View photo">
+    <Pressable key={msg.id} onPress={() => onOpenImage?.(msg.id)} style={{ width: w, height: h }} accessibilityRole="imagebutton" accessibilityLabel={t('chat.viewPhoto')}>
       <Image source={{ uri: msg.mediaUrl ?? undefined }} style={styles.img} resizeMode="cover" />
       {plus ? (
         <View style={styles.plus}>

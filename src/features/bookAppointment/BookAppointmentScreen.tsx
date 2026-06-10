@@ -113,14 +113,14 @@ const TIME_SLOTS = generateTimeSlots();
 
 // ── petAgePill helper ─────────────────────────────────────────────────────────
 
-function petAgePill(pet: Pet): string | null {
+function petAgePill(pet: Pet, t: (key: string, opts?: Record<string, unknown>) => string): string | null {
   const parts: string[] = [];
   if (pet.birthDate) {
     const age = differenceInYears(new Date(), new Date(pet.birthDate));
-    parts.push(`${age} yr${age !== 1 ? 's' : ''}`);
+    parts.push(t('visits.years', { count: age }));
   }
-  if (pet.gender === 'male') parts.push('Male');
-  else if (pet.gender === 'female') parts.push('Female');
+  if (pet.gender === 'male') parts.push(t('visits.male'));
+  else if (pet.gender === 'female') parts.push(t('visits.female'));
   return parts.length > 0 ? parts.join(' • ') : null;
 }
 
@@ -240,15 +240,15 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
     const e: BookingErrors = {};
 
     if (s === 0) {
-      if (!form.pet) e.pet = 'Please select a pet to continue.';
+      if (!form.pet) e.pet = t('visits.errorSelectPet');
     } else if (s === 1) {
-      if (!form.appointmentType) e.appointmentType = 'Please choose a type.';
-      if (!form.service) e.service = 'Please select a service.';
+      if (!form.appointmentType) e.appointmentType = t('visits.errorChooseType');
+      if (!form.service) e.service = t('visits.errorSelectService');
     } else if (s === 2) {
-      if (!form.clinic) e.clinic = 'Please select a clinic.';
+      if (!form.clinic) e.clinic = t('visits.errorSelectClinic');
     } else if (s === 3) {
-      if (!form.date) e.date = 'Please select a date.';
-      if (!form.timeSlot) e.timeSlot = 'Please select a time slot.';
+      if (!form.date) e.date = t('visits.errorSelectDate');
+      if (!form.timeSlot) e.timeSlot = t('visits.errorSelectTimeSlot');
     }
 
     setErrors(e);
@@ -312,10 +312,10 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
       style={styles.stepWrap}
     >
       <AppText variant="h3" style={styles.stepTitle}>
-        Select your pet
+        {t('visits.selectPetTitle')}
       </AppText>
       <AppText variant="bodySm" color="secondary" style={styles.stepSubtitle}>
-        Choose a pet to continue
+        {t('visits.selectPetSubtitle')}
       </AppText>
 
       {errors.pet ? (
@@ -335,7 +335,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
         {pets.map((pet) => {
           const isSelected = form.pet?.id === pet.id;
           const icon = SPECIES_ICON[pet.species] ?? 'paw-alt';
-          const agePill = petAgePill(pet);
+          const agePill = petAgePill(pet, t);
 
           return (
             <Pressable
@@ -448,7 +448,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
         <Pressable
           onPress={() => router.push('/add-pet' as unknown as Href)}
           accessibilityRole="button"
-          accessibilityLabel="Add a new pet"
+          accessibilityLabel={t('visits.addNewPet')}
           style={[
             styles.petCard,
             {
@@ -478,7 +478,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
             align="center"
             style={[styles.petCardText, { fontWeight: '700' }]}
           >
-            Add Pet
+            {t('visits.addPet')}
           </AppText>
           <AppText
             variant="caption"
@@ -486,7 +486,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
             align="center"
             style={styles.petCardText}
           >
-            Add a new{'\n'}furry friend
+            {t('visits.addPetSubtitle')}
           </AppText>
 
           <View style={styles.addPetDecor}>
@@ -512,11 +512,10 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
               variant="body"
               style={{ fontWeight: '700', marginBottom: 4 }}
             >
-              What&apos;s next?
+              {t('visits.whatsNext')}
             </AppText>
             <AppText variant="bodySm" color="secondary">
-              Pick a service that best suits {form.pet.name}&apos;s needs.
-              Don&apos;t worry, you can always change it later.
+              {t('visits.whatsNextBody', { name: form.pet.name })}
             </AppText>
           </View>
           <View style={styles.bannerDecor}>
@@ -537,21 +536,21 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
       style={styles.stepWrap}
     >
       <AppText variant="h3" style={styles.stepTitle}>
-        Type &amp; service
+        {t('visits.typeAndService')}
       </AppText>
       <AppText variant="bodySm" color="secondary" style={styles.stepSubtitle}>
-        What kind of care does {form.pet?.name ?? 'your pet'} need?
+        {t('visits.typeAndServiceSubtitle', { name: form.pet?.name ?? t('visits.yourPet') })}
       </AppText>
 
       {/* Type chips */}
       <View style={styles.typeChipRow}>
-        {(['vet', 'grooming'] as AppointmentTypeSelection[]).map((t) => {
-          const active = form.appointmentType === t;
+        {(['vet', 'grooming'] as AppointmentTypeSelection[]).map((typeOption) => {
+          const active = form.appointmentType === typeOption;
           return (
             <Pressable
-              key={t}
+              key={typeOption}
               onPress={() => {
-                setField('appointmentType', t);
+                setField('appointmentType', typeOption);
                 setField('service', null); // reset service when type changes
               }}
               accessibilityRole="button"
@@ -578,7 +577,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
                   fontWeight: '600',
                 }}
               >
-                {t === 'vet' ? 'Vet' : 'Grooming'}
+                {typeOption === 'vet' ? t('visits.vet') : t('visits.grooming')}
               </AppText>
             </Pressable>
           );
@@ -619,7 +618,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
                   </AppText>
                   <View style={styles.serviceMetaRow}>
                     <AppText variant="bodySm" color="secondary">
-                      {svc.durationMin} min
+                      {t('visits.minutes', { count: svc.durationMin })}
                     </AppText>
                     <AppText
                       variant="bodySm"
@@ -640,7 +639,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
           color="secondary"
           style={{ marginTop: 12 }}
         >
-          No services available for this type.
+          {t('booking.noServices')}
         </AppText>
       ) : null}
 
@@ -665,10 +664,10 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
       style={styles.stepWrap}
     >
       <AppText variant="h3" style={styles.stepTitle}>
-        Choose a clinic
+        {t('visits.chooseClinicTitle')}
       </AppText>
       <AppText variant="bodySm" color="secondary" style={styles.stepSubtitle}>
-        Select where you'd like to book.
+        {t('visits.chooseClinicSubtitle')}
       </AppText>
 
       {errors.clinic ? (
@@ -691,7 +690,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
 
       {displayedClinics.length === 0 ? (
         <AppText variant="bodySm" color="secondary" style={{ marginTop: 16, textAlign: 'center' }}>
-          No clinics match your search.
+          {t('visits.noClinicsMatch')}
         </AppText>
       ) : null}
 
@@ -743,26 +742,26 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
         style={styles.stepWrap}
       >
         <AppText variant="h3" style={styles.stepTitle}>
-          Confirm booking
+          {t('visits.confirmBookingTitle')}
         </AppText>
         <AppText variant="bodySm" color="secondary" style={styles.stepSubtitle}>
-          Review the details and pick a time.
+          {t('visits.confirmBookingSubtitle')}
         </AppText>
 
         {/* Summary card */}
         <Card padded style={styles.summaryCard}>
-          <SummaryRow label="Pet" value={`${pet.name} · ${cap(pet.species)}`} />
+          <SummaryRow label={t('visits.summaryPet')} value={`${pet.name} · ${cap(pet.species)}`} />
           <SummaryRow
-            label="Service"
-            value={`${service.name} (${service.durationMin} min)`}
+            label={t('visits.summaryService')}
+            value={`${service.name} (${t('visits.minutes', { count: service.durationMin })})`}
           />
           <SummaryRow
-            label="Price"
+            label={t('visits.summaryPrice')}
             value={formatPrice(service.priceCents, service.currency)}
           />
-          <SummaryRow label="Clinic" value={clinic.name} />
+          <SummaryRow label={t('visits.summaryClinic')} value={clinic.name} />
           <SummaryRow
-            label="Address"
+            label={t('visits.summaryAddress')}
             value={`${clinic.addressLine}, ${clinic.city}`}
             last
           />
@@ -875,7 +874,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
         </View>
 
         <AppText variant="h2" align="center" style={styles.doneTitle}>
-          Appointment booked!
+          {t('booking.booked')}
         </AppText>
         <AppText
           variant="bodySm"
@@ -883,8 +882,11 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
           align="center"
           style={styles.doneSubtitle}
         >
-          {form.service?.name} for {form.pet?.name} at {form.clinic?.name} has
-          been added to your upcoming visits.
+          {t('visits.bookedSubtitle', {
+            service: form.service?.name,
+            pet: form.pet?.name,
+            clinic: form.clinic?.name,
+          })}
         </AppText>
       </Animated.View>
     );
@@ -897,12 +899,12 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
       return (
         <>
           <PrimaryButton
-            label="View Appointments"
+            label={t('visits.viewAppointments')}
             fullWidth
             onPress={() => router.replace('/(tabs)/appointments' as any)}
           />
           <SecondaryButton
-            label="Done"
+            label={t('common.done')}
             fullWidth
             onPress={() => safeBack(router)}
           />
@@ -926,7 +928,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
             </AppText>
           ) : null}
           <PrimaryButton
-            label={step === 3 ? 'Book Appointment' : 'Continue'}
+            label={step === 3 ? t('visits.bookAppointment') : t('common.continue')}
             fullWidth
             loading={step === 3 ? isPending : undefined}
             rightIcon={arrowIcon}
@@ -938,7 +940,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
             style={styles.cancelBtn}
           >
             <AppText variant="body" color="secondary" align="center">
-              Cancel
+              {t('common.cancel')}
             </AppText>
           </Pressable>
         </>
@@ -948,12 +950,12 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
     return (
       <View style={styles.footerRow}>
         <SecondaryButton
-          label="Back"
+          label={t('common.back')}
           onPress={goBack}
           style={styles.backBtn}
         />
         <PrimaryButton
-          label="Continue"
+          label={t('common.continue')}
           rightIcon={arrowIcon}
           onPress={goNext}
           style={styles.nextBtn}
@@ -989,21 +991,21 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
       >
         <View style={{ flex: 1 }}>
           <AppText variant="h2" style={{ fontWeight: '700' }}>
-            Book Appointment
+            {t('booking.title')}
           </AppText>
           <AppText
             variant="bodySm"
             color="secondary"
             style={{ marginTop: 2 }}
           >
-            Choose care for your pet
+            {t('visits.bookHeaderSubtitle')}
           </AppText>
         </View>
         <Pressable
           onPress={() => safeBack(router)}
           hitSlop={12}
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel={t('common.close')}
         >
           <View
             style={[

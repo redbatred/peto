@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
@@ -73,6 +74,7 @@ const TONE_ICON: Record<DialogTone, keyof typeof Feather.glyphMap> = {
  */
 export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const [active, setActive] = useState<ActiveDialog | null>(null);
   // Guard so a dialog only resolves once even if both onPress and onClose fire.
   const settled = useRef(false);
@@ -131,7 +133,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           title={opts.title}
           description={opts.message}
           primaryAction={{
-            label: opts.confirmLabel ?? 'OK',
+            label: opts.confirmLabel ?? t('common.ok'),
             onPress: () => finish(() => active.resolve()),
           }}
           onClose={() => finish(() => active.resolve())}
@@ -148,12 +150,12 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         title={opts.title}
         description={opts.message}
         primaryAction={{
-          label: opts.confirmLabel ?? 'Confirm',
+          label: opts.confirmLabel ?? t('common.confirm'),
           tone: tone === 'danger' ? 'danger' : 'primary',
           onPress: () => finish(() => active.resolve(true)),
         }}
         secondaryAction={{
-          label: active.opts.cancelLabel ?? 'Cancel',
+          label: active.opts.cancelLabel ?? t('common.cancel'),
           tone: 'secondary',
           onPress: () => finish(() => active.resolve(false)),
         }}
@@ -221,7 +223,7 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           style={[styles.cancel, { borderColor: theme.colors.border }]}
         >
           <AppText variant="body" color="secondary">
-            {opts.cancelLabel ?? 'Cancel'}
+            {opts.cancelLabel ?? t('common.cancel')}
           </AppText>
         </Pressable>
       </BottomSheet>

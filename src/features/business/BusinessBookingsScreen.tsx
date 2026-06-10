@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Image,
   Pressable,
@@ -35,22 +36,23 @@ import type { BusinessBooking } from '@/types';
 const H_PAD = 20;
 
 const TABS = [
-  { key: 'all',       label: 'All'       },
-  { key: 'upcoming',  label: 'Upcoming'  },
-  { key: 'completed', label: 'Completed' },
-  { key: 'canceled',  label: 'Cancelled' },
+  { key: 'all',       labelKey: 'business.bookingsTabAll'       },
+  { key: 'upcoming',  labelKey: 'business.bookingsTabUpcoming'  },
+  { key: 'completed', labelKey: 'business.bookingsTabCompleted' },
+  { key: 'canceled',  labelKey: 'business.bookingsTabCancelled' },
 ];
 
-const STATUS_BADGE: Record<string, { label: string; tone: BadgeTone }> = {
-  upcoming:  { label: 'Upcoming',  tone: 'primary' },
-  completed: { label: 'Completed', tone: 'success' },
-  canceled:  { label: 'Cancelled', tone: 'danger'  },
-  no_show:   { label: 'No Show',   tone: 'warning' },
+const STATUS_BADGE: Record<string, { labelKey: string; tone: BadgeTone }> = {
+  upcoming:  { labelKey: 'business.statusUpcoming',  tone: 'primary' },
+  completed: { labelKey: 'business.statusCompleted', tone: 'success' },
+  canceled:  { labelKey: 'business.statusCancelled', tone: 'danger'  },
+  no_show:   { labelKey: 'business.statusNoShow',    tone: 'warning' },
 };
 
 // ── Screen ────────────────────────────────────────────────────────────────────
 
 export const BusinessBookingsScreen: React.FC = () => {
+  const { t }  = useTranslation();
   const theme  = useTheme();
   const router = useRouter();
 
@@ -98,11 +100,11 @@ export const BusinessBookingsScreen: React.FC = () => {
     <ScreenContainer padded={false}>
       <View style={{ flex: 1 }}>
         {/* ── Header ─────────────────────────────────────────────────────── */}
-        <BusinessHeader title="Bookings" paddingHorizontal={H_PAD} />
+        <BusinessHeader title={t('business.bookingsTitle')} paddingHorizontal={H_PAD} />
 
         {/* ── Status tabs ─────────────────────────────────────────────────── */}
         <TopTabs
-          tabs={TABS}
+          tabs={TABS.map((tab) => ({ key: tab.key, label: t(tab.labelKey) }))}
           activeKey={activeTab}
           onTabPress={setActiveTab}
           style={{ paddingHorizontal: H_PAD, marginBottom: theme.spacing.md }}
@@ -140,7 +142,7 @@ export const BusinessBookingsScreen: React.FC = () => {
             <>
               {upcomingForDate.length > 0 && (
                 <>
-                  <SectionHeader title="Upcoming Bookings" />
+                  <SectionHeader title={t('business.bookingsUpcomingHeader')} />
                   {upcomingForDate.map((b) => (
                     <BookingCard
                       key={b.id}
@@ -156,7 +158,7 @@ export const BusinessBookingsScreen: React.FC = () => {
               {completedForDate.length > 0 && (
                 <>
                   <View style={{ marginTop: theme.spacing.xl }}>
-                    <SectionHeader title="Completed Today" />
+                    <SectionHeader title={t('business.bookingsCompletedTodayHeader')} />
                   </View>
                   {completedForDate.map((b) => (
                     <BookingCard
@@ -172,8 +174,8 @@ export const BusinessBookingsScreen: React.FC = () => {
 
               {upcomingForDate.length === 0 && completedForDate.length === 0 && (
                 <EmptyState
-                  title="No bookings"
-                  description="No bookings found for this day."
+                  title={t('business.bookingsEmptyTitle')}
+                  description={t('business.bookingsEmptyDay')}
                 />
               )}
             </>
@@ -182,8 +184,8 @@ export const BusinessBookingsScreen: React.FC = () => {
             <>
               {bookings.length === 0 ? (
                 <EmptyState
-                  title="No bookings"
-                  description="No bookings match this filter."
+                  title={t('business.bookingsEmptyTitle')}
+                  description={t('business.bookingsEmptyFilter')}
                 />
               ) : (
                 bookings.map((b) => (
@@ -203,7 +205,7 @@ export const BusinessBookingsScreen: React.FC = () => {
         {/* New booking */}
         <View style={styles.fab}>
           <FloatingActionButton
-            accessibilityLabel="New booking"
+            accessibilityLabel={t('business.newBookingTitle')}
             icon={<Feather name="plus" size={24} color={theme.colors.textOnPrimary} />}
             onPress={() => router.push('/business-new-booking' as never)}
           />
@@ -230,6 +232,7 @@ function DateStrip({
   onPrevWindow,
   onNextWindow,
 }: DateStripProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const days  = Array.from({ length: 5 }, (_, i) => addDays(windowStart, i));
 
@@ -241,7 +244,7 @@ function DateStrip({
           style={styles.calBtn}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Previous days"
+          accessibilityLabel={t('business.bookingsPreviousDays')}
         >
           <Feather name="chevron-left" size={20} color={theme.colors.textSecondary} />
         </Pressable>
@@ -293,7 +296,7 @@ function DateStrip({
           style={styles.calBtn}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Next days"
+          accessibilityLabel={t('business.bookingsNextDays')}
         >
           <Feather name="chevron-right" size={20} color={theme.colors.textSecondary} />
         </Pressable>
@@ -325,11 +328,13 @@ function BookingCard({
   booking: BusinessBooking;
   onPress: () => void;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const badge = STATUS_BADGE[booking.status] ?? {
-    label: booking.status,
+    labelKey: '',
     tone: 'primary' as BadgeTone,
   };
+  const badgeLabel = badge.labelKey ? t(badge.labelKey) : booking.status;
 
   const meta =
     SERVICE_META(theme)[booking.service.category] ?? {
@@ -418,7 +423,7 @@ function BookingCard({
 
         {/* Right: badge + chevron + price */}
         <View style={styles.rightCol}>
-          <Badge label={badge.label} tone={badge.tone} />
+          <Badge label={badgeLabel} tone={badge.tone} />
           <Feather
             name="chevron-right"
             size={18}

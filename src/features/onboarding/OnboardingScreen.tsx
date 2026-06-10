@@ -11,6 +11,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 
 import { secureStorage } from '@/lib/secureStorage';
 import { useTheme } from '@/theme';
@@ -36,35 +38,32 @@ interface Slide {
   description: string;
 }
 
-const SLIDES: Slide[] = [
+const buildSlides = (t: TFunction): Slide[] => [
   {
     key: 'welcome',
     hero: { type: 'logo' },
-    title: 'Everything your pet needs.',
-    description:
-      'Book vet & grooming appointments, store records, and never miss important care.',
+    title: t('misc.onboardingTitle1'),
+    description: t('misc.onboardingDesc1'),
   },
   {
     key: 'records',
     hero: {
       type: 'icon',
-      icon: (t) => <HealthRecordsIcon size={52} variant={t.mode} />,
-      bg: (t) => t.colors.secondarySoft,
+      icon: (th) => <HealthRecordsIcon size={52} variant={th.mode} />,
+      bg: (th) => th.colors.secondarySoft,
     },
-    title: 'Health records in your pocket.',
-    description:
-      'Store vaccines, treatments, and medical history for all your pets, in one place.',
+    title: t('misc.onboardingTitle2'),
+    description: t('misc.onboardingDesc2'),
   },
   {
     key: 'reminders',
     hero: {
       type: 'icon',
-      icon: (t) => <RemindersIcon size={52} variant={t.mode} />,
-      bg: (t) => t.colors.accentSoft,
+      icon: (th) => <RemindersIcon size={52} variant={th.mode} />,
+      bg: (th) => th.colors.accentSoft,
     },
-    title: 'Never miss a reminder.',
-    description:
-      'Get notified for upcoming vaccines, medications, and appointments, right on time.',
+    title: t('misc.onboardingTitle3'),
+    description: t('misc.onboardingDesc3'),
   },
 ];
 
@@ -110,6 +109,9 @@ export function OnboardingScreen() {
   const styles = makeStyles(theme);
   const router = useRouter();
   const { width } = useWindowDimensions();
+  const { t } = useTranslation();
+
+  const SLIDES = React.useMemo(() => buildSlides(t), [t]);
 
   const [activeIndex, setActiveIndex] = React.useState(0);
   const listRef = React.useRef<FlatList<Slide>>(null);
@@ -171,15 +173,15 @@ export function OnboardingScreen() {
       {/* Footer */}
       <View style={styles.footer}>
         <PrimaryButton
-          label={isLastSlide ? 'Get Started' : 'Continue'}
+          label={isLastSlide ? t('misc.getStarted') : t('common.continue')}
           onPress={handleContinue}
           fullWidth
         />
         <Pressable onPress={handleSignIn} style={styles.signInBtn} hitSlop={12}>
           <AppText variant="body" color="secondary" style={styles.signInText}>
-            Already have an account?{' '}
+            {t('auth.haveAccount')}{' '}
             <AppText variant="body" style={{ color: theme.colors.primary }}>
-              Sign In
+              {t('auth.signIn')}
             </AppText>
           </AppText>
         </Pressable>

@@ -201,7 +201,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
       {/* Header */}
       <Animated.View entering={FadeInDown.delay(0).duration(400).springify()}>
         <Header
-          title="Profile"
+          title={t('settings.title')}
           onBack={asTab ? undefined : () => goBack(router)}
           style={{ paddingHorizontal: theme.spacing.lg }}
         />
@@ -220,7 +220,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
           style={styles.section}
         >
           <AppText variant="label" color="secondary" style={styles.sectionLabel}>
-            ACCOUNT
+            {t('settings.account').toUpperCase()}
           </AppText>
 
           {isGuest ? (
@@ -236,14 +236,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
                   <UserCircleIcon size={34} color={theme.colors.primary} weight="regular" />
                 </View>
                 <AppText variant="h3" align="center">
-                  You're browsing as a guest
+                  {t('misc.guestBrowsing')}
                 </AppText>
                 <AppText variant="bodySm" color="secondary" align="center" style={{ marginTop: 4 }}>
-                  Sign in to save your pets, book visits, and message clinics.
+                  {t('misc.guestSignInPrompt')}
                 </AppText>
                 <View style={{ marginTop: 16, width: '100%' }}>
                   <PrimaryButton
-                    label="Sign in or sign up"
+                    label={t('misc.signInOrSignUp')}
                     fullWidth
                     onPress={() => router.replace('/sign-in')}
                   />
@@ -292,7 +292,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
                         weight="regular"
                       />
                     }
-                    label="Edit Profile"
+                    label={t('misc.editProfile')}
                     onPress={() => router.push('/edit-profile')}
                     last
                   />
@@ -344,7 +344,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
           style={styles.section}
         >
           <AppText variant="label" color="secondary" style={styles.sectionLabel}>
-            NOTIFICATIONS
+            {t('settings.notifications').toUpperCase()}
           </AppText>
           <Card padded={false}>
             <SettingRow
@@ -355,7 +355,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
                   weight="regular"
                 />
               }
-              label="Push Notifications"
+              label={t('misc.pushNotifications')}
               rightElement={
                 <Switch
                   value={notifEnabled}
@@ -396,7 +396,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
           style={styles.section}
         >
           <AppText variant="label" color="secondary" style={styles.sectionLabel}>
-            SUPPORT
+            {t('misc.support').toUpperCase()}
           </AppText>
           <Card padded={false}>
             <SettingRow
@@ -407,7 +407,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
                   weight="regular"
                 />
               }
-              label="Privacy Policy"
+              label={t('settings.privacy')}
               onPress={() => router.push('/legal?doc=privacy' as never)}
             />
             <SettingRow
@@ -418,7 +418,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
                   weight="regular"
                 />
               }
-              label="Terms of Service"
+              label={t('settings.terms')}
               onPress={() => router.push('/legal?doc=terms' as never)}
             />
             <SettingRow
@@ -429,7 +429,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
                   weight="regular"
                 />
               }
-              label="Contact Support"
+              label={t('misc.contactSupport')}
               onPress={() => Linking.openURL('mailto:support@peto.app')}
             />
             <SettingRow
@@ -440,7 +440,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
                   weight="regular"
                 />
               }
-              label="About"
+              label={t('settings.about')}
               value={APP_VERSION_LABEL}
               last
             />
@@ -465,7 +465,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
                 <SignOutIcon size={18} color={theme.colors.danger} weight="regular" />
               </View>
               <AppText variant="body" style={[styles.rowLabel, { color: theme.colors.danger }]}>
-                Sign Out
+                {t('misc.signOut')}
               </AppText>
             </Pressable>
           </Card>
@@ -480,7 +480,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
         >
           <Pressable onPress={() => setConfirmDelete(true)} accessibilityRole="button">
             <AppText variant="bodySm" align="center" style={{ color: theme.colors.danger }}>
-              Delete Account
+              {t('settings.deleteAccount')}
             </AppText>
           </Pressable>
         </Animated.View>
@@ -545,9 +545,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
       <Modal visible={confirmDelete} transparent animationType="fade" onRequestClose={() => setConfirmDelete(false)}>
         <Pressable style={[styles.modalOverlay, { backgroundColor: theme.colors.overlay }]} onPress={() => (deleting ? null : setConfirmDelete(false))}>
           <Pressable style={[styles.modalCard, { backgroundColor: theme.colors.card, ...theme.shadows.lg }]}>
-            <AppText variant="h3" align="center">Delete your account?</AppText>
+            <AppText variant="h3" align="center">{t('misc.deleteAccountConfirmTitle')}</AppText>
             <AppText variant="bodySm" color="secondary" align="center" style={{ marginTop: 8 }}>
-              This permanently deletes your account and all your pets, records, reminders, and messages. This can’t be undone.
+              {t('misc.deleteAccountConfirmBody')}
             </AppText>
             {deleteError ? (
               <AppText variant="caption" align="center" style={{ color: theme.colors.danger, marginTop: 8 }}>
@@ -555,8 +555,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
               </AppText>
             ) : null}
             <View style={{ marginTop: 20, gap: 10 }}>
-              <DangerButton label="Delete Account" fullWidth loading={deleting} onPress={() => deleteAccount()} />
-              <SecondaryButton label="Cancel" fullWidth disabled={deleting} onPress={() => setConfirmDelete(false)} />
+              <DangerButton label={t('settings.deleteAccount')} fullWidth loading={deleting} onPress={() => deleteAccount()} />
+              <SecondaryButton label={t('common.cancel')} fullWidth disabled={deleting} onPress={() => setConfirmDelete(false)} />
             </View>
           </Pressable>
         </Pressable>

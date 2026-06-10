@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { goBack } from '@/lib/goBack';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 
 import { AppText } from '@/components/typography/AppText';
 import { TextInputField } from '@/components/inputs/TextInputField';
@@ -19,6 +20,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const SignUpScreen: React.FC = () => {
   const theme = useTheme();
   const router = useRouter();
+  const { t } = useTranslation();
 
   const { signUp, isPending, error: serverError } = useSignUp();
 
@@ -34,14 +36,14 @@ export const SignUpScreen: React.FC = () => {
 
   const validate = (): boolean => {
     const next: FormErrors = {};
-    if (!form.fullName.trim()) next.fullName = 'Full name is required';
+    if (!form.fullName.trim()) next.fullName = t('misc.fullNameRequiredShort');
     if (!form.email.trim()) {
-      next.email = 'Email is required';
+      next.email = t('misc.emailRequired');
     } else if (!EMAIL_REGEX.test(form.email.trim())) {
-      next.email = 'Enter a valid email address';
+      next.email = t('misc.invalidEmail');
     }
-    if (form.password.length < 8) next.password = 'Password must be at least 8 characters';
-    if (form.confirmPassword !== form.password) next.confirmPassword = 'Passwords do not match';
+    if (form.password.length < 8) next.password = t('misc.passwordMinLength');
+    if (form.confirmPassword !== form.password) next.confirmPassword = t('misc.passwordsNoMatch');
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -59,14 +61,14 @@ export const SignUpScreen: React.FC = () => {
 
   return (
     <AuthScreenLayout
-      heading="Create your account"
-      subheading="Join thousands of pet owners already using Peto."
+      heading={t('auth.createAccount')}
+      subheading={t('misc.signUpSub')}
       imageHeight={200}
       overlap={70}
       heroTop={-27}
     >
       <TextInputField
-        placeholder="Full name"
+        placeholder={t('auth.fullName')}
         leftIcon="user"
         value={form.fullName}
         onChangeText={(v) => setField('fullName', v)}
@@ -77,7 +79,7 @@ export const SignUpScreen: React.FC = () => {
         style={styles.fieldGap}
       />
       <TextInputField
-        placeholder="Email address"
+        placeholder={t('misc.emailAddress')}
         leftIcon="mail"
         value={form.email}
         onChangeText={(v) => setField('email', v)}
@@ -89,7 +91,7 @@ export const SignUpScreen: React.FC = () => {
         style={styles.fieldGap}
       />
       <TextInputField
-        placeholder="Password"
+        placeholder={t('auth.password')}
         leftIcon="lock"
         rightIcon={showPassword ? 'eye' : 'eye-off'}
         onRightIconPress={() => setShowPassword((v) => !v)}
@@ -102,7 +104,7 @@ export const SignUpScreen: React.FC = () => {
         style={styles.fieldGap}
       />
       <TextInputField
-        placeholder="Confirm password"
+        placeholder={t('misc.confirmPassword')}
         leftIcon="lock"
         rightIcon={showConfirm ? 'eye' : 'eye-off'}
         onRightIconPress={() => setShowConfirm((v) => !v)}
@@ -116,7 +118,7 @@ export const SignUpScreen: React.FC = () => {
       />
 
       <View style={styles.actionsArea}>
-        <PrimaryButton label="Create Account" fullWidth loading={isPending} onPress={handleSubmit} />
+        <PrimaryButton label={t('misc.createAccountBtn')} fullWidth loading={isPending} onPress={handleSubmit} />
         {serverError ? (
           <AppText variant="bodySm" style={[styles.serverError, { color: theme.colors.danger }]}>
             {serverError}
@@ -125,39 +127,39 @@ export const SignUpScreen: React.FC = () => {
 
         <View style={styles.divider}>
           <View style={[styles.dividerLine, { backgroundColor: theme.colors.divider }]} />
-          <AppText variant="caption" color="secondary">or continue with</AppText>
+          <AppText variant="caption" color="secondary">{t('misc.orContinueWith')}</AppText>
           <View style={[styles.dividerLine, { backgroundColor: theme.colors.divider }]} />
         </View>
 
         <GoogleSignInButton />
 
         <View style={styles.footerRow}>
-          <AppText variant="bodySm" color="secondary">Already have an account?</AppText>
+          <AppText variant="bodySm" color="secondary">{t('auth.haveAccount')}</AppText>
           <Pressable onPress={goToSignIn} accessibilityRole="link">
             <AppText variant="bodySm" style={[styles.footerLink, { color: theme.colors.primary }]}>
-              Sign In
+              {t('auth.signIn')}
             </AppText>
           </Pressable>
         </View>
 
         <AppText variant="caption" color="secondary" align="center" style={styles.terms}>
-          By creating an account, you agree to our{' '}
+          {t('misc.termsAgreePrefix')}{' '}
           <AppText
             variant="caption"
             style={{ color: theme.colors.primary }}
             onPress={() => router.push('/legal?doc=terms' as never)}
           >
-            Terms
+            {t('misc.termsShort')}
           </AppText>
-          {' '}and{' '}
+          {' '}{t('misc.and')}{' '}
           <AppText
             variant="caption"
             style={{ color: theme.colors.primary }}
             onPress={() => router.push('/legal?doc=privacy' as never)}
           >
-            Privacy Policy
+            {t('settings.privacy')}
           </AppText>
-          . We have zero tolerance for objectionable content or abusive behavior.
+          {t('misc.termsAgreeSuffix')}
         </AppText>
       </View>
     </AuthScreenLayout>

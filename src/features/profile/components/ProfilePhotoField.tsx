@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 import { uploadAvatar } from '@/lib/uploadPetPhoto';
@@ -18,6 +19,7 @@ const BADGE = 28;
 /** Circular profile-photo picker with initials fallback; uploads on pick. */
 export const ProfilePhotoField: React.FC<ProfilePhotoFieldProps> = ({ uri, fullName = '', onChange }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const pickImage = usePickImage();
   const [uploading, setUploading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -39,7 +41,7 @@ export const ProfilePhotoField: React.FC<ProfilePhotoFieldProps> = ({ uri, fullN
       const url = await uploadAvatar(localUri);
       onChange(url);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Upload failed');
+      setError(e instanceof Error ? e.message : t('misc.uploadFailed'));
     } finally {
       setUploading(false);
     }
@@ -47,7 +49,7 @@ export const ProfilePhotoField: React.FC<ProfilePhotoFieldProps> = ({ uri, fullN
 
   return (
     <View style={styles.wrap}>
-      <Pressable onPress={handlePress} disabled={uploading} accessibilityRole="button" accessibilityLabel="Change profile photo" style={styles.container}>
+      <Pressable onPress={handlePress} disabled={uploading} accessibilityRole="button" accessibilityLabel={t('misc.changeProfilePhoto')} style={styles.container}>
         <View style={[styles.inner, { borderRadius: theme.radii.pill, backgroundColor: theme.colors.primary }]}>
           {uri ? (
             <Image source={{ uri }} style={styles.inner} />
@@ -68,7 +70,7 @@ export const ProfilePhotoField: React.FC<ProfilePhotoFieldProps> = ({ uri, fullN
       </Pressable>
 
       <AppText variant="bodySm" color="secondary" style={{ marginTop: 8 }}>
-        Tap to {uri ? 'change' : 'add'} photo
+        {uri ? t('misc.tapToChangePhoto') : t('misc.tapToAddPhoto')}
       </AppText>
       {error ? (
         <AppText variant="caption" style={{ color: theme.colors.danger, textAlign: 'center', marginTop: 2 }}>

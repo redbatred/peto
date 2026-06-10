@@ -9,6 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 
 const FALLBACK_H = 600;
@@ -29,6 +30,7 @@ interface BottomSheetProps {
  */
 export const BottomSheet: React.FC<BottomSheetProps> = ({ onClose, children }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const ty = useSharedValue(FALLBACK_H);
   const sheetH = useSharedValue(FALLBACK_H);
@@ -91,7 +93,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({ onClose, children }) =
             style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.overlay }]}
             onPress={close}
             accessibilityRole="button"
-            accessibilityLabel="Close"
+            accessibilityLabel={t('common.close')}
           />
         </Animated.View>
 

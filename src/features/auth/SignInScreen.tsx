@@ -42,11 +42,11 @@ export const SignInScreen: React.FC = () => {
   const validate = (): boolean => {
     const next: FormErrors = {};
     if (!form.email.trim()) {
-      next.email = 'Email is required';
+      next.email = t('misc.emailRequired');
     } else if (!EMAIL_REGEX.test(form.email.trim())) {
-      next.email = 'Enter a valid email address';
+      next.email = t('misc.invalidEmail');
     }
-    if (!form.password) next.password = 'Password is required';
+    if (!form.password) next.password = t('misc.passwordRequired');
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -77,7 +77,7 @@ export const SignInScreen: React.FC = () => {
           <View style={[styles.sheetHandle, { backgroundColor: theme.colors.border }]} />
           <AppText variant="h3" style={styles.sheetTitle}>{t('auth.createAccount')}</AppText>
           <AppText variant="bodySm" color="secondary" style={styles.sheetSub}>
-            Who are you signing up as?
+            {t('misc.signUpAsPrompt')}
           </AppText>
 
           <View style={styles.selectorRow}>
@@ -114,7 +114,7 @@ export const SignInScreen: React.FC = () => {
             onPress={() => setAccountTypeVisible(false)}
             style={[styles.sheetCancel, { borderColor: theme.colors.border }]}
           >
-            <AppText variant="body" color="secondary">Cancel</AppText>
+            <AppText variant="body" color="secondary">{t('common.cancel')}</AppText>
           </Pressable>
         </Pressable>
         </Animated.View>
@@ -124,15 +124,15 @@ export const SignInScreen: React.FC = () => {
 
   return (
     <AuthScreenLayout
-      heading="Welcome back"
-      subheading="Good to see you again! Let's continue taking great care of your pet."
+      heading={t('misc.welcomeBack')}
+      subheading={t('misc.welcomeBackSub')}
       imageHeight={220}
       overlap={85}
       heroTop={-38}
       overlay={accountTypeModal}
     >
       <TextInputField
-        placeholder="Email address"
+        placeholder={t('misc.emailAddress')}
         leftIcon="mail"
         value={form.email}
         onChangeText={(v) => setField('email', v)}
@@ -144,7 +144,7 @@ export const SignInScreen: React.FC = () => {
         style={styles.fieldGap}
       />
       <TextInputField
-        placeholder="Password"
+        placeholder={t('auth.password')}
         leftIcon="lock"
         rightIcon={showPassword ? 'eye' : 'eye-off'}
         onRightIconPress={() => setShowPassword((v) => !v)}
@@ -161,13 +161,13 @@ export const SignInScreen: React.FC = () => {
         onPress={() => router.push('/forgot-password' as never)}
         style={styles.forgotLink}
         accessibilityRole="button"
-        accessibilityLabel="Forgot password"
+        accessibilityLabel={t('auth.forgotPassword')}
       >
-        <AppText variant="bodySm" style={{ color: theme.colors.primary }}>Forgot password?</AppText>
+        <AppText variant="bodySm" style={{ color: theme.colors.primary }}>{t('auth.forgotPassword')}</AppText>
       </Pressable>
 
       <PrimaryButton
-        label="Sign In"
+        label={t('auth.signIn')}
         fullWidth
         loading={isPending}
         rightIcon={<ArrowRightIcon size={18} color={theme.colors.textOnPrimary} weight="bold" />}
@@ -181,17 +181,17 @@ export const SignInScreen: React.FC = () => {
 
       <View style={styles.divider}>
         <View style={[styles.dividerLine, { backgroundColor: theme.colors.divider }]} />
-        <AppText variant="caption" color="secondary">or continue with</AppText>
+        <AppText variant="caption" color="secondary">{t('misc.orContinueWith')}</AppText>
         <View style={[styles.dividerLine, { backgroundColor: theme.colors.divider }]} />
       </View>
 
       <GoogleSignInButton />
 
       <View style={styles.footerRow}>
-        <AppText variant="bodySm" color="secondary">New to Peto?</AppText>
+        <AppText variant="bodySm" color="secondary">{t('misc.newToPeto')}</AppText>
         <Pressable onPress={() => setAccountTypeVisible(true)} accessibilityRole="link">
           <AppText variant="bodySm" style={[styles.footerLink, { color: theme.colors.primary }]}>
-            Create an account
+            {t('misc.createAnAccount')}
           </AppText>
         </Pressable>
       </View>
@@ -200,12 +200,12 @@ export const SignInScreen: React.FC = () => {
         onPress={handleGuest}
         style={[styles.guestButton, { borderColor: theme.colors.border }]}
         accessibilityRole="button"
-        accessibilityLabel="Continue as guest"
+        accessibilityLabel={t('auth.continueAsGuest')}
         hitSlop={6}
       >
         <Feather name="compass" size={16} color={theme.colors.textSecondary} />
         <AppText variant="bodySm" color="secondary" style={styles.guestLabel}>
-          Continue as guest
+          {t('auth.continueAsGuest')}
         </AppText>
       </Pressable>
     </AuthScreenLayout>

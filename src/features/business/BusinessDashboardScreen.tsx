@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Dimensions,
   Image,
@@ -37,12 +38,12 @@ import { DonutChart, type DonutSlice } from './components/DonutChart';
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const H_PAD = 20;
 
-const STATUS_BADGE: Record<string, { label: string; tone: BadgeTone }> = {
-  upcoming:     { label: 'Confirmed',    tone: 'primary' },
-  completed:    { label: 'Completed',    tone: 'success' },
-  canceled:     { label: 'Cancelled',    tone: 'danger'  },
-  no_show:      { label: 'No Show',      tone: 'warning' },
-  check_in_due: { label: 'Check-in Due', tone: 'warning' },
+const STATUS_BADGE: Record<string, { labelKey: string; tone: BadgeTone }> = {
+  upcoming:     { labelKey: 'business.statusConfirmed',   tone: 'primary' },
+  completed:    { labelKey: 'business.statusCompleted',   tone: 'success' },
+  canceled:     { labelKey: 'business.statusCancelled',   tone: 'danger'  },
+  no_show:      { labelKey: 'business.statusNoShow',      tone: 'warning' },
+  check_in_due: { labelKey: 'business.statusCheckInDue',  tone: 'warning' },
 };
 
 const SERVICE_ICON: Record<string, React.ComponentProps<typeof Feather>['name']> = {
@@ -56,11 +57,13 @@ const SERVICE_ICON: Record<string, React.ComponentProps<typeof Feather>['name']>
   other:           'list',
 };
 
-function greeting(): string {
+type TFn = ReturnType<typeof useTranslation>['t'];
+
+function greeting(t: TFn): string {
   const h = new Date().getHours();
-  if (h < 12) return 'Good morning,';
-  if (h < 17) return 'Good afternoon,';
-  return 'Good evening,';
+  if (h < 12) return `${t('home.greetingMorning')},`;
+  if (h < 17) return `${t('home.greetingAfternoon')},`;
+  return `${t('home.greetingEvening')},`;
 }
 
 function petAge(birthDate?: string): string {
@@ -79,6 +82,7 @@ function formatRevenue(cents: number): string {
 // ── Screen ────────────────────────────────────────────────────────────────────
 
 export const BusinessDashboardScreen: React.FC = () => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
   const { clinic, businessUser } = useBusinessAuthStore();
@@ -140,11 +144,11 @@ export const BusinessDashboardScreen: React.FC = () => {
 
   // ── Service performance (donut) ────────────────────────────────────────────
   const SERVICE_GROUPS = [
-    { key: 'grooming',     label: 'Grooming',       color: theme.colors.primary      },
-    { key: 'consultation', label: 'Wellness Exams', color: theme.colors.secondary    },
-    { key: 'vaccination',  label: 'Vaccinations',   color: theme.colors.accent       },
-    { key: 'dental',       label: 'Dental Care',    color: theme.colors.warning      },
-    { key: 'other',        label: 'Other Services', color: theme.colors.textTertiary },
+    { key: 'grooming',     label: t('business.dashboardServiceGrooming'),  color: theme.colors.primary      },
+    { key: 'consultation', label: t('business.dashboardServiceWellness'),  color: theme.colors.secondary    },
+    { key: 'vaccination',  label: t('business.dashboardServiceVaccines'),  color: theme.colors.accent       },
+    { key: 'dental',       label: t('business.dashboardServiceDental'),    color: theme.colors.warning      },
+    { key: 'other',        label: t('business.dashboardServiceOther'),     color: theme.colors.textTertiary },
   ];
 
   const completedBookings = bookings.filter((b) => b.status === 'completed');
@@ -174,11 +178,11 @@ export const BusinessDashboardScreen: React.FC = () => {
     computedSlices.length > 0
       ? computedSlices
       : [
-          { label: 'Grooming',       value: 33, color: theme.colors.primary      },
-          { label: 'Wellness Exams', value: 29, color: theme.colors.secondary    },
-          { label: 'Vaccinations',   value: 16, color: theme.colors.accent       },
-          { label: 'Dental Care',    value: 13, color: theme.colors.warning      },
-          { label: 'Other Services', value:  9, color: theme.colors.textTertiary },
+          { label: t('business.dashboardServiceGrooming'),  value: 33, color: theme.colors.primary      },
+          { label: t('business.dashboardServiceWellness'),  value: 29, color: theme.colors.secondary    },
+          { label: t('business.dashboardServiceVaccines'),  value: 16, color: theme.colors.accent       },
+          { label: t('business.dashboardServiceDental'),    value: 13, color: theme.colors.warning      },
+          { label: t('business.dashboardServiceOther'),     value:  9, color: theme.colors.textTertiary },
         ];
 
   const recentActivity = bookings
@@ -218,10 +222,10 @@ export const BusinessDashboardScreen: React.FC = () => {
 
         {/* ── Greeting ─────────────────────────────────────────────────────── */}
         <View style={{ paddingHorizontal: H_PAD, marginTop: 20, marginBottom: 24 }}>
-          <AppText variant="h1">{greeting()}</AppText>
-          <AppText variant="h1">{clinic?.name ?? 'Your Business'}</AppText>
+          <AppText variant="h1">{greeting(t)}</AppText>
+          <AppText variant="h1">{clinic?.name ?? t('business.dashboardYourBusiness')}</AppText>
           <AppText variant="body" color="secondary" style={{ marginTop: 4 }}>
-            Here's what's happening at your clinic today.
+            {t('business.dashboardSubtitle')}
           </AppText>
         </View>
 
@@ -234,37 +238,37 @@ export const BusinessDashboardScreen: React.FC = () => {
           <StatCard
             iconName="calendar"
             iconTone="primary"
-            label="Today's Appointments"
+            label={t('business.dashboardStatTodayAppointments')}
             value={String(todayCount)}
-            sub={`${upcomingToday} upcoming`}
-            linkLabel="View schedule"
+            sub={t('business.dashboardStatUpcoming', { count: upcomingToday })}
+            linkLabel={t('business.dashboardViewSchedule')}
             onPress={() => router.push('/(business)/bookings' as any)}
           />
           <StatCard
             iconName="dollar-sign"
             iconTone="success"
-            label="Revenue Today"
+            label={t('business.dashboardStatRevenueToday')}
             value={formatRevenue(revToday)}
-            sub={`${revTodayPct} vs yesterday`}
-            linkLabel="View bookings"
+            sub={t('business.dashboardStatVsYesterday', { pct: revTodayPct })}
+            linkLabel={t('business.dashboardViewBookings')}
             onPress={() => router.push('/(business)/bookings' as any)}
           />
           <StatCard
             iconName="user-plus"
             iconTone="secondary"
-            label="New Clients"
+            label={t('business.dashboardStatNewClients')}
             value={String(newClientsToday)}
-            sub="+0 vs yesterday"
-            linkLabel="View clients"
+            sub={t('business.dashboardStatVsYesterday', { pct: '+0' })}
+            linkLabel={t('business.dashboardViewClients')}
             onPress={() => router.push('/(business)/customers' as any)}
           />
           <StatCard
             iconName="clock"
             iconTone="accent"
-            label="Pending Bookings"
+            label={t('business.dashboardStatPendingBookings')}
             value={String(pendingCount)}
-            sub="Awaiting confirmation"
-            linkLabel="Review now"
+            sub={t('business.dashboardStatAwaiting')}
+            linkLabel={t('business.dashboardReviewNow')}
             onPress={() => router.push('/(business)/bookings' as any)}
           />
         </ScrollView>
@@ -273,12 +277,12 @@ export const BusinessDashboardScreen: React.FC = () => {
         <View style={{ paddingHorizontal: H_PAD, marginTop: 24 }}>
           <Card elevated padded>
             <View style={styles.rowBetween}>
-              <AppText variant="h3">Revenue Overview</AppText>
-              <AppText variant="bodySm" color="secondary">This Week ∨</AppText>
+              <AppText variant="h3">{t('business.dashboardRevenueOverview')}</AppText>
+              <AppText variant="bodySm" color="secondary">{t('business.dashboardThisWeek')} ∨</AppText>
             </View>
             <AppText variant="h1" style={{ marginTop: 4 }}>{formatRevenue(revTotalCents)}</AppText>
             <AppText variant="bodySm" color="success" style={{ marginBottom: 16 }}>
-              +0% vs last week
+              {t('business.dashboardVsLastWeek', { pct: '+0%' })}
             </AppText>
             <WeeklyRevenueChart data={weeklyData} />
           </Card>
@@ -287,8 +291,8 @@ export const BusinessDashboardScreen: React.FC = () => {
         {/* ── Today's Schedule ─────────────────────────────────────────────── */}
         <View style={{ paddingHorizontal: H_PAD, marginTop: 28 }}>
           <SectionHeader
-            title="Today's Schedule"
-            actionLabel="View all"
+            title={t('business.dashboardTodaySchedule')}
+            actionLabel={t('common.seeAll')}
             onActionPress={() => router.push('/(business)/bookings' as any)}
           />
           <Card padded>
@@ -298,7 +302,7 @@ export const BusinessDashboardScreen: React.FC = () => {
                 color="secondary"
                 style={{ textAlign: 'center', paddingVertical: 12 }}
               >
-                No appointments scheduled today.
+                {t('business.dashboardNoAppointments')}
               </AppText>
             ) : (
               todayBookings.slice(0, 3).map((booking, idx) => (
@@ -324,21 +328,21 @@ export const BusinessDashboardScreen: React.FC = () => {
               style={{ marginTop: 16, alignItems: 'center' }}
               onPress={() => router.push('/(business)/bookings' as any)}
             >
-              <AppText variant="label" color="brand">View full schedule →</AppText>
+              <AppText variant="label" color="brand">{t('business.dashboardViewFullSchedule')}</AppText>
             </Pressable>
           </Card>
         </View>
 
         {/* ── Quick Actions ─────────────────────────────────────────────────── */}
         <View style={{ paddingHorizontal: H_PAD, marginTop: 28 }}>
-          <SectionHeader title="Quick Actions" />
+          <SectionHeader title={t('business.dashboardQuickActions')} />
           <View style={styles.quickRow}>
             {QUICK_ACTIONS.map((action) => {
               const { fg } = resolveToneColors(action.tone, theme);
               return (
                 <QuickActionCard
-                  key={action.label}
-                  label={action.label}
+                  key={action.labelKey}
+                  label={t(action.labelKey)}
                   tone={action.tone}
                   onPress={
                     action.route
@@ -360,8 +364,8 @@ export const BusinessDashboardScreen: React.FC = () => {
           {/* Service Performance */}
           <Card padded>
             <View style={styles.rowBetween}>
-              <AppText variant="h4" style={{ flex: 1 }}>Service Performance</AppText>
-              <AppText variant="caption" color="secondary">This Month ∨</AppText>
+              <AppText variant="h4" style={{ flex: 1 }}>{t('business.dashboardServicePerformance')}</AppText>
+              <AppText variant="caption" color="secondary">{t('business.dashboardThisMonth')} ∨</AppText>
             </View>
             <View style={{ alignItems: 'center', marginVertical: 12 }}>
               <DonutChart slices={donutSlices} totalLabel={formatRevenue(revTotalCents)} />
@@ -377,14 +381,14 @@ export const BusinessDashboardScreen: React.FC = () => {
 
           {/* Recent Activity */}
           <Card padded style={{ marginTop: 12 }}>
-            <AppText variant="h4" style={{ marginBottom: 12 }}>Recent Activity</AppText>
+            <AppText variant="h4" style={{ marginBottom: 12 }}>{t('business.dashboardRecentActivity')}</AppText>
             {recentActivity.length === 0 ? (
-              <AppText variant="caption" color="secondary">No recent activity.</AppText>
+              <AppText variant="caption" color="secondary">{t('business.dashboardNoRecentActivity')}</AppText>
             ) : (
               recentActivity.map((b) => <ActivityRow key={b.id} booking={b} />)
             )}
             <Pressable style={{ marginTop: 12 }} onPress={() => router.push('/(business)/bookings' as any)}>
-              <AppText variant="caption" color="brand">View all bookings →</AppText>
+              <AppText variant="caption" color="brand">{t('business.dashboardViewAllBookings')}</AppText>
             </Pressable>
           </Card>
         </View>
@@ -453,11 +457,13 @@ function ScheduleRow({
   booking: BusinessBooking;
   onPress: () => void;
 }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const badge = STATUS_BADGE[booking.status] ?? {
-    label: booking.status,
+    labelKey: '',
     tone: 'primary' as BadgeTone,
   };
+  const badgeLabel = badge.labelKey ? t(badge.labelKey) : booking.status;
   const serviceIconName = SERVICE_ICON[booking.service.category] ?? 'list';
   const age = petAge((booking.pet as any).birthDate);
 
@@ -532,7 +538,7 @@ function ScheduleRow({
         </View>
       </View>
 
-      <Badge label={badge.label} tone={badge.tone} />
+      <Badge label={badgeLabel} tone={badge.tone} />
     </Pressable>
   );
 }
@@ -540,6 +546,7 @@ function ScheduleRow({
 // ── ActivityRow ───────────────────────────────────────────────────────────────
 
 function ActivityRow({ booking }: { booking: BusinessBooking }) {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   const icon: React.ComponentProps<typeof Feather>['name'] =
@@ -551,8 +558,8 @@ function ActivityRow({ booking }: { booking: BusinessBooking }) {
     booking.status === 'canceled'  ? theme.colors.danger  : theme.colors.primary;
 
   const title =
-    booking.status === 'completed' ? 'Appointment completed' :
-    booking.status === 'canceled'  ? 'Appointment cancelled' : 'New booking created';
+    booking.status === 'completed' ? t('business.dashboardActivityCompleted') :
+    booking.status === 'canceled'  ? t('business.dashboardActivityCancelled') : t('business.dashboardActivityCreated');
 
   const sub = `${booking.pet.name} · ${booking.service.name}`;
 
@@ -582,15 +589,15 @@ function ActivityRow({ booking }: { booking: BusinessBooking }) {
 // ── Quick actions data ─────────────────────────────────────────────────────────
 
 const QUICK_ACTIONS: Array<{
-  label: string;
+  labelKey: string;
   icon: React.ComponentProps<typeof Feather>['name'];
   tone: QuickActionTone;
   route?: string;
 }> = [
-  { label: 'Bookings',   icon: 'calendar',       tone: 'primary',   route: '/(business)/bookings' },
-  { label: 'Add Client', icon: 'user-plus',      tone: 'secondary', route: '/(business)/customers' },
-  { label: 'Messages',   icon: 'message-circle', tone: 'accent',    route: '/business-messages' },
-  { label: 'Services',   icon: 'grid',           tone: 'primary',   route: '/(business)/services' },
+  { labelKey: 'business.dashboardActionBookings',  icon: 'calendar',       tone: 'primary',   route: '/(business)/bookings' },
+  { labelKey: 'business.dashboardActionAddClient', icon: 'user-plus',      tone: 'secondary', route: '/(business)/customers' },
+  { labelKey: 'business.dashboardActionMessages',  icon: 'message-circle', tone: 'accent',    route: '/business-messages' },
+  { labelKey: 'business.dashboardActionServices',  icon: 'grid',           tone: 'primary',   route: '/(business)/services' },
 ];
 
 // ── Styles ────────────────────────────────────────────────────────────────────

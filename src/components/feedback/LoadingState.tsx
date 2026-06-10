@@ -1,5 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { AppText } from '../typography/AppText';
 
@@ -8,15 +9,16 @@ interface LoadingStateProps {
 }
 
 export const LoadingState: React.FC<LoadingStateProps> = ({
-  message = 'Loading…',
+  message,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
 
   return (
     <View style={styles.wrap}>
       <ActivityIndicator size="large" color={theme.colors.primary} />
       <AppText variant="body" color="secondary" style={styles.text}>
-        {message}
+        {message ?? t('common.loading')}
       </AppText>
     </View>
   );

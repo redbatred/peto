@@ -2,6 +2,7 @@ import React from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter, type Href } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { SectionHeader } from '@/components/layout/SectionHeader';
 import { AppointmentCard } from '@/components/cards/AppointmentCard';
@@ -45,7 +46,7 @@ type CareItem =
 
 interface QuickAction {
   id: string;
-  label: string;
+  labelKey: string;
   renderIcon: (sz: number, c: string, v: 'light' | 'dark') => React.ReactNode;
   tone: QuickActionTone;
 }
@@ -55,25 +56,25 @@ interface QuickAction {
 const QUICK_ACTIONS: QuickAction[] = [
   {
     id: 'vet',
-    label: 'Book Vet',
+    labelKey: 'misc.bookVet',
     renderIcon: (sz, c, v) => <VetCareIcon size={sz} color={c} variant={v} />,
     tone: 'primary',
   },
   {
     id: 'grooming',
-    label: 'Grooming',
+    labelKey: 'misc.grooming',
     renderIcon: (sz, c, v) => <GroomingIcon size={sz} color={c} variant={v} />,
     tone: 'accent',
   },
   {
     id: 'passport',
-    label: 'Pet Passport',
+    labelKey: 'misc.petPassport',
     renderIcon: (sz, c, v) => <PetPassportIcon size={sz} color={c} variant={v} />,
     tone: 'secondary',
   },
   {
     id: 'reminders',
-    label: 'Reminders',
+    labelKey: 'misc.reminders',
     renderIcon: (sz, c, v) => <RemindersIcon size={sz} color={c} variant={v} />,
     tone: 'primary',
   },
@@ -84,6 +85,7 @@ const QUICK_ACTIONS: QuickAction[] = [
 export const HomeScreen: React.FC = () => {
   const theme = useTheme();
   const router = useRouter();
+  const { t } = useTranslation();
   const { requireAuth } = useRequireAuth();
   const [refreshing, setRefreshing] = React.useState(false);
   const { pets,         refetch: refetchPets         } = usePets();
@@ -131,9 +133,9 @@ export const HomeScreen: React.FC = () => {
       (i.kind === 'reminder' && i.data.status === 'overdue'),
   );
 
-  const subtitle = `${pets.length} pet${pets.length !== 1 ? 's' : ''} · ${
-    appointments.filter((a) => a.status === 'upcoming').length
-  } upcoming`;
+  const subtitle = `${t('misc.petCount', { count: pets.length })} · ${t('misc.upcomingCount', {
+    count: appointments.filter((a) => a.status === 'upcoming').length,
+  })}`;
 
   const onRefresh = React.useCallback(async () => {
     setRefreshing(true);
@@ -171,8 +173,8 @@ export const HomeScreen: React.FC = () => {
             hasUnread={hasOverdue}
             onNotificationsPress={() =>
               requireAuth(() => router.push('/notifications' as unknown as Href), {
-                title: 'Sign in for notifications',
-                message: 'Create a free account to get reminders and updates about your visits.',
+                title: t('misc.signInForNotificationsTitle'),
+                message: t('misc.signInForNotificationsMsg'),
               })
             }
           />
@@ -184,8 +186,8 @@ export const HomeScreen: React.FC = () => {
           style={styles.section}
         >
           <SectionHeader
-            title="My Pets"
-            actionLabel="See all"
+            title={t('home.myPets')}
+            actionLabel={t('common.seeAll')}
             onActionPress={() => router.push('/(tabs)/pets' as unknown as Href)}
           />
           <HomePetRow
@@ -193,8 +195,8 @@ export const HomeScreen: React.FC = () => {
             passportPetIds={passportPetIds}
             onAddPress={() =>
               requireAuth(() => router.push('/add-pet' as any), {
-                title: 'Sign in to add a pet',
-                message: 'Create a free account to add your pets and keep their records in one place.',
+                title: t('misc.signInToAddPetTitle'),
+                message: t('misc.signInToAddPetMsg'),
               })
             }
             onPetPress={(pet) =>
@@ -209,7 +211,7 @@ export const HomeScreen: React.FC = () => {
           entering={FadeInDown.delay(160).duration(450).springify()}
           style={styles.section}
         >
-          <SectionHeader title="Quick Actions" />
+          <SectionHeader title={t('home.quickActions')} />
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -257,7 +259,7 @@ export const HomeScreen: React.FC = () => {
               return (
                 <QuickActionPill
                   key={a.id}
-                  label={a.label}
+                  label={t(a.labelKey)}
                   tone={a.tone}
                   index={i}
                   icon={a.renderIcon(26, fg, theme.mode)}
@@ -274,8 +276,8 @@ export const HomeScreen: React.FC = () => {
           style={styles.section}
         >
           <SectionHeader
-            title="Upcoming Visit"
-            actionLabel="See all"
+            title={t('misc.upcomingVisit')}
+            actionLabel={t('common.seeAll')}
             onActionPress={() => router.push('/(tabs)/appointments' as unknown as Href)}
           />
           {upcomingAppt ? (
@@ -287,13 +289,13 @@ export const HomeScreen: React.FC = () => {
           ) : (
             <EmptyState
               icon={<AppointmentsIcon size={28} variant={theme.mode} />}
-              title="No upcoming visits"
-              description="Book a vet or grooming appointment to see it here."
-              actionLabel="Book now"
+              title={t('misc.noUpcomingVisits')}
+              description={t('misc.noUpcomingVisitsDesc')}
+              actionLabel={t('misc.bookNow')}
               onActionPress={() =>
                 requireAuth(() => router.push('/book-appointment' as any), {
-                  title: 'Sign in to book',
-                  message: 'Create a free account to book appointments and track your visits.',
+                  title: t('misc.signInToBookTitle'),
+                  message: t('misc.signInToBookMsg'),
                 })
               }
             />
@@ -306,8 +308,8 @@ export const HomeScreen: React.FC = () => {
           style={styles.section}
         >
           <SectionHeader
-            title="Care & Vaccines"
-            actionLabel="See all"
+            title={t('misc.careAndVaccines')}
+            actionLabel={t('common.seeAll')}
             onActionPress={() => router.push('/(tabs)/reminders' as unknown as Href)}
           />
           {careItems.length > 0 ? (
@@ -336,8 +338,8 @@ export const HomeScreen: React.FC = () => {
           ) : (
             <EmptyState
               icon={<HealthRecordsIcon size={28} variant={theme.mode} />}
-              title="All care is up to date"
-              description="No upcoming vaccines or reminders right now."
+              title={t('misc.careUpToDate')}
+              description={t('misc.careUpToDateDesc')}
             />
           )}
         </Animated.View>
@@ -349,7 +351,7 @@ export const HomeScreen: React.FC = () => {
         >
           <MyPetsIcon size={16} color={theme.colors.textSecondary} variant={theme.mode} />
           <AppText variant="caption" color="secondary" style={styles.footerText}>
-            Care. Connect. Companion.
+            {t('misc.homeFooterTagline')}
           </AppText>
         </Animated.View>
       </ScrollView>
@@ -359,8 +361,8 @@ export const HomeScreen: React.FC = () => {
         unreadCount={unreadMessages}
         onPress={() =>
           requireAuth(() => router.push('/messages' as unknown as Href), {
-            title: 'Sign in to message',
-            message: 'Create a free account to message clinics and see your conversations.',
+            title: t('misc.signInToMessageTitle'),
+            message: t('misc.signInToMessageMsg'),
           })
         }
       />

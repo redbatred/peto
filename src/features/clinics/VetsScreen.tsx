@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { AppText } from '@/components/typography/AppText';
@@ -18,9 +19,16 @@ import { filterAndSortClinics, CLINIC_SORTS, type ClinicSort } from './clinicFil
  * sort. Reuses the shared clinic filter util + ClinicCard so behaviour matches
  * the booking flow. Tapping a clinic opens its profile.
  */
+const SORT_LABEL_KEYS: Record<ClinicSort, string> = {
+  rating: 'clinics.sortRating',
+  reviews: 'clinics.sortReviews',
+  name: 'clinics.sortName',
+};
+
 export const VetsScreen: React.FC = () => {
   const theme = useTheme();
   const router = useRouter();
+  const { t } = useTranslation();
   const { clinics, isLoading } = useClinics();
 
   const [query, setQuery] = useState('');
@@ -37,14 +45,14 @@ export const VetsScreen: React.FC = () => {
   return (
     <ScreenContainer padded={false}>
       <View style={styles.header}>
-        <AppText variant="h1">Vets &amp; Stores</AppText>
+        <AppText variant="h1">{t('clinics.title')}</AppText>
         <AppText variant="bodySm" color="secondary" style={{ marginTop: 2 }}>
-          Find a clinic, groomer or store near you.
+          {t('clinics.subtitle')}
         </AppText>
         <AnimatedSearchBar
           value={query}
           onChangeText={setQuery}
-          placeholder="Search by name or city…"
+          placeholder={t('clinics.searchPlaceholder')}
           style={styles.search}
         />
         <View style={styles.chips}>
@@ -62,7 +70,7 @@ export const VetsScreen: React.FC = () => {
                 ]}
               >
                 <AppText variant="caption" style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
-                  {opt.label}
+                  {t(SORT_LABEL_KEYS[opt.value])}
                 </AppText>
               </Pressable>
             );
@@ -84,8 +92,8 @@ export const VetsScreen: React.FC = () => {
           ListEmptyComponent={
             <EmptyState
               icon={<Feather name="search" size={28} color={theme.colors.primary} />}
-              title={clinics.length === 0 ? 'No clinics yet' : 'No matches'}
-              description={clinics.length === 0 ? 'Check back soon.' : 'Try a different name or city.'}
+              title={clinics.length === 0 ? t('clinics.noClinicsTitle') : t('clinics.noMatches')}
+              description={clinics.length === 0 ? t('clinics.noClinicsDescription') : t('clinics.noMatchesDescription')}
             />
           }
           contentContainerStyle={styles.content}

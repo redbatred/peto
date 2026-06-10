@@ -2,6 +2,8 @@ import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 
 import { useTheme } from '@/theme';
 import { goBack } from '@/lib/goBack';
@@ -15,38 +17,39 @@ interface Section {
   body: string;
 }
 
-const PRIVACY: Section[] = [
-  { heading: 'Overview', body: `Peto ("we", "us") helps pet owners manage their pets' health and connect with clinics. This policy explains what we collect, why, and your choices. By using Peto you agree to this policy.` },
-  { heading: 'Information we collect', body: 'Account details you provide (name, email, phone, optional profile photo); pet information you add (name, species, breed, birth date, weight, microchip ID, notes, photos); health records, vaccines, reminders, and appointments you create; messages you send to clinics; and reviews you write. We also store a device push-notification token and basic technical data needed to run the service.' },
-  { heading: 'How we use it', body: 'To provide and improve the app: storing your pets and records, scheduling appointments, delivering reminders and notifications, enabling messaging with clinics, and keeping your account secure. We do not sell your personal information.' },
-  { heading: 'Sharing', body: 'When you book or message a clinic, the relevant details (your name, contact info, and the pet involved) are shared with that clinic so they can serve you. We use service providers (e.g. cloud hosting and push-notification delivery) that process data on our behalf under appropriate safeguards.' },
-  { heading: 'Sign in with Google', body: 'If you sign in with Google, we receive your name, email, and profile picture from Google to create or link your account. We never receive your Google password.' },
-  { heading: 'Your choices & rights', body: `You can edit your profile and pet data at any time, control notification permissions in your device settings, and permanently delete your account and all associated data from Settings → Delete Account. You may also email us at ${SUPPORT_EMAIL} to exercise your data rights.` },
-  { heading: 'Data retention & security', body: 'We keep your data while your account is active and delete it when you delete your account. We use industry-standard measures to protect your information, though no method is 100% secure.' },
-  { heading: 'Children', body: 'Peto is not directed to children under 13, and we do not knowingly collect their personal information.' },
-  { heading: 'Contact', body: `Questions about this policy? Email ${SUPPORT_EMAIL}.` },
+const buildPrivacy = (t: TFunction): Section[] => [
+  { heading: t('misc.privacyOverviewHeading'), body: t('misc.privacyOverviewBody') },
+  { heading: t('misc.privacyCollectHeading'), body: t('misc.privacyCollectBody') },
+  { heading: t('misc.privacyUseHeading'), body: t('misc.privacyUseBody') },
+  { heading: t('misc.privacySharingHeading'), body: t('misc.privacySharingBody') },
+  { heading: t('misc.privacyGoogleHeading'), body: t('misc.privacyGoogleBody') },
+  { heading: t('misc.privacyRightsHeading'), body: t('misc.privacyRightsBody', { email: SUPPORT_EMAIL }) },
+  { heading: t('misc.privacyRetentionHeading'), body: t('misc.privacyRetentionBody') },
+  { heading: t('misc.privacyChildrenHeading'), body: t('misc.privacyChildrenBody') },
+  { heading: t('misc.legalContactHeading'), body: t('misc.privacyContactBody', { email: SUPPORT_EMAIL }) },
 ];
 
-const TERMS: Section[] = [
-  { heading: 'Acceptance', body: 'By creating an account or using Peto, you agree to these Terms. If you do not agree, do not use the app.' },
-  { heading: 'Your account', body: 'You are responsible for the accuracy of the information you provide and for keeping your login credentials secure. You must be at least 13 years old to use Peto.' },
-  { heading: 'Acceptable use', body: 'Do not post unlawful, harmful, harassing, or objectionable content, impersonate others, or misuse the messaging or review features. We may remove content and suspend accounts that violate these Terms. You can report content or block a user from within a conversation.' },
-  { heading: 'Bookings & clinics', body: 'Peto helps you discover clinics and request appointments. Clinics are independent businesses; Peto is not responsible for the veterinary or grooming services they provide. Confirm details directly with the clinic.' },
-  { heading: 'No medical advice', body: 'Peto is a record-keeping and scheduling tool, not a substitute for professional veterinary care. Always consult a qualified veterinarian for medical decisions.' },
-  { heading: 'Content you create', body: 'You retain ownership of the content you add. You grant Peto a limited license to store and display it so the service can function.' },
-  { heading: 'Termination', body: 'You can delete your account at any time. We may suspend or terminate access for violations of these Terms.' },
-  { heading: 'Disclaimer & liability', body: 'The app is provided "as is" without warranties. To the extent permitted by law, Peto is not liable for indirect or consequential damages arising from your use of the app.' },
-  { heading: 'Contact', body: `Questions about these Terms? Email ${SUPPORT_EMAIL}.` },
+const buildTerms = (t: TFunction): Section[] => [
+  { heading: t('misc.termsAcceptanceHeading'), body: t('misc.termsAcceptanceBody') },
+  { heading: t('misc.termsAccountHeading'), body: t('misc.termsAccountBody') },
+  { heading: t('misc.termsUseHeading'), body: t('misc.termsUseBody') },
+  { heading: t('misc.termsBookingsHeading'), body: t('misc.termsBookingsBody') },
+  { heading: t('misc.termsNoMedicalHeading'), body: t('misc.termsNoMedicalBody') },
+  { heading: t('misc.termsContentHeading'), body: t('misc.termsContentBody') },
+  { heading: t('misc.termsTerminationHeading'), body: t('misc.termsTerminationBody') },
+  { heading: t('misc.termsDisclaimerHeading'), body: t('misc.termsDisclaimerBody') },
+  { heading: t('misc.legalContactHeading'), body: t('misc.termsContactBody', { email: SUPPORT_EMAIL }) },
 ];
 
 export const LegalScreen: React.FC = () => {
   const theme = useTheme();
   const router = useRouter();
+  const { t } = useTranslation();
   const { doc } = useLocalSearchParams<{ doc?: string }>();
 
   const isTerms = doc === 'terms';
-  const title = isTerms ? 'Terms of Service' : 'Privacy Policy';
-  const sections = isTerms ? TERMS : PRIVACY;
+  const title = isTerms ? t('settings.terms') : t('settings.privacy');
+  const sections = isTerms ? buildTerms(t) : buildPrivacy(t);
 
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: theme.colors.background }]} edges={['top', 'bottom']}>
@@ -58,7 +61,7 @@ export const LegalScreen: React.FC = () => {
         showsVerticalScrollIndicator={false}
       >
         <AppText variant="caption" color="tertiary" style={{ marginBottom: 16 }}>
-          Last updated: June 2026
+          {t('misc.legalLastUpdated')}
         </AppText>
         {sections.map((s) => (
           <View key={s.heading} style={{ marginBottom: 20 }}>

@@ -7,6 +7,8 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -86,10 +88,10 @@ const rowDate = (row: ChatRow): string =>
   row.type === 'single' ? row.message.createdAt : row.messages[0].createdAt;
 
 /** "Today" / "Yesterday" / "June 4, 2026" label for a day separator. */
-function dayLabel(iso: string): string {
+function dayLabel(iso: string, t: TFunction): string {
   const d = new Date(iso);
-  if (isToday(d)) return 'Today';
-  if (isYesterday(d)) return 'Yesterday';
+  if (isToday(d)) return t('common.today');
+  if (isYesterday(d)) return t('common.yesterday');
   return format(d, 'MMMM d, yyyy');
 }
 
@@ -155,6 +157,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   onBlock,
   onUnblock,
 }) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const dialog = useDialog();
@@ -168,7 +171,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
     setWallpaperOpen(false);
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      await dialog.alert({ title: 'Photo access needed', message: 'Allow photo access in Settings to set a wallpaper.', tone: 'danger' });
+      await dialog.alert({ title: t('chat.photoAccessTitle'), message: t('chat.photoAccessWallpaper'), tone: 'danger' });
       return;
     }
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.9 });
@@ -255,7 +258,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
     <SafeAreaView style={[styles.root, { backgroundColor: theme.colors.background }]} edges={['top']}>
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: theme.colors.divider }]}>
-        <Pressable onPress={onBack} hitSlop={8} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Go back">
+        <Pressable onPress={onBack} hitSlop={8} style={styles.backBtn} accessibilityRole="button" accessibilityLabel={t('chat.goBack')}>
           <Feather name="arrow-left" size={22} color={theme.colors.textPrimary} />
         </Pressable>
         <View>
@@ -273,17 +276,17 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
           <AppText variant="h4" numberOfLines={1}>{title}</AppText>
           {otherTyping ? (
             <AppText variant="caption" numberOfLines={1} style={{ color: theme.colors.primary }}>
-              typing…
+              {t('chat.typing')}
             </AppText>
           ) : subtitle ? (
             <AppText variant="caption" color="secondary" numberOfLines={1}>{subtitle}</AppText>
           ) : online ? (
             <AppText variant="caption" numberOfLines={1} style={{ color: theme.colors.success }}>
-              Online
+              {t('chat.online')}
             </AppText>
           ) : null}
         </View>
-        <Pressable onPress={() => setWallpaperOpen(true)} hitSlop={8} style={styles.wallpaperBtn} accessibilityRole="button" accessibilityLabel="Change chat wallpaper">
+        <Pressable onPress={() => setWallpaperOpen(true)} hitSlop={8} style={styles.wallpaperBtn} accessibilityRole="button" accessibilityLabel={t('chat.changeWallpaper')}>
           <Feather name="image" size={20} color={theme.colors.textSecondary} />
         </Pressable>
         {onReport && onBlock && onUnblock ? (
@@ -310,8 +313,8 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
           <View style={[styles.flex, styles.center]}>
             <EmptyState
               icon={<Feather name="message-circle" size={28} color={theme.colors.primary} />}
-              title="No messages yet"
-              description="Send a message to start the conversation."
+              title={t('chat.noMessages')}
+              description={t('chat.noMessagesDesc')}
             />
           </View>
         ) : (
@@ -326,7 +329,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
                   !prev || !isSameDay(new Date(rowDate(prev)), new Date(rowDate(item)));
                 return (
                   <>
-                    {showDay ? <DaySeparator label={dayLabel(rowDate(item))} /> : null}
+                    {showDay ? <DaySeparator label={dayLabel(rowDate(item), t)} /> : null}
                     {item.type === 'album' ? (
                       <AlbumBubble
                         messages={item.messages}
@@ -375,13 +378,13 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
           <View style={[styles.blockedBanner, { backgroundColor: theme.colors.surface, borderTopColor: theme.colors.divider, paddingBottom: insets.bottom + 16 }]}>
             <AppText variant="bodySm" color="secondary" align="center">
               {blockedByMe
-                ? 'You blocked this conversation.'
-                : 'This conversation is unavailable.'}
+                ? t('chat.blockedByYou')
+                : t('chat.conversationUnavailable')}
             </AppText>
             {blockedByMe && onUnblock ? (
               <Pressable onPress={onUnblock} hitSlop={8} accessibilityRole="button">
                 <AppText variant="bodySm" style={{ color: theme.colors.primary, fontWeight: '600', marginTop: 4 }}>
-                  Unblock
+                  {t('chat.unblock')}
                 </AppText>
               </Pressable>
             ) : null}

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Modal,
   Pressable,
@@ -53,23 +54,23 @@ const CATEGORY_GROUP: Record<string, string> = {
   other:           'other',
 };
 
-const FILTER_CHIPS: Array<{ key: string; label: string; icon: FeatherName }> = [
-  { key: 'all',      label: 'All',      icon: 'list'     },
-  { key: 'vet',      label: 'Vet',      icon: 'activity' },
-  { key: 'grooming', label: 'Grooming', icon: 'scissors' },
-  { key: 'dental',   label: 'Dental',   icon: 'smile'    },
-  { key: 'other',    label: 'Other',    icon: 'list'     },
+const FILTER_CHIPS: Array<{ key: string; labelKey: string; icon: FeatherName }> = [
+  { key: 'all',      labelKey: 'business.servicesFilterAll',      icon: 'list'     },
+  { key: 'vet',      labelKey: 'business.servicesFilterVet',      icon: 'activity' },
+  { key: 'grooming', labelKey: 'business.servicesFilterGrooming', icon: 'scissors' },
+  { key: 'dental',   labelKey: 'business.servicesFilterDental',   icon: 'smile'    },
+  { key: 'other',    labelKey: 'business.servicesFilterOther',    icon: 'list'     },
 ];
 
 const CATEGORY_OPTIONS = [
-  { label: 'Consultation',  value: 'consultation' },
-  { label: 'Vaccination',   value: 'vaccination'  },
-  { label: 'Surgery',       value: 'surgery'       },
-  { label: 'Dental',        value: 'dental'        },
-  { label: 'Full Grooming', value: 'grooming-full' },
-  { label: 'Bath',          value: 'grooming-bath' },
-  { label: 'Nail Trim',     value: 'nail-trim'     },
-  { label: 'Other',         value: 'other'         },
+  { labelKey: 'business.servicesCatConsultation', value: 'consultation' },
+  { labelKey: 'business.servicesCatVaccination',  value: 'vaccination'  },
+  { labelKey: 'business.servicesCatSurgery',      value: 'surgery'       },
+  { labelKey: 'business.servicesCatDental',       value: 'dental'        },
+  { labelKey: 'business.servicesCatFullGrooming', value: 'grooming-full' },
+  { labelKey: 'business.servicesCatBath',         value: 'grooming-bath' },
+  { labelKey: 'business.servicesCatNailTrim',     value: 'nail-trim'     },
+  { labelKey: 'business.servicesCatOther',        value: 'other'         },
 ];
 
 const CURRENCY_OPTIONS = [
@@ -96,6 +97,7 @@ interface Errors {
 }
 
 export const BusinessServicesScreen: React.FC = () => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const dialog = useDialog();
   const { services, isLoading, createService, updateService, deleteService, isCreating, isUpdating } = useBusinessServices();
@@ -137,12 +139,12 @@ export const BusinessServicesScreen: React.FC = () => {
 
   const validate = (): boolean => {
     const e: Errors = {};
-    if (!form.name.trim()) e.name = 'Name is required';
-    if (!form.category) e.category = 'Category is required';
+    if (!form.name.trim()) e.name = t('business.servicesErrName');
+    if (!form.category) e.category = t('business.servicesErrCategory');
     const dur = parseInt(form.durationMin, 10);
-    if (!form.durationMin || isNaN(dur) || dur <= 0) e.durationMin = 'Enter valid duration (min)';
+    if (!form.durationMin || isNaN(dur) || dur <= 0) e.durationMin = t('business.servicesErrDuration');
     const price = parseFloat(form.priceCents);
-    if (!form.priceCents || isNaN(price) || price < 0) e.priceCents = 'Enter valid price';
+    if (!form.priceCents || isNaN(price) || price < 0) e.priceCents = t('business.servicesErrPrice');
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -171,9 +173,9 @@ export const BusinessServicesScreen: React.FC = () => {
 
   const handleDelete = async (svc: Service) => {
     if (await dialog.confirm({
-      title: 'Delete Service',
-      message: `Delete "${svc.name}"?`,
-      confirmLabel: 'Delete',
+      title: t('business.servicesDeleteTitle'),
+      message: t('business.servicesDeleteMessage', { name: svc.name }),
+      confirmLabel: t('common.delete'),
       tone: 'danger',
     })) {
       deleteService(svc.id);
@@ -199,10 +201,10 @@ export const BusinessServicesScreen: React.FC = () => {
   const topGroupLabel = topGroup === '-' ? '-' : topGroup.charAt(0).toUpperCase() + topGroup.slice(1);
 
   const STATS: Array<{ icon: FeatherName; toneColor: string; value: string; label: string }> = [
-    { icon: 'list',         toneColor: theme.colors.primary, value: `${services.length}`,         label: 'Services'     },
-    { icon: 'dollar-sign',  toneColor: theme.colors.success, value: `${avgPrice.toFixed(0)} avg`, label: 'Avg Price'    },
-    { icon: 'clock',        toneColor: theme.colors.primary, value: capacityLabel || '0m',        label: 'Capacity'     },
-    { icon: 'star',         toneColor: STAR_YELLOW,          value: topGroupLabel,                 label: 'Top Category' },
+    { icon: 'list',         toneColor: theme.colors.primary, value: `${services.length}`,         label: t('business.servicesStatServices')    },
+    { icon: 'dollar-sign',  toneColor: theme.colors.success, value: t('business.servicesAvgValue', { value: avgPrice.toFixed(0) }), label: t('business.servicesStatAvgPrice') },
+    { icon: 'clock',        toneColor: theme.colors.primary, value: capacityLabel || '0m',        label: t('business.servicesStatCapacity')    },
+    { icon: 'star',         toneColor: STAR_YELLOW,          value: topGroupLabel,                 label: t('business.servicesStatTopCategory') },
   ];
 
   // ── Category filter ──────────────────────────────────────────────────────
@@ -217,7 +219,7 @@ export const BusinessServicesScreen: React.FC = () => {
   return (
     <ScreenContainer padded={false}>
       <BusinessHeader
-        title="Services"
+        title={t('business.servicesTitle')}
         rightIcon={<Feather name="plus" size={20} color={theme.colors.textSecondary} />}
         onRightPress={openAdd}
       />
@@ -281,7 +283,7 @@ export const BusinessServicesScreen: React.FC = () => {
                     variant="caption"
                     style={{ color: isActive ? 'white' : theme.colors.textSecondary, marginLeft: 5 }}
                   >
-                    {chip.label}
+                    {t(chip.labelKey)}
                   </AppText>
                 </Pressable>
               );
@@ -291,13 +293,13 @@ export const BusinessServicesScreen: React.FC = () => {
           {/* ── Service list ──────────────────────────────────────────── */}
           {services.length === 0 ? (
             <EmptyState
-              title="No services yet"
-              description="Tap + to add your first service."
+              title={t('business.servicesEmptyTitle')}
+              description={t('business.servicesEmptyDescription')}
             />
           ) : filtered.length === 0 ? (
             <EmptyState
-              title={`No ${activeFilter} services`}
-              description="Tap + to add your first service in this category."
+              title={t('business.servicesEmptyCategoryTitle')}
+              description={t('business.servicesEmptyCategoryDescription')}
             />
           ) : (
             <View style={{ paddingHorizontal: H_PAD, gap: 10 }}>
@@ -357,7 +359,7 @@ export const BusinessServicesScreen: React.FC = () => {
           >
             <Feather name="plus" size={18} color="white" />
             <AppText variant="body" style={{ color: 'white', marginLeft: 8, fontWeight: '600' }}>
-              Add Service
+              {t('business.servicesAddService')}
             </AppText>
           </Pressable>
         </View>
@@ -371,7 +373,7 @@ export const BusinessServicesScreen: React.FC = () => {
       >
         <ScreenContainer padded={false} keyboardAvoiding>
           <View style={[styles.modalHeader, { borderBottomColor: theme.colors.border }]}>
-            <AppText variant="h3">{editingService ? 'Edit Service' : 'Add Service'}</AppText>
+            <AppText variant="h3">{editingService ? t('business.servicesEditTitle') : t('business.servicesAddTitle')}</AppText>
             <Pressable onPress={() => setModalVisible(false)}>
               <Feather name="x" size={22} color={theme.colors.textPrimary} />
             </Pressable>
@@ -381,21 +383,21 @@ export const BusinessServicesScreen: React.FC = () => {
             contentContainerStyle={{ padding: theme.spacing.lg, gap: 12 }}
             keyboardShouldPersistTaps="handled"
           >
-            <TextInputField label="Name" placeholder="e.g. Annual Check-up" value={form.name} onChangeText={(v) => setField('name', v)} error={errors.name} />
-            <SelectField label="Category" options={CATEGORY_OPTIONS} value={form.category || undefined} onChange={(v) => setField('category', v)} error={errors.category} />
-            <TextInputField label="Duration (min)" placeholder="30" keyboardType="numeric" value={form.durationMin} onChangeText={(v) => setField('durationMin', v)} error={errors.durationMin} />
-            <TextInputField label="Price" placeholder="1500" keyboardType="decimal-pad" value={form.priceCents} onChangeText={(v) => setField('priceCents', v)} error={errors.priceCents} />
-            <SelectField label="Currency" options={CURRENCY_OPTIONS} value={form.currency} onChange={(v) => setField('currency', v)} />
-            <TextAreaField label="Description (optional)" placeholder="Describe the service…" value={form.description} onChangeText={(v) => setField('description', v)} />
+            <TextInputField label={t('business.servicesFieldName')} placeholder={t('business.servicesFieldNamePlaceholder')} value={form.name} onChangeText={(v) => setField('name', v)} error={errors.name} />
+            <SelectField label={t('business.servicesFieldCategory')} options={CATEGORY_OPTIONS.map((o) => ({ label: t(o.labelKey), value: o.value }))} value={form.category || undefined} onChange={(v) => setField('category', v)} error={errors.category} />
+            <TextInputField label={t('business.servicesFieldDuration')} placeholder="30" keyboardType="numeric" value={form.durationMin} onChangeText={(v) => setField('durationMin', v)} error={errors.durationMin} />
+            <TextInputField label={t('business.servicesFieldPrice')} placeholder="1500" keyboardType="decimal-pad" value={form.priceCents} onChangeText={(v) => setField('priceCents', v)} error={errors.priceCents} />
+            <SelectField label={t('business.servicesFieldCurrency')} options={CURRENCY_OPTIONS} value={form.currency} onChange={(v) => setField('currency', v)} />
+            <TextAreaField label={t('business.servicesFieldDescription')} placeholder={t('business.servicesFieldDescriptionPlaceholder')} value={form.description} onChangeText={(v) => setField('description', v)} />
 
             <View>
-              <AppText variant="label" style={{ marginBottom: 6 }}>Photos & videos</AppText>
+              <AppText variant="label" style={{ marginBottom: 6 }}>{t('business.servicesPhotosVideos')}</AppText>
               <MediaGalleryEditor items={media} onChange={setMedia} upload={uploadBusinessChatMedia} />
             </View>
 
             <View style={{ gap: 10, marginTop: 8 }}>
-              <PrimaryButton label={editingService ? 'Save Changes' : 'Add Service'} fullWidth loading={isMutating} onPress={handleSubmit} />
-              <SecondaryButton label="Cancel" fullWidth onPress={() => setModalVisible(false)} />
+              <PrimaryButton label={editingService ? t('business.servicesSaveChanges') : t('business.servicesAddService')} fullWidth loading={isMutating} onPress={handleSubmit} />
+              <SecondaryButton label={t('common.cancel')} fullWidth onPress={() => setModalVisible(false)} />
             </View>
           </ScrollView>
         </ScreenContainer>

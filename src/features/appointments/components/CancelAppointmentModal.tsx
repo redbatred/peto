@@ -1,5 +1,6 @@
 import React from 'react';
 import { format } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import { AppointmentsIcon } from '@/components/icons';
 import { PopupModal } from '@/components/modals/PopupModal';
 import { useTheme } from '@/theme';
@@ -36,14 +37,15 @@ export const CancelAppointmentModal: React.FC<CancelAppointmentModalProps> = ({
   isSubmitting = false,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
 
   return (
     <PopupModal
       visible={visible}
       variant="main"
       icon={<AppointmentsIcon size={38} color={theme.colors.accent} variant={theme.mode} />}
-      title="Cancel Appointment?"
-      description="Are you sure you want to cancel this appointment?"
+      title={t('visits.cancelTitle')}
+      description={t('visits.cancelDescription')}
       infoRow={{
         title: appointmentTypeLabel,
         subtitle: petName,
@@ -52,13 +54,13 @@ export const CancelAppointmentModal: React.FC<CancelAppointmentModalProps> = ({
         rightText: format(new Date(startsAt), 'MMM d, h:mm a'),
       }}
       secondaryAction={{
-        label: 'Keep Appointment',
+        label: t('visits.keepAppointment'),
         onPress: onKeep,
         tone: 'secondary',
         disabled: isSubmitting,
       }}
       primaryAction={{
-        label: 'Yes, Cancel',
+        label: t('visits.yesCancel'),
         onPress: onConfirmCancel,
         tone: 'danger',
         loading: isSubmitting,

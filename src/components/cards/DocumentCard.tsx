@@ -2,6 +2,7 @@ import React from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { format } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 
 import { Card } from './Card';
 import { CardIconBox } from './CardIconBox';
@@ -30,6 +31,7 @@ interface DocumentCardProps {
 
 export const DocumentCard: React.FC<DocumentCardProps> = ({ document, onDeletePress }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
 
   const isPdf  = document.mimeType === 'application/pdf';
   const iconName = isPdf ? 'file-text' : 'image';
@@ -63,7 +65,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({ document, onDeletePr
             variant="ghost"
             size="sm"
             tone="neutral"
-            accessibilityLabel="Delete document"
+            accessibilityLabel={t('misc.deleteDocument')}
             onPress={onDeletePress}
           />
         )}

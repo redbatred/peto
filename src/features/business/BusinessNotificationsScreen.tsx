@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
@@ -27,14 +28,17 @@ interface NotifItem {
   onPress: () => void;
 }
 
-function whenLabel(iso: string): string {
+type TFn = ReturnType<typeof useTranslation>['t'];
+
+function whenLabel(iso: string, t: TFn): string {
   const d = new Date(iso);
-  if (isToday(d)) return `Today, ${format(d, 'h:mm a')}`;
-  if (isTomorrow(d)) return `Tomorrow, ${format(d, 'h:mm a')}`;
+  if (isToday(d)) return `${t('common.today')}, ${format(d, 'h:mm a')}`;
+  if (isTomorrow(d)) return `${t('common.tomorrow')}, ${format(d, 'h:mm a')}`;
   return format(d, 'EEE, MMM d');
 }
 
 export const BusinessNotificationsScreen: React.FC = () => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
   const { bookings } = useBusinessBookings();
@@ -53,8 +57,8 @@ export const BusinessNotificationsScreen: React.FC = () => {
       icon: 'message-circle',
       tone: 'primary',
       title: c.customer.fullName,
-      subtitle: c.lastMessage?.body ?? 'New message',
-      meta: c.unreadCount > 1 ? `${c.unreadCount} new` : 'New',
+      subtitle: c.lastMessage?.body ?? t('business.notifNewMessage'),
+      meta: c.unreadCount > 1 ? t('business.notifCountNew', { count: c.unreadCount }) : t('business.notifNew'),
       onPress: () => router.push(`/business-chat/${c.id}` as never),
     }));
 
@@ -69,9 +73,9 @@ export const BusinessNotificationsScreen: React.FC = () => {
       id: `apt-${b.id}`,
       icon: 'calendar',
       tone: 'secondary',
-      title: `${b.pet.name} with ${b.pet.owner.fullName}`,
-      subtitle: b.service?.name ?? 'Appointment',
-      meta: whenLabel(b.startsAt),
+      title: t('business.notifPetWithOwner', { pet: b.pet.name, owner: b.pet.owner.fullName }),
+      subtitle: b.service?.name ?? t('business.notifAppointment'),
+      meta: whenLabel(b.startsAt, t),
       ts: new Date(b.startsAt).getTime(),
       onPress: () => router.push(`/(business)/booking/${b.id}` as never),
     }))
@@ -103,7 +107,7 @@ export const BusinessNotificationsScreen: React.FC = () => {
   return (
     <ScreenContainer padded={false}>
       <Header
-        title="Notifications"
+        title={t('business.notificationsTitle')}
         onBack={() => goBack(router)}
         style={{ paddingHorizontal: theme.spacing.lg }}
       />
@@ -111,21 +115,21 @@ export const BusinessNotificationsScreen: React.FC = () => {
         <View style={styles.empty}>
           <EmptyState
             icon={<Feather name="bell" size={28} color={theme.colors.primary} />}
-            title="You're all caught up"
-            description="New bookings and customer messages will show up here."
+            title={t('business.notifEmptyTitle')}
+            description={t('business.notifEmptyDescription')}
           />
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
           {messageItems.length ? (
             <>
-              <SectionHeader title="Messages" />
+              <SectionHeader title={t('business.notifMessagesSection')} />
               {messageItems.map(renderRow)}
             </>
           ) : null}
           {upcoming.length ? (
             <>
-              <SectionHeader title="Upcoming bookings" />
+              <SectionHeader title={t('business.notifUpcomingSection')} />
               {upcoming.map(renderRow)}
             </>
           ) : null}

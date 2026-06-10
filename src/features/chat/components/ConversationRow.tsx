@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { formatDistanceToNowStrict } from 'date-fns';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
@@ -24,6 +25,7 @@ export const ConversationRow: React.FC<ConversationRowProps> = ({
   unreadCount,
   onPress,
 }) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const hasUnread = unreadCount > 0;
 
@@ -36,7 +38,7 @@ export const ConversationRow: React.FC<ConversationRowProps> = ({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`Conversation with ${title}`}
+      accessibilityLabel={t('chat.conversationWith', { name: title })}
       style={({ pressed }) => [
         styles.row,
         { backgroundColor: pressed ? theme.colors.surface : 'transparent' },
@@ -51,7 +53,7 @@ export const ConversationRow: React.FC<ConversationRowProps> = ({
           numberOfLines={1}
           style={{ marginTop: 2, fontWeight: hasUnread ? '600' : '400' }}
         >
-          {lastMessage ?? 'No messages yet'}
+          {lastMessage ?? t('chat.noMessagesYet')}
         </AppText>
       </View>
       <View style={styles.right}>

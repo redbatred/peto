@@ -10,6 +10,7 @@ import {
   RemindersIcon,
 } from '@/components/icons';
 import { format, isPast } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { spacing } from '@/theme/spacing';
 import { Reminder } from '@/types';
@@ -49,6 +50,7 @@ export const ReminderCard: React.FC<ReminderCardProps> = ({
   onDonePress,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const due = new Date(reminder.dueAt);
   const isDone = reminder.status === 'done';
   const overdue =
@@ -101,7 +103,7 @@ export const ReminderCard: React.FC<ReminderCardProps> = ({
               variant="ghost"
               size="sm"
               tone="primary"
-              accessibilityLabel="Mark reminder as done"
+              accessibilityLabel={t('misc.markReminderDone')}
               onPress={onDonePress}
             />
           )}
@@ -110,11 +112,11 @@ export const ReminderCard: React.FC<ReminderCardProps> = ({
           <Pressable
             onPress={onDeletePress}
             accessibilityRole="button"
-            accessibilityLabel="Delete reminder"
+            accessibilityLabel={t('misc.deleteReminder')}
             style={[styles.deleteBtn, { borderTopColor: theme.colors.divider }]}
           >
             <AppText variant="bodySm" style={styles.deleteText}>
-              Delete reminder
+              {t('misc.deleteReminder')}
             </AppText>
           </Pressable>
         ) : null}

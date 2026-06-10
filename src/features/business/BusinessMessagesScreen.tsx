@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { goBack } from '@/lib/goBack';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,13 +16,14 @@ import { messagePreview } from '@/features/chat/messagePreview';
 import { BusinessHeader } from './components/BusinessHeader';
 
 export const BusinessMessagesScreen: React.FC = () => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
   const { data, isLoading, isError, refetch, isRefetching } = useBusinessConversations();
 
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: theme.colors.background }]} edges={['top', 'bottom']}>
-      <BusinessHeader title="Messages" backMode onLeftPress={() => goBack(router)} />
+      <BusinessHeader title={t('business.messagesTitle')} backMode onLeftPress={() => goBack(router)} />
 
       {isLoading ? (
         <LoadingState />
@@ -49,8 +51,8 @@ export const BusinessMessagesScreen: React.FC = () => {
           ListEmptyComponent={
             <EmptyState
               icon={<Feather name="message-circle" size={28} color={theme.colors.primary} />}
-              title="No messages yet"
-              description="When customers message your clinic, their conversations appear here."
+              title={t('business.messagesEmptyTitle')}
+              description={t('business.messagesEmptyDescription')}
             />
           }
         />

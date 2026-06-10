@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { PopupModal } from '@/components/modals/PopupModal';
 import { MyPetsIcon } from '@/components/icons';
 import { useTheme } from '@/theme';
@@ -21,27 +22,28 @@ export const DeletePetModal: React.FC<DeletePetModalProps> = ({
   isSubmitting = false,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
 
   return (
     <PopupModal
       visible={visible}
       variant="secondary"
       icon={<MyPetsIcon size={38} color={theme.colors.secondary} variant={theme.mode} />}
-      title="Delete Pet?"
-      description={`This will permanently delete ${petName} and all their data. This cannot be undone.`}
+      title={t('pets.deletePetTitle')}
+      description={t('pets.deletePetDescription', { name: petName })}
       infoRow={{
         title:            petName,
         subtitle:         petSpecies,
         fallbackInitials: petName.slice(0, 2),
       }}
       secondaryAction={{
-        label:    'Keep Pet',
+        label:    t('pets.keepPet'),
         onPress:  onKeep,
         tone:     'secondary',
         disabled: isSubmitting,
       }}
       primaryAction={{
-        label:    'Delete',
+        label:    t('common.delete'),
         onPress:  onConfirm,
         tone:     'danger',
         loading:  isSubmitting,

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
@@ -20,6 +21,7 @@ interface VoiceMessageProps {
 
 /** Compact voice-message player: play/pause, a progress waveform, and duration. */
 export const VoiceMessage: React.FC<VoiceMessageProps> = ({ uri, mine }) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const player = useAudioPlayer(uri);
   const status = useAudioPlayerStatus(player);
@@ -51,7 +53,7 @@ export const VoiceMessage: React.FC<VoiceMessageProps> = ({ uri, mine }) => {
         onPress={toggle}
         hitSlop={8}
         accessibilityRole="button"
-        accessibilityLabel={playing ? 'Pause voice message' : 'Play voice message'}
+        accessibilityLabel={playing ? t('chat.pauseVoice') : t('chat.playVoice')}
       >
         <Feather name={playing ? 'pause-circle' : 'play-circle'} size={30} color={fg} />
       </Pressable>

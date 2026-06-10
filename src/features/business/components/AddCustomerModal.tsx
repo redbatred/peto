@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 
@@ -32,6 +33,7 @@ export const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
   onCreated,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const [form, setForm] = useState<AddForm>(EMPTY_FORM);
   const [errors, setErrors] = useState<AddErrors>({});
   const { createCustomer, isPending } = useCreateBusinessCustomer();
@@ -49,8 +51,8 @@ export const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
 
   const handleSubmit = () => {
     const e: AddErrors = {};
-    if (!form.fullName.trim()) e.fullName = 'Name is required';
-    if (!form.email.trim()) e.email = 'Email is required';
+    if (!form.fullName.trim()) e.fullName = t('business.errNameRequired');
+    if (!form.email.trim()) e.email = t('business.errEmailRequired');
     if (Object.keys(e).length) {
       setErrors(e);
       return;
@@ -76,8 +78,8 @@ export const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
       <ScreenContainer padded={false} keyboardAvoiding>
         <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
-          <AppText variant="h3">Add Customer</AppText>
-          <Pressable onPress={close} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close">
+          <AppText variant="h3">{t('business.addCustomerTitle')}</AppText>
+          <Pressable onPress={close} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('common.close')}>
             <Feather name="x" size={22} color={theme.colors.textPrimary} />
           </Pressable>
         </View>
@@ -86,14 +88,14 @@ export const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
           keyboardShouldPersistTaps="handled"
         >
           <TextInputField
-            label="Full Name *"
+            label={t('business.fieldFullNameRequired')}
             value={form.fullName}
             onChangeText={(v) => setField('fullName', v)}
-            placeholder="e.g. Sarah Johnson"
+            placeholder={t('business.phFullNameExample')}
             error={errors.fullName}
           />
           <TextInputField
-            label="Email *"
+            label={t('business.fieldEmailRequired')}
             value={form.email}
             onChangeText={(v) => setField('email', v)}
             placeholder="sarah@example.com"
@@ -102,15 +104,15 @@ export const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
             error={errors.email}
           />
           <TextInputField
-            label="Phone"
+            label={t('business.fieldPhone')}
             value={form.phone}
             onChangeText={(v) => setField('phone', v)}
             placeholder="+355 69 123 4567"
             keyboardType="phone-pad"
           />
           <View style={{ gap: 10, marginTop: 8 }}>
-            <PrimaryButton label="Add Customer" fullWidth loading={isPending} onPress={handleSubmit} />
-            <SecondaryButton label="Cancel" fullWidth onPress={close} />
+            <PrimaryButton label={t('business.addCustomerBtn')} fullWidth loading={isPending} onPress={handleSubmit} />
+            <SecondaryButton label={t('common.cancel')} fullWidth onPress={close} />
           </View>
         </ScrollView>
       </ScreenContainer>

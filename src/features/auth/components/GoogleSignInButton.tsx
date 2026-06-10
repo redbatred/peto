@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/typography/AppText';
 import { useTheme } from '@/theme';
 import { isGoogleConfigured } from '@/lib/config';
@@ -31,13 +32,12 @@ const ConfiguredButton: React.FC = () => {
 };
 
 const UnconfiguredButton: React.FC = () => {
+  const { t } = useTranslation();
   const [note, setNote] = useState<string | null>(null);
   return (
     <>
       <GoogleButton
-        onPress={() =>
-          setNote('Google sign-in isn’t set up yet. Add your Google OAuth client IDs to enable it.')
-        }
+        onPress={() => setNote(t('misc.googleNotConfigured'))}
       />
       {note ? <ErrorNote message={note} /> : null}
     </>

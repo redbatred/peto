@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { goBack } from '@/lib/goBack';
 import {
   Platform,
@@ -38,15 +39,19 @@ interface KindOption {
   icon: React.ComponentProps<typeof Feather>['name'];
 }
 
-const KIND_OPTIONS: KindOption[] = [
-  { kind: 'checkup',     label: 'Checkup',     icon: 'activity'     },
-  { kind: 'vaccination', label: 'Vaccination', icon: 'shield'       },
-  { kind: 'surgery',     label: 'Surgery',     icon: 'tool'         },
-  { kind: 'dental',      label: 'Dental',      icon: 'smile'        },
-  { kind: 'deworming',   label: 'Deworming',   icon: 'refresh-cw'   },
-  { kind: 'allergy',     label: 'Allergy',     icon: 'alert-circle' },
-  { kind: 'medication',  label: 'Medication',  icon: 'plus-circle'  },
-  { kind: 'other',       label: 'Other',       icon: 'file-text'    },
+const KIND_ICONS: Record<MedicalRecordKind, React.ComponentProps<typeof Feather>['name']> = {
+  checkup:     'activity',
+  vaccination: 'shield',
+  surgery:     'tool',
+  dental:      'smile',
+  deworming:   'refresh-cw',
+  allergy:     'alert-circle',
+  medication:  'plus-circle',
+  other:       'file-text',
+};
+
+const KIND_ORDER: MedicalRecordKind[] = [
+  'checkup', 'vaccination', 'surgery', 'dental', 'deworming', 'allergy', 'medication', 'other',
 ];
 
 // ── Form state ────────────────────────────────────────────────────────────────
@@ -62,9 +67,16 @@ interface FormState {
 // ── Screen ────────────────────────────────────────────────────────────────────
 
 export const EditMedicalRecordScreen: React.FC = () => {
+  const { t }  = useTranslation();
   const theme  = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+
+  const KIND_OPTIONS: KindOption[] = KIND_ORDER.map((kind) => ({
+    kind,
+    label: t(`care.recordKind_${kind}`),
+    icon: KIND_ICONS[kind],
+  }));
 
   const { records }                                               = useMedicalRecords();
   const { updateRecord, isPending: saving, error: serverError }  = useUpdateMedicalRecord();
@@ -96,9 +108,9 @@ export const EditMedicalRecordScreen: React.FC = () => {
 
   const validate = (): boolean => {
     const e: typeof errors = {};
-    if (!form.kind)         e.kind  = 'Please choose a record type.';
-    if (!form.title.trim()) e.title = 'Title is required.';
-    if (!form.date)         e.date  = 'Please select a date.';
+    if (!form.kind)         e.kind  = t('care.errorChooseRecordType');
+    if (!form.title.trim()) e.title = t('care.errorTitleRequired');
+    if (!form.date)         e.date  = t('care.errorSelectDate');
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -142,7 +154,7 @@ export const EditMedicalRecordScreen: React.FC = () => {
       {/* Header */}
       <Animated.View entering={FadeInDown.delay(0).duration(300).springify()}>
         <Header
-          title="Edit Record"
+          title={t('care.editRecord')}
           style={{ paddingHorizontal: theme.spacing.lg }}
           rightSlot={
             <IconButton
@@ -150,7 +162,7 @@ export const EditMedicalRecordScreen: React.FC = () => {
               variant="ghost"
               size="sm"
               tone="neutral"
-              accessibilityLabel="Close"
+              accessibilityLabel={t('common.close')}
               onPress={() => goBack(router)}
             />
           }
@@ -175,7 +187,7 @@ export const EditMedicalRecordScreen: React.FC = () => {
           >
             {/* Kind chips */}
             <AppText variant="label" style={styles.sectionLabel}>
-              Type *
+              {t('care.typeLabel')}
             </AppText>
             {errors.kind ? (
               <AppText variant="caption" style={{ color: theme.colors.danger, marginBottom: 6 }}>
@@ -221,8 +233,8 @@ export const EditMedicalRecordScreen: React.FC = () => {
             </View>
 
             <TextInputField
-              label="Title *"
-              placeholder="e.g. Annual checkup"
+              label={t('care.titleLabel')}
+              placeholder={t('care.recordTitlePlaceholder')}
               value={form.title}
               onChangeText={(v) => setField('title', v)}
               error={errors.title}
@@ -232,11 +244,11 @@ export const EditMedicalRecordScreen: React.FC = () => {
             />
 
             <DatePickerField
-              label="Date *"
+              label={t('care.dateLabel')}
               value={form.date}
               onChange={(d) => setField('date', d)}
               maximumDate={new Date()}
-              placeholder="Select date"
+              placeholder={t('booking.selectDate')}
               style={styles.field}
             />
             {errors.date ? (
@@ -246,8 +258,8 @@ export const EditMedicalRecordScreen: React.FC = () => {
             ) : null}
 
             <TextInputField
-              label="Vet / Clinic"
-              placeholder="e.g. Dr. Kiri, Paws & Claws"
+              label={t('care.vetClinic')}
+              placeholder={t('care.vetClinicPlaceholder')}
               value={form.vetName}
               onChangeText={(v) => setField('vetName', v)}
               autoCapitalize="words"
@@ -256,8 +268,8 @@ export const EditMedicalRecordScreen: React.FC = () => {
             />
 
             <TextAreaField
-              label="Notes"
-              placeholder="Any additional details…"
+              label={t('care.notes')}
+              placeholder={t('care.notesAdditionalPlaceholder')}
               value={form.summary}
               onChangeText={(v) => setField('summary', v)}
               maxLength={500}
@@ -272,18 +284,18 @@ export const EditMedicalRecordScreen: React.FC = () => {
                 </AppText>
               ) : null}
               <PrimaryButton
-                label="Save Changes"
+                label={t('care.saveChanges')}
                 fullWidth
                 loading={saving}
                 onPress={handleSave}
               />
               <SecondaryButton
-                label="Cancel"
+                label={t('common.cancel')}
                 fullWidth
                 onPress={() => goBack(router)}
               />
               <DangerButton
-                label="Delete Record"
+                label={t('care.deleteRecord')}
                 fullWidth
                 onPress={() => setShowDelete(true)}
               />

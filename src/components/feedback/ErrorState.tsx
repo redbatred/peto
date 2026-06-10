@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { AppText } from '../typography/AppText';
 import { PrimaryButton } from '../buttons/PrimaryButton';
@@ -12,11 +13,14 @@ interface ErrorStateProps {
 }
 
 export const ErrorState: React.FC<ErrorStateProps> = ({
-  title = 'Something went wrong',
-  description = 'An unexpected error occurred. Please try again.',
+  title,
+  description,
   onRetry,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
+  const resolvedTitle = title ?? t('misc.somethingWentWrong');
+  const resolvedDescription = description ?? t('misc.unexpectedError');
 
   return (
     <View style={styles.wrap}>
@@ -32,7 +36,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
       </View>
 
       <AppText variant="h3" align="center" style={{ marginTop: 16 }}>
-        {title}
+        {resolvedTitle}
       </AppText>
 
       <AppText
@@ -41,12 +45,12 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
         align="center"
         style={{ marginTop: 6 }}
       >
-        {description}
+        {resolvedDescription}
       </AppText>
 
       {onRetry ? (
         <View style={{ marginTop: 20, width: '100%' }}>
-          <PrimaryButton label="Try Again" onPress={onRetry} fullWidth />
+          <PrimaryButton label={t('common.retry')} onPress={onRetry} fullWidth />
         </View>
       ) : null}
     </View>

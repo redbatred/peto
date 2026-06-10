@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Image,
   Pressable,
@@ -44,21 +45,23 @@ function ageLabel(birthDate?: string): string {
   return `${months} mo`;
 }
 
-function bookingChipLabel(pet: BusinessPet): { label: string; upcoming: boolean } | null {
+type TFn = ReturnType<typeof useTranslation>['t'];
+
+function bookingChipLabel(pet: BusinessPet, t: TFn): { label: string; upcoming: boolean } | null {
   if (pet.nextBookingAt) {
     const d = new Date(pet.nextBookingAt);
-    let day = 'Upcoming';
-    if (isToday(d)) day = 'Today';
-    else if (isTomorrow(d)) day = 'Tomorrow';
+    let day = t('business.petsUpcoming');
+    if (isToday(d)) day = t('common.today');
+    else if (isTomorrow(d)) day = t('common.tomorrow');
     else day = format(d, 'EEE');
-    return { label: `Upcoming: ${day}, ${format(d, 'h:mm a')}`, upcoming: true };
+    return { label: t('business.petsUpcomingChip', { day, time: format(d, 'h:mm a') }), upcoming: true };
   }
   if (pet.lastBookingAt) {
     const d = new Date(pet.lastBookingAt);
     let day = format(d, 'MMM d');
-    if (isToday(d)) day = 'Today';
-    else if (isTomorrow(new Date(d.getTime() + 86400000))) day = 'Yesterday';
-    return { label: `Last booking: ${day}`, upcoming: false };
+    if (isToday(d)) day = t('common.today');
+    else if (isTomorrow(new Date(d.getTime() + 86400000))) day = t('common.yesterday');
+    return { label: t('business.petsLastBookingChip', { day }), upcoming: false };
   }
   return null;
 }
@@ -66,6 +69,7 @@ function bookingChipLabel(pet: BusinessPet): { label: string; upcoming: boolean 
 // ── Screen ────────────────────────────────────────────────────────────────────
 
 export const BusinessPetsScreen: React.FC = () => {
+  const { t } = useTranslation();
   const theme = useTheme();
 
   const [activeSpecies, setActiveSpecies] = useState('all');
@@ -86,10 +90,10 @@ export const BusinessPetsScreen: React.FC = () => {
   const otherCount = pets.filter((p) => !['dog', 'cat'].includes(p.species.toLowerCase())).length;
 
   const TABS = [
-    { key: 'all',   label: `All Pets (${pets.length})` },
-    { key: 'dog',   label: `Dogs (${dogCount})`         },
-    { key: 'cat',   label: `Cats (${catCount})`         },
-    { key: 'other', label: `Others (${otherCount})`     },
+    { key: 'all',   label: t('business.petsTabAll',    { count: pets.length }) },
+    { key: 'dog',   label: t('business.petsTabDogs',   { count: dogCount })    },
+    { key: 'cat',   label: t('business.petsTabCats',   { count: catCount })    },
+    { key: 'other', label: t('business.petsTabOthers', { count: otherCount })  },
   ];
 
   const filtered = pets
@@ -114,15 +118,15 @@ export const BusinessPetsScreen: React.FC = () => {
   ).length;
 
   const STATS = [
-    { icon: 'heart',        tone: 'primary'   as const, value: `${pets.length}`,            label: 'Total Pets'       },
-    { icon: 'calendar', tone: 'secondary' as const, value: `${todayCount}`,            label: "Today's Bookings" },
-    { icon: 'star',   tone: 'accent'    as const, value: avgRatingAll ? avgRatingAll.toFixed(1) : '-', label: 'Avg. Rating' },
-    { icon: 'trending-up', tone: 'success' as const, value: `${returnRate}%`,          label: 'Return Rate'      },
+    { icon: 'heart',        tone: 'primary'   as const, value: `${pets.length}`,            label: t('business.petsStatTotal')   },
+    { icon: 'calendar', tone: 'secondary' as const, value: `${todayCount}`,            label: t('business.petsStatTodayBookings') },
+    { icon: 'star',   tone: 'accent'    as const, value: avgRatingAll ? avgRatingAll.toFixed(1) : '-', label: t('business.petsStatAvgRating') },
+    { icon: 'trending-up', tone: 'success' as const, value: `${returnRate}%`,          label: t('business.petsStatReturnRate')    },
   ];
 
   return (
     <ScreenContainer padded={false}>
-      <BusinessHeader title="My Pets" />
+      <BusinessHeader title={t('business.petsTitle')} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -155,13 +159,13 @@ export const BusinessPetsScreen: React.FC = () => {
               />
               <View style={styles.bannerText}>
                 <AppText variant="h1" style={{ lineHeight: 28 }}>
-                  Happy pets.
+                  {t('business.petsBannerLine1')}
                 </AppText>
                 <AppText variant="h1" color="brand" style={{ lineHeight: 28 }}>
-                  happy business!
+                  {t('business.petsBannerLine2')}
                 </AppText>
                 <AppText variant="body" color="secondary" style={{ marginTop: 6 }}>
-                  Manage your furry guests
+                  {t('business.petsBannerSubtitle')}
                 </AppText>
               </View>
             </View>
@@ -202,7 +206,7 @@ export const BusinessPetsScreen: React.FC = () => {
         {/* ── Search ───────────────────────────────────────────────────────── */}
         <View style={{ paddingHorizontal: H_PAD, marginBottom: theme.spacing.lg }}>
           <SearchInput
-            placeholder="Search pets by name..."
+            placeholder={t('business.petsSearchPlaceholder')}
             value={search}
             onChangeText={setSearch}
           />
@@ -211,8 +215,8 @@ export const BusinessPetsScreen: React.FC = () => {
         {/* ── Pet list ─────────────────────────────────────────────────────── */}
         {isLoading ? null : filtered.length === 0 ? (
           <EmptyState
-            title="No pets found"
-            description={search ? `No pets match "${search}"` : 'No patients registered yet.'}
+            title={t('business.petsEmptyTitle')}
+            description={search ? t('business.petsNoMatch', { query: search }) : t('business.petsEmptyDescription')}
           />
         ) : (
           <View style={{ paddingHorizontal: H_PAD, gap: 12 }}>
@@ -229,8 +233,9 @@ export const BusinessPetsScreen: React.FC = () => {
 // ── PetCard ───────────────────────────────────────────────────────────────────
 
 function PetCard({ pet }: { pet: BusinessPet }) {
+  const { t } = useTranslation();
   const theme = useTheme();
-  const chip = bookingChipLabel(pet);
+  const chip = bookingChipLabel(pet, t);
   const age  = ageLabel(pet.birthDate);
 
   const details = [pet.breed ?? pet.species, age, pet.gender]
@@ -314,14 +319,14 @@ function PetCard({ pet }: { pet: BusinessPet }) {
               variant="caption"
               style={{ marginLeft: 4, color: theme.colors.success }}
             >
-              All records up to date
+              {t('business.petsRecordsUpToDate')}
             </AppText>
           </View>
         </View>
 
         {/* Right */}
         <View style={styles.rightCol}>
-          <Badge label="Active" tone="success" />
+          <Badge label={t('business.petsActiveBadge')} tone="success" />
           <Feather name="chevron-right" size={18} color={theme.colors.textTertiary} />
         </View>
       </View>

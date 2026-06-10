@@ -3,6 +3,7 @@ import { goBack } from '@/lib/goBack';
 import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter, type Href } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { format, differenceInYears } from 'date-fns';
 import { Feather, FontAwesome5 } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
@@ -62,11 +63,11 @@ function sortReminders(reminders: Reminder[]): Reminder[] {
 
 type TabKey = 'overview' | 'appointments' | 'reminders' | 'records';
 
-const TABS: TopTabItem[] = [
-  { key: 'overview',     label: 'Overview'     },
-  { key: 'appointments', label: 'Appointments' },
-  { key: 'reminders',    label: 'Reminders'    },
-  { key: 'records',      label: 'Records'      },
+const TAB_KEYS: { key: TabKey; labelKey: string }[] = [
+  { key: 'overview',     labelKey: 'pets.tabOverview'     },
+  { key: 'appointments', labelKey: 'pets.tabAppointments' },
+  { key: 'reminders',    labelKey: 'pets.tabReminders'    },
+  { key: 'records',      labelKey: 'pets.tabRecords'      },
 ];
 
 // ── Sub-component: DetailRow ──────────────────────────────────────────────────
@@ -110,6 +111,7 @@ interface PetProfileScreenProps {
 export const PetProfileScreen: React.FC<PetProfileScreenProps> = ({ petId }) => {
   const theme = useTheme();
   const router = useRouter();
+  const { t } = useTranslation();
   const { pets,                          refetch: refetchPets          } = usePets();
   const { appointments: petAppointments, refetch: refetchAppointments  } = useAppointments(petId);
   const { reminders: petReminders,        refetch: refetchReminders     } = useReminders(petId);
@@ -124,6 +126,11 @@ export const PetProfileScreen: React.FC<PetProfileScreenProps> = ({ petId }) => 
   const [showDelete, setShowDelete] = React.useState(false);
 
   const [refreshing, setRefreshing] = React.useState(false);
+
+  const tabs: TopTabItem[] = React.useMemo(
+    () => TAB_KEYS.map((tab) => ({ key: tab.key, label: t(tab.labelKey) })),
+    [t],
+  );
 
   const onRefresh = React.useCallback(async () => {
     setRefreshing(true);
@@ -168,13 +175,13 @@ export const PetProfileScreen: React.FC<PetProfileScreenProps> = ({ petId }) => 
     return (
       <ScreenContainer padded={false}>
         <Header
-          title="Pet Profile"
+          title={t('pets.petProfile')}
           onBack={() => goBack(router)}
           style={{ paddingHorizontal: theme.spacing.lg }}
         />
         <View style={styles.notFound}>
           <AppText variant="body" color="secondary" align="center">
-            Pet not found.
+            {t('pets.petNotFound')}
           </AppText>
         </View>
       </ScreenContainer>
@@ -195,12 +202,12 @@ export const PetProfileScreen: React.FC<PetProfileScreenProps> = ({ petId }) => 
   const heroSubtitle = [pet.breed, ageStr].filter(Boolean).join(' • ');
 
   const infoRows: { label: string; value: string }[] = [
-    { label: 'Species',       value: cap(pet.species) },
-    { label: 'Breed',         value: pet.breed || '-' },
-    { label: 'Gender',        value: cap(pet.gender) },
-    { label: 'Date of Birth', value: pet.birthDate ? format(new Date(pet.birthDate), 'dd MMM yyyy') : '-' },
-    { label: 'Weight',        value: pet.weightKg ? `${pet.weightKg} kg` : '-' },
-    { label: 'Microchip',     value: pet.microchipId || '-' },
+    { label: t('pets.species'),     value: cap(pet.species) },
+    { label: t('pets.breed'),       value: pet.breed || '-' },
+    { label: t('pets.gender'),      value: cap(pet.gender) },
+    { label: t('pets.dateOfBirth'), value: pet.birthDate ? format(new Date(pet.birthDate), 'dd MMM yyyy') : '-' },
+    { label: t('pets.weight'),      value: pet.weightKg ? `${pet.weightKg} kg` : '-' },
+    { label: t('pets.microchip'),   value: pet.microchipId || '-' },
   ];
 
   // ── Tab content ──────────────────────────────────────────────────────────────
@@ -222,12 +229,12 @@ export const PetProfileScreen: React.FC<PetProfileScreenProps> = ({ petId }) => 
             </Card>
             {pet.notes ? (
               <Card padded>
-                <AppText variant="label" style={{ marginBottom: 6 }}>Notes</AppText>
+                <AppText variant="label" style={{ marginBottom: 6 }}>{t('pets.notes')}</AppText>
                 <AppText variant="body">{pet.notes}</AppText>
               </Card>
             ) : null}
             <DangerButton
-              label="Delete Pet"
+              label={t('pets.deletePet')}
               fullWidth
               style={{ marginTop: 8 }}
               onPress={() => setShowDelete(true)}
@@ -244,9 +251,9 @@ export const PetProfileScreen: React.FC<PetProfileScreenProps> = ({ petId }) => 
           return (
             <EmptyState
               icon={<AppointmentsIcon size={32} variant={theme.mode} />}
-              title="No appointments yet"
-              description="Book a vet visit or grooming session."
-              actionLabel="Book appointment"
+              title={t('pets.noAppointmentsTitle')}
+              description={t('pets.noAppointmentsDescription')}
+              actionLabel={t('pets.bookAppointment')}
               onActionPress={() =>
                 router.push({ pathname: '/book-appointment', params: { petId } } as any)
               }
@@ -273,9 +280,9 @@ export const PetProfileScreen: React.FC<PetProfileScreenProps> = ({ petId }) => 
           return (
             <EmptyState
               icon={<RemindersIcon size={32} variant={theme.mode} />}
-              title="No reminders"
-              description="Add a vaccine, medication or grooming reminder."
-              actionLabel="Add reminder"
+              title={t('pets.noRemindersTitle')}
+              description={t('pets.noRemindersDescription')}
+              actionLabel={t('pets.addReminder')}
               onActionPress={() =>
                 router.push({ pathname: '/add-reminder', params: { petId } } as any)
               }
@@ -304,9 +311,9 @@ export const PetProfileScreen: React.FC<PetProfileScreenProps> = ({ petId }) => 
           return (
             <EmptyState
               icon={<HealthRecordsIcon size={32} variant={theme.mode} />}
-              title="No records yet"
-              description="Log checkups, surgeries and other medical events."
-              actionLabel="Add record"
+              title={t('pets.noRecordsTitle')}
+              description={t('pets.noRecordsDescription')}
+              actionLabel={t('pets.addRecord')}
               onActionPress={() =>
                 router.push({ pathname: '/add-record', params: { petId } } as any)
               }
@@ -348,7 +355,7 @@ export const PetProfileScreen: React.FC<PetProfileScreenProps> = ({ petId }) => 
               variant="ghost"
               size="sm"
               tone="neutral"
-              accessibilityLabel="Edit pet"
+              accessibilityLabel={t('pets.editPet')}
               onPress={() =>
                 router.push({ pathname: '/edit-pet', params: { petId: pet.id } } as any)
               }
@@ -382,7 +389,7 @@ export const PetProfileScreen: React.FC<PetProfileScreenProps> = ({ petId }) => 
               <Pressable
                 onPress={handlePhotoPress}
                 disabled={photoUploading}
-                accessibilityLabel="Change pet photo"
+                accessibilityLabel={t('pets.changePhoto')}
                 style={styles.avatarContainer}
               >
                 <View
@@ -463,7 +470,7 @@ export const PetProfileScreen: React.FC<PetProfileScreenProps> = ({ petId }) => 
                 onPress={() => router.push({ pathname: '/book-appointment', params: { petId: pet.id } } as any)}
               >
                 <Feather name="calendar" size={14} color={theme.colors.textSecondary} />
-                <AppText variant="bodySm" color="secondary">Book Appointment</AppText>
+                <AppText variant="bodySm" color="secondary">{t('pets.bookAppointment')}</AppText>
               </Pressable>
 
               {/* Chip: Add Reminder */}
@@ -484,7 +491,7 @@ export const PetProfileScreen: React.FC<PetProfileScreenProps> = ({ petId }) => 
                 }
               >
                 <Feather name="bell" size={14} color={theme.colors.textSecondary} />
-                <AppText variant="bodySm" color="secondary">Add Reminder</AppText>
+                <AppText variant="bodySm" color="secondary">{t('pets.addReminder')}</AppText>
               </Pressable>
 
               {/* Chip: Passport */}
@@ -505,7 +512,7 @@ export const PetProfileScreen: React.FC<PetProfileScreenProps> = ({ petId }) => 
                 }
               >
                 <Feather name="book-open" size={14} color={theme.colors.textSecondary} />
-                <AppText variant="bodySm" color="secondary">Passport</AppText>
+                <AppText variant="bodySm" color="secondary">{t('pets.passport')}</AppText>
               </Pressable>
             </View>
           </Animated.View>
@@ -523,7 +530,7 @@ export const PetProfileScreen: React.FC<PetProfileScreenProps> = ({ petId }) => 
           ]}
         >
           <TopTabs
-            tabs={TABS}
+            tabs={tabs}
             activeKey={activeTab}
             onTabPress={(k) => setActiveTab(k as TabKey)}
           />

@@ -11,6 +11,8 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { XIcon } from 'phosphor-react-native';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 
 import { useTheme } from '@/theme';
 import { useAuthStore } from '@/store/authStore';
@@ -30,11 +32,11 @@ interface FormErrors {
   phone?: string;
 }
 
-function validate(fullName: string, email: string, phone: string): FormErrors {
+function validate(fullName: string, email: string, phone: string, t: TFunction): FormErrors {
   const errors: FormErrors = {};
-  if (!fullName.trim()) errors.fullName = 'Full name is required.';
-  if (!EMAIL_REGEX.test(email.trim())) errors.email = 'Enter a valid email address.';
-  if (phone && phone.length > 30) errors.phone = 'Phone number is too long.';
+  if (!fullName.trim()) errors.fullName = t('misc.fullNameRequired');
+  if (!EMAIL_REGEX.test(email.trim())) errors.email = t('misc.invalidEmail');
+  if (phone && phone.length > 30) errors.phone = t('misc.phoneTooLong');
   return errors;
 }
 
@@ -43,6 +45,7 @@ function validate(fullName: string, email: string, phone: string): FormErrors {
 export const EditProfileScreen: React.FC = () => {
   const theme  = useTheme();
   const router = useRouter();
+  const { t }  = useTranslation();
   const user   = useAuthStore((s) => s.user);
 
   const [fullName,  setFullName]  = useState(user?.fullName ?? '');
@@ -60,7 +63,7 @@ export const EditProfileScreen: React.FC = () => {
     (avatarUrl ?? '') !== (user?.avatarUrl ?? '');
 
   const handleSave = () => {
-    const errs = validate(fullName, email, phone);
+    const errs = validate(fullName, email, phone, t);
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
       return;
@@ -102,7 +105,7 @@ export const EditProfileScreen: React.FC = () => {
             <XIcon size={18} color={theme.colors.textSecondary} />
           </Pressable>
 
-          <AppText variant="h3">Edit Profile</AppText>
+          <AppText variant="h3">{t('misc.editProfile')}</AppText>
 
           <View style={styles.headerSpacer} />
         </View>
@@ -125,7 +128,7 @@ export const EditProfileScreen: React.FC = () => {
           </View>
 
           <TextInputField
-            label="Full Name"
+            label={t('auth.fullName')}
             value={fullName}
             onChangeText={(t) => { setFullName(t); setErrors((e) => ({ ...e, fullName: undefined })); }}
             autoCapitalize="words"
@@ -135,7 +138,7 @@ export const EditProfileScreen: React.FC = () => {
           />
 
           <TextInputField
-            label="Email"
+            label={t('auth.email')}
             value={email}
             onChangeText={(t) => { setEmail(t); setErrors((e) => ({ ...e, email: undefined })); }}
             autoCapitalize="none"
@@ -146,7 +149,7 @@ export const EditProfileScreen: React.FC = () => {
           />
 
           <TextInputField
-            label="Phone (optional)"
+            label={t('misc.phoneOptional')}
             value={phone}
             onChangeText={(t) => { setPhone(t); setErrors((e) => ({ ...e, phone: undefined })); }}
             keyboardType="phone-pad"
@@ -164,7 +167,7 @@ export const EditProfileScreen: React.FC = () => {
           ) : null}
 
           <PrimaryButton
-            label="Save Changes"
+            label={t('misc.saveChanges')}
             fullWidth
             loading={isPending}
             disabled={!isDirty || isPending}

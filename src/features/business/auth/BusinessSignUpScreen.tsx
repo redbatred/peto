@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { goBack } from '@/lib/goBack';
 import {
   Platform,
@@ -23,15 +24,15 @@ import { useBusinessSignUp } from '@/features/business/hooks/useBusinessSignUp';
 
 
 const KIND_OPTIONS = [
-  { label: 'Veterinary Clinic', value: 'vet' as const },
-  { label: 'Grooming Salon',    value: 'grooming' as const },
-  { label: 'Vet & Grooming',    value: 'both' as const },
+  { labelKey: 'business.kindVet',      value: 'vet' as const },
+  { labelKey: 'business.kindGrooming', value: 'grooming' as const },
+  { labelKey: 'business.kindBoth',     value: 'both' as const },
 ];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const STEPS: StepConfig[] = [
-  { label: 'Business', renderIcon: (c) => <Feather name="briefcase" size={18} color={c} /> },
-  { label: 'Account',  renderIcon: (c) => <Feather name="user" size={20} color={c} /> },
+const STEPS: (Omit<StepConfig, 'label'> & { labelKey: string })[] = [
+  { labelKey: 'business.stepBusiness', renderIcon: (c) => <Feather name="briefcase" size={18} color={c} /> },
+  { labelKey: 'business.stepAccount',  renderIcon: (c) => <Feather name="user" size={20} color={c} /> },
 ];
 
 interface Step1 {
@@ -53,7 +54,11 @@ interface Step2Errors { fullName?: string; email?: string; password?: string; co
 export const BusinessSignUpScreen: React.FC = () => {
   const theme = useTheme();
   const router = useRouter();
+  const { t } = useTranslation();
   const { signUp, isPending, error: serverError } = useBusinessSignUp();
+
+  const kindOptions = KIND_OPTIONS.map((o) => ({ label: t(o.labelKey), value: o.value }));
+  const steps: StepConfig[] = STEPS.map(({ labelKey, ...rest }) => ({ ...rest, label: t(labelKey) }));
 
   const [step, setStep] = useState(0);
 
@@ -75,22 +80,22 @@ export const BusinessSignUpScreen: React.FC = () => {
 
   const validateStep1 = (): boolean => {
     const e: Step1Errors = {};
-    if (!s1.clinicName.trim()) e.clinicName = 'Business name is required';
-    if (!s1.kind) e.kind = 'Please select a type';
-    if (!s1.addressLine.trim()) e.addressLine = 'Address is required';
-    if (!s1.city.trim()) e.city = 'City is required';
+    if (!s1.clinicName.trim()) e.clinicName = t('business.errBusinessNameRequired');
+    if (!s1.kind) e.kind = t('business.errSelectType');
+    if (!s1.addressLine.trim()) e.addressLine = t('business.errAddressRequired');
+    if (!s1.city.trim()) e.city = t('business.errCityRequired');
     setE1(e);
     return Object.keys(e).length === 0;
   };
 
   const validateStep2 = (): boolean => {
     const e: Step2Errors = {};
-    if (!s2.fullName.trim()) e.fullName = 'Your name is required';
-    if (!s2.email.trim()) e.email = 'Email is required';
-    else if (!EMAIL_REGEX.test(s2.email.trim())) e.email = 'Enter a valid email';
-    if (!s2.password) e.password = 'Password is required';
-    else if (s2.password.length < 8) e.password = 'Password must be at least 8 characters';
-    if (s2.confirmPassword !== s2.password) e.confirmPassword = 'Passwords do not match';
+    if (!s2.fullName.trim()) e.fullName = t('business.errYourNameRequired');
+    if (!s2.email.trim()) e.email = t('business.errEmailRequired');
+    else if (!EMAIL_REGEX.test(s2.email.trim())) e.email = t('business.errEnterValidEmailShort');
+    if (!s2.password) e.password = t('business.errPasswordRequired');
+    else if (s2.password.length < 8) e.password = t('business.errPasswordMin8NoDot');
+    if (s2.confirmPassword !== s2.password) e.confirmPassword = t('business.errPasswordsNoMatch');
     setE2(e);
     return Object.keys(e).length === 0;
   };
@@ -129,51 +134,51 @@ export const BusinessSignUpScreen: React.FC = () => {
           </Pressable>
 
           <View style={{ marginBottom: theme.spacing.xl }}>
-            <StepProgressBar steps={STEPS} currentStep={step} />
+            <StepProgressBar steps={steps} currentStep={step} />
           </View>
 
           {step === 0 ? (
             <View style={styles.cardRegion}>
               <Card style={[styles.heroCard, { marginBottom: theme.spacing.lg }]}>
-                <AppText variant="h2" style={styles.cardHeading}>Register Your Business</AppText>
+                <AppText variant="h2" style={styles.cardHeading}>{t('business.registerBusinessTitle')}</AppText>
                 <AppText variant="bodySm" color="secondary" style={styles.cardSub}>
-                  Start managing appointments, pets & services.
+                  {t('business.registerBusinessSubtitle')}
                 </AppText>
                 <TextInputField
-                  label="Business Name"
-                  placeholder="e.g. Happy Paws Vet"
+                  label={t('business.fieldBusinessName')}
+                  placeholder={t('business.phBusinessName')}
                   value={s1.clinicName}
                   onChangeText={(v) => setF1('clinicName', v)}
                   error={e1.clinicName}
                   style={styles.field}
                 />
                 <SelectField
-                  label="Type"
-                  placeholder="Select business type…"
-                  options={KIND_OPTIONS}
+                  label={t('business.fieldType')}
+                  placeholder={t('business.phSelectType')}
+                  options={kindOptions}
                   value={s1.kind || undefined}
                   onChange={(v) => setF1('kind', v)}
                   error={e1.kind}
                   style={styles.field}
                 />
                 <TextInputField
-                  label="Street Address"
-                  placeholder="e.g. Rruga e Elbasanit 12"
+                  label={t('business.fieldStreetAddress')}
+                  placeholder={t('business.phStreetAddress')}
                   value={s1.addressLine}
                   onChangeText={(v) => setF1('addressLine', v)}
                   error={e1.addressLine}
                   style={styles.field}
                 />
                 <TextInputField
-                  label="City"
-                  placeholder="e.g. Tirana"
+                  label={t('business.fieldCity')}
+                  placeholder={t('business.phCity')}
                   value={s1.city}
                   onChangeText={(v) => setF1('city', v)}
                   error={e1.city}
                   style={styles.field}
                 />
                 <TextInputField
-                  label="Phone (optional)"
+                  label={t('business.fieldPhoneOptional')}
                   placeholder="+355 69 123 4567"
                   value={s1.phone}
                   onChangeText={(v) => setF1('phone', v)}
@@ -185,20 +190,20 @@ export const BusinessSignUpScreen: React.FC = () => {
           ) : (
             <View style={styles.cardRegion}>
               <Card style={[styles.heroCard, { marginBottom: theme.spacing.lg }]}>
-                <AppText variant="h2" style={styles.cardHeading}>Your Account</AppText>
+                <AppText variant="h2" style={styles.cardHeading}>{t('business.yourAccountTitle')}</AppText>
                 <AppText variant="bodySm" color="secondary" style={styles.cardSub}>
-                  Create your login credentials.
+                  {t('business.yourAccountSubtitle')}
                 </AppText>
                 <TextInputField
-                  label="Your Full Name"
-                  placeholder="e.g. Arta Kelmendi"
+                  label={t('business.fieldYourFullName')}
+                  placeholder={t('business.phYourFullName')}
                   value={s2.fullName}
                   onChangeText={(v) => setF2('fullName', v)}
                   error={e2.fullName}
                   style={styles.field}
                 />
                 <TextInputField
-                  label="Email"
+                  label={t('auth.email')}
                   placeholder="business@email.com"
                   value={s2.email}
                   onChangeText={(v) => setF2('email', v)}
@@ -208,8 +213,8 @@ export const BusinessSignUpScreen: React.FC = () => {
                   style={styles.field}
                 />
                 <TextInputField
-                  label="Password"
-                  placeholder="Min. 8 characters"
+                  label={t('auth.password')}
+                  placeholder={t('business.phMin8Chars')}
                   value={s2.password}
                   onChangeText={(v) => setF2('password', v)}
                   secureTextEntry={!showPw}
@@ -219,8 +224,8 @@ export const BusinessSignUpScreen: React.FC = () => {
                   style={styles.field}
                 />
                 <TextInputField
-                  label="Confirm Password"
-                  placeholder="Repeat password"
+                  label={t('business.fieldConfirmPassword')}
+                  placeholder={t('business.phRepeatPassword')}
                   value={s2.confirmPassword}
                   onChangeText={(v) => setF2('confirmPassword', v)}
                   secureTextEntry={!showCpw}
@@ -240,40 +245,40 @@ export const BusinessSignUpScreen: React.FC = () => {
           )}
 
           <PrimaryButton
-            label={step === 0 ? 'Continue' : 'Create Account'}
+            label={step === 0 ? t('common.continue') : t('business.createAccountBtn')}
             fullWidth
             loading={isPending}
             onPress={handleNext}
           />
 
           <View style={styles.footer}>
-            <AppText variant="bodySm" color="secondary">Already have an account?</AppText>
+            <AppText variant="bodySm" color="secondary">{t('auth.haveAccount')}</AppText>
             <Pressable onPress={() => router.push('/sign-in' as any)}>
               <AppText variant="bodySm" style={{ color: theme.colors.primary, marginLeft: 4 }}>
-                Sign in
+                {t('auth.signIn')}
               </AppText>
             </Pressable>
           </View>
 
           {step === 1 ? (
             <AppText variant="caption" color="secondary" align="center" style={styles.terms}>
-              By creating an account, you agree to our{' '}
+              {t('business.termsAgreePrefix')}{' '}
               <AppText
                 variant="caption"
                 style={{ color: theme.colors.primary }}
                 onPress={() => router.push('/legal?doc=terms' as any)}
               >
-                Terms
+                {t('business.termsLink')}
               </AppText>
-              {' '}and{' '}
+              {' '}{t('business.termsAnd')}{' '}
               <AppText
                 variant="caption"
                 style={{ color: theme.colors.primary }}
                 onPress={() => router.push('/legal?doc=privacy' as any)}
               >
-                Privacy Policy
+                {t('business.privacyLink')}
               </AppText>
-              . We have zero tolerance for objectionable content or abusive behavior.
+              {t('business.termsAgreeSuffix')}
             </AppText>
           ) : null}
         </ScrollView>

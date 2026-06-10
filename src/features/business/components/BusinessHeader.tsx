@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { ChatCircleIcon } from 'phosphor-react-native';
@@ -36,6 +37,7 @@ export const BusinessHeader: React.FC<BusinessHeaderProps> = ({
   backMode = false,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
 
   const pillStyle = {
     width: 44,
@@ -47,7 +49,7 @@ export const BusinessHeader: React.FC<BusinessHeaderProps> = ({
   };
 
   const ChatPill = onMessagesPress ? (
-    <Pressable style={pillStyle} onPress={onMessagesPress} hitSlop={8} accessibilityRole="button" accessibilityLabel="Messages">
+    <Pressable style={pillStyle} onPress={onMessagesPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('business.a11yMessages')}>
       <ChatCircleIcon size={20} color={theme.colors.textSecondary} weight="regular" />
       {hasUnread ? <View style={[styles.dot, { backgroundColor: theme.colors.accent, borderColor: theme.colors.background }]} /> : null}
     </Pressable>
@@ -58,7 +60,7 @@ export const BusinessHeader: React.FC<BusinessHeaderProps> = ({
     return (
       <View style={[styles.row, { paddingHorizontal, paddingTop: 16, paddingBottom: 12 }]}>
         {backMode ? (
-          <Pressable style={pillStyle} onPress={onLeftPress} hitSlop={8} accessibilityRole="button" accessibilityLabel="Go back">
+          <Pressable style={pillStyle} onPress={onLeftPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('common.back')}>
             <Feather name="arrow-left" size={20} color={theme.colors.textSecondary} />
           </Pressable>
         ) : (
@@ -96,19 +98,19 @@ export const BusinessHeader: React.FC<BusinessHeaderProps> = ({
         <View style={{ marginLeft: 6 }}>
           <AppText variant="h4" style={{ lineHeight: 18 }}>Peto</AppText>
           <AppText variant="caption" color="brand" style={{ lineHeight: 14, marginTop: -2 }}>
-            Business
+            {t('business.headerBusiness')}
           </AppText>
         </View>
       </View>
 
       <View style={styles.rightGroup}>
         {onMessagesPress ? (
-          <Pressable onPress={onMessagesPress} hitSlop={8} accessibilityRole="button" accessibilityLabel="Messages">
+          <Pressable onPress={onMessagesPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('business.a11yMessages')}>
             <ChatCircleIcon size={22} color={theme.colors.textPrimary} weight="regular" />
             {hasUnread ? <View style={[styles.dot, { backgroundColor: theme.colors.accent, borderColor: theme.colors.background }]} /> : null}
           </Pressable>
         ) : null}
-        <Pressable onPress={onRightPress} hitSlop={8} accessibilityRole="button" accessibilityLabel="Notifications">
+        <Pressable onPress={onRightPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('business.a11yNotifications')}>
           <RemindersIcon size={22} variant={theme.mode} alertColor="transparent" />
         </Pressable>
       </View>

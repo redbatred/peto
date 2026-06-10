@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { goBack } from '@/lib/goBack';
 
@@ -8,14 +9,14 @@ import { ChatThreadView } from './components/ChatThreadView';
 import { useRealtimeStore, presenceKey } from '@/lib/realtime/realtimeStore';
 import type { ReportReason } from '@/types';
 
-const KIND_LABEL: Record<string, string> = {
-  vet: 'Veterinary clinic',
-  grooming: 'Grooming salon',
-  both: 'Vet & grooming',
-};
-
 export const ChatScreen: React.FC = () => {
+  const { t } = useTranslation();
   const router = useRouter();
+  const KIND_LABEL: Record<string, string> = {
+    vet: t('chat.kindVet'),
+    grooming: t('chat.kindGrooming'),
+    both: t('chat.kindBoth'),
+  };
   const { id } = useLocalSearchParams<{ id: string }>();
   const conversationId = String(id);
 
@@ -37,8 +38,8 @@ export const ChatScreen: React.FC = () => {
       {
         onSuccess: () =>
           void dialog.alert({
-            title: 'Report submitted',
-            message: 'Thanks, our team will review this.',
+            title: t('chat.reportSubmitted'),
+            message: t('chat.reportSubmittedDesc'),
             tone: 'success',
           }),
       },
@@ -48,9 +49,9 @@ export const ChatScreen: React.FC = () => {
   const handleBlock = async () => {
     if (
       await dialog.confirm({
-        title: 'Block clinic?',
-        message: 'You won’t be able to message each other until you unblock.',
-        confirmLabel: 'Block',
+        title: t('chat.blockClinicTitle'),
+        message: t('chat.blockConfirmDesc'),
+        confirmLabel: t('chat.block'),
         tone: 'danger',
       })
     ) {
@@ -60,9 +61,9 @@ export const ChatScreen: React.FC = () => {
 
   return (
     <ChatThreadView
-      title={clinic?.name ?? 'Clinic'}
+      title={clinic?.name ?? t('chat.clinicFallback')}
       subtitle={clinic ? KIND_LABEL[clinic.kind] : undefined}
-      avatarName={clinic?.name ?? 'Clinic'}
+      avatarName={clinic?.name ?? t('chat.clinicFallback')}
       avatarUri={clinic?.imageUrl}
       conversationId={conversationId}
       online={clinicOnline}

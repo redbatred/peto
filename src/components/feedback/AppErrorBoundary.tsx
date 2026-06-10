@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
@@ -47,6 +48,7 @@ export class AppErrorBoundary extends React.Component<Props, State> {
 
 const ErrorFallback: React.FC<{ onReset: () => void }> = ({ onReset }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: theme.colors.background }]}>
       <View style={styles.center}>
@@ -54,17 +56,16 @@ const ErrorFallback: React.FC<{ onReset: () => void }> = ({ onReset }) => {
           <Feather name="alert-triangle" size={34} color={theme.colors.danger} />
         </View>
         <AppText variant="h2" style={styles.title}>
-          Something went wrong
+          {t('misc.somethingWentWrong')}
         </AppText>
         <AppText variant="body" color="secondary" style={styles.message}>
-          The app ran into an unexpected problem. Try again, and if it keeps
-          happening, please restart the app.
+          {t('misc.errorBoundaryMessage')}
         </AppText>
         <PrimaryButton
-          label="Try again"
+          label={t('common.retry')}
           fullWidth
           onPress={onReset}
-          accessibilityLabel="Try again"
+          accessibilityLabel={t('common.retry')}
           style={styles.button}
         />
       </View>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { goBack } from '@/lib/goBack';
 import { Image, Platform, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
@@ -47,15 +48,6 @@ import type { PetDocument } from '@/types';
 
 type TabKey = 'overview' | 'vaccines' | 'records' | 'docs';
 
-// ── Tabs config ───────────────────────────────────────────────────────────────
-
-const TABS: TopTabItem[] = [
-  { key: 'overview', label: 'Overview' },
-  { key: 'vaccines', label: 'Vaccines' },
-  { key: 'records',  label: 'Records'  },
-  { key: 'docs',     label: 'Docs'     },
-];
-
 // ── Sub-components ────────────────────────────────────────────────────────────
 
 interface DetailRowProps {
@@ -95,8 +87,17 @@ interface PassportScreenProps {
 // ── Screen ────────────────────────────────────────────────────────────────────
 
 export const PassportScreen: React.FC<PassportScreenProps> = ({ petId }) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
+
+  const TABS: TopTabItem[] = [
+    { key: 'overview', label: t('care.tabOverview') },
+    { key: 'vaccines', label: t('care.tabVaccines') },
+    { key: 'records',  label: t('care.tabRecords')  },
+    { key: 'docs',     label: t('care.tabDocs')     },
+  ];
+
   const [activeTab, setActiveTab] = React.useState<TabKey>('overview');
   const [issuedBy, setIssuedBy]   = React.useState('');
   const [country, setCountry]     = React.useState('');
@@ -116,20 +117,24 @@ export const PassportScreen: React.FC<PassportScreenProps> = ({ petId }) => {
 
   const handleSharePassport = async () => {
     if (!passport || !pet) return;
+    const shareTitle = t('care.petPassportShareTitle', { name: pet.name });
     const lines = [
-      `${pet.name}'s Pet Passport`,
-      `Passport No: ${passport.passportNumber}`,
-      `Issued: ${format(new Date(passport.issuedAt), 'MMM d, yyyy')} by ${passport.issuedBy}`,
-      `Country: ${passport.country}`,
+      shareTitle,
+      t('care.sharePassportNo', { number: passport.passportNumber }),
+      t('care.shareIssued', {
+        date: format(new Date(passport.issuedAt), 'MMM d, yyyy'),
+        issuer: passport.issuedBy,
+      }),
+      t('care.shareCountry', { country: passport.country }),
     ];
     if (vaccines.length) {
-      lines.push('', 'Vaccinations:');
+      lines.push('', t('care.shareVaccinations'));
       vaccines.forEach((v) =>
-        lines.push(`• ${v.name}${v.administeredAt ? ` - ${format(new Date(v.administeredAt), 'MMM d, yyyy')}` : ' - due'}`),
+        lines.push(`• ${v.name}${v.administeredAt ? ` - ${format(new Date(v.administeredAt), 'MMM d, yyyy')}` : ` - ${t('care.shareDue')}`}`),
       );
     }
     try {
-      await Share.share({ message: lines.join('\n'), title: `${pet.name}'s Pet Passport` });
+      await Share.share({ message: lines.join('\n'), title: shareTitle });
     } catch {
       /* user dismissed */
     }
@@ -156,7 +161,7 @@ export const PassportScreen: React.FC<PassportScreenProps> = ({ petId }) => {
   if (passportLoading || !pet) {
     return (
       <ScreenContainer padded={false}>
-        <Header title="Pet Passport" onBack={() => goBack(router)} style={{ paddingHorizontal: theme.spacing.lg }} />
+        <Header title={t('care.petPassport')} onBack={() => goBack(router)} style={{ paddingHorizontal: theme.spacing.lg }} />
         <LoadingState />
       </ScreenContainer>
     );
@@ -166,7 +171,7 @@ export const PassportScreen: React.FC<PassportScreenProps> = ({ petId }) => {
   if (passportError) {
     return (
       <ScreenContainer padded={false}>
-        <Header title="Pet Passport" onBack={() => goBack(router)} style={{ paddingHorizontal: theme.spacing.lg }} />
+        <Header title={t('care.petPassport')} onBack={() => goBack(router)} style={{ paddingHorizontal: theme.spacing.lg }} />
         <ErrorState onRetry={refetchPassport} />
       </ScreenContainer>
     );
@@ -177,7 +182,7 @@ export const PassportScreen: React.FC<PassportScreenProps> = ({ petId }) => {
   if (!passport) {
     return (
       <ScreenContainer padded={false}>
-        <Header title="Pet Passport" onBack={() => goBack(router)} style={{ paddingHorizontal: theme.spacing.lg }} />
+        <Header title={t('care.petPassport')} onBack={() => goBack(router)} style={{ paddingHorizontal: theme.spacing.lg }} />
         <KeyboardAvoidingView
           style={{ flex: 1 }}
           behavior="padding"
@@ -196,14 +201,14 @@ export const PassportScreen: React.FC<PassportScreenProps> = ({ petId }) => {
                 resizeMode="contain"
                 accessibilityIgnoresInvertColors
               />
-              <AppText variant="h2" align="center">No passport yet</AppText>
+              <AppText variant="h2" align="center">{t('care.noPassportYet')}</AppText>
               <AppText variant="bodySm" color="secondary" align="center" style={styles.issueSubtitle}>
-                Issue an official pet passport to share {pet.name}'s health history.
+                {t('care.noPassportDesc', { name: pet.name })}
               </AppText>
 
               <TextInputField
-                label="Issued by *"
-                placeholder="e.g. Paws & Claws Veterinary Clinic"
+                label={t('care.issuedByLabel')}
+                placeholder={t('care.issuedByPlaceholder')}
                 value={issuedBy}
                 onChangeText={setIssuedBy}
                 autoCapitalize="words"
@@ -211,8 +216,8 @@ export const PassportScreen: React.FC<PassportScreenProps> = ({ petId }) => {
                 style={styles.issueField}
               />
               <TextInputField
-                label="Country *"
-                placeholder="e.g. Albania"
+                label={t('care.countryLabel')}
+                placeholder={t('care.countryPlaceholder')}
                 value={country}
                 onChangeText={setCountry}
                 autoCapitalize="words"
@@ -227,7 +232,7 @@ export const PassportScreen: React.FC<PassportScreenProps> = ({ petId }) => {
               ) : null}
 
               <PrimaryButton
-                label="Issue Passport"
+                label={t('care.issuePassport')}
                 fullWidth
                 loading={creating}
                 onPress={() => {
@@ -245,16 +250,16 @@ export const PassportScreen: React.FC<PassportScreenProps> = ({ petId }) => {
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
   const infoRows: { label: string; value: string }[] = [
-    { label: 'Name',            value: pet.name },
+    { label: t('care.infoName'),            value: pet.name },
     {
-      label: 'Species / Breed',
+      label: t('care.infoSpeciesBreed'),
       value: [cap(pet.species), pet.breed].filter(Boolean).join(' / '),
     },
     ...(pet.birthDate
-      ? [{ label: 'Date of Birth', value: format(new Date(pet.birthDate), 'dd MMM yyyy') }]
+      ? [{ label: t('care.infoDateOfBirth'), value: format(new Date(pet.birthDate), 'dd MMM yyyy') }]
       : []),
     ...(pet.microchipId
-      ? [{ label: 'Microchip ID',  value: pet.microchipId }]
+      ? [{ label: t('care.infoMicrochipId'),  value: pet.microchipId }]
       : []),
   ];
 
@@ -277,7 +282,7 @@ export const PassportScreen: React.FC<PassportScreenProps> = ({ petId }) => {
             </Card>
             <View style={styles.actionRow}>
               <SecondaryButton
-                label="Share Passport"
+                label={t('care.sharePassport')}
                 fullWidth
                 onPress={handleSharePassport}
                 leftIcon={<Feather name="share" size={18} color={theme.colors.primary} />}
@@ -312,8 +317,8 @@ export const PassportScreen: React.FC<PassportScreenProps> = ({ petId }) => {
             ) : (
               <EmptyState
                 icon={<VaccinesIcon size={32} variant={theme.mode} />}
-                title="No vaccines recorded"
-                description="Tap + to log the first vaccine for this pet."
+                title={t('care.noVaccinesRecorded')}
+                description={t('care.noVaccinesDesc')}
               />
             )}
           </Animated.View>
@@ -338,8 +343,8 @@ export const PassportScreen: React.FC<PassportScreenProps> = ({ petId }) => {
             ) : (
               <EmptyState
                 icon={<StoreRecordsIcon size={32} variant={theme.mode} />}
-                title="No records yet"
-                description="Add checkups, surgeries and other medical events."
+                title={t('care.noRecordsYet')}
+                description={t('care.noRecordsDesc')}
               />
             )}
           </Animated.View>
@@ -362,8 +367,8 @@ export const PassportScreen: React.FC<PassportScreenProps> = ({ petId }) => {
             ) : (
               <EmptyState
                 icon={<StoreRecordsIcon size={32} variant={theme.mode} />}
-                title="No documents yet"
-                description="Upload vaccination certificates, lab results or any other records."
+                title={t('care.noDocumentsYet')}
+                description={t('care.noDocumentsDesc')}
               />
             )}
           </Animated.View>
@@ -379,7 +384,7 @@ export const PassportScreen: React.FC<PassportScreenProps> = ({ petId }) => {
       {/* ── Fixed header ── */}
       <Animated.View entering={FadeInDown.delay(0).duration(400).springify()}>
         <Header
-          title={`${pet.name}'s Passport`}
+          title={t('care.petPassportTitle', { name: pet.name })}
           onBack={() => goBack(router)}
           style={{ paddingHorizontal: theme.spacing.lg }}
         />
@@ -428,7 +433,7 @@ export const PassportScreen: React.FC<PassportScreenProps> = ({ petId }) => {
       {/* FAB - vaccines and records tabs */}
       {activeTab === 'vaccines' && (
         <FloatingActionButton
-          accessibilityLabel="Add vaccine"
+          accessibilityLabel={t('care.addVaccine')}
           icon={<Feather name="plus" size={24} color={theme.colors.textOnPrimary} />}
           onPress={() =>
             router.push({ pathname: '/add-vaccine', params: { petId } } as any)
@@ -437,7 +442,7 @@ export const PassportScreen: React.FC<PassportScreenProps> = ({ petId }) => {
       )}
       {activeTab === 'records' && (
         <FloatingActionButton
-          accessibilityLabel="Add medical record"
+          accessibilityLabel={t('care.addMedicalRecord')}
           icon={<Feather name="plus" size={24} color={theme.colors.textOnPrimary} />}
           onPress={() =>
             router.push({ pathname: '/add-record', params: { petId } } as any)
@@ -446,7 +451,7 @@ export const PassportScreen: React.FC<PassportScreenProps> = ({ petId }) => {
       )}
       {activeTab === 'docs' && passport && (
         <FloatingActionButton
-          accessibilityLabel="Upload document"
+          accessibilityLabel={t('care.uploadDocument')}
           icon={<Feather name="upload" size={24} color={theme.colors.textOnPrimary} />}
           onPress={uploading ? undefined : handleAddDocument}
         />

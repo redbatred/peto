@@ -14,6 +14,7 @@ import { LoadingState } from '@/components/feedback/LoadingState';
 import { ErrorState } from '@/components/feedback/ErrorState';
 import { AppText } from '@/components/typography/AppText';
 import { useRouter, type Href } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { useAppointments } from '@/store/AppointmentsContext';
 import { usePets } from '@/store/PetsContext';
@@ -38,42 +39,46 @@ interface DateGroup {
 
 const VISITS_ILLUSTRATION = require('../../../public/assets/visits.png');
 
-const TABS: TopTabItem[] = [
-  { key: 'upcoming',  label: 'Upcoming'  },
-  { key: 'past',      label: 'Past'      },
-  { key: 'cancelled', label: 'Cancelled' },
+type TFn = (key: string) => string;
+
+const buildTabs = (t: TFn): TopTabItem[] => [
+  { key: 'upcoming',  label: t('visits.upcoming')  },
+  { key: 'past',      label: t('visits.past')      },
+  { key: 'cancelled', label: t('visits.cancelled') },
 ];
 
-const EMPTY_COPY: Record<TabKey, { title: string; description: string }> = {
+const buildEmptyCopy = (
+  t: TFn,
+): Record<TabKey, { title: string; description: string }> => ({
   upcoming:  {
-    title: 'No upcoming visits',
-    description: 'Tap + to book a vet or grooming appointment.',
+    title: t('visits.emptyUpcomingTitle'),
+    description: t('visits.emptyUpcomingDescription'),
   },
   past: {
-    title: 'No past visits',
-    description: 'Completed and no-show appointments will appear here.',
+    title: t('visits.emptyPastTitle'),
+    description: t('visits.emptyPastDescription'),
   },
   cancelled: {
-    title: 'No cancelled visits',
-    description: "Cancelled appointments will appear here if you've ever had one.",
+    title: t('visits.emptyCancelledTitle'),
+    description: t('visits.emptyCancelledDescription'),
   },
-};
+});
 
-const APPOINTMENT_TYPE_LABEL: Record<Appointment['type'], string> = {
-  vet: 'Vet Checkup',
-  grooming: 'Grooming Visit',
-};
+const buildAppointmentTypeLabel = (t: TFn): Record<Appointment['type'], string> => ({
+  vet: t('visits.typeVet'),
+  grooming: t('visits.typeGrooming'),
+});
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function dateLabel(isoDate: string): string {
+function dateLabel(isoDate: string, t: TFn): string {
   const d = new Date(isoDate);
-  if (isToday(d))     return 'Today';
-  if (isTomorrow(d))  return 'Tomorrow';
+  if (isToday(d))     return t('common.today');
+  if (isTomorrow(d))  return t('common.tomorrow');
   return format(d, 'EEE, d MMM');
 }
 
-function groupByDate(appointments: Appointment[]): DateGroup[] {
+function groupByDate(appointments: Appointment[], t: TFn): DateGroup[] {
   const buckets = new Map<string, Appointment[]>();
 
   for (const a of appointments) {
@@ -87,7 +92,7 @@ function groupByDate(appointments: Appointment[]): DateGroup[] {
   }
 
   return Array.from(buckets.entries()).map(([key, items]) => ({
-    dateLabel: dateLabel(key),
+    dateLabel: dateLabel(key, t),
     items,
   }));
 }
@@ -96,6 +101,7 @@ function groupByDate(appointments: Appointment[]): DateGroup[] {
 
 export const AppointmentsScreen: React.FC = () => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const router = useRouter();
   const { appointments, isLoading, isError, refetch } = useAppointments();
   const { pets } = usePets();
@@ -104,10 +110,14 @@ export const AppointmentsScreen: React.FC = () => {
   const { requireAuth } = useRequireAuth();
   const isGuest = useAuthStore((s) => s.isGuest);
 
+  const tabs = React.useMemo(() => buildTabs(t), [t]);
+  const emptyCopy = React.useMemo(() => buildEmptyCopy(t), [t]);
+  const appointmentTypeLabel = React.useMemo(() => buildAppointmentTypeLabel(t), [t]);
+
   const handleBook = () =>
     requireAuth(() => router.push('/book-appointment' as unknown as Href), {
-      title: 'Sign in to book',
-      message: 'Create a free account to book appointments and track your visits.',
+      title: t('visits.signInToBookTitle'),
+      message: t('visits.signInToBookMessage'),
     });
   const [activeTab, setActiveTab] = React.useState<TabKey>('upcoming');
   const [appointmentToCancel, setAppointmentToCancel] = React.useState<Appointment | null>(null);
@@ -145,8 +155,8 @@ export const AppointmentsScreen: React.FC = () => {
         .sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime());
     }
 
-    return groupByDate(filtered);
-  }, [activeTab, appointments]);
+    return groupByDate(filtered, t);
+  }, [activeTab, appointments, t]);
 
   const isEmpty = groups.length === 0;
 
@@ -156,10 +166,10 @@ export const AppointmentsScreen: React.FC = () => {
   if (isGuest) {
     return (
       <GuestGate
-        title="Visits"
+        title={t('tabs.visits')}
         icon="calendar"
-        headline="Book and track visits"
-        message="Sign in to book appointments with clinics and groomers and keep all your visits in one place."
+        headline={t('visits.guestHeadline')}
+        message={t('visits.guestMessage')}
       />
     );
   }
@@ -167,7 +177,7 @@ export const AppointmentsScreen: React.FC = () => {
   if (isLoading) {
     return (
       <ScreenContainer padded={false}>
-        <Header title="Appointments" style={{ paddingHorizontal: theme.spacing.lg }} />
+        <Header title={t('visits.title')} style={{ paddingHorizontal: theme.spacing.lg }} />
         <LoadingState />
       </ScreenContainer>
     );
@@ -176,7 +186,7 @@ export const AppointmentsScreen: React.FC = () => {
   if (isError) {
     return (
       <ScreenContainer padded={false}>
-        <Header title="Appointments" style={{ paddingHorizontal: theme.spacing.lg }} />
+        <Header title={t('visits.title')} style={{ paddingHorizontal: theme.spacing.lg }} />
         <ErrorState onRetry={refetch} />
       </ScreenContainer>
     );
@@ -198,7 +208,7 @@ export const AppointmentsScreen: React.FC = () => {
       {/* Header */}
       <Animated.View entering={FadeInDown.delay(0).duration(400).springify()}>
         <Header
-          title="Appointments"
+          title={t('visits.title')}
           style={{ paddingHorizontal: theme.spacing.lg }}
         />
       </Animated.View>
@@ -215,7 +225,7 @@ export const AppointmentsScreen: React.FC = () => {
         ]}
       >
         <TopTabs
-          tabs={TABS}
+          tabs={tabs}
           activeKey={activeTab}
           onTabPress={(key) => setActiveTab(key as TabKey)}
         />
@@ -230,10 +240,10 @@ export const AppointmentsScreen: React.FC = () => {
             accessibilityIgnoresInvertColors
           />
           <AppText variant="h3" align="center" style={{ marginTop: 8 }}>
-            {EMPTY_COPY[activeTab].title}
+            {emptyCopy[activeTab].title}
           </AppText>
           <AppText variant="body" color="secondary" align="center" style={{ marginTop: 6 }}>
-            {EMPTY_COPY[activeTab].description}
+            {emptyCopy[activeTab].description}
           </AppText>
         </View>
       ) : (
@@ -299,7 +309,7 @@ export const AppointmentsScreen: React.FC = () => {
       )}
 
       <FloatingActionButton
-        accessibilityLabel="Book appointment"
+        accessibilityLabel={t('booking.title')}
         icon={<PlusIcon size={26} color={theme.colors.textOnPrimary} weight="bold" />}
         onPress={handleBook}
       />
@@ -307,7 +317,7 @@ export const AppointmentsScreen: React.FC = () => {
       <CancelAppointmentModal
         visible={!!appointmentToCancel}
         appointmentTypeLabel={
-          appointmentToCancel ? APPOINTMENT_TYPE_LABEL[appointmentToCancel.type] : 'Appointment'
+          appointmentToCancel ? appointmentTypeLabel[appointmentToCancel.type] : t('visits.title')
         }
         startsAt={appointmentToCancel?.startsAt ?? new Date().toISOString()}
         petName={selectedPet?.name}

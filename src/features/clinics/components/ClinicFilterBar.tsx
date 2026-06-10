@@ -1,9 +1,16 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 import { SearchInput } from '@/components/inputs/SearchInput';
 import { CLINIC_SORTS, type ClinicSort } from '../clinicFilter';
+
+const SORT_LABEL_KEYS: Record<ClinicSort, string> = {
+  rating: 'clinics.sortRating',
+  reviews: 'clinics.sortReviews',
+  name: 'clinics.sortName',
+};
 
 interface ClinicFilterBarProps {
   query: string;
@@ -19,13 +26,18 @@ export const ClinicFilterBar: React.FC<ClinicFilterBarProps> = ({
   onQueryChange,
   sort,
   onSortChange,
-  placeholder = 'Search by name or city…',
+  placeholder,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
 
   return (
     <View style={styles.wrap}>
-      <SearchInput value={query} onChangeText={onQueryChange} placeholder={placeholder} />
+      <SearchInput
+        value={query}
+        onChangeText={onQueryChange}
+        placeholder={placeholder ?? t('clinics.searchPlaceholder')}
+      />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -51,7 +63,7 @@ export const ClinicFilterBar: React.FC<ClinicFilterBarProps> = ({
                 variant="bodySm"
                 style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}
               >
-                {opt.label}
+                {t(SORT_LABEL_KEYS[opt.value])}
               </AppText>
             </Pressable>
           );

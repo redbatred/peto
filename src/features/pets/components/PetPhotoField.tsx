@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 import { uploadPetPhoto } from '@/lib/uploadPetPhoto';
@@ -24,6 +25,7 @@ export const PetPhotoField: React.FC<PetPhotoFieldProps> = ({
   onChange,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const pickImage = usePickImage();
   const [uploading, setUploading] = React.useState(false);
   const [uploadError, setUploadError] = React.useState<string | null>(null);
@@ -38,7 +40,7 @@ export const PetPhotoField: React.FC<PetPhotoFieldProps> = ({
       const url = await uploadPetPhoto(localUri);
       onChange(url);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Upload failed';
+      const msg = err instanceof Error ? err.message : t('pets.uploadFailed');
       setUploadError(msg);
     } finally {
       setUploading(false);
@@ -52,7 +54,7 @@ export const PetPhotoField: React.FC<PetPhotoFieldProps> = ({
       <Pressable
         onPress={handlePress}
         disabled={uploading}
-        accessibilityLabel="Choose pet photo"
+        accessibilityLabel={t('pets.choosePhoto')}
         style={styles.avatarContainer}
       >
         {/* Clipped inner circle - image / bg stays within bounds */}
@@ -96,7 +98,7 @@ export const PetPhotoField: React.FC<PetPhotoFieldProps> = ({
       </Pressable>
 
       <AppText variant="bodySm" color="secondary" style={styles.hint}>
-        Tap to {uri ? 'change' : 'add'} photo
+        {uri ? t('pets.tapToChangePhoto') : t('pets.tapToAddPhoto')}
       </AppText>
 
       {uploadError ? (

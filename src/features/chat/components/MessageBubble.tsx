@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons, Feather } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
@@ -49,6 +50,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   onJumpTo,
   highlighted,
 }) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const [playing, setPlaying] = useState(false);
 
@@ -93,16 +95,16 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
     const reply = message.replyTo;
     if (!reply) return null;
     const accent = isMine ? '#FFFFFF' : theme.colors.primary;
-    const author = reply.senderType === meSide ? 'You' : (peerName ?? 'Them');
+    const author = reply.senderType === meSide ? t('chat.you') : (peerName ?? t('chat.them'));
     const subColor = isMine ? 'rgba(255,255,255,0.85)' : theme.colors.textSecondary;
     const hasText = reply.body.trim().length > 0;
     const snippet = hasText
       ? reply.body.trim()
       : reply.mediaType === 'video'
-        ? 'Video'
+        ? t('chat.video')
         : reply.mediaType === 'image'
-          ? 'Photo'
-          : 'Message';
+          ? t('chat.photo')
+          : t('chat.message');
     const thumbUri =
       reply.mediaType === 'image'
         ? reply.mediaUrl ?? null
@@ -118,7 +120,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           thumbUri ? styles.quoteWithThumb : null,
         ]}
         accessibilityRole="button"
-        accessibilityLabel="Go to quoted message"
+        accessibilityLabel={t('chat.goToQuoted')}
       >
         <View style={[styles.quoteBar, { backgroundColor: accent }]} />
         <View style={styles.quoteBody}>
@@ -153,7 +155,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   ) : failed ? (
     <View style={styles.overlayCenter}>
       <Feather name="rotate-ccw" size={22} color="#fff" />
-      <AppText variant="caption" style={styles.overlayText}>Tap to retry</AppText>
+      <AppText variant="caption" style={styles.overlayText}>{t('chat.tapToRetry')}</AppText>
     </View>
   ) : null;
 
@@ -173,7 +175,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           onPress={handleMediaPress}
           style={styles.videoTile}
           accessibilityRole="button"
-          accessibilityLabel={failed ? 'Retry video upload' : 'Play video'}
+          accessibilityLabel={failed ? t('chat.retryVideoUpload') : t('chat.playVideo')}
         >
           <VideoThumb uri={message.mediaUrl} style={StyleSheet.absoluteFill} />
           <View style={styles.videoScrim} />
@@ -187,7 +189,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
     }
 
     return (
-      <Pressable onPress={handleMediaPress} accessibilityRole="imagebutton" accessibilityLabel={failed ? 'Retry photo upload' : 'View photo'}>
+      <Pressable onPress={handleMediaPress} accessibilityRole="imagebutton" accessibilityLabel={failed ? t('chat.retryPhotoUpload') : t('chat.viewPhoto')}>
         <Image source={{ uri: message.mediaUrl }} style={styles.image} resizeMode="cover" />
         {overlayNode ? <View style={styles.imageOverlay}>{overlayNode}</View> : null}
       </Pressable>
@@ -215,9 +217,9 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
 
         {isAudio && message.mediaUrl ? (
           failed ? (
-            <Pressable onPress={() => onRetry?.(message)} style={styles.audioFailed} accessibilityRole="button" accessibilityLabel="Retry voice message">
+            <Pressable onPress={() => onRetry?.(message)} style={styles.audioFailed} accessibilityRole="button" accessibilityLabel={t('chat.retryVoice')}>
               <Feather name="rotate-ccw" size={16} color={isMine ? '#fff' : theme.colors.danger} />
-              <AppText variant="bodySm" style={{ color: isMine ? '#fff' : theme.colors.danger, marginLeft: 8 }}>Tap to retry</AppText>
+              <AppText variant="bodySm" style={{ color: isMine ? '#fff' : theme.colors.danger, marginLeft: 8 }}>{t('chat.tapToRetry')}</AppText>
             </Pressable>
           ) : (
             <VoiceMessage uri={message.mediaUrl} mine={isMine} />

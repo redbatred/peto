@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 import { formatBytes } from '@/lib/uploadLimits';
@@ -29,8 +30,9 @@ interface FileMessageProps {
 
 /** Document/file attachment bubble: icon, name, size, tap to open. */
 export const FileMessage: React.FC<FileMessageProps> = ({ message, mine, uploading, failed, progress, onRetry }) => {
+  const { t } = useTranslation();
   const theme = useTheme();
-  const name = message.fileName ?? 'Document';
+  const name = message.fileName ?? t('chat.document');
   const ext = (name.includes('.') ? name.split('.').pop() ?? '' : '').toUpperCase();
   const fg = mine ? '#FFFFFF' : theme.colors.primary;
   const sub = mine ? 'rgba(255,255,255,0.72)' : theme.colors.textTertiary;
@@ -42,13 +44,13 @@ export const FileMessage: React.FC<FileMessageProps> = ({ message, mine, uploadi
   };
 
   const meta = failed
-    ? 'Tap to retry'
+    ? t('chat.tapToRetry')
     : uploading
       ? `${Math.round(progress * 100)}%`
       : [ext, message.fileSize ? formatBytes(message.fileSize) : ''].filter(Boolean).join('  ·  ');
 
   return (
-    <Pressable onPress={onPress} style={styles.row} accessibilityRole="button" accessibilityLabel={`Document ${name}`}>
+    <Pressable onPress={onPress} style={styles.row} accessibilityRole="button" accessibilityLabel={t('chat.documentLabel', { name })}>
       <View style={[styles.iconBox, { backgroundColor: mine ? 'rgba(255,255,255,0.2)' : theme.colors.primarySoft }]}>
         {uploading ? (
           <ActivityIndicator color={fg} size="small" />

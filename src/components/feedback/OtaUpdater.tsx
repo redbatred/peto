@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AppState, Modal, Pressable, StyleSheet, View } from 'react-native';
 import * as Updates from 'expo-updates';
 import { Feather } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
@@ -21,6 +22,7 @@ import { PrimaryButton } from '@/components/buttons/PrimaryButton';
  */
 export const OtaUpdater: React.FC = () => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const { isUpdatePending } = Updates.useUpdates();
   const [dismissed, setDismissed] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -86,15 +88,14 @@ export const OtaUpdater: React.FC = () => {
           </View>
 
           <AppText variant="h3" align="center" style={styles.title}>
-            Update ready
+            {t('misc.updateReady')}
           </AppText>
           <AppText variant="bodySm" color="secondary" align="center" style={styles.message}>
-            We just polished a few things. Peto will refresh in a moment to apply the
-            latest improvements.
+            {t('misc.updateReadyMessage')}
           </AppText>
 
           <PrimaryButton
-            label={applying ? 'Updating…' : 'Update now'}
+            label={applying ? t('misc.updating') : t('misc.updateNow')}
             fullWidth
             loading={applying}
             onPress={apply}
@@ -104,7 +105,7 @@ export const OtaUpdater: React.FC = () => {
           {!applying ? (
             <Pressable onPress={() => setDismissed(true)} hitSlop={8} style={styles.later}>
               <AppText variant="bodySm" color="secondary">
-                Later
+                {t('misc.later')}
               </AppText>
             </Pressable>
           ) : null}

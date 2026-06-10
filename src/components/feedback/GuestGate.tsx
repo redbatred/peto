@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/theme';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
@@ -32,6 +33,7 @@ export const GuestGate: React.FC<GuestGateProps> = ({
   icon = 'lock',
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
 
   return (
     <ScreenContainer padded={false}>
@@ -55,7 +57,7 @@ export const GuestGate: React.FC<GuestGateProps> = ({
 
         <View style={styles.actions}>
           <PrimaryButton
-            label="Sign in or sign up"
+            label={t('misc.signInOrSignUp')}
             fullWidth
             onPress={() => router.push('/sign-in' as never)}
           />

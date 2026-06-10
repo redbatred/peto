@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { goBack } from '@/lib/goBack';
 import {
   Platform,
@@ -32,15 +33,19 @@ interface KindOption {
   icon: React.ComponentProps<typeof Feather>['name'];
 }
 
-const KIND_OPTIONS: KindOption[] = [
-  { kind: 'checkup',     label: 'Checkup',     icon: 'activity'    },
-  { kind: 'vaccination', label: 'Vaccination', icon: 'shield'      },
-  { kind: 'surgery',     label: 'Surgery',     icon: 'tool'        },
-  { kind: 'dental',      label: 'Dental',      icon: 'smile'       },
-  { kind: 'deworming',   label: 'Deworming',   icon: 'refresh-cw'  },
-  { kind: 'allergy',     label: 'Allergy',     icon: 'alert-circle' },
-  { kind: 'medication',  label: 'Medication',  icon: 'plus-circle' },
-  { kind: 'other',       label: 'Other',       icon: 'file-text'   },
+const KIND_ICONS: Record<MedicalRecordKind, React.ComponentProps<typeof Feather>['name']> = {
+  checkup:     'activity',
+  vaccination: 'shield',
+  surgery:     'tool',
+  dental:      'smile',
+  deworming:   'refresh-cw',
+  allergy:     'alert-circle',
+  medication:  'plus-circle',
+  other:       'file-text',
+};
+
+const KIND_ORDER: MedicalRecordKind[] = [
+  'checkup', 'vaccination', 'surgery', 'dental', 'deworming', 'allergy', 'medication', 'other',
 ];
 
 // ── Form state ────────────────────────────────────────────────────────────────
@@ -68,9 +73,16 @@ interface AddMedicalRecordScreenProps {
 }
 
 export const AddMedicalRecordScreen: React.FC<AddMedicalRecordScreenProps> = ({ petId }) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
   const { createRecord, isPending, error: serverError } = useCreateMedicalRecord();
+
+  const KIND_OPTIONS: KindOption[] = KIND_ORDER.map((kind) => ({
+    kind,
+    label: t(`care.recordKind_${kind}`),
+    icon: KIND_ICONS[kind],
+  }));
 
   const [form, setForm] = React.useState<FormState>(DEFAULT_FORM);
   const [errors, setErrors] = React.useState<Partial<Record<'kind' | 'title' | 'date', string>>>({});
@@ -83,9 +95,9 @@ export const AddMedicalRecordScreen: React.FC<AddMedicalRecordScreenProps> = ({ 
 
   const validate = (): boolean => {
     const e: typeof errors = {};
-    if (!form.kind)        e.kind  = 'Please choose a record type.';
-    if (!form.title.trim()) e.title = 'Title is required.';
-    if (!form.date)        e.date  = 'Please select a date.';
+    if (!form.kind)        e.kind  = t('care.errorChooseRecordType');
+    if (!form.title.trim()) e.title = t('care.errorTitleRequired');
+    if (!form.date)        e.date  = t('care.errorSelectDate');
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -132,14 +144,14 @@ export const AddMedicalRecordScreen: React.FC<AddMedicalRecordScreenProps> = ({ 
             <CheckIcon size={36} color={theme.colors.primary} weight="bold" />
           </View>
           <AppText variant="h2" align="center" style={styles.savedTitle}>
-            Record saved!
+            {t('care.recordSaved')}
           </AppText>
           <AppText variant="bodySm" color="secondary" align="center" style={styles.savedSubtitle}>
-            The record has been added to this pet's history.
+            {t('care.recordSavedDesc')}
           </AppText>
           <View style={styles.savedActions}>
-            <PrimaryButton label="Add Another" fullWidth onPress={handleAddAnother} />
-            <SecondaryButton label="Done" fullWidth onPress={() => goBack(router)} />
+            <PrimaryButton label={t('care.addAnother')} fullWidth onPress={handleAddAnother} />
+            <SecondaryButton label={t('common.done')} fullWidth onPress={() => goBack(router)} />
           </View>
         </Animated.View>
       </ScreenContainer>
@@ -157,12 +169,12 @@ export const AddMedicalRecordScreen: React.FC<AddMedicalRecordScreenProps> = ({ 
 
       {/* Header */}
       <View style={[styles.header, { paddingHorizontal: theme.spacing.lg }]}>
-        <AppText variant="h3">Add Medical Record</AppText>
+        <AppText variant="h3">{t('care.addMedicalRecord')}</AppText>
         <Pressable
           onPress={() => goBack(router)}
           hitSlop={12}
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel={t('common.close')}
         >
           <XIcon size={22} color={theme.colors.textSecondary} weight="bold" />
         </Pressable>
@@ -180,7 +192,7 @@ export const AddMedicalRecordScreen: React.FC<AddMedicalRecordScreenProps> = ({ 
         >
           {/* Kind chips */}
           <AppText variant="label" style={styles.sectionLabel}>
-            Type *
+            {t('care.typeLabel')}
           </AppText>
           {errors.kind ? (
             <AppText variant="caption" style={{ color: theme.colors.danger, marginBottom: 6 }}>
@@ -226,8 +238,8 @@ export const AddMedicalRecordScreen: React.FC<AddMedicalRecordScreenProps> = ({ 
           </View>
 
           <TextInputField
-            label="Title *"
-            placeholder="e.g. Annual checkup"
+            label={t('care.titleLabel')}
+            placeholder={t('care.recordTitlePlaceholder')}
             value={form.title}
             onChangeText={(v) => setField('title', v)}
             error={errors.title}
@@ -237,11 +249,11 @@ export const AddMedicalRecordScreen: React.FC<AddMedicalRecordScreenProps> = ({ 
           />
 
           <DatePickerField
-            label="Date *"
+            label={t('care.dateLabel')}
             value={form.date}
             onChange={(d) => setField('date', d)}
             maximumDate={new Date()}
-            placeholder="Select date"
+            placeholder={t('booking.selectDate')}
             style={styles.field}
           />
           {errors.date ? (
@@ -251,8 +263,8 @@ export const AddMedicalRecordScreen: React.FC<AddMedicalRecordScreenProps> = ({ 
           ) : null}
 
           <TextInputField
-            label="Vet / Clinic"
-            placeholder="e.g. Dr. Kiri, Paws & Claws"
+            label={t('care.vetClinic')}
+            placeholder={t('care.vetClinicPlaceholder')}
             value={form.vetName}
             onChangeText={(v) => setField('vetName', v)}
             autoCapitalize="words"
@@ -261,8 +273,8 @@ export const AddMedicalRecordScreen: React.FC<AddMedicalRecordScreenProps> = ({ 
           />
 
           <TextAreaField
-            label="Notes"
-            placeholder="Any additional details…"
+            label={t('care.notes')}
+            placeholder={t('care.notesAdditionalPlaceholder')}
             value={form.summary}
             onChangeText={(v) => setField('summary', v)}
             maxLength={500}
@@ -281,7 +293,7 @@ export const AddMedicalRecordScreen: React.FC<AddMedicalRecordScreenProps> = ({ 
             <AppText variant="bodySm" style={styles.serverError}>{serverError}</AppText>
           ) : null}
           <PrimaryButton
-            label="Save Record"
+            label={t('care.saveRecord')}
             fullWidth
             loading={isPending}
             onPress={handleSubmit}

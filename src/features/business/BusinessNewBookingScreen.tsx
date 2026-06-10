@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Platform,
   Pressable,
@@ -46,6 +47,7 @@ function formatPrice(cents: number, currency: string) {
 }
 
 export const BusinessNewBookingScreen: React.FC = () => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
 
@@ -117,7 +119,7 @@ export const BusinessNewBookingScreen: React.FC = () => {
   const handleCreate = () => {
     setError(null);
     if (!petId || !serviceId || !date || !time) {
-      setError('Please complete every field.');
+      setError(t('business.newBookingCompleteFields'));
       return;
     }
     const service = services.find((s) => s.id === serviceId);
@@ -145,78 +147,78 @@ export const BusinessNewBookingScreen: React.FC = () => {
           <Pressable onPress={() => goBack(router)} accessibilityRole="button" style={[styles.closeBtn, { borderColor: theme.colors.border }]}>
             <XIcon size={18} color={theme.colors.textSecondary} />
           </Pressable>
-          <AppText variant="h3">New Booking</AppText>
+          <AppText variant="h3">{t('business.newBookingTitle')}</AppText>
           <View style={{ width: 36 }} />
         </View>
 
         {noCustomers ? (
           <View style={styles.center}>
             <EmptyState
-              title="No customers yet"
-              description="Add a customer first, then you can book an appointment for them."
-              actionLabel="Add a customer"
+              title={t('business.newBookingNoCustomersTitle')}
+              description={t('business.newBookingNoCustomersDescription')}
+              actionLabel={t('business.newBookingAddCustomer')}
               onActionPress={() => setAddCustomerVisible(true)}
             />
           </View>
         ) : (
           <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             <View style={styles.fieldLabelRow}>
-              <AppText variant="label">Customer</AppText>
+              <AppText variant="label">{t('business.newBookingCustomerLabel')}</AppText>
               <Pressable
                 onPress={() => setAddCustomerVisible(true)}
                 hitSlop={8}
                 accessibilityRole="button"
-                accessibilityLabel="Add new customer"
+                accessibilityLabel={t('business.newBookingAddNewCustomer')}
                 style={styles.newCustomerBtn}
               >
                 <AppText variant="bodySm" style={{ color: theme.colors.primary, fontWeight: '600' }}>
-                  + New customer
+                  {t('business.newBookingNewCustomerPlus')}
                 </AppText>
               </Pressable>
             </View>
             <SelectField
-              placeholder="Select a customer"
+              placeholder={t('business.newBookingSelectCustomer')}
               options={customerOptions}
               value={customerId}
               onChange={handleCustomerChange}
               style={styles.field}
             />
             <SelectField
-              label="Pet"
-              placeholder={selectedCustomer ? (petOptions.length ? 'Select a pet' : 'This customer has no pets') : 'Choose a customer first'}
+              label={t('business.newBookingPetLabel')}
+              placeholder={selectedCustomer ? (petOptions.length ? t('business.newBookingSelectPet') : t('business.newBookingNoPets')) : t('business.newBookingChooseCustomerFirst')}
               options={petOptions}
               value={petId}
               onChange={setPetId}
               style={styles.field}
             />
             <SelectField
-              label="Service"
-              placeholder={noServices ? 'No services, add one first' : 'Select a service'}
+              label={t('business.newBookingServiceLabel')}
+              placeholder={noServices ? t('business.newBookingNoServices') : t('business.newBookingSelectService')}
               options={serviceOptions}
               value={serviceId}
               onChange={setServiceId}
               style={styles.field}
             />
             <DatePickerField
-              label="Date"
+              label={t('business.newBookingDateLabel')}
               value={date}
               onChange={setDate}
               minimumDate={new Date()}
               isDateDisabled={(d) => isClinicClosedOn(clinic?.openingHours, d)}
-              placeholder="Select date"
+              placeholder={t('business.newBookingSelectDate')}
               style={styles.field}
             />
             <SelectField
-              label="Time"
-              placeholder="Select a time"
+              label={t('business.newBookingTimeLabel')}
+              placeholder={t('business.newBookingSelectTime')}
               options={timeOptions}
               value={time}
               onChange={setTime}
               style={styles.field}
             />
             <TextAreaField
-              label="Notes (optional)"
-              placeholder="Anything the clinic should know…"
+              label={t('business.newBookingNotesLabel')}
+              placeholder={t('business.newBookingNotesPlaceholder')}
               value={notes}
               onChangeText={setNotes}
             />
@@ -228,7 +230,7 @@ export const BusinessNewBookingScreen: React.FC = () => {
             ) : null}
 
             <PrimaryButton
-              label="Create Booking"
+              label={t('business.newBookingCreate')}
               fullWidth
               loading={isPending}
               onPress={handleCreate}

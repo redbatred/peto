@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { PopupModal } from '@/components/modals/PopupModal';
 import { RemindersIcon } from '@/components/icons';
 import { useTheme } from '@/theme';
@@ -11,20 +12,21 @@ interface ReminderSuccessModalProps {
 
 export const ReminderSuccessModal: React.FC<ReminderSuccessModalProps> = ({
   visible,
-  title = 'Reminder Set',
+  title,
   onDone,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
 
   return (
     <PopupModal
       visible={visible}
       variant="success"
       icon={<RemindersIcon size={38} color={theme.colors.primary} variant={theme.mode} />}
-      title={title}
-      description="Great job! We'll remind you right on time."
+      title={title ?? t('care.reminderSet')}
+      description={t('care.reminderSuccessDesc')}
       primaryAction={{
-        label: 'Done',
+        label: t('common.done'),
         onPress: onDone,
         tone: 'primary',
       }}

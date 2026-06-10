@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, ViewStyle } from 'react-native';
 import Svg, { G, Circle } from 'react-native-svg';
 import { AppText } from '@/components/typography/AppText';
@@ -24,6 +25,7 @@ const CENTER = SIZE / 2;
 
 export const DonutChart: React.FC<DonutChartProps> = ({ slices, totalLabel, style }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const total = slices.reduce((s, c) => s + c.value, 0) || 1;
 
   let offset = 0;
@@ -87,7 +89,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({ slices, totalLabel, styl
             {totalLabel}
           </AppText>
           <AppText variant="caption" color="secondary" style={{ textAlign: 'center', fontSize: 9 }}>
-            Total Revenue
+            {t('business.totalRevenue')}
           </AppText>
         </View>
       </View>

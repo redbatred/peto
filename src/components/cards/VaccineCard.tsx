@@ -3,6 +3,7 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { VaccinesIcon, VaccineStatusIcon } from '@/components/icons';
 import { format, isPast } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { spacing } from '@/theme/spacing';
 import { Vaccine } from '@/types';
@@ -31,6 +32,7 @@ export const VaccineCard: React.FC<VaccineCardProps> = ({
   onAdministeredPress,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
 
   const due = vaccine.dueAt ? new Date(vaccine.dueAt) : undefined;
   const given = vaccine.administeredAt
@@ -94,7 +96,7 @@ export const VaccineCard: React.FC<VaccineCardProps> = ({
               variant="ghost"
               size="sm"
               tone="primary"
-              accessibilityLabel="Mark vaccine as administered"
+              accessibilityLabel={t('misc.markVaccineAdministered')}
               onPress={onAdministeredPress}
             />
           )}
@@ -122,7 +124,7 @@ export const VaccineCard: React.FC<VaccineCardProps> = ({
             variant="ghost"
             size="sm"
             tone="primary"
-            accessibilityLabel="Mark vaccine as administered"
+            accessibilityLabel={t('misc.markVaccineAdministered')}
             onPress={onAdministeredPress}
           />
         )}

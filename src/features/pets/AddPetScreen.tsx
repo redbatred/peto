@@ -15,6 +15,7 @@ import Animated, {
   FadeOutRight,
 } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { XIcon } from 'phosphor-react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
 
@@ -32,36 +33,38 @@ import type { PetGender, PetSpecies } from '@/types';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const STEP_LABELS: StepConfig[] = [
-  { label: 'About',   renderIcon: (c) => <FontAwesome5 name="paw" size={18} color={c} /> },
-  { label: 'Details', renderIcon: (c) => <FontAwesome5 name="clipboard-list" size={16} color={c} /> },
+const STEP_ICONS: StepConfig[] = [
+  { label: '', renderIcon: (c) => <FontAwesome5 name="paw" size={18} color={c} /> },
+  { label: '', renderIcon: (c) => <FontAwesome5 name="clipboard-list" size={16} color={c} /> },
 ];
+
+const STEP_LABEL_KEYS = ['pets.stepAbout', 'pets.stepDetails'];
 
 type Step = 0 | 1 | 2; // 0=About, 1=Details, 2=Done
 
 interface SpeciesOption {
   value: PetSpecies;
-  label: string;
+  labelKey: string;
   icon: string;
 }
 
 interface GenderOption {
   value: PetGender;
-  label: string;
+  labelKey: string;
 }
 
 const SPECIES_OPTIONS: SpeciesOption[] = [
-  { value: 'dog',    label: 'Dog',    icon: 'dog' },
-  { value: 'cat',    label: 'Cat',    icon: 'cat' },
-  { value: 'bird',   label: 'Bird',   icon: 'dove' },
-  { value: 'rabbit', label: 'Rabbit', icon: 'paw' },
-  { value: 'other',  label: 'Other',  icon: 'paw-alt' },
+  { value: 'dog',    labelKey: 'pets.speciesDog',    icon: 'dog' },
+  { value: 'cat',    labelKey: 'pets.speciesCat',    icon: 'cat' },
+  { value: 'bird',   labelKey: 'pets.speciesBird',   icon: 'dove' },
+  { value: 'rabbit', labelKey: 'pets.speciesRabbit', icon: 'paw' },
+  { value: 'other',  labelKey: 'pets.speciesOther',  icon: 'paw-alt' },
 ];
 
 const GENDER_OPTIONS: GenderOption[] = [
-  { value: 'male',    label: 'Male' },
-  { value: 'female',  label: 'Female' },
-  { value: 'unknown', label: 'Unknown' },
+  { value: 'male',    labelKey: 'pets.genderMale' },
+  { value: 'female',  labelKey: 'pets.genderFemale' },
+  { value: 'unknown', labelKey: 'pets.genderUnknown' },
 ];
 
 // ── Form state ────────────────────────────────────────────────────────────────
@@ -91,7 +94,21 @@ const DEFAULT_FORM: FormState = {
 export const AddPetScreen: React.FC = () => {
   const theme = useTheme();
   const router = useRouter();
+  const { t } = useTranslation();
   const { createPet, isPending, error: serverError } = useCreatePet();
+
+  const stepLabels = React.useMemo<StepConfig[]>(
+    () => STEP_ICONS.map((s, i) => ({ ...s, label: t(STEP_LABEL_KEYS[i]) })),
+    [t],
+  );
+  const speciesOptions = React.useMemo(
+    () => SPECIES_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey), icon: o.icon })),
+    [t],
+  );
+  const genderOptions = React.useMemo(
+    () => GENDER_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) })),
+    [t],
+  );
 
   const [step, setStep] = React.useState<Step>(0);
   const [forward, setForward] = React.useState(true);
@@ -108,8 +125,8 @@ export const AddPetScreen: React.FC = () => {
 
   const validateStep0 = (): boolean => {
     const e: Partial<Record<keyof FormState, string>> = {};
-    if (!form.name.trim()) e.name = 'Pet name is required';
-    if (!form.species) e.species = 'Please choose a species';
+    if (!form.name.trim()) e.name = t('pets.errorNameRequired');
+    if (!form.species) e.species = t('pets.errorSpeciesRequired');
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -250,10 +267,10 @@ export const AddPetScreen: React.FC = () => {
           style={styles.stepWrap}
         >
           <AppText variant="h3" style={styles.stepTitle}>
-            About your pet
+            {t('pets.aboutYourPet')}
           </AppText>
           <AppText variant="bodySm" color="secondary" style={styles.stepSubtitle}>
-            The basics, you can add more later.
+            {t('pets.aboutYourPetSubtitle')}
           </AppText>
 
           <PetPhotoField
@@ -263,8 +280,8 @@ export const AddPetScreen: React.FC = () => {
           />
 
           <TextInputField
-            label="Pet name *"
-            placeholder="e.g. Buddy"
+            label={t('pets.petNameLabel')}
+            placeholder={t('pets.petNamePlaceholder')}
             value={form.name}
             onChangeText={(v) => setField('name', v)}
             error={errors.name}
@@ -274,10 +291,10 @@ export const AddPetScreen: React.FC = () => {
           />
 
           <AppText variant="label" style={styles.chipLabel}>
-            Species *
+            {t('pets.speciesLabel')}
           </AppText>
           <ChipRow
-            options={SPECIES_OPTIONS}
+            options={speciesOptions}
             value={form.species}
             onChange={(v) => setField('species', v)}
             showIcon
@@ -285,10 +302,10 @@ export const AddPetScreen: React.FC = () => {
           />
 
           <AppText variant="label" style={styles.chipLabel}>
-            Gender
+            {t('pets.gender')}
           </AppText>
           <ChipRow
-            options={GENDER_OPTIONS}
+            options={genderOptions}
             value={form.gender}
             onChange={(v) => setField('gender', v)}
           />
@@ -305,15 +322,15 @@ export const AddPetScreen: React.FC = () => {
           style={styles.stepWrap}
         >
           <AppText variant="h3" style={styles.stepTitle}>
-            A bit more
+            {t('pets.aBitMore')}
           </AppText>
           <AppText variant="bodySm" color="secondary" style={styles.stepSubtitle}>
-            All optional, fill these in whenever you're ready.
+            {t('pets.aBitMoreSubtitle')}
           </AppText>
 
           <TextInputField
-            label="Breed"
-            placeholder="e.g. Golden Retriever"
+            label={t('pets.breed')}
+            placeholder={t('pets.breedPlaceholder')}
             value={form.breed}
             onChangeText={(v) => setField('breed', v)}
             autoCapitalize="words"
@@ -322,17 +339,17 @@ export const AddPetScreen: React.FC = () => {
           />
 
           <DatePickerField
-            label="Date of birth"
+            label={t('pets.dateOfBirth')}
             value={form.birthDate}
             onChange={(d) => setField('birthDate', d)}
             maximumDate={new Date()}
-            placeholder="Select date"
+            placeholder={t('pets.selectDate')}
             style={styles.field}
           />
 
           <TextInputField
-            label="Weight (kg)"
-            placeholder="e.g. 4.5"
+            label={t('pets.weightLabel')}
+            placeholder={t('pets.weightPlaceholder')}
             value={form.weightKg}
             onChangeText={(v) => setField('weightKg', v)}
             keyboardType="decimal-pad"
@@ -367,7 +384,7 @@ export const AddPetScreen: React.FC = () => {
         </View>
 
         <AppText variant="h2" align="center" style={styles.doneTitle}>
-          {form.name} is all set!
+          {t('pets.allSet', { name: form.name })}
         </AppText>
         <AppText
           variant="bodySm"
@@ -375,7 +392,7 @@ export const AddPetScreen: React.FC = () => {
           align="center"
           style={styles.doneSubtitle}
         >
-          You can update their profile with vaccines, appointments and more.
+          {t('pets.allSetSubtitle')}
         </AppText>
       </Animated.View>
     );
@@ -388,7 +405,7 @@ export const AddPetScreen: React.FC = () => {
       return (
         <>
           <PrimaryButton
-            label="View Profile"
+            label={t('pets.viewProfile')}
             fullWidth
             onPress={() => {
               safeBack(router);
@@ -401,7 +418,7 @@ export const AddPetScreen: React.FC = () => {
             }}
           />
           <SecondaryButton
-            label="Done"
+            label={t('common.done')}
             fullWidth
             onPress={() => safeBack(router)}
           />
@@ -413,13 +430,13 @@ export const AddPetScreen: React.FC = () => {
       <View style={styles.footerRow}>
         {step > 0 && (
           <SecondaryButton
-            label="Back"
+            label={t('common.back')}
             onPress={goBack}
             style={styles.backBtn}
           />
         )}
         <PrimaryButton
-          label={step === 1 ? 'Add Pet' : 'Next'}
+          label={step === 1 ? t('pets.addPet') : t('common.next')}
           onPress={goNext}
           loading={step === 1 && isPending}
           style={styles.nextBtn}
@@ -454,12 +471,12 @@ export const AddPetScreen: React.FC = () => {
           { paddingHorizontal: theme.spacing.lg },
         ]}
       >
-        <AppText variant="h3">Add a Pet</AppText>
+        <AppText variant="h3">{t('pets.addAPet')}</AppText>
         <Pressable
           onPress={() => safeBack(router)}
           hitSlop={12}
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel={t('common.close')}
         >
           <XIcon size={22} color={theme.colors.textSecondary} weight="bold" />
         </Pressable>
@@ -468,7 +485,7 @@ export const AddPetScreen: React.FC = () => {
       {/* Step progress */}
       {step < 2 && (
         <View style={{ paddingHorizontal: theme.spacing.lg, paddingBottom: 4 }}>
-          <StepProgressBar steps={STEP_LABELS} currentStep={step} />
+          <StepProgressBar steps={stepLabels} currentStep={step} />
         </View>
       )}
 

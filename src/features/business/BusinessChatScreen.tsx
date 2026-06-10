@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { goBack } from '@/lib/goBack';
 
@@ -15,6 +16,7 @@ import { useRealtimeStore, presenceKey } from '@/lib/realtime/realtimeStore';
 import type { ReportReason } from '@/types';
 
 export const BusinessChatScreen: React.FC = () => {
+  const { t } = useTranslation();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const conversationId = String(id);
@@ -37,8 +39,8 @@ export const BusinessChatScreen: React.FC = () => {
       {
         onSuccess: () =>
           void dialog.alert({
-            title: 'Report submitted',
-            message: 'Thanks, our team will review this.',
+            title: t('business.reportSubmittedTitle'),
+            message: t('business.reportSubmittedMessage'),
             tone: 'success',
           }),
       },
@@ -48,9 +50,9 @@ export const BusinessChatScreen: React.FC = () => {
   const handleBlock = async () => {
     if (
       await dialog.confirm({
-        title: 'Block customer?',
-        message: 'You won’t be able to message each other until you unblock.',
-        confirmLabel: 'Block',
+        title: t('business.chatBlockTitle'),
+        message: t('business.chatBlockMessage'),
+        confirmLabel: t('business.chatBlockConfirm'),
         tone: 'danger',
       })
     ) {
@@ -60,9 +62,9 @@ export const BusinessChatScreen: React.FC = () => {
 
   return (
     <ChatThreadView
-      title={customer?.fullName ?? 'Customer'}
-      subtitle="Customer"
-      avatarName={customer?.fullName ?? 'Customer'}
+      title={customer?.fullName ?? t('business.chatCustomer')}
+      subtitle={t('business.chatCustomer')}
+      avatarName={customer?.fullName ?? t('business.chatCustomer')}
       avatarUri={customer?.avatarUrl}
       conversationId={conversationId}
       online={customerOnline}

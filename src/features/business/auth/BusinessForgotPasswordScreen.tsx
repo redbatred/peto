@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { goBack } from '@/lib/goBack';
 import {
   Platform,
@@ -27,6 +28,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const BusinessForgotPasswordScreen: React.FC = () => {
   const theme = useTheme();
   const router = useRouter();
+  const { t } = useTranslation();
 
   const [step, setStep] = useState<'request' | 'reset'>('request');
   const [email, setEmail] = useState('');
@@ -45,7 +47,7 @@ export const BusinessForgotPasswordScreen: React.FC = () => {
   const handleRequest = () => {
     setLocalError(null);
     if (!EMAIL_REGEX.test(email.trim())) {
-      setLocalError('Enter a valid email address.');
+      setLocalError(t('business.errEnterValidEmail'));
       return;
     }
     requestReset(email.trim().toLowerCase(), {
@@ -60,11 +62,11 @@ export const BusinessForgotPasswordScreen: React.FC = () => {
   const handleReset = () => {
     setLocalError(null);
     if (code.trim().length !== 6) {
-      setLocalError('Enter the 6-digit code.');
+      setLocalError(t('business.errEnter6DigitCode'));
       return;
     }
     if (password.length < 8) {
-      setLocalError('Password must be at least 8 characters.');
+      setLocalError(t('business.errPasswordMin8'));
       return;
     }
     resetPassword(
@@ -93,7 +95,7 @@ export const BusinessForgotPasswordScreen: React.FC = () => {
             onPress={() => (isRequest ? goBack(router) : setStep('request'))}
             style={styles.backBtn}
             accessibilityRole="button"
-            accessibilityLabel="Go back"
+            accessibilityLabel={t('common.back')}
           >
             <Feather name="arrow-left" size={20} color={theme.colors.textPrimary} />
           </Pressable>
@@ -104,12 +106,12 @@ export const BusinessForgotPasswordScreen: React.FC = () => {
               <Feather name={isRequest ? 'lock' : 'mail'} size={32} color={theme.colors.primary} />
             </View>
             <AppText variant="h1" style={styles.heroTitle}>
-              {isRequest ? 'Forgot password?' : 'Check your email'}
+              {isRequest ? t('business.forgotTitle') : t('business.checkEmailTitle')}
             </AppText>
             <AppText variant="body" color="secondary" style={styles.heroSub}>
               {isRequest
-                ? "Enter your business email and we'll send you a code to reset your password."
-                : `Enter the 6-digit code we sent to ${email} and choose a new password.`}
+                ? t('business.forgotSubtitle')
+                : t('business.checkEmailSubtitle', { email })}
             </AppText>
           </View>
 
@@ -117,7 +119,7 @@ export const BusinessForgotPasswordScreen: React.FC = () => {
           <Card style={{ marginBottom: theme.spacing.lg }}>
             {isRequest ? (
               <TextInputField
-                label="Email"
+                label={t('auth.email')}
                 placeholder="business@email.com"
                 value={email}
                 onChangeText={(v) => { setEmail(v); setLocalError(null); }}
@@ -133,14 +135,14 @@ export const BusinessForgotPasswordScreen: React.FC = () => {
                 {devCode ? (
                   <View style={[styles.devNote, { backgroundColor: theme.colors.primarySoft }]}>
                     <AppText variant="caption" style={{ color: theme.colors.primary }}>
-                      Dev mode: your code is {devCode}
+                      {t('business.devModeCode', { code: devCode })}
                     </AppText>
                   </View>
                 ) : null}
 
                 <TextInputField
-                  label="Reset code"
-                  placeholder="6-digit code"
+                  label={t('business.resetCodeLabel')}
+                  placeholder={t('business.resetCodePlaceholder')}
                   value={code}
                   onChangeText={(v) => { setCode(v.replace(/[^0-9]/g, '').slice(0, 6)); setLocalError(null); }}
                   keyboardType="number-pad"
@@ -148,8 +150,8 @@ export const BusinessForgotPasswordScreen: React.FC = () => {
                   style={styles.field}
                 />
                 <TextInputField
-                  label="New password"
-                  placeholder="At least 8 characters"
+                  label={t('business.newPasswordLabel')}
+                  placeholder={t('business.atLeast8Chars')}
                   value={password}
                   onChangeText={(v) => { setPassword(v); setLocalError(null); }}
                   secureTextEntry={!showPw}
@@ -170,13 +172,13 @@ export const BusinessForgotPasswordScreen: React.FC = () => {
             ) : null}
             {done ? (
               <AppText variant="bodySm" style={{ color: theme.colors.success, marginTop: 4 }}>
-                Password updated! Redirecting…
+                {t('business.passwordUpdatedRedirecting')}
               </AppText>
             ) : null}
           </Card>
 
           <PrimaryButton
-            label={isRequest ? 'Send reset code' : 'Reset password'}
+            label={isRequest ? t('business.sendResetCode') : t('business.resetPasswordBtn')}
             fullWidth
             loading={isRequest ? requesting : resetting}
             disabled={done}
@@ -184,10 +186,10 @@ export const BusinessForgotPasswordScreen: React.FC = () => {
           />
 
           <View style={styles.footer}>
-            <AppText variant="bodySm" color="secondary">Remember it?</AppText>
+            <AppText variant="bodySm" color="secondary">{t('business.rememberIt')}</AppText>
             <Pressable onPress={goToSignIn}>
               <AppText variant="bodySm" style={{ color: theme.colors.primary, marginLeft: 4 }}>
-                Back to sign in
+                {t('business.backToSignIn')}
               </AppText>
             </Pressable>
           </View>

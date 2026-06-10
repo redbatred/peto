@@ -2,6 +2,7 @@ import React from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { PlusIcon } from 'phosphor-react-native';
 
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
@@ -26,13 +27,14 @@ import type { Href } from 'expo-router';
 export const PetsScreen: React.FC = () => {
   const theme = useTheme();
   const router = useRouter();
+  const { t } = useTranslation();
   const { requireAuth } = useRequireAuth();
   const { pets, isLoading, isError, refetch } = usePets();
 
   const handleAddPet = () =>
     requireAuth(() => router.push('/add-pet' as unknown as Href), {
-      title: 'Sign in to add a pet',
-      message: 'Create a free account to add your pets and keep their records in one place.',
+      title: t('pets.signInToAddTitle'),
+      message: t('pets.signInToAddMessage'),
     });
   const [refreshing, setRefreshing] = React.useState(false);
   const [query, setQuery] = React.useState('');
@@ -60,10 +62,10 @@ export const PetsScreen: React.FC = () => {
   if (isGuest) {
     return (
       <GuestGate
-        title="My Pets"
+        title={t('pets.myPets')}
         icon="heart"
-        headline="Keep your pets in one place"
-        message="Sign in to add your pets and track their vaccines, records, and reminders."
+        headline={t('pets.guestHeadline')}
+        message={t('pets.guestMessage')}
       />
     );
   }
@@ -71,7 +73,7 @@ export const PetsScreen: React.FC = () => {
   if (isLoading) {
     return (
       <ScreenContainer padded={false}>
-        <Header title="My Pets" style={{ paddingHorizontal: theme.spacing.lg }} />
+        <Header title={t('pets.myPets')} style={{ paddingHorizontal: theme.spacing.lg }} />
         <LoadingState />
       </ScreenContainer>
     );
@@ -80,7 +82,7 @@ export const PetsScreen: React.FC = () => {
   if (isError) {
     return (
       <ScreenContainer padded={false}>
-        <Header title="My Pets" style={{ paddingHorizontal: theme.spacing.lg }} />
+        <Header title={t('pets.myPets')} style={{ paddingHorizontal: theme.spacing.lg }} />
         <ErrorState onRetry={refetch} />
       </ScreenContainer>
     );
@@ -93,7 +95,7 @@ export const PetsScreen: React.FC = () => {
     <ScreenContainer padded={false}>
       <Animated.View entering={FadeInDown.delay(0).duration(450).springify()}>
         <Header
-          title="My Pets"
+          title={t('pets.myPets')}
           style={{ paddingHorizontal: theme.spacing.lg }}
         />
       </Animated.View>
@@ -108,7 +110,7 @@ export const PetsScreen: React.FC = () => {
           <SearchInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Search pets…"
+            placeholder={t('pets.searchPlaceholder')}
             autoCorrect={false}
             autoCapitalize="none"
           />
@@ -120,15 +122,15 @@ export const PetsScreen: React.FC = () => {
           {hasQuery ? (
             <EmptyState
               icon={<AddPetIcon size={32} variant={theme.mode} />}
-              title="No pets match your search"
-              description={`No results for "${query.trim()}"`}
+              title={t('pets.noMatchTitle')}
+              description={t('pets.noMatchDescription', { query: query.trim() })}
             />
           ) : (
             <EmptyState
               icon={<AddPetIcon size={32} variant={theme.mode} />}
-              title="No pets yet"
-              description="Add your first pet to get started."
-              actionLabel="Add a pet"
+              title={t('pets.emptyTitle')}
+              description={t('pets.emptyDescription')}
+              actionLabel={t('pets.addAPet')}
               onActionPress={handleAddPet}
             />
           )}
@@ -152,8 +154,8 @@ export const PetsScreen: React.FC = () => {
             <SectionHeader
               title={
                 hasQuery
-                  ? `${petCount} result${petCount !== 1 ? 's' : ''}`
-                  : `${petCount} pet${petCount !== 1 ? 's' : ''}`
+                  ? t('pets.resultCount', { count: petCount })
+                  : t('pets.petCount', { count: petCount })
               }
             />
           </Animated.View>
@@ -177,7 +179,7 @@ export const PetsScreen: React.FC = () => {
       )}
 
       <FloatingActionButton
-        accessibilityLabel="Add pet"
+        accessibilityLabel={t('pets.addPet')}
         icon={
           <PlusIcon size={26} color={theme.colors.textOnPrimary} weight="bold" />
         }

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { goBack } from '@/lib/goBack';
 import {
   Image,
@@ -55,22 +56,15 @@ type FormErrors = Partial<Record<'pet' | 'kind' | 'title' | 'date', string>>;
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const REMINDER_STEPS: StepConfig[] = [
-  { label: 'About',    renderIcon: (c) => <FontAwesome5 name="paw" size={18} color={c} /> },
-  { label: 'Schedule', renderIcon: (c) => <Feather name="calendar" size={20} color={c} /> },
-];
+const KIND_ICONS: Record<ReminderKind, React.ComponentProps<typeof Feather>['name']> = {
+  vaccine:     'activity',
+  medication:  'plus-circle',
+  appointment: 'calendar',
+  grooming:    'scissors',
+  custom:      'bell',
+};
 
-const KIND_OPTIONS: {
-  kind: ReminderKind;
-  label: string;
-  icon: React.ComponentProps<typeof Feather>['name'];
-}[] = [
-  { kind: 'vaccine',     label: 'Vaccine',     icon: 'activity'    },
-  { kind: 'medication',  label: 'Medication',  icon: 'plus-circle' },
-  { kind: 'appointment', label: 'Appointment', icon: 'calendar'    },
-  { kind: 'grooming',    label: 'Grooming',    icon: 'scissors'    },
-  { kind: 'custom',      label: 'Custom',      icon: 'bell'        },
-];
+const KIND_ORDER: ReminderKind[] = ['vaccine', 'medication', 'appointment', 'grooming', 'custom'];
 
 const SPECIES_ICON: Record<string, string> = {
   dog:    'dog',
@@ -123,6 +117,7 @@ const srStyles = StyleSheet.create({
 // ── Screen ────────────────────────────────────────────────────────────────────
 
 export const EditReminderScreen: React.FC = () => {
+  const { t }   = useTranslation();
   const theme   = useTheme();
   const insets  = useSafeAreaInsets();
   const router  = useRouter();
@@ -130,6 +125,21 @@ export const EditReminderScreen: React.FC = () => {
   const { pets }      = usePets();
   const { reminders } = useReminders();
   const { updateReminder, isPending } = useUpdateReminder();
+
+  const REMINDER_STEPS: StepConfig[] = [
+    { label: t('care.stepAbout'),    renderIcon: (c) => <FontAwesome5 name="paw" size={18} color={c} /> },
+    { label: t('care.stepSchedule'), renderIcon: (c) => <Feather name="calendar" size={20} color={c} /> },
+  ];
+
+  const KIND_OPTIONS: {
+    kind: ReminderKind;
+    label: string;
+    icon: React.ComponentProps<typeof Feather>['name'];
+  }[] = KIND_ORDER.map((kind) => ({
+    kind,
+    label: t(`care.kind_${kind}`),
+    icon: KIND_ICONS[kind],
+  }));
 
   const reminder = reminders.find((r) => r.id === id);
 
@@ -180,13 +190,13 @@ export const EditReminderScreen: React.FC = () => {
   const handleContinue = () => {
     if (step === 0) {
       const newErrors: FormErrors = {};
-      if (!form.pet)           newErrors.pet   = 'Please select a pet.';
-      if (!form.kind)          newErrors.kind  = 'Please select a reminder type.';
-      if (!form.title.trim())  newErrors.title = 'Please enter a title.';
+      if (!form.pet)           newErrors.pet   = t('care.errorSelectPet');
+      if (!form.kind)          newErrors.kind  = t('care.errorSelectReminderType');
+      if (!form.title.trim())  newErrors.title = t('care.errorEnterTitle');
       if (Object.keys(newErrors).length > 0) { setErrors(newErrors); return; }
       goTo(1);
     } else {
-      if (!form.date) { setErrors({ date: 'Please select a due date.' }); return; }
+      if (!form.date) { setErrors({ date: t('care.errorSelectDueDate') }); return; }
       updateReminder(
         {
           id:    id!,
@@ -204,7 +214,7 @@ export const EditReminderScreen: React.FC = () => {
 
   const renderStep0 = () => (
     <Animated.View key="step-about" entering={enterAnim} exiting={exitAnim}>
-      <AppText variant="h3" style={styles.sectionTitle}>Select a pet</AppText>
+      <AppText variant="h3" style={styles.sectionTitle}>{t('care.selectPet')}</AppText>
 
       <ScrollView
         horizontal
@@ -276,7 +286,7 @@ export const EditReminderScreen: React.FC = () => {
         </AppText>
       ) : null}
 
-      <AppText variant="h3" style={[styles.sectionTitle, { marginTop: 20 }]}>Reminder type</AppText>
+      <AppText variant="h3" style={[styles.sectionTitle, { marginTop: 20 }]}>{t('care.reminderType')}</AppText>
       <View style={styles.kindChipRow}>
         {KIND_OPTIONS.map(({ kind, label, icon }) => {
           const active = form.kind === kind;
@@ -318,10 +328,10 @@ export const EditReminderScreen: React.FC = () => {
         </AppText>
       ) : null}
 
-      <AppText variant="h3" style={[styles.sectionTitle, { marginTop: 20 }]}>Title</AppText>
+      <AppText variant="h3" style={[styles.sectionTitle, { marginTop: 20 }]}>{t('care.title')}</AppText>
       <TextInputField
-        label="Title"
-        placeholder="e.g. Rabies booster"
+        label={t('care.title')}
+        placeholder={t('care.titlePlaceholder')}
         value={form.title}
         onChangeText={(t) => setField('title', t)}
         error={errors.title}
@@ -336,10 +346,10 @@ export const EditReminderScreen: React.FC = () => {
   const renderStep1 = () => (
     <Animated.View key="step-schedule" entering={enterAnim} exiting={exitAnim}>
       <DatePickerField
-        label="Due date"
+        label={t('care.dueDate')}
         value={form.date}
         onChange={(d) => setField('date', d)}
-        placeholder="Select date"
+        placeholder={t('booking.selectDate')}
         style={styles.fieldSpacing}
       />
       {errors.date ? (
@@ -349,19 +359,19 @@ export const EditReminderScreen: React.FC = () => {
       ) : null}
 
       <TextAreaField
-        label="Notes (optional)"
-        placeholder="Any extra details…"
+        label={t('care.notesOptional')}
+        placeholder={t('care.notesPlaceholder')}
         value={form.notes}
-        onChangeText={(t) => setField('notes', t)}
+        onChangeText={(v) => setField('notes', v)}
         style={styles.fieldSpacing}
       />
 
       <Card padded style={styles.summaryCard}>
-        <SummaryRow label="Pet"           value={form.pet?.name ?? '-'} />
-        <SummaryRow label="Reminder type" value={kindLabel} />
-        <SummaryRow label="Title"         value={form.title || '-'} />
+        <SummaryRow label={t('care.summaryPet')}    value={form.pet?.name ?? '-'} />
+        <SummaryRow label={t('care.reminderType')}  value={kindLabel} />
+        <SummaryRow label={t('care.title')}         value={form.title || '-'} />
         <SummaryRow
-          label="Due"
+          label={t('care.summaryDue')}
           value={form.date ? format(form.date, 'dd MMM yyyy') : '-'}
           last
         />
@@ -376,22 +386,22 @@ export const EditReminderScreen: React.FC = () => {
       return (
         <>
           <PrimaryButton
-            label="Continue"
+            label={t('common.continue')}
             fullWidth
             rightIcon={<ArrowRightIcon size={18} color={theme.colors.textOnPrimary} />}
             onPress={handleContinue}
           />
           <Pressable onPress={() => goBack(router)} accessibilityRole="button">
-            <AppText variant="body" color="secondary" align="center">Cancel</AppText>
+            <AppText variant="body" color="secondary" align="center">{t('common.cancel')}</AppText>
           </Pressable>
         </>
       );
     }
     return (
       <View style={styles.footerRow}>
-        <SecondaryButton label="Back" style={{ flex: 1 }} onPress={() => goTo(0)} />
+        <SecondaryButton label={t('common.back')} style={{ flex: 1 }} onPress={() => goTo(0)} />
         <PrimaryButton
-          label="Save Changes"
+          label={t('care.saveChanges')}
           style={{ flex: 2 }}
           loading={isPending}
           rightIcon={<CheckIcon size={18} color={theme.colors.textOnPrimary} />}
@@ -421,8 +431,8 @@ export const EditReminderScreen: React.FC = () => {
           <ArrowLeftIcon size={18} color={theme.colors.textSecondary} />
         </Pressable>
         <View style={{ flex: 1 }}>
-          <AppText variant="h2">Edit Reminder</AppText>
-          <AppText variant="bodySm" color="secondary">Update this care reminder</AppText>
+          <AppText variant="h2">{t('care.editReminder')}</AppText>
+          <AppText variant="bodySm" color="secondary">{t('care.editReminderSubtitle')}</AppText>
         </View>
       </View>
 
@@ -455,7 +465,7 @@ export const EditReminderScreen: React.FC = () => {
 
       <ReminderSuccessModal
         visible={saved}
-        title="Reminder Updated"
+        title={t('care.reminderUpdated')}
         onDone={() => goBack(router)}
       />
     </KeyboardAvoidingView>

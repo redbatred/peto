@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { Pet } from '@/types';
 import { PetCard } from '@/components/cards/PetCard';
@@ -24,6 +25,7 @@ export const HomePetRow: React.FC<HomePetRowProps> = ({
   onAddPress,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
 
   if (pets.length === 0) {
     return (
@@ -41,10 +43,10 @@ export const HomePetRow: React.FC<HomePetRowProps> = ({
       >
         <AddPetIcon size={28} variant={theme.mode} />
         <AppText variant="label" color="brand" style={styles.emptyLabel}>
-          Add your first pet
+          {t('misc.addFirstPet')}
         </AppText>
         <AppText variant="caption" color="secondary" align="center">
-          Tap to create a pet profile
+          {t('misc.tapToCreatePetProfile')}
         </AppText>
       </Pressable>
     );
@@ -91,7 +93,7 @@ export const HomePetRow: React.FC<HomePetRowProps> = ({
         >
           <AddPetIcon size={24} accentColor={theme.colors.primary} variant={theme.mode} />
           <AppText variant="bodySm" color="secondary" style={styles.addLabel}>
-            Add Pet
+            {t('misc.addPet')}
           </AppText>
         </Pressable>
       </Animated.View>

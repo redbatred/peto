@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { goBack } from '@/lib/goBack';
 import {
   Platform,
@@ -27,12 +28,6 @@ import type { VaccineStatus } from '@/types';
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 type VaccineStatusOption = VaccineStatus;
-
-const STATUS_OPTIONS: { value: VaccineStatusOption; label: string }[] = [
-  { value: 'upcoming',  label: 'Upcoming'  },
-  { value: 'completed', label: 'Completed' },
-  { value: 'overdue',   label: 'Overdue'   },
-];
 
 // ── Form state ────────────────────────────────────────────────────────────────
 
@@ -63,9 +58,16 @@ interface AddVaccineScreenProps {
 // ── Screen ────────────────────────────────────────────────────────────────────
 
 export const AddVaccineScreen: React.FC<AddVaccineScreenProps> = ({ petId }) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
   const { createVaccine, isPending, error: serverError } = useCreateVaccine();
+
+  const STATUS_OPTIONS: { value: VaccineStatusOption; label: string }[] = [
+    { value: 'upcoming',  label: t('care.statusUpcoming')  },
+    { value: 'completed', label: t('care.statusCompleted') },
+    { value: 'overdue',   label: t('care.statusOverdue')   },
+  ];
 
   const [form, setForm] = React.useState<FormState>(DEFAULT_FORM);
   const [errors, setErrors] = React.useState<Partial<Record<keyof FormState, string>>>({});
@@ -78,13 +80,13 @@ export const AddVaccineScreen: React.FC<AddVaccineScreenProps> = ({ petId }) => 
   const validate = (): boolean => {
     const e: Partial<Record<keyof FormState, string>> = {};
     if (!form.name.trim()) {
-      e.name = 'Vaccine name is required';
+      e.name = t('care.errorVaccineNameRequired');
     }
     if (form.status === 'completed' && !form.administeredAt) {
-      e.administeredAt = 'Date given is required';
+      e.administeredAt = t('care.errorDateGivenRequired');
     }
     if (form.status !== 'completed' && !form.dueAt) {
-      e.dueAt = 'Due date is required';
+      e.dueAt = t('care.errorDueDateRequired');
     }
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -167,7 +169,7 @@ export const AddVaccineScreen: React.FC<AddVaccineScreenProps> = ({ petId }) => 
       {/* Header */}
       <Animated.View entering={FadeInDown.delay(0).duration(300).springify()}>
         <Header
-          title="Add Vaccine"
+          title={t('care.addVaccine')}
           style={{ paddingHorizontal: theme.spacing.lg }}
           rightSlot={
             <IconButton
@@ -175,7 +177,7 @@ export const AddVaccineScreen: React.FC<AddVaccineScreenProps> = ({ petId }) => 
               variant="ghost"
               size="sm"
               tone="neutral"
-              accessibilityLabel="Close"
+              accessibilityLabel={t('common.close')}
               onPress={() => goBack(router)}
             />
           }
@@ -200,8 +202,8 @@ export const AddVaccineScreen: React.FC<AddVaccineScreenProps> = ({ petId }) => 
           >
             {/* Vaccine name */}
             <TextInputField
-              label="Vaccine name *"
-              placeholder="e.g. Rabies"
+              label={t('care.vaccineNameLabel')}
+              placeholder={t('care.vaccineNamePlaceholder')}
               value={form.name}
               onChangeText={(v) => setField('name', v)}
               error={errors.name}
@@ -212,7 +214,7 @@ export const AddVaccineScreen: React.FC<AddVaccineScreenProps> = ({ petId }) => 
             {/* Status chips */}
             <View>
               <AppText variant="label" style={styles.chipLabel}>
-                Status
+                {t('care.status')}
               </AppText>
               <ChipRow
                 options={STATUS_OPTIONS}
@@ -224,11 +226,11 @@ export const AddVaccineScreen: React.FC<AddVaccineScreenProps> = ({ petId }) => 
             {/* Date given - only when completed */}
             {form.status === 'completed' && (
               <DatePickerField
-                label="Date given *"
+                label={t('care.dateGivenLabel')}
                 value={form.administeredAt}
                 onChange={(d) => setField('administeredAt', d)}
                 maximumDate={new Date()}
-                placeholder="Select date"
+                placeholder={t('booking.selectDate')}
                 error={errors.administeredAt}
               />
             )}
@@ -236,18 +238,18 @@ export const AddVaccineScreen: React.FC<AddVaccineScreenProps> = ({ petId }) => 
             {/* Due date - only when upcoming / overdue */}
             {form.status !== 'completed' && (
               <DatePickerField
-                label="Due date *"
+                label={t('care.dueDateLabel')}
                 value={form.dueAt}
                 onChange={(d) => setField('dueAt', d)}
-                placeholder="Select date"
+                placeholder={t('booking.selectDate')}
                 error={errors.dueAt}
               />
             )}
 
             {/* Clinic / Vet */}
             <TextInputField
-              label="Clinic / Vet"
-              placeholder="e.g. Paws & Claws"
+              label={t('care.clinicVet')}
+              placeholder={t('care.clinicVetPlaceholder')}
               value={form.clinicName}
               onChangeText={(v) => setField('clinicName', v)}
               autoCapitalize="words"
@@ -256,8 +258,8 @@ export const AddVaccineScreen: React.FC<AddVaccineScreenProps> = ({ petId }) => 
 
             {/* Batch number */}
             <TextInputField
-              label="Batch number"
-              placeholder="e.g. LOT-2024-XYZ"
+              label={t('care.batchNumber')}
+              placeholder={t('care.batchNumberPlaceholder')}
               value={form.batchNumber}
               onChangeText={(v) => setField('batchNumber', v)}
               autoCapitalize="characters"
@@ -270,13 +272,13 @@ export const AddVaccineScreen: React.FC<AddVaccineScreenProps> = ({ petId }) => 
                 <AppText variant="bodySm" style={styles.serverError}>{serverError}</AppText>
               ) : null}
               <PrimaryButton
-                label="Save Vaccine"
+                label={t('care.saveVaccine')}
                 fullWidth
                 loading={isPending}
                 onPress={handleSave}
               />
               <SecondaryButton
-                label="Cancel"
+                label={t('common.cancel')}
                 fullWidth
                 onPress={() => goBack(router)}
               />

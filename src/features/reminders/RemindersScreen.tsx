@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { format, isToday, isTomorrow, startOfDay } from 'date-fns';
@@ -36,34 +37,18 @@ interface DateGroup {
   items: Reminder[];
 }
 
-// ── Constants ─────────────────────────────────────────────────────────────────
-
-const TABS: TopTabItem[] = [
-  { key: 'active', label: 'Active' },
-  { key: 'done',   label: 'Done'   },
-];
-
-const EMPTY_COPY: Record<TabKey, { title: string; description: string }> = {
-  active: {
-    title: 'No active reminders',
-    description: 'Tap + to add a vaccine, medication or grooming reminder.',
-  },
-  done: {
-    title: 'No completed reminders',
-    description: 'Reminders you mark as done will appear here.',
-  },
-};
-
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function bucketLabel(isoDate: string): string {
+type TFn = (key: string) => string;
+
+function bucketLabel(isoDate: string, t: TFn): string {
   const d = new Date(isoDate);
-  if (isToday(d))    return 'Today';
-  if (isTomorrow(d)) return 'Tomorrow';
+  if (isToday(d))    return t('common.today');
+  if (isTomorrow(d)) return t('common.tomorrow');
   return format(d, 'EEE, d MMM');
 }
 
-function groupByDueAt(reminders: Reminder[]): DateGroup[] {
+function groupByDueAt(reminders: Reminder[], t: TFn): DateGroup[] {
   const buckets = new Map<string, Reminder[]>();
   for (const r of reminders) {
     const key = startOfDay(new Date(r.dueAt)).toISOString();
@@ -75,7 +60,7 @@ function groupByDueAt(reminders: Reminder[]): DateGroup[] {
     }
   }
   return Array.from(buckets.entries()).map(([key, items]) => ({
-    dateLabel: bucketLabel(key),
+    dateLabel: bucketLabel(key, t),
     items,
   }));
 }
@@ -83,8 +68,26 @@ function groupByDueAt(reminders: Reminder[]): DateGroup[] {
 // ── Screen ────────────────────────────────────────────────────────────────────
 
 export const RemindersScreen: React.FC = () => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
+
+  const TABS: TopTabItem[] = [
+    { key: 'active', label: t('care.tabActive') },
+    { key: 'done',   label: t('care.tabDone')   },
+  ];
+
+  const EMPTY_COPY: Record<TabKey, { title: string; description: string }> = {
+    active: {
+      title: t('care.noActiveReminders'),
+      description: t('care.noActiveRemindersDesc'),
+    },
+    done: {
+      title: t('care.noCompletedReminders'),
+      description: t('care.noCompletedRemindersDesc'),
+    },
+  };
+
   const { reminders, isLoading, isError, refetch } = useReminders();
   const { pets } = usePets();
   const { deleteReminder, isPending: deleting } = useDeleteReminder();
@@ -119,10 +122,10 @@ export const RemindersScreen: React.FC = () => {
 
     return {
       overdueItems: overdue,
-      upcomingGroups: groupByDueAt(upcoming),
+      upcomingGroups: groupByDueAt(upcoming, t),
       doneItems: done,
     };
-  }, [activeTab, reminders]);
+  }, [activeTab, reminders, t]);
 
   const isActiveEmpty = overdueItems.length === 0 && upcomingGroups.length === 0;
   const isDoneEmpty = doneItems.length === 0;
@@ -163,7 +166,7 @@ export const RemindersScreen: React.FC = () => {
                 variant="h2"
                 style={{ color: theme.colors.accent, marginBottom: theme.spacing.sm }}
               >
-                Overdue
+                {t('care.overdue')}
               </AppText>
             </View>
             <Card padded={false}>
@@ -264,10 +267,10 @@ export const RemindersScreen: React.FC = () => {
   if (isGuest) {
     return (
       <GuestGate
-        title="Care"
+        title={t('tabs.care')}
         icon="bell"
-        headline="Never miss a dose or checkup"
-        message="Sign in to set reminders for vaccines, medications, and checkups for your pets."
+        headline={t('care.guestHeadline')}
+        message={t('care.guestMessage')}
       />
     );
   }
@@ -275,7 +278,7 @@ export const RemindersScreen: React.FC = () => {
   if (isLoading) {
     return (
       <ScreenContainer padded={false}>
-        <Header title="Reminders" style={{ paddingHorizontal: theme.spacing.lg }} />
+        <Header title={t('care.remindersTitle')} style={{ paddingHorizontal: theme.spacing.lg }} />
         <LoadingState />
       </ScreenContainer>
     );
@@ -284,7 +287,7 @@ export const RemindersScreen: React.FC = () => {
   if (isError) {
     return (
       <ScreenContainer padded={false}>
-        <Header title="Reminders" style={{ paddingHorizontal: theme.spacing.lg }} />
+        <Header title={t('care.remindersTitle')} style={{ paddingHorizontal: theme.spacing.lg }} />
         <ErrorState onRetry={refetch} />
       </ScreenContainer>
     );
@@ -295,7 +298,7 @@ export const RemindersScreen: React.FC = () => {
       {/* Header */}
       <Animated.View entering={FadeInDown.delay(0).duration(400).springify()}>
         <Header
-          title="Reminders"
+          title={t('care.remindersTitle')}
           style={{ paddingHorizontal: theme.spacing.lg }}
         />
       </Animated.View>
@@ -343,7 +346,7 @@ export const RemindersScreen: React.FC = () => {
 
       {/* FAB */}
       <FloatingActionButton
-        accessibilityLabel="Add reminder"
+        accessibilityLabel={t('care.addReminder')}
         icon={<PlusIcon size={26} color={theme.colors.textOnPrimary} weight="bold" />}
         onPress={() => router.push('/add-reminder' as unknown as Href)}
       />

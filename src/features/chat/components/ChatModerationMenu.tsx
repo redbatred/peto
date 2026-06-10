@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 import { BottomSheet } from '@/components/feedback/BottomSheet';
@@ -13,13 +14,6 @@ interface ChatModerationMenuProps {
   onUnblock: () => void;
 }
 
-const REASONS: { value: ReportReason; label: string }[] = [
-  { value: 'spam',          label: 'Spam' },
-  { value: 'harassment',    label: 'Harassment or bullying' },
-  { value: 'inappropriate', label: 'Inappropriate content' },
-  { value: 'other',         label: 'Something else' },
-];
-
 /** Overflow menu for a chat thread: report, block/unblock. */
 export const ChatModerationMenu: React.FC<ChatModerationMenuProps> = ({
   blockedByMe,
@@ -27,7 +21,14 @@ export const ChatModerationMenu: React.FC<ChatModerationMenuProps> = ({
   onBlock,
   onUnblock,
 }) => {
+  const { t } = useTranslation();
   const theme = useTheme();
+  const REASONS: { value: ReportReason; label: string }[] = [
+    { value: 'spam',          label: t('chat.reasonSpam') },
+    { value: 'harassment',    label: t('chat.reasonHarassment') },
+    { value: 'inappropriate', label: t('chat.reasonInappropriate') },
+    { value: 'other',         label: t('chat.reasonOther') },
+  ];
   const [menuOpen, setMenuOpen] = useState(false);
   const [reasonOpen, setReasonOpen] = useState(false);
 
@@ -46,19 +47,19 @@ export const ChatModerationMenu: React.FC<ChatModerationMenuProps> = ({
 
   return (
     <>
-      <Pressable onPress={() => setMenuOpen(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Conversation options">
+      <Pressable onPress={() => setMenuOpen(true)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('chat.conversationOptions')}>
         <Feather name="more-vertical" size={22} color={theme.colors.textPrimary} />
       </Pressable>
 
       {/* Action menu */}
       {menuOpen ? (
         <BottomSheet onClose={() => setMenuOpen(false)}>
-          <AppText variant="h4" style={styles.sheetTitle}>Options</AppText>
-          <Row icon="flag" label="Report" onPress={() => { setMenuOpen(false); setReasonOpen(true); }} />
+          <AppText variant="h4" style={styles.sheetTitle}>{t('chat.options')}</AppText>
+          <Row icon="flag" label={t('chat.report')} onPress={() => { setMenuOpen(false); setReasonOpen(true); }} />
           {blockedByMe ? (
-            <Row icon="user-check" label="Unblock" onPress={() => { setMenuOpen(false); onUnblock(); }} />
+            <Row icon="user-check" label={t('chat.unblock')} onPress={() => { setMenuOpen(false); onUnblock(); }} />
           ) : (
-            <Row icon="slash" label="Block" danger onPress={() => { setMenuOpen(false); onBlock(); }} />
+            <Row icon="slash" label={t('chat.block')} danger onPress={() => { setMenuOpen(false); onBlock(); }} />
           )}
         </BottomSheet>
       ) : null}
@@ -66,7 +67,7 @@ export const ChatModerationMenu: React.FC<ChatModerationMenuProps> = ({
       {/* Report reason picker */}
       {reasonOpen ? (
         <BottomSheet onClose={() => setReasonOpen(false)}>
-          <AppText variant="h4" style={styles.sheetTitle}>Why are you reporting?</AppText>
+          <AppText variant="h4" style={styles.sheetTitle}>{t('chat.reportReasonTitle')}</AppText>
           {REASONS.map((r) => (
             <Row key={r.value} icon="chevron-right" label={r.label} onPress={() => { setReasonOpen(false); onReport(r.value); }} />
           ))}

@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/theme';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
@@ -28,13 +29,14 @@ export const WriteReviewModal: React.FC<WriteReviewModalProps> = ({
   onClose,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const { submitReview, isPending, error } = useSubmitReview();
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [ratingError, setRatingError] = useState('');
 
   const handleSubmit = () => {
-    if (rating < 1) { setRatingError('Please select a rating'); return; }
+    if (rating < 1) { setRatingError(t('clinics.ratingRequired')); return; }
     submitReview(
       { clinicId, rating, comment: comment.trim() || undefined },
       {
@@ -57,7 +59,7 @@ export const WriteReviewModal: React.FC<WriteReviewModalProps> = ({
       <ScreenContainer padded={false} keyboardAvoiding>
         {/* Header */}
         <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
-          <AppText variant="h3">Write a Review</AppText>
+          <AppText variant="h3">{t('clinics.writeReview')}</AppText>
           <Pressable onPress={onClose} hitSlop={8}>
             <Feather name="x" size={22} color={theme.colors.textPrimary} />
           </Pressable>
@@ -69,7 +71,7 @@ export const WriteReviewModal: React.FC<WriteReviewModalProps> = ({
         >
           {/* Star picker */}
           <View>
-            <AppText variant="label" style={{ marginBottom: 10 }}>Your Rating</AppText>
+            <AppText variant="label" style={{ marginBottom: 10 }}>{t('clinics.yourRating')}</AppText>
             <View style={styles.stars}>
               {[1, 2, 3, 4, 5].map((star) => (
                 <Pressable
@@ -94,8 +96,8 @@ export const WriteReviewModal: React.FC<WriteReviewModalProps> = ({
 
           {/* Comment */}
           <TextAreaField
-            label="Comment (optional)"
-            placeholder="Share your experience…"
+            label={t('clinics.commentLabel')}
+            placeholder={t('clinics.commentPlaceholder')}
             value={comment}
             onChangeText={setComment}
             numberOfLines={4}
@@ -109,12 +111,12 @@ export const WriteReviewModal: React.FC<WriteReviewModalProps> = ({
 
           <View style={{ gap: 10, marginTop: 4 }}>
             <PrimaryButton
-              label="Submit Review"
+              label={t('clinics.submitReview')}
               fullWidth
               loading={isPending}
               onPress={handleSubmit}
             />
-            <SecondaryButton label="Cancel" fullWidth onPress={onClose} />
+            <SecondaryButton label={t('common.cancel')} fullWidth onPress={onClose} />
           </View>
         </ScrollView>
       </ScreenContainer>

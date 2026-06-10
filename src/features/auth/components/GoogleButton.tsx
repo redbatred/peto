@@ -1,5 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/typography/AppText';
 import { useTheme } from '@/theme';
 
@@ -17,18 +18,20 @@ interface GoogleButtonProps {
  */
 export const GoogleButton: React.FC<GoogleButtonProps> = ({
   onPress,
-  label = 'Continue with Google',
+  label,
   loading = false,
   disabled = false,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
+  const resolvedLabel = label ?? t('misc.continueWithGoogle');
   const isDisabled = disabled || loading;
   return (
     <Pressable
       onPress={onPress}
       disabled={isDisabled}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={resolvedLabel}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       style={({ pressed }) => [
         styles.button,
@@ -47,7 +50,7 @@ export const GoogleButton: React.FC<GoogleButtonProps> = ({
             <AppText style={styles.logoText}>G</AppText>
           </View>
           <AppText variant="body" style={styles.label}>
-            {label}
+            {resolvedLabel}
           </AppText>
         </>
       )}

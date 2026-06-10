@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { format, isToday, isTomorrow } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 
 import { goBack } from '@/lib/goBack';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
@@ -29,22 +30,23 @@ interface NotifItem {
   onPress: () => void;
 }
 
-function whenLabel(iso: string): string {
+function whenLabel(iso: string, t: ReturnType<typeof useTranslation>['t']): string {
   const d = new Date(iso);
-  if (isToday(d)) return `Today, ${format(d, 'h:mm a')}`;
-  if (isTomorrow(d)) return `Tomorrow, ${format(d, 'h:mm a')}`;
+  if (isToday(d)) return `${t('common.today')}, ${format(d, 'h:mm a')}`;
+  if (isTomorrow(d)) return `${t('common.tomorrow')}, ${format(d, 'h:mm a')}`;
   return format(d, 'EEE, MMM d');
 }
 
 export const NotificationsScreen: React.FC = () => {
   const theme = useTheme();
   const router = useRouter();
+  const { t } = useTranslation();
   const { pets } = usePets();
   const { reminders } = useReminders();
   const { appointments } = useAppointments();
   const { data: conversations } = useConversations();
 
-  const petName = (petId: string) => pets.find((p) => p.id === petId)?.name ?? 'your pet';
+  const petName = (petId: string) => pets.find((p) => p.id === petId)?.name ?? t('misc.yourPet');
   const toneColor: Record<Tone, string> = {
     danger: theme.colors.danger,
     primary: theme.colors.primary,
@@ -57,8 +59,8 @@ export const NotificationsScreen: React.FC = () => {
       icon: 'message-circle',
       tone: 'primary',
       title: c.clinic.name,
-      subtitle: c.lastMessage?.body ?? 'New message',
-      meta: c.unreadCount > 1 ? `${c.unreadCount} new` : 'New',
+      subtitle: c.lastMessage?.body ?? t('misc.newMessage'),
+      meta: c.unreadCount > 1 ? t('misc.countNew', { count: c.unreadCount }) : t('misc.new'),
       onPress: () => router.push({ pathname: '/chat/[id]', params: { id: c.id } } as unknown as Href),
     }));
 
@@ -69,8 +71,8 @@ export const NotificationsScreen: React.FC = () => {
       icon: 'alert-circle',
       tone: 'danger',
       title: r.title,
-      subtitle: `For ${petName(r.petId)}`,
-      meta: 'Overdue',
+      subtitle: t('misc.forPet', { name: petName(r.petId) }),
+      meta: t('misc.overdue'),
       onPress: () => router.push({ pathname: '/edit-reminder', params: { id: r.id } } as unknown as Href),
     }));
 
@@ -87,9 +89,9 @@ export const NotificationsScreen: React.FC = () => {
         id: `apt-${a.id}`,
         icon: 'calendar',
         tone: 'secondary',
-        title: 'Upcoming appointment',
-        subtitle: `For ${petName(a.petId)}`,
-        meta: whenLabel(a.startsAt),
+        title: t('misc.upcomingAppointment'),
+        subtitle: t('misc.forPet', { name: petName(a.petId) }),
+        meta: whenLabel(a.startsAt, t),
         ts: new Date(a.startsAt).getTime(),
         onPress: () => router.push({ pathname: '/appointment/[id]', params: { id: a.id } } as unknown as Href),
       }),
@@ -105,8 +107,8 @@ export const NotificationsScreen: React.FC = () => {
         icon: 'bell',
         tone: 'primary',
         title: r.title,
-        subtitle: `For ${petName(r.petId)}`,
-        meta: whenLabel(r.dueAt),
+        subtitle: t('misc.forPet', { name: petName(r.petId) }),
+        meta: whenLabel(r.dueAt, t),
         ts: new Date(r.dueAt).getTime(),
         onPress: () => router.push({ pathname: '/edit-reminder', params: { id: r.id } } as unknown as Href),
       }),
@@ -139,7 +141,7 @@ export const NotificationsScreen: React.FC = () => {
   return (
     <ScreenContainer padded={false}>
       <Header
-        title="Notifications"
+        title={t('settings.notifications')}
         onBack={() => goBack(router)}
         style={{ paddingHorizontal: theme.spacing.lg }}
       />
@@ -147,8 +149,8 @@ export const NotificationsScreen: React.FC = () => {
         <View style={styles.empty}>
           <EmptyState
             icon={<Feather name="bell" size={28} color={theme.colors.primary} />}
-            title="You're all caught up"
-            description="Alerts about your pets, appointments, and messages will show up here."
+            title={t('misc.notificationsEmptyTitle')}
+            description={t('misc.notificationsEmptyDesc')}
           />
         </View>
       ) : (
@@ -158,19 +160,19 @@ export const NotificationsScreen: React.FC = () => {
         >
           {overdueItems.length ? (
             <>
-              <SectionHeader title="Needs attention" />
+              <SectionHeader title={t('misc.needsAttention')} />
               {overdueItems.map(renderRow)}
             </>
           ) : null}
           {messageItems.length ? (
             <>
-              <SectionHeader title="Messages" />
+              <SectionHeader title={t('misc.messages')} />
               {messageItems.map(renderRow)}
             </>
           ) : null}
           {upcoming.length ? (
             <>
-              <SectionHeader title="Upcoming" />
+              <SectionHeader title={t('misc.upcoming')} />
               {upcoming.map(renderRow)}
             </>
           ) : null}

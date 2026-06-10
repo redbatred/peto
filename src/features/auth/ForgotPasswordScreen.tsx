@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 
 import { AppText } from '@/components/typography/AppText';
 import { TextInputField } from '@/components/inputs/TextInputField';
@@ -15,6 +16,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const ForgotPasswordScreen: React.FC = () => {
   const theme = useTheme();
   const router = useRouter();
+  const { t } = useTranslation();
 
   const [step, setStep] = useState<'request' | 'reset'>('request');
   const [email, setEmail] = useState('');
@@ -33,7 +35,7 @@ export const ForgotPasswordScreen: React.FC = () => {
   const handleRequest = () => {
     setLocalError(null);
     if (!EMAIL_REGEX.test(email.trim())) {
-      setLocalError('Enter a valid email address.');
+      setLocalError(t('misc.invalidEmail'));
       return;
     }
     requestReset(email.trim().toLowerCase(), {
@@ -48,11 +50,11 @@ export const ForgotPasswordScreen: React.FC = () => {
   const handleReset = () => {
     setLocalError(null);
     if (code.trim().length !== 6) {
-      setLocalError('Enter the 6-digit code.');
+      setLocalError(t('misc.enter6DigitCode'));
       return;
     }
     if (password.length < 8) {
-      setLocalError('Password must be at least 8 characters.');
+      setLocalError(t('misc.passwordMinLength'));
       return;
     }
     resetPassword(
@@ -71,11 +73,11 @@ export const ForgotPasswordScreen: React.FC = () => {
   if (step === 'request') {
     return (
       <AuthScreenLayout
-        heading="Forgot password?"
-        subheading="Enter your email and we'll send you a code to reset your password."
+        heading={t('misc.forgotPasswordHeading')}
+        subheading={t('misc.forgotPasswordSub')}
       >
         <TextInputField
-          placeholder="Email address"
+          placeholder={t('misc.emailAddress')}
           leftIcon="mail"
           value={email}
           onChangeText={(v) => { setEmail(v); setLocalError(null); }}
@@ -89,33 +91,33 @@ export const ForgotPasswordScreen: React.FC = () => {
         {error ? <ErrorText theme={theme}>{error}</ErrorText> : null}
 
         <PrimaryButton
-          label="Send reset code"
+          label={t('misc.sendResetCode')}
           fullWidth
           loading={requesting}
           onPress={handleRequest}
           style={{ marginTop: 20 }}
         />
 
-        <FooterLink theme={theme} onPress={goToSignIn} prompt="Remember it?" action="Back to sign in" />
+        <FooterLink theme={theme} onPress={goToSignIn} prompt={t('misc.rememberIt')} action={t('misc.backToSignIn')} />
       </AuthScreenLayout>
     );
   }
 
   return (
     <AuthScreenLayout
-      heading="Check your email"
-      subheading={`Enter the 6-digit code we sent to ${email} and choose a new password.`}
+      heading={t('misc.checkYourEmail')}
+      subheading={t('misc.checkYourEmailSub', { email })}
     >
       {devCode ? (
         <View style={[styles.devNote, { backgroundColor: theme.colors.primarySoft }]}>
           <AppText variant="caption" style={{ color: theme.colors.primary }}>
-            Dev mode: your code is {devCode}
+            {t('misc.devModeCode', { code: devCode })}
           </AppText>
         </View>
       ) : null}
 
       <TextInputField
-        placeholder="6-digit code"
+        placeholder={t('misc.sixDigitCode')}
         leftIcon="hash"
         value={code}
         onChangeText={(v) => { setCode(v.replace(/[^0-9]/g, '').slice(0, 6)); setLocalError(null); }}
@@ -124,7 +126,7 @@ export const ForgotPasswordScreen: React.FC = () => {
         style={{ marginBottom: 12 }}
       />
       <TextInputField
-        placeholder="New password"
+        placeholder={t('misc.newPassword')}
         leftIcon="lock"
         rightIcon={showPassword ? 'eye' : 'eye-off'}
         onRightIconPress={() => setShowPassword((v) => !v)}
@@ -139,12 +141,12 @@ export const ForgotPasswordScreen: React.FC = () => {
       {error ? <ErrorText theme={theme}>{error}</ErrorText> : null}
       {done ? (
         <AppText variant="bodySm" style={{ color: theme.colors.success, textAlign: 'center', marginTop: 10 }}>
-          Password updated! Redirecting…
+          {t('misc.passwordUpdated')}
         </AppText>
       ) : null}
 
       <PrimaryButton
-        label="Reset password"
+        label={t('misc.resetPassword')}
         fullWidth
         loading={resetting}
         disabled={done}
@@ -152,7 +154,7 @@ export const ForgotPasswordScreen: React.FC = () => {
         style={{ marginTop: 20 }}
       />
 
-      <FooterLink theme={theme} onPress={() => setStep('request')} prompt="Wrong email?" action="Start over" />
+      <FooterLink theme={theme} onPress={() => setStep('request')} prompt={t('misc.wrongEmail')} action={t('misc.startOver')} />
     </AuthScreenLayout>
   );
 };

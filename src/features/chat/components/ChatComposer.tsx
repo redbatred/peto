@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useTheme } from '@/theme';
@@ -53,6 +54,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   disabled,
   onTyping,
 }) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const pickMedia = usePickMedia();
@@ -79,8 +81,8 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
     if (!file) return;
     if (file.size > MAX_DOCUMENT_BYTES) {
       void dialog.alert({
-        title: 'File too large',
-        message: `Documents can be up to ${formatBytes(MAX_DOCUMENT_BYTES)}. This one is ${formatBytes(file.size)}.`,
+        title: t('chat.fileTooLarge'),
+        message: t('chat.fileTooLargeDesc', { max: formatBytes(MAX_DOCUMENT_BYTES), size: formatBytes(file.size) }),
         tone: 'danger',
       });
       return;
@@ -95,7 +97,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const startRecording = async () => {
     const ok = await voice.start();
     if (!ok) {
-      void dialog.alert({ title: 'Microphone needed', message: 'Allow microphone access in Settings to send voice messages.', tone: 'danger' });
+      void dialog.alert({ title: t('chat.microphoneNeeded'), message: t('chat.microphoneNeededDesc'), tone: 'danger' });
       return;
     }
     setElapsed(0);
@@ -151,16 +153,16 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   };
 
   const replyAuthor = replyTo
-    ? replyTo.senderType === meSide ? 'You' : (peerName ?? 'Them')
+    ? replyTo.senderType === meSide ? t('chat.you') : (peerName ?? t('chat.them'))
     : '';
   const replySnippet = replyTo
     ? replyTo.body.trim().length > 0
       ? replyTo.body.trim()
       : replyTo.mediaType === 'video'
-        ? 'Video'
+        ? t('chat.video')
         : replyTo.mediaType === 'image'
-          ? 'Photo'
-          : 'Message'
+          ? t('chat.photo')
+          : t('chat.message')
     : '';
 
   return (
@@ -170,7 +172,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           <View style={[styles.replyAccent, { backgroundColor: theme.colors.primary }]} />
           <View style={{ flex: 1 }}>
             <AppText variant="caption" numberOfLines={1} style={{ color: theme.colors.primary, fontWeight: '700' }}>
-              Replying to {replyAuthor}
+              {t('chat.replyingTo', { name: replyAuthor })}
             </AppText>
             <View style={styles.replySnippetRow}>
               {replyTo.mediaType ? (
@@ -186,7 +188,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               </AppText>
             </View>
           </View>
-          <Pressable onPress={onCancelReply} hitSlop={10} accessibilityRole="button" accessibilityLabel="Cancel reply" style={styles.replyClose}>
+          <Pressable onPress={onCancelReply} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('chat.cancelReply')} style={styles.replyClose}>
             <Feather name="x" size={18} color={theme.colors.textSecondary} />
           </Pressable>
         </View>
@@ -195,12 +197,12 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
       <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, 8) }]}>
       {recording ? (
         <View style={[styles.recBar, { backgroundColor: theme.colors.inputBackground, borderColor: theme.colors.inputBorder }]}>
-          <Pressable onPress={cancelRecording} hitSlop={8} accessibilityRole="button" accessibilityLabel="Cancel recording" style={styles.recCancel}>
+          <Pressable onPress={cancelRecording} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('chat.cancelRecording')} style={styles.recCancel}>
             <Feather name="trash-2" size={20} color={theme.colors.danger} />
           </Pressable>
           <Animated.View style={[styles.recDot, dotStyle]} />
           <AppText variant="body" style={{ color: theme.colors.textPrimary }}>{fmtClock(elapsed)}</AppText>
-          <AppText variant="bodySm" color="secondary" style={{ marginLeft: 10, flex: 1 }}>Recording…</AppText>
+          <AppText variant="bodySm" color="secondary" style={{ marginLeft: 10, flex: 1 }}>{t('chat.recording')}</AppText>
         </View>
       ) : (
         <View style={[styles.inputWrap, { backgroundColor: theme.colors.inputBackground, borderColor: theme.colors.inputBorder }]}>
@@ -208,7 +210,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             value={text}
             onChangeText={handleChange}
             onBlur={stopTyping}
-            placeholder="Type a message…"
+            placeholder={t('chat.inputPlaceholder')}
             placeholderTextColor={theme.colors.textTertiary}
             style={[styles.input, { color: theme.colors.textPrimary }]}
             multiline
@@ -218,12 +220,12 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           />
           {/* In-bubble actions, WhatsApp-style: document + camera. */}
           {onSendFile ? (
-            <Pressable onPress={handleDocument} disabled={disabled} hitSlop={6} accessibilityRole="button" accessibilityLabel="Attach a document" style={styles.inlineBtn}>
+            <Pressable onPress={handleDocument} disabled={disabled} hitSlop={6} accessibilityRole="button" accessibilityLabel={t('chat.attachDocument')} style={styles.inlineBtn}>
               <Feather name="paperclip" size={21} color={theme.colors.textSecondary} />
             </Pressable>
           ) : null}
           {onSendMedia ? (
-            <Pressable onPress={handlePhoto} disabled={disabled} hitSlop={6} accessibilityRole="button" accessibilityLabel="Send a photo or video" style={styles.inlineBtn}>
+            <Pressable onPress={handlePhoto} disabled={disabled} hitSlop={6} accessibilityRole="button" accessibilityLabel={t('chat.sendPhotoOrVideo')} style={styles.inlineBtn}>
               <Feather name="camera" size={21} color={theme.colors.textSecondary} />
             </Pressable>
           ) : null}
@@ -235,7 +237,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
         <Pressable
           onPress={recording ? sendRecording : submit}
           accessibilityRole="button"
-          accessibilityLabel="Send"
+          accessibilityLabel={t('chat.send')}
           style={[styles.sendBtn, { backgroundColor: theme.colors.primary }]}
         >
           <Feather name="send" size={18} color={theme.colors.textOnPrimary} />
@@ -245,7 +247,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           onPress={startRecording}
           disabled={disabled}
           accessibilityRole="button"
-          accessibilityLabel="Record voice message"
+          accessibilityLabel={t('chat.recordVoice')}
           style={[styles.sendBtn, { backgroundColor: theme.colors.primary }]}
         >
           <Feather name="mic" size={19} color={theme.colors.textOnPrimary} />
@@ -254,7 +256,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
         <Pressable
           disabled
           accessibilityRole="button"
-          accessibilityLabel="Send message"
+          accessibilityLabel={t('chat.sendMessage')}
           style={[styles.sendBtn, { backgroundColor: theme.colors.disabled }]}
         >
           <Feather name="send" size={18} color={theme.colors.disabledText} />

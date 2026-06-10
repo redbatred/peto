@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   Image,
@@ -37,7 +38,7 @@ import { SelectField } from '@/components/inputs/SelectField';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { BusinessHeader } from './components/BusinessHeader';
 import { BusinessStatCard } from './components/BusinessStatCard';
-import { TopTabs, type TopTabItem } from '@/components/navigation/TopTabs';
+import { TopTabs } from '@/components/navigation/TopTabs';
 import type { OpeningHourSlot, ClinicMedia } from '@/types';
 
 const H_PAD = 20;
@@ -46,25 +47,31 @@ const STAR_YELLOW = '#F59E0B';
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const KIND_OPTIONS = [
-  { label: 'Veterinary Clinic', value: 'vet'      },
-  { label: 'Grooming Salon',    value: 'grooming' },
-  { label: 'Vet & Grooming',    value: 'both'     },
+  { labelKey: 'business.profileKindVet',      value: 'vet'      },
+  { labelKey: 'business.profileKindGrooming', value: 'grooming' },
+  { labelKey: 'business.profileKindBoth',     value: 'both'     },
 ];
 
-const KIND_LABEL: Record<string, string> = {
-  vet:      'Veterinary Clinic',
-  grooming: 'Grooming Salon',
-  both:     'Vet & Grooming',
+const KIND_LABEL_KEY: Record<string, string> = {
+  vet:      'business.profileKindVet',
+  grooming: 'business.profileKindGrooming',
+  both:     'business.profileKindBoth',
 };
 
-const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
-  { value: 'light',  label: 'Light'  },
-  { value: 'system', label: 'System' },
-  { value: 'dark',   label: 'Dark'   },
+const THEME_OPTIONS: { value: ThemePreference; labelKey: string }[] = [
+  { value: 'light',  labelKey: 'settings.themeLight'  },
+  { value: 'system', labelKey: 'settings.themeSystem' },
+  { value: 'dark',   labelKey: 'settings.themeDark'   },
 ];
 
 const DAYS = [
   'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
+] as const;
+
+const DAY_LABEL_KEYS = [
+  'business.profileDaySunday', 'business.profileDayMonday', 'business.profileDayTuesday',
+  'business.profileDayWednesday', 'business.profileDayThursday', 'business.profileDayFriday',
+  'business.profileDaySaturday',
 ] as const;
 
 const DEFAULT_HOURS: OpeningHourSlot[] = DAYS.map((_, i) => ({
@@ -76,10 +83,10 @@ const DEFAULT_HOURS: OpeningHourSlot[] = DAYS.map((_, i) => ({
 
 type ProfileTab = 'info' | 'hours' | 'app';
 
-const PROFILE_TABS: TopTabItem[] = [
-  { key: 'info',  label: 'Info'  },
-  { key: 'hours', label: 'Hours' },
-  { key: 'app',   label: 'App'   },
+const PROFILE_TABS: { key: ProfileTab; labelKey: string }[] = [
+  { key: 'info',  labelKey: 'business.profileTabInfo'  },
+  { key: 'hours', labelKey: 'business.profileTabHours' },
+  { key: 'app',   labelKey: 'business.profileTabApp'   },
 ];
 
 type FeatherName = React.ComponentProps<typeof Feather>['name'];
@@ -116,6 +123,7 @@ function isOpenNow(openingHours?: OpeningHourSlot[]): boolean {
 // ── Screen ────────────────────────────────────────────────────────────────────
 
 export const BusinessProfileScreen: React.FC = () => {
+  const { t }  = useTranslation();
   const theme  = useTheme();
   const router = useRouter();
   const dialog = useDialog();
@@ -141,8 +149,8 @@ export const BusinessProfileScreen: React.FC = () => {
       updateProfile({ imageUrl: url });
     } catch (e) {
       void dialog.alert({
-        title: 'Upload failed',
-        message: e instanceof Error ? e.message : 'Could not upload the photo.',
+        title: t('business.profileUploadFailedTitle'),
+        message: e instanceof Error ? e.message : t('business.profileUploadFailedMessage'),
         tone: 'danger',
       });
     } finally {
@@ -181,10 +189,10 @@ export const BusinessProfileScreen: React.FC = () => {
     .reduce((sum, b) => sum + (b.service?.priceCents ?? 0), 0);
 
   const STATS: Array<{ icon: FeatherName; toneColor: string; value: string; label: string }> = [
-    { icon: 'calendar',    toneColor: theme.colors.primary, value: String(totalBookings),       label: 'Bookings' },
-    { icon: 'users',       toneColor: theme.colors.success, value: String(totalClients),        label: 'Clients'  },
-    { icon: 'star',        toneColor: STAR_YELLOW,           value: rating.toFixed(1),          label: 'Rating'   },
-    { icon: 'dollar-sign', toneColor: theme.colors.primary, value: formatRevenue(revenueCents), label: 'Revenue'  },
+    { icon: 'calendar',    toneColor: theme.colors.primary, value: String(totalBookings),       label: t('business.profileStatBookings') },
+    { icon: 'users',       toneColor: theme.colors.success, value: String(totalClients),        label: t('business.profileStatClients')  },
+    { icon: 'star',        toneColor: STAR_YELLOW,           value: rating.toFixed(1),          label: t('business.profileStatRating')   },
+    { icon: 'dollar-sign', toneColor: theme.colors.primary, value: formatRevenue(revenueCents), label: t('business.profileStatRevenue')  },
   ];
 
   // ── Open-status ────────────────────────────────────────────────────────────
@@ -194,16 +202,16 @@ export const BusinessProfileScreen: React.FC = () => {
 
   // ── Handlers ──────────────────────────────────────────────────────────────
   const saveFeedback = {
-    onSuccess: () => void dialog.alert({ title: 'Saved', message: 'Your changes have been saved.', tone: 'success' }),
+    onSuccess: () => void dialog.alert({ title: t('business.profileSavedTitle'), message: t('business.profileSavedMessage'), tone: 'success' }),
     onError: (e: unknown) => void dialog.alert({
-      title: 'Could not save',
-      message: e instanceof Error ? e.message : 'Please try again.',
+      title: t('business.profileSaveFailedTitle'),
+      message: e instanceof Error ? e.message : t('business.profileSaveFailedMessage'),
       tone: 'danger',
     }),
   };
 
   const handleSaveInfo = () => {
-    if (!name.trim()) { void dialog.alert({ title: 'Validation', message: 'Business name is required.', tone: 'danger' }); return; }
+    if (!name.trim()) { void dialog.alert({ title: t('business.profileValidationTitle'), message: t('business.profileNameRequired'), tone: 'danger' }); return; }
     updateProfile({
       name: name.trim(), addressLine: addressLine.trim(), city: city.trim(),
       phone: phone.trim() || undefined, email: email.trim() || undefined,
@@ -223,9 +231,9 @@ export const BusinessProfileScreen: React.FC = () => {
 
   const handleSignOut = async () => {
     if (await dialog.confirm({
-      title: 'Log Out',
-      message: 'Are you sure you want to log out?',
-      confirmLabel: 'Log Out',
+      title: t('business.profileLogOutTitle'),
+      message: t('business.profileLogOutMessage'),
+      confirmLabel: t('business.profileLogOutTitle'),
       tone: 'danger',
     })) {
       clearAuth(); queryClient.clear(); router.replace('/sign-in' as any);
@@ -234,9 +242,9 @@ export const BusinessProfileScreen: React.FC = () => {
 
   const handleDeleteAccount = async () => {
     if (await dialog.confirm({
-      title: 'Delete Account',
-      message: 'This permanently deletes your clinic and all its services, bookings, reviews, and messages. This can’t be undone.',
-      confirmLabel: 'Delete Account',
+      title: t('settings.deleteAccount'),
+      message: t('business.profileDeleteAccountMessage'),
+      confirmLabel: t('settings.deleteAccount'),
       tone: 'danger',
     })) {
       deleteAccount();
@@ -251,45 +259,45 @@ export const BusinessProfileScreen: React.FC = () => {
   const InfoTab = () => (
     <View style={{ paddingHorizontal: H_PAD, paddingBottom: 32 }}>
       <Card style={{ marginBottom: theme.spacing.md }}>
-        <AppText variant="body" style={{ marginBottom: 4 }}>Gallery</AppText>
+        <AppText variant="body" style={{ marginBottom: 4 }}>{t('business.profileGallery')}</AppText>
         <AppText variant="caption" color="secondary" style={{ marginBottom: 12 }}>
-          Show off your space, team, and work. Customers see this on your profile.
+          {t('business.profileGalleryHint')}
         </AppText>
         <MediaGalleryEditor items={gallery} onChange={setGallery} upload={uploadBusinessChatMedia} />
       </Card>
 
       <Card style={{ marginBottom: theme.spacing.md }}>
         <TextInputField
-          label="Business Name"
+          label={t('business.profileBusinessName')}
           value={name}
           onChangeText={setName}
-          placeholder="e.g. Happy Paws Vet"
+          placeholder={t('business.profileBusinessNamePlaceholder')}
           style={styles.field}
         />
         <SelectField
-          label="Type"
-          options={KIND_OPTIONS}
+          label={t('business.profileType')}
+          options={KIND_OPTIONS.map((o) => ({ label: t(o.labelKey), value: o.value }))}
           value={kind || undefined}
           onChange={setKind}
-          placeholder="Select type…"
+          placeholder={t('business.profileSelectType')}
           style={styles.field}
         />
         <TextInputField
-          label="Street Address"
+          label={t('business.profileStreetAddress')}
           value={addressLine}
           onChangeText={setAddressLine}
-          placeholder="e.g. Rruga e Elbasanit 12"
+          placeholder={t('business.profileStreetAddressPlaceholder')}
           style={styles.field}
         />
         <TextInputField
-          label="City"
+          label={t('business.profileCity')}
           value={city}
           onChangeText={setCity}
-          placeholder="e.g. Tirana"
+          placeholder={t('business.profileCityPlaceholder')}
           style={styles.field}
         />
         <TextInputField
-          label="Phone"
+          label={t('business.profilePhone')}
           value={phone}
           onChangeText={setPhone}
           keyboardType="phone-pad"
@@ -297,7 +305,7 @@ export const BusinessProfileScreen: React.FC = () => {
           style={styles.field}
         />
         <TextInputField
-          label="Email"
+          label={t('business.profileEmail')}
           value={email}
           onChangeText={setEmail}
           keyboardType="email-address"
@@ -306,7 +314,7 @@ export const BusinessProfileScreen: React.FC = () => {
           style={styles.field}
         />
         <TextInputField
-          label="Website"
+          label={t('business.profileWebsite')}
           value={websiteUrl}
           onChangeText={setWebsiteUrl}
           keyboardType="url"
@@ -315,15 +323,15 @@ export const BusinessProfileScreen: React.FC = () => {
           style={styles.field}
         />
         <TextAreaField
-          label="Description"
+          label={t('business.profileDescription')}
           value={description}
           onChangeText={setDescription}
-          placeholder="Tell clients about your clinic…"
+          placeholder={t('business.profileDescriptionPlaceholder')}
           style={styles.field}
         />
       </Card>
       <PrimaryButton
-        label="Save Changes"
+        label={t('business.profileSaveChanges')}
         fullWidth
         loading={savingProfile}
         onPress={handleSaveInfo}
@@ -336,7 +344,7 @@ export const BusinessProfileScreen: React.FC = () => {
       {hours.map((s, idx) => (
         <Card key={s.day} style={{ marginBottom: 8, paddingVertical: 12, paddingHorizontal: 16 }}>
           <View style={styles.hourRow}>
-            <AppText variant="body" style={styles.dayLabel}>{DAYS[s.day]}</AppText>
+            <AppText variant="body" style={styles.dayLabel}>{t(DAY_LABEL_KEYS[s.day])}</AppText>
             <Switch
               value={!s.isClosed}
               onValueChange={(v) => setHourField(idx, 'isClosed', !v)}
@@ -344,7 +352,7 @@ export const BusinessProfileScreen: React.FC = () => {
               thumbColor="#FFFFFF"
             />
             {s.isClosed ? (
-              <AppText variant="bodySm" color="secondary" style={styles.closedLabel}>Closed</AppText>
+              <AppText variant="bodySm" color="secondary" style={styles.closedLabel}>{t('business.profileClosed')}</AppText>
             ) : (
               <View style={styles.timeRow}>
                 <TextInputField
@@ -368,7 +376,7 @@ export const BusinessProfileScreen: React.FC = () => {
         </Card>
       ))}
       <PrimaryButton
-        label="Save Hours"
+        label={t('business.profileSaveHours')}
         fullWidth
         loading={savingProfile}
         onPress={handleSaveHours}
@@ -380,7 +388,7 @@ export const BusinessProfileScreen: React.FC = () => {
   const AppTab = () => (
     <View style={{ paddingHorizontal: H_PAD, paddingBottom: 32 }}>
       <Card>
-        <AppText variant="body" style={{ marginBottom: 14 }}>Theme</AppText>
+        <AppText variant="body" style={{ marginBottom: 14 }}>{t('settings.appearance')}</AppText>
         <View style={styles.themeChipRow}>
           {THEME_OPTIONS.map((opt) => {
             const active = preference === opt.value;
@@ -403,7 +411,7 @@ export const BusinessProfileScreen: React.FC = () => {
                     fontWeight: '600',
                   }}
                 >
-                  {opt.label}
+                  {t(opt.labelKey)}
                 </AppText>
               </Pressable>
             );
@@ -415,7 +423,7 @@ export const BusinessProfileScreen: React.FC = () => {
 
   const DangerZone = () => (
     <Card style={{ marginHorizontal: H_PAD, marginTop: theme.spacing.xl, marginBottom: 40 }}>
-      <AppText variant="label" color="secondary" style={{ marginBottom: 12 }}>LEGAL</AppText>
+      <AppText variant="label" color="secondary" style={{ marginBottom: 12 }}>{t('business.profileLegal')}</AppText>
       <Pressable
         onPress={() => router.push('/legal?doc=privacy' as any)}
         style={({ pressed }) => [styles.dangerRow, pressed && { opacity: 0.7 }]}
@@ -423,7 +431,7 @@ export const BusinessProfileScreen: React.FC = () => {
         <View style={[styles.menuIconBox, { borderRadius: theme.radii.md }]}>
           <Feather name="shield" size={18} color={theme.colors.primary} />
         </View>
-        <AppText variant="body" style={{ flex: 1 }}>Privacy Policy</AppText>
+        <AppText variant="body" style={{ flex: 1 }}>{t('settings.privacy')}</AppText>
         <Feather name="chevron-right" size={16} color={theme.colors.textTertiary} />
       </Pressable>
       <Pressable
@@ -433,11 +441,11 @@ export const BusinessProfileScreen: React.FC = () => {
         <View style={[styles.menuIconBox, { borderRadius: theme.radii.md }]}>
           <Feather name="file-text" size={18} color={theme.colors.primary} />
         </View>
-        <AppText variant="body" style={{ flex: 1 }}>Terms of Service</AppText>
+        <AppText variant="body" style={{ flex: 1 }}>{t('settings.terms')}</AppText>
         <Feather name="chevron-right" size={16} color={theme.colors.textTertiary} />
       </Pressable>
 
-      <AppText variant="label" color="secondary" style={{ marginBottom: 12, marginTop: 20 }}>ACCOUNT</AppText>
+      <AppText variant="label" color="secondary" style={{ marginBottom: 12, marginTop: 20 }}>{t('business.profileAccount')}</AppText>
       <Pressable
         onPress={handleSignOut}
         style={({ pressed }) => [styles.dangerRow, pressed && { opacity: 0.7 }]}
@@ -445,7 +453,7 @@ export const BusinessProfileScreen: React.FC = () => {
         <View style={[styles.menuIconBox, { borderRadius: theme.radii.md }]}>
           <Feather name="log-out" size={18} color={theme.colors.danger} />
         </View>
-        <AppText variant="body" style={{ flex: 1, color: theme.colors.danger }}>Log Out</AppText>
+        <AppText variant="body" style={{ flex: 1, color: theme.colors.danger }}>{t('settings.signOut')}</AppText>
         <Feather name="chevron-right" size={16} color={theme.colors.danger} />
       </Pressable>
     </Card>
@@ -454,7 +462,7 @@ export const BusinessProfileScreen: React.FC = () => {
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
     <ScreenContainer padded={false} keyboardAvoiding>
-      <BusinessHeader title="Settings" />
+      <BusinessHeader title={t('business.profileTitle')} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -468,7 +476,7 @@ export const BusinessProfileScreen: React.FC = () => {
               onPress={handleChangePhoto}
               disabled={uploadingPhoto}
               accessibilityRole="button"
-              accessibilityLabel="Change clinic photo"
+              accessibilityLabel={t('business.profileChangePhoto')}
               style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}
             >
               {clinic.imageUrl ? (
@@ -498,20 +506,20 @@ export const BusinessProfileScreen: React.FC = () => {
                 <Feather name="check-circle" size={16} color={theme.colors.primary} />
               </View>
               <AppText variant="bodySm" color="secondary" style={{ marginTop: 2 }}>
-                {KIND_LABEL[clinic.kind] ?? 'Clinic'}
+                {KIND_LABEL_KEY[clinic.kind] ? t(KIND_LABEL_KEY[clinic.kind]) : t('business.profileClinic')}
               </AppText>
               <View style={styles.ratingRow}>
                 <Feather name="star" size={13} color={STAR_YELLOW} />
                 <AppText variant="bodySm" style={{ marginLeft: 4 }}>{rating.toFixed(1)}</AppText>
                 <AppText variant="caption" color="secondary" style={{ marginLeft: 4 }}>
-                  · {clinic.reviewCount} reviews
+                  · {t('business.profileReviews', { count: clinic.reviewCount })}
                 </AppText>
               </View>
               {hoursLabel && (
                 <View style={styles.openRow}>
-                  <Badge tone={openNow ? 'success' : 'neutral'} label={openNow ? 'Open today' : 'Closed'} />
+                  <Badge tone={openNow ? 'success' : 'neutral'} label={openNow ? t('business.profileOpenToday') : t('business.profileClosed')} />
                   <AppText variant="caption" color="secondary">
-                    {openNow ? `Closes ${slot?.closesAt}` : `Opens ${slot?.opensAt}`}
+                    {openNow ? t('business.profileClosesAt', { time: slot?.closesAt }) : t('business.profileOpensAt', { time: slot?.opensAt })}
                   </AppText>
                 </View>
               )}
@@ -541,7 +549,7 @@ export const BusinessProfileScreen: React.FC = () => {
 
         {/* ── Tab navigation ────────────────────────────────────────────── */}
         <TopTabs
-          tabs={PROFILE_TABS}
+          tabs={PROFILE_TABS.map((tab) => ({ key: tab.key, label: t(tab.labelKey) }))}
           activeKey={activeTab}
           onTabPress={(k) => setActiveTab(k as ProfileTab)}
           style={{ marginHorizontal: H_PAD, marginBottom: theme.spacing.md }}
@@ -556,7 +564,7 @@ export const BusinessProfileScreen: React.FC = () => {
         {/* Delete Account, same treatment as the user profile (centered red link) */}
         <Pressable onPress={handleDeleteAccount} accessibilityRole="button" style={styles.deleteLink}>
           <AppText variant="bodySm" align="center" style={{ color: theme.colors.danger }}>
-            Delete Account
+            {t('settings.deleteAccount')}
           </AppText>
         </Pressable>
 

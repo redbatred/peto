@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { goBack } from '@/lib/goBack';
 import {
   Image,
@@ -37,11 +38,11 @@ const VIP_GOLD   = '#F59E0B';
 
 type FeatherName = React.ComponentProps<typeof Feather>['name'];
 
-const STATUS_BADGE: Record<string, { label: string; tone: BadgeTone }> = {
-  upcoming:  { label: 'Upcoming',  tone: 'primary' },
-  completed: { label: 'Completed', tone: 'success' },
-  canceled:  { label: 'Cancelled', tone: 'danger'  },
-  no_show:   { label: 'No Show',   tone: 'warning' },
+const STATUS_BADGE: Record<string, { labelKey: string; tone: BadgeTone }> = {
+  upcoming:  { labelKey: 'business.statusUpcoming',  tone: 'primary' },
+  completed: { labelKey: 'business.statusCompleted', tone: 'success' },
+  canceled:  { labelKey: 'business.statusCancelled', tone: 'danger'  },
+  no_show:   { labelKey: 'business.statusNoShow',    tone: 'warning' },
 };
 
 const SERVICE_ICON: Record<string, FeatherName> = {
@@ -61,11 +62,13 @@ function customerInitials(name: string): string {
   return name.split(' ').slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
 }
 
-function petDescriptor(c: BusinessCustomer): string {
-  if (c.pets.length === 0) return 'No Pets';
-  if (c.pets.length >= 3)  return 'Multi-Pet Parent';
+type TFn = ReturnType<typeof useTranslation>['t'];
+
+function petDescriptor(c: BusinessCustomer, t: TFn): string {
+  if (c.pets.length === 0) return t('business.customersNoPets');
+  if (c.pets.length >= 3)  return t('business.customersMultiPetParent');
   const sp = c.pets[0].species;
-  return `${sp.charAt(0).toUpperCase() + sp.slice(1)} Parent`;
+  return t('business.customersSpeciesParent', { species: sp.charAt(0).toUpperCase() + sp.slice(1) });
 }
 
 function formatSpend(cents: number): string {
@@ -77,6 +80,7 @@ function formatSpend(cents: number): string {
 // ── Screen ─────────────────────────────────────────────────────────────────────
 
 export const BusinessCustomerDetailScreen: React.FC = () => {
+  const { t }    = useTranslation();
   const { id }   = useLocalSearchParams<{ id: string }>();
   const theme    = useTheme();
   const router   = useRouter();
@@ -94,19 +98,19 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
         {
           onSuccess: () =>
             void dialog.alert({
-              title: 'Report submitted',
-              message: 'Thanks, our team will review this.',
+              title: t('business.reportSubmittedTitle'),
+              message: t('business.reportSubmittedMessage'),
               tone: 'success',
             }),
         },
       );
     const choice = await dialog.choose({
-      title: 'Report this customer',
-      message: 'Why are you reporting this customer?',
+      title: t('business.customerDetailReportTitle'),
+      message: t('business.customerDetailReportMessage'),
       options: [
-        { label: 'Harassment', value: 'harassment' },
-        { label: 'Inappropriate behavior', value: 'inappropriate' },
-        { label: 'Spam', value: 'spam' },
+        { label: t('business.reportReasonHarassment'), value: 'harassment' },
+        { label: t('business.reportReasonInappropriate'), value: 'inappropriate' },
+        { label: t('business.reportReasonSpam'), value: 'spam' },
       ],
     });
     if (choice === 'harassment') submit('harassment');
@@ -123,7 +127,7 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
   if (loadingCustomers || loadingBookings) {
     return (
       <ScreenContainer padded={false}>
-        <BusinessHeader title="Customer" backMode onLeftPress={() => goBack(router)} />
+        <BusinessHeader title={t('business.customerDetailTitle')} backMode onLeftPress={() => goBack(router)} />
         <LoadingState />
       </ScreenContainer>
     );
@@ -142,13 +146,13 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
 
   const nextVisitLabel = customer.nextBookingAt
     ? format(new Date(customer.nextBookingAt), 'MMM d')
-    : 'None';
+    : t('business.customerDetailNone');
 
   const STATS: Array<{ icon: FeatherName; toneColor: string; value: string; label: string }> = [
-    { icon: 'calendar',    toneColor: theme.colors.primary, value: String(customer.totalBookings), label: 'Bookings'    },
-    { icon: 'dollar-sign', toneColor: theme.colors.success, value: formatSpend(totalSpentCents),   label: 'Total Spent' },
-    { icon: 'clock',       toneColor: theme.colors.primary, value: lastVisitLabel,                 label: 'Last Visit'  },
-    { icon: 'arrow-right', toneColor: customer.nextBookingAt ? theme.colors.warning : theme.colors.textSecondary, value: nextVisitLabel, label: 'Next Visit' },
+    { icon: 'calendar',    toneColor: theme.colors.primary, value: String(customer.totalBookings), label: t('business.customerDetailStatBookings')   },
+    { icon: 'dollar-sign', toneColor: theme.colors.success, value: formatSpend(totalSpentCents),   label: t('business.customerDetailStatTotalSpent') },
+    { icon: 'clock',       toneColor: theme.colors.primary, value: lastVisitLabel,                 label: t('business.customerDetailStatLastVisit')  },
+    { icon: 'arrow-right', toneColor: customer.nextBookingAt ? theme.colors.warning : theme.colors.textSecondary, value: nextVisitLabel, label: t('business.customerDetailStatNextVisit') },
   ];
 
   const petVisitCount = (petId: string) =>
@@ -187,7 +191,7 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
   // ── Render ────────────────────────────────────────────────────────────────────
   return (
     <ScreenContainer padded={false}>
-      <BusinessHeader title="Customer" backMode onLeftPress={() => goBack(router)} />
+      <BusinessHeader title={t('business.customerDetailTitle')} backMode onLeftPress={() => goBack(router)} />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -215,10 +219,10 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
                 />
               </View>
 
-              <AppText variant="bodySm" color="secondary">{petDescriptor(customer)}</AppText>
+              <AppText variant="bodySm" color="secondary">{petDescriptor(customer, t)}</AppText>
 
               <AppText variant="caption" color="secondary">
-                Customer since {format(new Date(customer.firstBookingAt), 'MMMM yyyy')}
+                {t('business.customerDetailSince', { date: format(new Date(customer.firstBookingAt), 'MMMM yyyy') })}
               </AppText>
 
               <View style={[styles.loyaltyPill, { backgroundColor: `${VIP_GOLD}18` }]}>
@@ -227,7 +231,7 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
                   variant="caption"
                   style={{ color: VIP_GOLD, marginLeft: 4, fontWeight: '700' }}
                 >
-                  {customer.loyaltyPoints.toLocaleString()} pts
+                  {t('business.customerDetailPts', { count: customer.loyaltyPoints })}
                 </AppText>
               </View>
             </View>
@@ -260,7 +264,7 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
         <View style={styles.contactBar}>
           <View style={{ flex: 1 }}>
             <PrimaryButton
-              label="Message"
+              label={t('business.customerDetailMessage')}
               fullWidth
               onPress={() => startConversation(customer.id, {
                 onSuccess: ({ id }) => router.push(`/business-chat/${id}` as any),
@@ -269,7 +273,7 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
           </View>
           <View style={{ flex: 1 }}>
             <SecondaryButton
-              label="Email"
+              label={t('business.customerDetailEmail')}
               fullWidth
               onPress={() => Linking.openURL(`mailto:${customer.email}`)}
             />
@@ -284,7 +288,7 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
               color="secondary"
               style={styles.sectionHeader}
             >
-              PETS
+              {t('business.customerDetailPetsSection')}
             </AppText>
             <ScrollView
               horizontal
@@ -309,7 +313,7 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
                     {pet.species}
                   </AppText>
                   <AppText variant="caption" color="secondary">
-                    {petVisitCount(pet.id)} visits
+                    {t('business.customerDetailVisits', { count: petVisitCount(pet.id) })}
                   </AppText>
                 </Card>
               ))}
@@ -319,19 +323,20 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
 
         {/* ── Booking History Section ───────────────────────────────────── */}
         <View style={styles.historyHeader}>
-          <AppText variant="caption" color="secondary" style={{ letterSpacing: 1 }}>HISTORY</AppText>
-          <AppText variant="caption" color="brand">{customerBookings.length} total</AppText>
+          <AppText variant="caption" color="secondary" style={{ letterSpacing: 1 }}>{t('business.customerDetailHistorySection')}</AppText>
+          <AppText variant="caption" color="brand">{t('business.customerDetailTotalCount', { count: customerBookings.length })}</AppText>
         </View>
 
         {customerBookings.length === 0 ? (
           <EmptyState
-            title="No bookings yet"
-            description="Bookings will appear here after their first visit."
+            title={t('business.customerDetailNoBookingsTitle')}
+            description={t('business.customerDetailNoBookingsDescription')}
           />
         ) : (
           <View style={{ paddingHorizontal: H_PAD, gap: 10 }}>
             {customerBookings.map((b) => {
-              const badge = STATUS_BADGE[b.status] ?? { label: b.status, tone: 'neutral' as BadgeTone };
+              const badge = STATUS_BADGE[b.status] ?? { labelKey: '', tone: 'neutral' as BadgeTone };
+              const badgeLabel = badge.labelKey ? t(badge.labelKey) : b.status;
               const iconName: FeatherName = SERVICE_ICON[b.service.category] ?? 'list';
               return (
                 <Card
@@ -354,7 +359,7 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
                     </View>
 
                     <View style={styles.bookingRight}>
-                      <Badge label={badge.label} tone={badge.tone} />
+                      <Badge label={badgeLabel} tone={badge.tone} />
                       <Feather name="chevron-right" size={14} color={theme.colors.textSecondary} />
                     </View>
                   </View>
@@ -369,10 +374,10 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
           style={styles.reportCustomer}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Report this customer"
+          accessibilityLabel={t('business.customerDetailReportCustomer')}
         >
           <Feather name="flag" size={14} color={theme.colors.textTertiary} />
-          <AppText variant="caption" color="tertiary">Report this customer</AppText>
+          <AppText variant="caption" color="tertiary">{t('business.customerDetailReportCustomer')}</AppText>
         </Pressable>
       </ScrollView>
     </ScreenContainer>

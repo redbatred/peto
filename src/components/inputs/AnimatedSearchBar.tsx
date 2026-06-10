@@ -10,6 +10,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -29,11 +30,12 @@ interface AnimatedSearchBarProps {
 export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   value,
   onChangeText,
-  placeholder = 'Search…',
+  placeholder,
   autoFocus,
   style,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const focus = useSharedValue(0);
 
   const barStyle = useAnimatedStyle(() => ({
@@ -57,7 +59,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
       <TextInput
         value={value}
         onChangeText={onChangeText}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t('misc.searchPlaceholder')}
         placeholderTextColor={theme.colors.textTertiary}
         autoFocus={autoFocus}
         returnKeyType="search"
@@ -72,7 +74,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
           onPress={() => onChangeText('')}
           hitSlop={10}
           accessibilityRole="button"
-          accessibilityLabel="Clear search"
+          accessibilityLabel={t('misc.clearSearch')}
           style={styles.clear}
         >
           <Feather name="x" size={16} color={theme.colors.textSecondary} />

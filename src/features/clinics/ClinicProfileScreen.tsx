@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/theme';
 import type { OpeningHourSlot, Service } from '@/types';
@@ -38,12 +39,20 @@ import { MediaThumb } from '@/components/media/MediaThumb';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+const DAY_LABEL_KEYS = [
+  'clinics.daySun',
+  'clinics.dayMon',
+  'clinics.dayTue',
+  'clinics.dayWed',
+  'clinics.dayThu',
+  'clinics.dayFri',
+  'clinics.daySat',
+] as const;
 
-const KIND_LABEL: Record<string, string> = {
-  vet: 'Veterinary',
-  grooming: 'Grooming',
-  both: 'Vet & Grooming',
+const KIND_LABEL_KEYS: Record<string, string> = {
+  vet: 'clinics.kindVet',
+  grooming: 'clinics.kindGrooming',
+  both: 'clinics.kindBoth',
 };
 
 function computeIsOpen(hours: OpeningHourSlot[]): boolean {
@@ -74,6 +83,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
 }) => {
   const theme = useTheme();
   const router = useRouter();
+  const { t } = useTranslation();
   const { clinic, isLoading, isError, refetch } = useClinic(clinicId);
   const { mutate: startConversation } = useStartConversation();
   const { mutate: report } = useReport();
@@ -87,18 +97,18 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
         {
           onSuccess: () =>
             void dialog.alert({
-              title: 'Report submitted',
-              message: 'Thanks, our team will review this.',
+              title: t('clinics.reportSubmittedTitle'),
+              message: t('clinics.reportSubmittedMessage'),
               tone: 'success',
             }),
         },
       );
     const choice = await dialog.choose({
-      title: 'Report review',
-      message: 'Why are you reporting this review?',
+      title: t('clinics.reportReviewTitle'),
+      message: t('clinics.reportReviewMessage'),
       options: [
-        { label: 'Spam', value: 'spam' },
-        { label: 'Inappropriate', value: 'inappropriate' },
+        { label: t('clinics.reportReasonSpam'), value: 'spam' },
+        { label: t('clinics.reportReasonInappropriate'), value: 'inappropriate' },
       ],
     });
     if (choice === 'spam') submit('spam');
@@ -112,19 +122,19 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
         {
           onSuccess: () =>
             void dialog.alert({
-              title: 'Report submitted',
-              message: 'Thanks, our team will review this.',
+              title: t('clinics.reportSubmittedTitle'),
+              message: t('clinics.reportSubmittedMessage'),
               tone: 'success',
             }),
         },
       );
     const choice = await dialog.choose({
-      title: 'Report this clinic',
-      message: 'Why are you reporting this clinic?',
+      title: t('clinics.reportClinicTitle'),
+      message: t('clinics.reportClinicMessage'),
       options: [
-        { label: 'Inappropriate content', value: 'inappropriate' },
-        { label: 'Spam or scam', value: 'spam' },
-        { label: 'Harassment', value: 'harassment' },
+        { label: t('clinics.reportReasonInappropriateContent'), value: 'inappropriate' },
+        { label: t('clinics.reportReasonSpamScam'), value: 'spam' },
+        { label: t('clinics.reportReasonHarassment'), value: 'harassment' },
       ],
     });
     if (choice === 'inappropriate') submit('inappropriate');
@@ -232,7 +242,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
   const handleBook = () => {
     requireAuth(
       () => router.push(`/book-appointment?clinicId=${clinic.id}` as any),
-      { title: 'Sign in to book', message: 'Create a free account to book this appointment and keep track of your visits.' },
+      { title: t('clinics.signInToBookTitle'), message: t('clinics.signInToBookMessage') },
     );
   };
 
@@ -242,7 +252,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
         startConversation(clinic.id, {
           onSuccess: ({ id }) => router.push(`/chat/${id}` as any),
         }),
-      { title: 'Sign in to message', message: 'Create a free account to message this clinic and get replies in-app.' },
+      { title: t('clinics.signInToMessageTitle'), message: t('clinics.signInToMessageMessage') },
     );
   };
 
@@ -286,7 +296,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
           <Pressable
             onPress={() => goBack(router)}
             accessibilityRole="button"
-            accessibilityLabel="Go back"
+            accessibilityLabel={t('common.back')}
             style={[
               styles.backButton,
               { backgroundColor: theme.colors.card, borderRadius: theme.radii.md },
@@ -299,7 +309,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
           {isOpen !== undefined && (
             <View style={styles.openBadge}>
               <Badge
-                label={isOpen ? 'Open' : 'Closed'}
+                label={isOpen ? t('clinics.open') : t('clinics.closed')}
                 tone={isOpen ? 'success' : 'neutral'}
               />
             </View>
@@ -318,7 +328,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
           </AppText>
 
           <View style={styles.identityMeta}>
-            <Badge label={KIND_LABEL[clinic.kind] ?? clinic.kind} tone="primary" />
+            <Badge label={KIND_LABEL_KEYS[clinic.kind] ? t(KIND_LABEL_KEYS[clinic.kind]) : clinic.kind} tone="primary" />
             <View style={styles.ratingRow}>
               <Feather name="star" size={14} color={theme.colors.warning} />
               <AppText
@@ -328,7 +338,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
                 {clinic.rating.toFixed(1)}
               </AppText>
               <AppText variant="bodySm" color="secondary" style={{ marginLeft: 4 }}>
-                ({clinic.reviewCount} reviews)
+                {t('clinics.reviewCount', { count: clinic.reviewCount })}
               </AppText>
             </View>
           </View>
@@ -348,13 +358,13 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
             { paddingHorizontal: theme.spacing.lg, marginTop: theme.spacing.md },
           ]}
         >
-          <ActionPill icon="message-circle" label="Message" onPress={handleMessage} />
-          <ActionPill icon="navigation" label="Directions" onPress={handleDirections} />
+          <ActionPill icon="message-circle" label={t('clinics.message')} onPress={handleMessage} />
+          <ActionPill icon="navigation" label={t('clinics.directions')} onPress={handleDirections} />
           {hasBooking && clinic.phone ? (
-            <ActionPill icon="phone" label="Call" onPress={handleCall} />
+            <ActionPill icon="phone" label={t('clinics.call')} onPress={handleCall} />
           ) : null}
           {hasBooking && clinic.websiteUrl ? (
-            <ActionPill icon="globe" label="Website" onPress={handleWebsite} />
+            <ActionPill icon="globe" label={t('clinics.website')} onPress={handleWebsite} />
           ) : null}
         </View>
 
@@ -364,7 +374,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
             color="tertiary"
             style={{ paddingHorizontal: theme.spacing.lg, marginTop: 6 }}
           >
-            Phone unlocks after you book. Message the clinic in-app for any questions.
+            {t('clinics.phoneUnlockNote')}
           </AppText>
         ) : null}
 
@@ -375,7 +385,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
             marginTop: theme.spacing.md,
           }}
         >
-          <PrimaryButton label="Book Appointment" onPress={handleBook} fullWidth />
+          <PrimaryButton label={t('clinics.bookAppointment')} onPress={handleBook} fullWidth />
         </View>
 
         {/* ── About ── */}
@@ -386,7 +396,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
               marginTop: theme.spacing.xl,
             }}
           >
-            <SectionHeader title="About" />
+            <SectionHeader title={t('clinics.about')} />
             <Card padded>
               <AppText variant="body" color="secondary">
                 {clinic.description}
@@ -399,7 +409,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
         {clinic.gallery && clinic.gallery.length > 0 ? (
           <View style={{ marginTop: theme.spacing.xl }}>
             <View style={{ paddingHorizontal: theme.spacing.lg }}>
-              <SectionHeader title="Gallery" />
+              <SectionHeader title={t('clinics.gallery')} />
             </View>
             <ScrollView
               horizontal
@@ -421,7 +431,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
               marginTop: theme.spacing.xl,
             }}
           >
-            <SectionHeader title="Opening Hours" />
+            <SectionHeader title={t('clinics.openingHours')} />
             <Card padded>
               {([0, 1, 2, 3, 4, 5, 6] as OpeningHourSlot['day'][]).map((day) => {
                 const slot = clinic.openingHours!.find((h) => h.day === day);
@@ -449,7 +459,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
                         width: 40,
                       }}
                     >
-                      {DAY_LABELS[day]}
+                      {t(DAY_LABEL_KEYS[day])}
                     </AppText>
                     <AppText
                       variant="bodySm"
@@ -464,7 +474,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
                       }}
                     >
                       {!slot || slot.isClosed
-                        ? 'Closed'
+                        ? t('clinics.closed')
                         : `${slot.opensAt} - ${slot.closesAt}`}
                     </AppText>
                   </View>
@@ -482,7 +492,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
               marginTop: theme.spacing.xl,
             }}
           >
-            <SectionHeader title="Services" />
+            <SectionHeader title={t('clinics.services')} />
             {groupedServices.map(([category, svcs]) => (
               <View key={category} style={{ marginBottom: theme.spacing.md }}>
                 <AppText
@@ -505,7 +515,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
                             {svc.name}
                           </AppText>
                           <AppText variant="bodySm" color="secondary">
-                            {svc.durationMin} min
+                            {t('clinics.durationMin', { count: svc.durationMin })}
                           </AppText>
                         </View>
                         <AppText
@@ -553,7 +563,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
             marginBottom: theme.spacing.xxl,
           }}
         >
-          <SectionHeader title="Contact" />
+          <SectionHeader title={t('clinics.contact')} />
           <Card>
             {hasBooking && clinic.phone ? (
               <Pressable onPress={handleCall} style={styles.contactRow}>
@@ -604,11 +614,11 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
           }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: theme.spacing.sm }}>
-            <AppText variant="h2" style={{ flex: 1 }}>Reviews</AppText>
+            <AppText variant="h2" style={{ flex: 1 }}>{t('clinics.reviews')}</AppText>
             {!hasReviewed ? (
               <Pressable onPress={() => setShowReviewModal(true)}>
                 <AppText variant="bodySm" style={{ color: theme.colors.primary, fontWeight: '600' }}>
-                  Write a Review
+                  {t('clinics.writeReview')}
                 </AppText>
               </Pressable>
             ) : null}
@@ -617,7 +627,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
           {reviews.length === 0 ? (
             <Card padded>
               <AppText variant="bodySm" color="secondary" style={{ textAlign: 'center' }}>
-                No reviews yet. Be the first!
+                {t('clinics.noReviews')}
               </AppText>
             </Card>
           ) : (
@@ -647,7 +657,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
                       onPress={() => handleReportReview(review.id)}
                       hitSlop={8}
                       accessibilityRole="button"
-                      accessibilityLabel="Report review"
+                      accessibilityLabel={t('clinics.reportReviewTitle')}
                     >
                       <Feather name="flag" size={15} color={theme.colors.textTertiary} />
                     </Pressable>
@@ -666,10 +676,10 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
           style={styles.reportClinic}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Report this clinic"
+          accessibilityLabel={t('clinics.reportClinic')}
         >
           <Feather name="flag" size={14} color={theme.colors.textTertiary} />
-          <AppText variant="caption" color="tertiary">Report this clinic</AppText>
+          <AppText variant="caption" color="tertiary">{t('clinics.reportClinic')}</AppText>
         </Pressable>
       </ScrollView>
 

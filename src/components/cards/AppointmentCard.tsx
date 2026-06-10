@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppointmentsIcon, GroomingIcon } from '@/components/icons';
 import { format } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { spacing } from '@/theme/spacing';
 import { Appointment, AppointmentType, Clinic, Pet } from '@/types';
@@ -36,6 +37,7 @@ export const AppointmentCard: React.FC<AppointmentCardProps> = ({
   onCancelPress,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const start = new Date(appointment.startsAt);
   const dateLabel = format(start, 'MMM d, yyyy • h:mm a');
 
@@ -85,10 +87,10 @@ export const AppointmentCard: React.FC<AppointmentCardProps> = ({
           onPress={onCancelPress}
           style={styles.cancelBtn}
           accessibilityRole="button"
-          accessibilityLabel="Cancel appointment"
+          accessibilityLabel={t('misc.cancelAppointment')}
         >
           <AppText variant="bodySm" style={styles.cancelText}>
-            Cancel appointment
+            {t('misc.cancelAppointment')}
           </AppText>
         </Pressable>
       ) : null}

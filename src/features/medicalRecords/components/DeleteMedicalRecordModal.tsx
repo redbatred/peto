@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { PopupModal } from '@/components/modals/PopupModal';
 import { HealthRecordsIcon } from '@/components/icons';
 import { useTheme } from '@/theme';
@@ -19,27 +20,28 @@ export const DeleteMedicalRecordModal: React.FC<DeleteMedicalRecordModalProps> =
   isSubmitting = false,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
 
   return (
     <PopupModal
       visible={visible}
       variant="main"
       icon={<HealthRecordsIcon size={38} color={theme.colors.primary} variant={theme.mode} />}
-      title="Delete Record?"
-      description="This medical record will be permanently removed."
+      title={t('care.deleteRecordTitle')}
+      description={t('care.deleteRecordDesc')}
       infoRow={{
         title: recordTitle,
-        subtitle: 'Medical record',
+        subtitle: t('care.medicalRecord'),
         fallbackInitials: recordTitle.slice(0, 2),
       }}
       secondaryAction={{
-        label: 'Keep',
+        label: t('care.keep'),
         onPress: onKeep,
         tone: 'secondary',
         disabled: isSubmitting,
       }}
       primaryAction={{
-        label: 'Delete',
+        label: t('common.delete'),
         onPress: onConfirm,
         tone: 'danger',
         loading: isSubmitting,

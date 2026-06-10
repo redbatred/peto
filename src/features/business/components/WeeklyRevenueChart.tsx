@@ -1,10 +1,19 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, LayoutChangeEvent } from 'react-native';
 import Svg, { Path, Circle, Line, Text as SvgText } from 'react-native-svg';
 import { useTheme } from '@/theme';
 
 const TEAL_ALPHA = 'rgba(22,179,166,0.13)';
-const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const DAY_LABEL_KEYS = [
+  'business.dayMon',
+  'business.dayTue',
+  'business.dayWed',
+  'business.dayThu',
+  'business.dayFri',
+  'business.daySat',
+  'business.daySun',
+];
 const CHART_HEIGHT = 90;
 const AXIS_LABEL_HEIGHT = 18;
 const Y_LABEL_WIDTH = 32;
@@ -17,6 +26,8 @@ interface WeeklyRevenueChartProps {
 
 export const WeeklyRevenueChart: React.FC<WeeklyRevenueChartProps> = ({ data }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
+  const dayLabels = DAY_LABEL_KEYS.map((k) => t(k));
   const [width, setWidth] = React.useState(280);
 
   const onLayout = (e: LayoutChangeEvent) => {
@@ -114,7 +125,7 @@ export const WeeklyRevenueChart: React.FC<WeeklyRevenueChartProps> = ({ data }) 
         ))}
 
         {/* X axis labels */}
-        {DAY_LABELS.map((label, i) => (
+        {dayLabels.map((label, i) => (
           <SvgText
             key={i}
             x={toX(i)}

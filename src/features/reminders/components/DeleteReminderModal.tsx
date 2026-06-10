@@ -1,16 +1,9 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { PopupModal } from '@/components/modals/PopupModal';
 import { RemindersIcon } from '@/components/icons';
 import { useTheme } from '@/theme';
 import type { Reminder } from '@/types';
-
-const KIND_DISPLAY: Record<Reminder['kind'], string> = {
-  vaccine:     'Vaccine reminder',
-  medication:  'Medication reminder',
-  grooming:    'Grooming reminder',
-  appointment: 'Appointment reminder',
-  custom:      'Custom reminder',
-};
 
 interface DeleteReminderModalProps {
   visible:       boolean;
@@ -30,27 +23,36 @@ export const DeleteReminderModal: React.FC<DeleteReminderModalProps> = ({
   isSubmitting = false,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
+
+  const kindDisplay: Record<Reminder['kind'], string> = {
+    vaccine:     t('care.vaccineReminder'),
+    medication:  t('care.medicationReminder'),
+    grooming:    t('care.groomingReminder'),
+    appointment: t('care.appointmentReminder'),
+    custom:      t('care.customReminder'),
+  };
 
   return (
     <PopupModal
       visible={visible}
       variant="secondary"
       icon={<RemindersIcon size={38} color={theme.colors.secondary} variant={theme.mode} />}
-      title="Delete Reminder?"
-      description="Are you sure you want to delete this reminder?"
+      title={t('care.deleteReminderTitle')}
+      description={t('care.deleteReminderDesc')}
       infoRow={{
         title: reminderTitle,
-        subtitle: KIND_DISPLAY[reminderKind],
+        subtitle: kindDisplay[reminderKind],
         fallbackInitials: reminderTitle.slice(0, 2),
       }}
       secondaryAction={{
-        label: 'Keep Reminder',
+        label: t('care.keepReminder'),
         onPress: onKeep,
         tone: 'secondary',
         disabled: isSubmitting,
       }}
       primaryAction={{
-        label: 'Delete',
+        label: t('common.delete'),
         onPress: onConfirm,
         tone: 'danger',
         loading: isSubmitting,

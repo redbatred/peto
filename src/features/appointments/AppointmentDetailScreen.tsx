@@ -12,6 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { format } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeftIcon } from 'phosphor-react-native';
 import { Feather } from '@expo/vector-icons';
 
@@ -35,17 +36,21 @@ import type { Appointment, AppointmentStatus } from '@/types';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const APPOINTMENT_TYPE_LABEL: Record<Appointment['type'], string> = {
-  vet:      'Vet Checkup',
-  grooming: 'Grooming Visit',
-};
+type TFn = (key: string) => string;
 
-const STATUS_BADGE: Record<AppointmentStatus, { label: string; tone: BadgeTone }> = {
-  upcoming:  { label: 'Upcoming',  tone: 'primary'  },
-  completed: { label: 'Completed', tone: 'success'  },
-  canceled:  { label: 'Cancelled', tone: 'danger'   },
-  no_show:   { label: 'No Show',   tone: 'warning'  },
-};
+const buildAppointmentTypeLabel = (t: TFn): Record<Appointment['type'], string> => ({
+  vet:      t('visits.typeVet'),
+  grooming: t('visits.typeGrooming'),
+});
+
+const buildStatusBadge = (
+  t: TFn,
+): Record<AppointmentStatus, { label: string; tone: BadgeTone }> => ({
+  upcoming:  { label: t('visits.statusUpcoming'),  tone: 'primary'  },
+  completed: { label: t('visits.statusCompleted'), tone: 'success'  },
+  canceled:  { label: t('visits.statusCancelled'), tone: 'danger'   },
+  no_show:   { label: t('visits.statusNoShow'),    tone: 'warning'  },
+});
 
 // ── Props ─────────────────────────────────────────────────────────────────────
 
@@ -58,6 +63,10 @@ interface AppointmentDetailScreenProps {
 export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = ({ id }) => {
   const theme  = useTheme();
   const router = useRouter();
+  const { t }  = useTranslation();
+
+  const appointmentTypeLabel = React.useMemo(() => buildAppointmentTypeLabel(t), [t]);
+  const statusBadge = React.useMemo(() => buildStatusBadge(t), [t]);
 
   const { appointments }          = useAppointments();
   const { pets }                  = usePets();
@@ -83,7 +92,7 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
   if (!appointment) return null;
 
   const isUpcoming = appointment.status === 'upcoming';
-  const { label: statusLabel, tone: statusTone } = STATUS_BADGE[appointment.status];
+  const { label: statusLabel, tone: statusTone } = statusBadge[appointment.status];
 
   const heroColor = isUpcoming || appointment.status === 'completed'
     ? theme.colors.primary
@@ -144,7 +153,7 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
           >
             <ArrowLeftIcon size={20} color={theme.colors.textSecondary} />
           </Pressable>
-          <AppText variant="h2">Appointment</AppText>
+          <AppText variant="h2">{t('visits.detailTitle')}</AppText>
           <View style={styles.headerSpacer} />
         </View>
 
@@ -158,7 +167,7 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
             <View style={styles.heroBody}>
               <View style={styles.typeRow}>
                 <AppText variant="h2" style={styles.typeLabel}>
-                  {APPOINTMENT_TYPE_LABEL[appointment.type]}
+                  {appointmentTypeLabel[appointment.type]}
                 </AppText>
                 <Badge label={statusLabel} tone={statusTone} />
               </View>
@@ -178,7 +187,7 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
         {/* ── 3. Pet row ── */}
         <Card padded>
           <AppText variant="caption" color="secondary" style={styles.rowLabel}>
-            PET
+            {t('visits.sectionPet')}
           </AppText>
           <View style={styles.infoRow}>
             <View
@@ -220,7 +229,7 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
           }
         >
           <AppText variant="caption" color="secondary" style={styles.rowLabel}>
-            CLINIC
+            {t('visits.sectionClinic')}
           </AppText>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <AppText variant="body" style={styles.boldText}>
@@ -246,12 +255,12 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
                 }
                 hitSlop={8}
                 accessibilityRole="button"
-                accessibilityLabel="Message clinic"
+                accessibilityLabel={t('visits.messageClinic')}
                 style={styles.clinicAction}
               >
                 <Feather name="message-circle" size={14} color={theme.colors.primary} />
                 <AppText variant="caption" style={{ color: theme.colors.primary, fontWeight: '600' }}>
-                  Message
+                  {t('visits.message')}
                 </AppText>
               </Pressable>
               {clinic.phone ? (
@@ -259,12 +268,12 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
                   onPress={() => Linking.openURL(`tel:${clinic.phone}`)}
                   hitSlop={8}
                   accessibilityRole="button"
-                  accessibilityLabel="Call clinic"
+                  accessibilityLabel={t('visits.callClinic')}
                   style={styles.clinicAction}
                 >
                   <Feather name="phone" size={14} color={theme.colors.primary} />
                   <AppText variant="caption" style={{ color: theme.colors.primary, fontWeight: '600' }}>
-                    Call
+                    {t('visits.call')}
                   </AppText>
                 </Pressable>
               ) : null}
@@ -278,12 +287,12 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
                   }}
                   hitSlop={8}
                   accessibilityRole="button"
-                  accessibilityLabel="Get directions"
+                  accessibilityLabel={t('visits.getDirections')}
                   style={styles.clinicAction}
                 >
                   <Feather name="navigation" size={14} color={theme.colors.primary} />
                   <AppText variant="caption" style={{ color: theme.colors.primary, fontWeight: '600' }}>
-                    Directions
+                    {t('visits.directions')}
                   </AppText>
                 </Pressable>
               ) : null}
@@ -294,18 +303,18 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
         {/* ── 5. Notes ── */}
         <Card padded>
           <AppText variant="caption" color="secondary" style={styles.rowLabel}>
-            NOTES
+            {t('visits.sectionNotes')}
           </AppText>
           {isUpcoming ? (
             <>
               <TextAreaField
-                placeholder="Add notes about this appointment…"
+                placeholder={t('visits.notesPlaceholder')}
                 value={notes}
                 onChangeText={handleNotesChange}
               />
               {notesEdited && (
                 <PrimaryButton
-                  label="Save Notes"
+                  label={t('visits.saveNotes')}
                   fullWidth
                   loading={saving}
                   onPress={handleSaveNotes}
@@ -315,7 +324,7 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
             </>
           ) : (
             <AppText variant="body" color={notes ? 'primary' : 'secondary'}>
-              {notes || 'No notes added.'}
+              {notes || t('visits.noNotes')}
             </AppText>
           )}
         </Card>
@@ -324,21 +333,21 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
         {isUpcoming && (
           <View style={styles.cancelSection}>
             <PrimaryButton
-              label="Mark as Completed"
+              label={t('visits.markCompleted')}
               fullWidth
               loading={saving && pendingStatus === 'completed'}
               onPress={handleMarkCompleted}
               style={{ marginBottom: theme.spacing.sm }}
             />
             <SecondaryButton
-              label="Mark as No-Show"
+              label={t('visits.markNoShow')}
               fullWidth
               loading={saving && pendingStatus === 'no_show'}
               onPress={handleMarkNoShow}
               style={{ marginBottom: theme.spacing.sm }}
             />
             <DangerButton
-              label="Cancel Appointment"
+              label={t('visits.cancelAppointment')}
               fullWidth
               onPress={() => setShowCancel(true)}
             />
@@ -348,7 +357,7 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
 
       <CancelAppointmentModal
         visible={showCancel}
-        appointmentTypeLabel={APPOINTMENT_TYPE_LABEL[appointment.type]}
+        appointmentTypeLabel={appointmentTypeLabel[appointment.type]}
         startsAt={appointment.startsAt}
         petName={pet?.name}
         petPhotoUrl={pet?.photoUrl}

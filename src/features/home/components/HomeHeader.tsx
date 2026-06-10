@@ -31,7 +31,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
 }) => {
   const theme  = useTheme();
   const { t }  = useTranslation();
-  const first  = fullName.split(' ')[0] || 'there';
+  const first  = fullName.split(' ')[0] || t('misc.there');
   const initials =
     fullName
       .split(' ')
@@ -78,7 +78,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
       {/* Right actions */}
       <View style={styles.rightActions}>
         <IconButton
-          accessibilityLabel="Notifications"
+          accessibilityLabel={t('settings.notifications')}
           variant="soft"
           tone="neutral"
           onPress={onNotificationsPress}

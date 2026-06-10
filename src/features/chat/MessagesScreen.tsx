@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { goBack } from '@/lib/goBack';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,6 +16,7 @@ import { ConversationRow } from './components/ConversationRow';
 import { messagePreview } from './messagePreview';
 
 export const MessagesScreen: React.FC = () => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
   const { data, isLoading, isError, refetch, isRefetching } = useConversations();
@@ -22,7 +24,7 @@ export const MessagesScreen: React.FC = () => {
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: theme.colors.background }]} edges={['top', 'bottom']}>
       <View style={styles.headerWrap}>
-        <Header title="Messages" onBack={() => goBack(router)} />
+        <Header title={t('chat.messagesTitle')} onBack={() => goBack(router)} />
       </View>
 
       {isLoading ? (
@@ -51,8 +53,8 @@ export const MessagesScreen: React.FC = () => {
           ListEmptyComponent={
             <EmptyState
               icon={<Feather name="message-circle" size={28} color={theme.colors.primary} />}
-              title="No conversations yet"
-              description="Message a clinic from its profile to start chatting."
+              title={t('chat.noConversations')}
+              description={t('chat.noConversationsDesc')}
             />
           }
         />

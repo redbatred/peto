@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Image,
   Linking,
@@ -37,20 +38,22 @@ function customerInitials(name: string) {
   return name.split(' ').slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
 }
 
-function petDescriptor(c: BusinessCustomer): string {
-  if (c.pets.length === 0) return 'No Pets';
-  if (c.pets.length >= 3) return 'Multi-Pet Parent';
+type TFn = ReturnType<typeof useTranslation>['t'];
+
+function petDescriptor(c: BusinessCustomer, t: TFn): string {
+  if (c.pets.length === 0) return t('business.customersNoPets');
+  if (c.pets.length >= 3) return t('business.customersMultiPetParent');
   const first = c.pets[0];
   const sp = first.species.charAt(0).toUpperCase() + first.species.slice(1);
-  return `${sp} Parent`;
+  return t('business.customersSpeciesParent', { species: sp });
 }
 
-const STATUS_MAP: Record<CustomerStatus, { label: string; tone: BadgeTone }> = {
-  vip:       { label: 'VIP',       tone: 'warning' },
-  new:       { label: 'New',       tone: 'primary' },
-  active:    { label: 'Active',    tone: 'success' },
-  follow_up: { label: 'Follow-up', tone: 'warning' },
-  inactive:  { label: 'Inactive',  tone: 'neutral' },
+const STATUS_MAP: Record<CustomerStatus, { labelKey: string; tone: BadgeTone }> = {
+  vip:       { labelKey: 'business.customerStatusVip',      tone: 'warning' },
+  new:       { labelKey: 'business.customerStatusNew',      tone: 'primary' },
+  active:    { labelKey: 'business.customerStatusActive',   tone: 'success' },
+  follow_up: { labelKey: 'business.customerStatusFollowUp', tone: 'warning' },
+  inactive:  { labelKey: 'business.customerStatusInactive', tone: 'neutral' },
 };
 
 // ── Filter chip definitions ───────────────────────────────────────────────────
@@ -59,15 +62,15 @@ type FeatherName = React.ComponentProps<typeof Feather>['name'];
 
 const FILTER_CHIPS: Array<{
   key: string;
-  label: string;
+  labelKey: string;
   featherIcon?: FeatherName;
   fa5Icon?: string;
 }> = [
-  { key: 'all',      label: 'All'                              },
-  { key: 'vip',      label: 'VIP',      fa5Icon: 'crown'      },
-  { key: 'new',      label: 'New',      featherIcon: 'star'   },
-  { key: 'active',   label: 'Regular',  featherIcon: 'user'   },
-  { key: 'inactive', label: 'Inactive', featherIcon: 'bell-off' },
+  { key: 'all',      labelKey: 'business.customersFilterAll'                              },
+  { key: 'vip',      labelKey: 'business.customersFilterVip',      fa5Icon: 'crown'      },
+  { key: 'new',      labelKey: 'business.customersFilterNew',      featherIcon: 'star'   },
+  { key: 'active',   labelKey: 'business.customersFilterRegular',  featherIcon: 'user'   },
+  { key: 'inactive', labelKey: 'business.customersFilterInactive', featherIcon: 'bell-off' },
 ];
 
 // ── Sub-components ────────────────────────────────────────────────────────────
@@ -154,12 +157,15 @@ function CustomerCard({
   customer,
   onPress,
   theme,
+  t,
 }: {
   customer: BusinessCustomer;
   onPress: () => void;
   theme: ReturnType<typeof useTheme>;
+  t: TFn;
 }) {
-  const badge = STATUS_MAP[customer.status] ?? { label: customer.status, tone: 'neutral' as BadgeTone };
+  const badge = STATUS_MAP[customer.status] ?? { labelKey: '', tone: 'neutral' as BadgeTone };
+  const badgeLabel = badge.labelKey ? t(badge.labelKey) : customer.status;
 
   return (
     <Card onPress={onPress} padded={false}>
@@ -185,7 +191,7 @@ function CustomerCard({
           </View>
 
           <AppText variant="caption" color="secondary">
-            {customer.pets.length} {customer.pets.length === 1 ? 'Pet' : 'Pets'} · {petDescriptor(customer)}
+            {customer.pets.length} {customer.pets.length === 1 ? t('business.customersPet') : t('business.customersPets')} · {petDescriptor(customer, t)}
           </AppText>
 
           <View style={styles.metaRow}>
@@ -193,13 +199,13 @@ function CustomerCard({
               <>
                 <Feather name="calendar" size={11} color={theme.colors.textSecondary} />
                 <AppText variant="caption" color="secondary" style={{ marginLeft: 4, marginRight: 10 }}>
-                  Next: {format(new Date(customer.nextBookingAt), 'MMM d, yyyy')}
+                  {t('business.customersNext')}: {format(new Date(customer.nextBookingAt), 'MMM d, yyyy')}
                 </AppText>
               </>
             )}
             <Feather name="award" size={11} color={theme.colors.textSecondary} />
             <AppText variant="caption" color="secondary" style={{ marginLeft: 4 }}>
-              {customer.loyaltyPoints} Pts
+              {t('business.customersPoints', { count: customer.loyaltyPoints })}
             </AppText>
           </View>
         </View>
@@ -207,7 +213,7 @@ function CustomerCard({
         {/* Right: pet bubbles, status badge, action buttons */}
         <View style={styles.rightCol}>
           <PetBubbles pets={customer.pets} theme={theme} />
-          <Badge label={badge.label} tone={badge.tone} />
+          <Badge label={badgeLabel} tone={badge.tone} />
           <View style={styles.actionBtns}>
             {customer.phone ? (
               <Pressable
@@ -239,6 +245,7 @@ function CustomerCard({
 // ── Screen ────────────────────────────────────────────────────────────────────
 
 export const BusinessCustomersScreen: React.FC = () => {
+  const { t }  = useTranslation();
   const theme  = useTheme();
   const router = useRouter();
 
@@ -265,10 +272,10 @@ export const BusinessCustomersScreen: React.FC = () => {
     : 0;
 
   const STATS: Array<{ icon: FeatherName; toneColor: string; value: string; label: string }> = [
-    { icon: 'users',        toneColor: theme.colors.primary, value: `${totalCustomers}`, label: 'Total Customers' },
-    { icon: 'user-check',   toneColor: theme.colors.success, value: `${activeClients}`,  label: 'Active Clients'  },
-    { icon: 'star',         toneColor: theme.colors.warning, value: `${newThisMonth}`,   label: 'New This Month'  },
-    { icon: 'trending-up',  toneColor: theme.colors.primary, value: `${retentionRate}%`, label: 'Retention Rate'  },
+    { icon: 'users',        toneColor: theme.colors.primary, value: `${totalCustomers}`, label: t('business.customersStatTotal')     },
+    { icon: 'user-check',   toneColor: theme.colors.success, value: `${activeClients}`,  label: t('business.customersStatActive')    },
+    { icon: 'star',         toneColor: theme.colors.warning, value: `${newThisMonth}`,   label: t('business.customersStatNewMonth')  },
+    { icon: 'trending-up',  toneColor: theme.colors.primary, value: `${retentionRate}%`, label: t('business.customersStatRetention') },
   ];
 
   // ── Filtering ──────────────────────────────────────────────────────────────
@@ -290,7 +297,7 @@ export const BusinessCustomersScreen: React.FC = () => {
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
     <ScreenContainer padded={false}>
-      <BusinessHeader title="Customers" />
+      <BusinessHeader title={t('business.customersTitle')} />
 
       <View style={{ flex: 1 }}>
         <ScrollView
@@ -325,10 +332,10 @@ export const BusinessCustomersScreen: React.FC = () => {
               />
               <View style={styles.heroText}>
                 <AppText variant="h2" color="brand">
-                  {'Happy clients,\nhealthier pets'}
+                  {t('business.customersHeroTitle')}
                 </AppText>
                 <AppText variant="bodySm" color="secondary" style={{ marginTop: 6 }}>
-                  {'Thank you for being part of\ntheir happy tails!'}
+                  {t('business.customersHeroSubtitle')}
                 </AppText>
               </View>
             </View>
@@ -361,7 +368,7 @@ export const BusinessCustomersScreen: React.FC = () => {
           {/* ── Search + Filter ───────────────────────────────────────────── */}
           <View style={styles.searchRow}>
             <SearchInput
-              placeholder="Search customers..."
+              placeholder={t('business.customersSearchPlaceholder')}
               value={query}
               onChangeText={setQuery}
               style={{ flex: 1 }}
@@ -374,7 +381,7 @@ export const BusinessCustomersScreen: React.FC = () => {
               hitSlop={6}
             >
               <Feather name="sliders" size={15} color={theme.colors.textPrimary} />
-              <AppText variant="bodySm" style={{ marginLeft: 6 }}>Filter</AppText>
+              <AppText variant="bodySm" style={{ marginLeft: 6 }}>{t('business.customersFilter')}</AppText>
             </Pressable>
           </View>
 
@@ -422,7 +429,7 @@ export const BusinessCustomersScreen: React.FC = () => {
                       marginLeft: (chip.fa5Icon || chip.featherIcon) ? 5 : 0,
                     }}
                   >
-                    {chip.label}
+                    {t(chip.labelKey)}
                   </AppText>
                 </Pressable>
               );
@@ -434,11 +441,11 @@ export const BusinessCustomersScreen: React.FC = () => {
             <LoadingState />
           ) : filtered.length === 0 ? (
             <EmptyState
-              title="No customers"
+              title={t('business.customersEmptyTitle')}
               description={
                 query
-                  ? `No results for "${query}"`
-                  : 'Customers appear here after their first booking.'
+                  ? t('business.customersNoResults', { query })
+                  : t('business.customersEmptyDescription')
               }
             />
           ) : (
@@ -449,6 +456,7 @@ export const BusinessCustomersScreen: React.FC = () => {
                   customer={c}
                   onPress={() => router.push(`/(business)/customer/${c.id}` as any)}
                   theme={theme}
+                  t={t}
                 />
               ))}
             </View>
@@ -463,7 +471,7 @@ export const BusinessCustomersScreen: React.FC = () => {
           >
             <Feather name="plus" size={18} color="white" />
             <AppText variant="body" style={{ color: 'white', marginLeft: 8, fontWeight: '600' }}>
-              Add Customer
+              {t('business.customersAddCustomer')}
             </AppText>
           </Pressable>
         </View>

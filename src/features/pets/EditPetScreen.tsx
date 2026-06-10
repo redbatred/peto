@@ -10,6 +10,7 @@ import {
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { XIcon } from 'phosphor-react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
 
@@ -32,27 +33,27 @@ import type { PetGender, PetSpecies } from '@/types';
 
 interface SpeciesOption {
   value: PetSpecies;
-  label: string;
+  labelKey: string;
   icon: string;
 }
 
 interface GenderOption {
   value: PetGender;
-  label: string;
+  labelKey: string;
 }
 
 const SPECIES_OPTIONS: SpeciesOption[] = [
-  { value: 'dog',    label: 'Dog',    icon: 'dog' },
-  { value: 'cat',    label: 'Cat',    icon: 'cat' },
-  { value: 'bird',   label: 'Bird',   icon: 'dove' },
-  { value: 'rabbit', label: 'Rabbit', icon: 'paw' },
-  { value: 'other',  label: 'Other',  icon: 'paw-alt' },
+  { value: 'dog',    labelKey: 'pets.speciesDog',    icon: 'dog' },
+  { value: 'cat',    labelKey: 'pets.speciesCat',    icon: 'cat' },
+  { value: 'bird',   labelKey: 'pets.speciesBird',   icon: 'dove' },
+  { value: 'rabbit', labelKey: 'pets.speciesRabbit', icon: 'paw' },
+  { value: 'other',  labelKey: 'pets.speciesOther',  icon: 'paw-alt' },
 ];
 
 const GENDER_OPTIONS: GenderOption[] = [
-  { value: 'male',    label: 'Male' },
-  { value: 'female',  label: 'Female' },
-  { value: 'unknown', label: 'Unknown' },
+  { value: 'male',    labelKey: 'pets.genderMale' },
+  { value: 'female',  labelKey: 'pets.genderFemale' },
+  { value: 'unknown', labelKey: 'pets.genderUnknown' },
 ];
 
 // ── Form state ────────────────────────────────────────────────────────────────
@@ -80,10 +81,20 @@ interface EditPetScreenProps {
 export const EditPetScreen: React.FC<EditPetScreenProps> = ({ petId }) => {
   const theme = useTheme();
   const router = useRouter();
+  const { t } = useTranslation();
   const { pets } = usePets();
   const { updatePet, isPending, error: serverError } = useUpdatePet();
 
   const pet = pets.find((p) => p.id === petId);
+
+  const speciesOptions = React.useMemo(
+    () => SPECIES_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey), icon: o.icon })),
+    [t],
+  );
+  const genderOptions = React.useMemo(
+    () => GENDER_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) })),
+    [t],
+  );
 
   const [form, setForm] = React.useState<FormState>(() => ({
     name: pet?.name ?? '',
@@ -106,8 +117,8 @@ export const EditPetScreen: React.FC<EditPetScreenProps> = ({ petId }) => {
 
   const validate = (): boolean => {
     const e: Partial<Record<keyof FormState, string>> = {};
-    if (!form.name.trim()) e.name = 'Pet name is required';
-    if (!form.species) e.species = 'Please choose a species';
+    if (!form.name.trim()) e.name = t('pets.errorNameRequired');
+    if (!form.species) e.species = t('pets.errorSpeciesRequired');
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -212,9 +223,9 @@ export const EditPetScreen: React.FC<EditPetScreenProps> = ({ petId }) => {
   if (!pet) {
     return (
       <ScreenContainer padded>
-        <Header title="Edit Pet" onBack={() => goBack(router)} />
+        <Header title={t('pets.editPet')} onBack={() => goBack(router)} />
         <AppText variant="body" color="secondary" align="center">
-          Pet not found.
+          {t('pets.petNotFound')}
         </AppText>
       </ScreenContainer>
     );
@@ -232,7 +243,7 @@ export const EditPetScreen: React.FC<EditPetScreenProps> = ({ petId }) => {
       {/* Header */}
       <Animated.View entering={FadeInDown.delay(0).duration(300).springify()}>
         <Header
-          title={`Edit ${pet.name}`}
+          title={t('pets.editNamed', { name: pet.name })}
           style={{ paddingHorizontal: theme.spacing.lg }}
           rightSlot={
             <IconButton
@@ -240,7 +251,7 @@ export const EditPetScreen: React.FC<EditPetScreenProps> = ({ petId }) => {
               variant="ghost"
               size="sm"
               tone="neutral"
-              accessibilityLabel="Close"
+              accessibilityLabel={t('common.close')}
               onPress={() => goBack(router)}
             />
           }
@@ -272,8 +283,8 @@ export const EditPetScreen: React.FC<EditPetScreenProps> = ({ petId }) => {
 
             {/* Name */}
             <TextInputField
-              label="Pet name *"
-              placeholder="e.g. Buddy"
+              label={t('pets.petNameLabel')}
+              placeholder={t('pets.petNamePlaceholder')}
               value={form.name}
               onChangeText={(v) => setField('name', v)}
               error={errors.name}
@@ -284,10 +295,10 @@ export const EditPetScreen: React.FC<EditPetScreenProps> = ({ petId }) => {
             {/* Species */}
             <View>
               <AppText variant="label" style={styles.chipLabel}>
-                Species *
+                {t('pets.speciesLabel')}
               </AppText>
               <ChipRow
-                options={SPECIES_OPTIONS}
+                options={speciesOptions}
                 value={form.species}
                 onChange={(v) => setField('species', v)}
                 showIcon
@@ -298,10 +309,10 @@ export const EditPetScreen: React.FC<EditPetScreenProps> = ({ petId }) => {
             {/* Gender */}
             <View>
               <AppText variant="label" style={styles.chipLabel}>
-                Gender
+                {t('pets.gender')}
               </AppText>
               <ChipRow
-                options={GENDER_OPTIONS}
+                options={genderOptions}
                 value={form.gender}
                 onChange={(v) => setField('gender', v)}
               />
@@ -309,8 +320,8 @@ export const EditPetScreen: React.FC<EditPetScreenProps> = ({ petId }) => {
 
             {/* Breed */}
             <TextInputField
-              label="Breed"
-              placeholder="e.g. Golden Retriever"
+              label={t('pets.breed')}
+              placeholder={t('pets.breedPlaceholder')}
               value={form.breed}
               onChangeText={(v) => setField('breed', v)}
               autoCapitalize="words"
@@ -319,17 +330,17 @@ export const EditPetScreen: React.FC<EditPetScreenProps> = ({ petId }) => {
 
             {/* Date of birth */}
             <DatePickerField
-              label="Date of birth"
+              label={t('pets.dateOfBirth')}
               value={form.birthDate}
               onChange={(d) => setField('birthDate', d)}
               maximumDate={new Date()}
-              placeholder="Select date"
+              placeholder={t('pets.selectDate')}
             />
 
             {/* Weight */}
             <TextInputField
-              label="Weight (kg)"
-              placeholder="e.g. 4.5"
+              label={t('pets.weightLabel')}
+              placeholder={t('pets.weightPlaceholder')}
               value={form.weightKg}
               onChangeText={(v) => setField('weightKg', v)}
               keyboardType="decimal-pad"
@@ -338,8 +349,8 @@ export const EditPetScreen: React.FC<EditPetScreenProps> = ({ petId }) => {
 
             {/* Microchip ID */}
             <TextInputField
-              label="Microchip ID"
-              placeholder="e.g. 941000012345678"
+              label={t('pets.microchipLabel')}
+              placeholder={t('pets.microchipPlaceholder')}
               value={form.microchipId}
               onChangeText={(v) => setField('microchipId', v)}
               autoCapitalize="none"
@@ -349,10 +360,10 @@ export const EditPetScreen: React.FC<EditPetScreenProps> = ({ petId }) => {
 
             {/* Notes */}
             <TextAreaField
-              label="Notes"
+              label={t('pets.notes')}
               value={form.notes}
               onChangeText={(v) => setField('notes', v)}
-              placeholder="Any notes about your pet…"
+              placeholder={t('pets.notesPlaceholder')}
             />
 
             {/* Footer */}
@@ -361,13 +372,13 @@ export const EditPetScreen: React.FC<EditPetScreenProps> = ({ petId }) => {
                 <AppText variant="bodySm" style={styles.serverError}>{serverError}</AppText>
               ) : null}
               <PrimaryButton
-                label="Save Changes"
+                label={t('pets.saveChanges')}
                 fullWidth
                 loading={isPending}
                 onPress={handleSave}
               />
               <SecondaryButton
-                label="Cancel"
+                label={t('common.cancel')}
                 fullWidth
                 onPress={() => goBack(router)}
               />

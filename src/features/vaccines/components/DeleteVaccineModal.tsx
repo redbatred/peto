@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { PopupModal } from '@/components/modals/PopupModal';
 import { VaccinesIcon } from '@/components/icons';
 import { useTheme } from '@/theme';
@@ -19,27 +20,28 @@ export const DeleteVaccineModal: React.FC<DeleteVaccineModalProps> = ({
   isSubmitting = false,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
 
   return (
     <PopupModal
       visible={visible}
       variant="main"
       icon={<VaccinesIcon size={38} color={theme.colors.accent} variant={theme.mode} />}
-      title="Delete Vaccine?"
-      description="This vaccine record will be permanently removed."
+      title={t('care.deleteVaccineTitle')}
+      description={t('care.deleteVaccineDesc')}
       infoRow={{
         title: vaccineName,
-        subtitle: 'Vaccine record',
+        subtitle: t('care.vaccineRecord'),
         fallbackInitials: vaccineName.slice(0, 2),
       }}
       secondaryAction={{
-        label: 'Keep',
+        label: t('care.keep'),
         onPress: onKeep,
         tone: 'secondary',
         disabled: isSubmitting,
       }}
       primaryAction={{
-        label: 'Delete',
+        label: t('common.delete'),
         onPress: onConfirm,
         tone: 'danger',
         loading: isSubmitting,

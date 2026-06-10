@@ -12,6 +12,7 @@ import {
   startOfWeek,
   subMonths,
 } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { AppText } from '../typography/AppText';
 
@@ -41,7 +42,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
   label,
   value,
   onChange,
-  placeholder = 'Select date',
+  placeholder,
   error,
   minimumDate,
   maximumDate,
@@ -49,6 +50,8 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
   style,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
+  const resolvedPlaceholder = placeholder ?? t('booking.selectDate');
   const [open, setOpen] = useState(false);
   const [viewMonth, setViewMonth] = useState<Date>(() => startOfMonth(value ?? new Date()));
 
@@ -90,7 +93,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={label ?? 'Select date'}
+        accessibilityLabel={label ?? t('booking.selectDate')}
         onPress={openPicker}
         style={({ pressed }) => [
           styles.trigger,
@@ -105,7 +108,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
       >
         <Feather name="calendar" size={18} color={theme.colors.textSecondary} style={styles.icon} />
         <AppText variant="body" style={styles.valueText} color={value ? 'primary' : 'secondary'}>
-          {value ? format(value, 'MMM d, yyyy') : placeholder}
+          {value ? format(value, 'MMM d, yyyy') : resolvedPlaceholder}
         </AppText>
         <Feather name="chevron-down" size={16} color={theme.colors.textSecondary} />
       </Pressable>
@@ -126,7 +129,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
                 hitSlop={10}
                 style={[styles.navBtn, { backgroundColor: theme.colors.surface }]}
                 accessibilityRole="button"
-                accessibilityLabel="Previous month"
+                accessibilityLabel={t('misc.previousMonth')}
               >
                 <Feather name="chevron-left" size={20} color={theme.colors.textPrimary} />
               </Pressable>
@@ -136,7 +139,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
                 hitSlop={10}
                 style={[styles.navBtn, { backgroundColor: theme.colors.surface }]}
                 accessibilityRole="button"
-                accessibilityLabel="Next month"
+                accessibilityLabel={t('misc.nextMonth')}
               >
                 <Feather name="chevron-right" size={20} color={theme.colors.textPrimary} />
               </Pressable>
@@ -198,7 +201,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
             {/* Footer */}
             <View style={[styles.footer, { borderTopColor: theme.colors.divider }]}>
               <Pressable onPress={() => setOpen(false)} hitSlop={8} accessibilityRole="button">
-                <AppText variant="body" color="secondary">Cancel</AppText>
+                <AppText variant="body" color="secondary">{t('common.cancel')}</AppText>
               </Pressable>
               <Pressable
                 onPress={() => selectDay(startOfDay(new Date()))}
@@ -207,7 +210,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
                 accessibilityRole="button"
               >
                 <AppText variant="body" style={{ color: isDisabled(new Date()) ? theme.colors.disabledText : theme.colors.primary, fontWeight: '600' }}>
-                  Today
+                  {t('common.today')}
                 </AppText>
               </Pressable>
             </View>

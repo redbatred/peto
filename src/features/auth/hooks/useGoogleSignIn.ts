@@ -3,6 +3,7 @@ import * as WebBrowser from 'expo-web-browser';
 import * as Google from 'expo-auth-session/providers/google';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 
 import { api, ApiError } from '@/lib/apiClient';
 import { GOOGLE_OAUTH, isGoogleConfigured } from '@/lib/config';
@@ -21,6 +22,7 @@ WebBrowser.maybeCompleteAuthSession();
  * claims directly - only the verified session the server issues.
  */
 export function useGoogleSignIn() {
+  const { t } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
   const setAuth = useAuthStore((s) => s.setAuth);
@@ -46,11 +48,11 @@ export function useGoogleSignIn() {
       if (idToken) {
         exchangeToken(idToken);
       } else {
-        setError('Google did not return an ID token.');
+        setError(t('misc.googleNoIdToken'));
         setIsPending(false);
       }
     } else if (response.type === 'error') {
-      setError(response.error?.message ?? 'Google sign-in failed.');
+      setError(response.error?.message ?? t('misc.googleSignInFailed'));
       setIsPending(false);
     } else {
       // 'cancel' | 'dismiss' | 'locked'
@@ -67,7 +69,7 @@ export function useGoogleSignIn() {
       setAuth(data.user, data.accessToken, data.refreshToken);
       router.replace('/(tabs)' as never);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Could not sign in with Google.');
+      setError(e instanceof ApiError ? e.message : t('misc.googleCouldNotSignIn'));
     } finally {
       setIsPending(false);
     }
@@ -76,12 +78,12 @@ export function useGoogleSignIn() {
   const signIn = () => {
     setError(null);
     if (!isGoogleConfigured || !request) {
-      setError('Google sign-in isn’t set up yet. Add your Google OAuth client IDs to enable it.');
+      setError(t('misc.googleNotConfigured'));
       return;
     }
     setIsPending(true);
     promptAsync().catch(() => {
-      setError('Could not open Google sign-in.');
+      setError(t('misc.googleCouldNotOpen'));
       setIsPending(false);
     });
   };

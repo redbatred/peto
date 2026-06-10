@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 import { BottomSheet } from '@/components/feedback/BottomSheet';
@@ -20,6 +21,7 @@ interface Props {
 
 /** Visual wallpaper picker: tap a doodle theme or choose your own photo. */
 export const WallpaperPickerSheet: React.FC<Props> = ({ onClose, onPickPhoto }) => {
+  const { t } = useTranslation();
   const theme = useTheme();
   const presetId = useChatWallpaper((s) => s.presetId);
   const customUri = useChatWallpaper((s) => s.customUri);
@@ -32,14 +34,14 @@ export const WallpaperPickerSheet: React.FC<Props> = ({ onClose, onPickPhoto }) 
 
   return (
     <BottomSheet onClose={onClose}>
-      <AppText variant="h4" align="center">Chat wallpaper</AppText>
+      <AppText variant="h4" align="center">{t('chat.wallpaperTitle')}</AppText>
       <AppText variant="bodySm" color="secondary" align="center" style={styles.subtitle}>
-        Pick a background for your chats.
+        {t('chat.wallpaperSubtitle')}
       </AppText>
 
       <View style={styles.grid}>
         {/* Your own photo */}
-        <Pressable onPress={onPickPhoto} style={styles.swatchWrap} accessibilityRole="button" accessibilityLabel="Choose photo wallpaper">
+        <Pressable onPress={onPickPhoto} style={styles.swatchWrap} accessibilityRole="button" accessibilityLabel={t('chat.choosePhotoWallpaper')}>
           <View
             style={[
               styles.swatch,
@@ -54,7 +56,7 @@ export const WallpaperPickerSheet: React.FC<Props> = ({ onClose, onPickPhoto }) 
               </View>
             ) : null}
           </View>
-          <AppText variant="caption" align="center" numberOfLines={1} style={styles.label}>Photo</AppText>
+          <AppText variant="caption" align="center" numberOfLines={1} style={styles.label}>{t('chat.photo')}</AppText>
         </Pressable>
 
         {WALLPAPER_PRESETS.map((p) => {
@@ -64,7 +66,7 @@ export const WallpaperPickerSheet: React.FC<Props> = ({ onClose, onPickPhoto }) 
           const opacity = isDefault ? (theme.mode === 'dark' ? 0.08 : 0.07) : (p.doodleOpacity ?? 0.1) + 0.02;
           const selected = !customUri && (presetId || 'default') === p.id;
           return (
-            <Pressable key={p.id} onPress={() => selectPreset(p)} style={styles.swatchWrap} accessibilityRole="button" accessibilityLabel={`${p.label} wallpaper`}>
+            <Pressable key={p.id} onPress={() => selectPreset(p)} style={styles.swatchWrap} accessibilityRole="button" accessibilityLabel={t('chat.wallpaperOption', { name: p.label })}>
               <View
                 style={[
                   styles.swatch,
