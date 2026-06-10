@@ -25,6 +25,9 @@ import { useBusinessCustomers } from './hooks/useBusinessCustomers';
 import { useBusinessServices } from './hooks/useBusinessServices';
 import { useCreateBusinessBooking } from './hooks/useCreateBusinessBooking';
 import { AddCustomerModal } from './components/AddCustomerModal';
+import { useBusinessAuthStore } from '@/store/businessAuthStore';
+import { useClinicAvailability } from '@/features/bookAppointment/hooks/useClinicAvailability';
+import { slotStatus, isClinicClosedOn } from '@/features/bookAppointment/availability';
 
 const GROOMING_CATEGORIES: ServiceCategory[] = ['grooming-full', 'grooming-bath', 'nail-trim'];
 
@@ -76,7 +79,35 @@ export const BusinessNewBookingScreen: React.FC = () => {
     })),
     [services],
   );
-  const timeOptions = useMemo(() => TIME_SLOTS.map((t) => ({ label: t, value: t })), []);
+  // ── Availability (disable booked / closed / past slots) ─────────────────────
+  const clinic = useBusinessAuthStore((s) => s.clinic);
+  const { busy } = useClinicAvailability(clinic?.id, date);
+  const slotDurationMin = services.find((s) => s.id === serviceId)?.durationMin ?? 30;
+
+  const timeOptions = useMemo(
+    () =>
+      TIME_SLOTS.map((t) => ({
+        label: t,
+        value: t,
+        disabled:
+          !!date &&
+          slotStatus({
+            slot: t,
+            date,
+            durationMin: slotDurationMin,
+            openingHours: clinic?.openingHours,
+            busy,
+          }).disabled,
+      })),
+    [date, slotDurationMin, clinic?.openingHours, busy],
+  );
+
+  // Clear a chosen time once it becomes unavailable (date/service change, new booking).
+  React.useEffect(() => {
+    if (time && timeOptions.find((o) => o.value === time)?.disabled) {
+      setTime(undefined);
+    }
+  }, [time, timeOptions]);
 
   const handleCustomerChange = (id: string) => {
     setCustomerId(id);
@@ -171,6 +202,7 @@ export const BusinessNewBookingScreen: React.FC = () => {
               value={date}
               onChange={setDate}
               minimumDate={new Date()}
+              isDateDisabled={(d) => isClinicClosedOn(clinic?.openingHours, d)}
               placeholder="Select date"
               style={styles.field}
             />

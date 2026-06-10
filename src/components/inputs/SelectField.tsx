@@ -16,6 +16,8 @@ import { AppText } from '../typography/AppText';
 export interface SelectOption<T extends string = string> {
   label: string;
   value: T;
+  /** Render the option greyed-out and unselectable (e.g. a booked time slot). */
+  disabled?: boolean;
 }
 
 interface SelectFieldProps<T extends string> {
@@ -114,28 +116,33 @@ export function SelectField<T extends string>({
             <ScrollView bounces={false}>
               {options.map((option) => {
                 const isSelected = option.value === value;
+                const isDisabled = !!option.disabled;
                 return (
                   <Pressable
                     key={option.value}
+                    disabled={isDisabled}
                     onPress={() => {
                       onChange(option.value);
                       setOpen(false);
                     }}
+                    accessibilityState={{ selected: isSelected, disabled: isDisabled }}
                     style={({ pressed }) => [
                       styles.option,
                       {
                         backgroundColor: isSelected
                           ? theme.colors.primarySoft
-                          : pressed
+                          : pressed && !isDisabled
                           ? theme.colors.surface
                           : 'transparent',
                         borderRadius: theme.radii.md,
+                        opacity: isDisabled ? 0.45 : 1,
                       },
                     ]}
                   >
                     <AppText
                       variant="body"
-                      color={isSelected ? 'brand' : 'primary'}
+                      color={isSelected ? 'brand' : isDisabled ? 'tertiary' : 'primary'}
+                      style={isDisabled ? { textDecorationLine: 'line-through' } : undefined}
                     >
                       {option.label}
                     </AppText>
