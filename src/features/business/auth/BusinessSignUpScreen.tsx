@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { goBack } from '@/lib/goBack';
 import {
-  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -22,7 +21,6 @@ import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { StepProgressBar, type StepConfig } from '@/components/navigation/StepProgressBar';
 import { useBusinessSignUp } from '@/features/business/hooks/useBusinessSignUp';
 
-const SIGNUP_HERO = require('../../../../public/assets/business-signup.png');
 
 const KIND_OPTIONS = [
   { label: 'Veterinary Clinic', value: 'vet' as const },
@@ -183,9 +181,6 @@ export const BusinessSignUpScreen: React.FC = () => {
                   style={styles.field}
                 />
               </Card>
-              <View pointerEvents="none" style={styles.heroOverlay}>
-                <Image source={SIGNUP_HERO} style={styles.heroImg} resizeMode="contain" accessibilityIgnoresInvertColors />
-              </View>
             </View>
           ) : (
             <View style={styles.cardRegion}>
@@ -241,9 +236,6 @@ export const BusinessSignUpScreen: React.FC = () => {
                   </AppText>
                 ) : null}
               </Card>
-              <View pointerEvents="none" style={styles.heroOverlay}>
-                <Image source={SIGNUP_HERO} style={styles.heroImg} resizeMode="contain" accessibilityIgnoresInvertColors />
-              </View>
             </View>
           )}
 
@@ -298,11 +290,8 @@ const styles = StyleSheet.create({
   field:     { marginBottom: 12 },
   footer:    { flexDirection: 'row', justifyContent: 'center', marginTop: 24 },
   terms:     { marginTop: 16, paddingHorizontal: 8, lineHeight: 17 },
-  cardRegion:  { marginTop: -60 },
-  // card slides up under the illustration; paddingTop clears the overlapping image
-  heroCard:    { marginTop: 240, paddingTop: 120 },
-  heroOverlay: { position: 'absolute', top: 30, left: 0, right: 0, alignItems: 'center' },
-  heroImg:     { width: 428, height: 321 },
+  cardRegion:  { marginTop: 4 },
+  heroCard:    {},
   cardHeading: { marginBottom: 6 },
   cardSub:     { marginBottom: 20 },
 });
