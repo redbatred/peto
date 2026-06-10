@@ -1,7 +1,10 @@
 export type LanguageCode =
   | 'en'
-  | 'sq'
+  | 'es'
+  | 'fr'
+  | 'de'
   | 'it'
+  | 'sq'
   | 'tr'
   | 'pl'
   | 'hr'
@@ -21,6 +24,9 @@ export interface LanguageMeta {
 /** Supported languages, in display order (English first, then the rest). */
 export const LANGUAGES: LanguageMeta[] = [
   { code: 'en',  nativeLabel: 'English',     englishLabel: 'English',     flag: '🇬🇧' },
+  { code: 'es',  nativeLabel: 'Español',     englishLabel: 'Spanish',     flag: '🇪🇸' },
+  { code: 'fr',  nativeLabel: 'Français',    englishLabel: 'French',      flag: '🇫🇷' },
+  { code: 'de',  nativeLabel: 'Deutsch',     englishLabel: 'German',      flag: '🇩🇪' },
   { code: 'sq',  nativeLabel: 'Shqip',       englishLabel: 'Albanian',    flag: '🇦🇱' },
   { code: 'it',  nativeLabel: 'Italiano',    englishLabel: 'Italian',     flag: '🇮🇹' },
   { code: 'tr',  nativeLabel: 'Türkçe',      englishLabel: 'Turkish',     flag: '🇹🇷' },
