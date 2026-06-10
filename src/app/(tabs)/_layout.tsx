@@ -13,6 +13,7 @@ import {
   HandHeartIcon,
   UserIcon,
 } from 'phosphor-react-native';
+import { useTranslation } from 'react-i18next';
 import { BottomTabBar, type TabItem } from '@/components/navigation/BottomTabBar';
 import { useTheme } from '@/theme';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
@@ -25,6 +26,7 @@ export default function TabLayout() {
   const theme        = useTheme();
   const insets       = useSafeAreaInsets();
   const { reminders } = useReminders();
+  const { t }        = useTranslation();
 
   usePushNotifications();
 
@@ -37,21 +39,21 @@ export default function TabLayout() {
   const tabs: TabItem[] = [
     {
       key: '/',
-      label: 'Home',
+      label: t('tabs.home'),
       renderIcon: ({ color, size, active }) => (
         <HandHeartIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
       ),
     },
     {
       key: '/appointments',
-      label: 'Visits',
+      label: t('tabs.visits'),
       renderIcon: ({ color, size, active }) => (
         <CalendarCheckIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
       ),
     },
     {
       key: '/vets',
-      label: 'Vets',
+      label: t('tabs.vets'),
       raised: true,
       renderIcon: ({ color, size, active }) => (
         <StethoscopeIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
@@ -59,7 +61,7 @@ export default function TabLayout() {
     },
     {
       key: '/reminders',
-      label: 'Care',
+      label: t('tabs.care'),
       renderIcon: ({ color, size, active }) => (
         <View style={{ position: 'relative' }}>
           <BellSimpleIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
@@ -81,7 +83,7 @@ export default function TabLayout() {
     },
     {
       key: '/profile',
-      label: 'Profile',
+      label: t('tabs.profile'),
       renderIcon: ({ color, size, active }) => (
         <UserIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
       ),

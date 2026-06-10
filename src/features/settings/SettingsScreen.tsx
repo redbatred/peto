@@ -12,7 +12,11 @@ import {
   FileTextIcon,
   InfoIcon,
   SignOutIcon,
+  TranslateIcon,
 } from 'phosphor-react-native';
+import { useTranslation } from 'react-i18next';
+import { useLanguageStore } from '@/i18n/languageStore';
+import { LANGUAGES, languageMeta } from '@/i18n/languages';
 
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { Header } from '@/components/layout/Header';
@@ -104,6 +108,10 @@ interface SettingsScreenProps {
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false }) => {
   const theme = useTheme();
   const router = useRouter();
+  const { t, i18n } = useTranslation();
+  const { language, setLanguage } = useLanguageStore();
+  const currentLang = languageMeta(language ?? i18n.language);
+  const [langModal, setLangModal] = React.useState(false);
   const { preference, setPreference } = useThemeController();
   const [notifEnabled, setNotifEnabled] = React.useState(false);
 
@@ -172,7 +180,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
                 fontWeight: '600',
               }}
             >
-              {opt.label}
+              {t(
+                opt.value === 'light'
+                  ? 'settings.themeLight'
+                  : opt.value === 'dark'
+                    ? 'settings.themeDark'
+                    : 'settings.themeSystem',
+              )}
             </AppText>
           </Pressable>
         );
@@ -294,13 +308,32 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
           style={styles.section}
         >
           <AppText variant="label" color="secondary" style={styles.sectionLabel}>
-            APPEARANCE
+            {t('settings.appearance').toUpperCase()}
           </AppText>
           <Card padded>
             <AppText variant="body" style={{ marginBottom: 12 }}>
-              Theme
+              {t('settings.appearance')}
             </AppText>
             <ThemeChipRow />
+          </Card>
+        </Animated.View>
+
+        {/* ── Language ─────────────────────────────────────────────────── */}
+        <Animated.View
+          entering={FadeInDown.delay(150).duration(350).springify()}
+          style={styles.section}
+        >
+          <AppText variant="label" color="secondary" style={styles.sectionLabel}>
+            {t('settings.language').toUpperCase()}
+          </AppText>
+          <Card padded={false}>
+            <SettingRow
+              icon={<TranslateIcon size={18} color={theme.colors.primary} weight="regular" />}
+              label={t('settings.language')}
+              value={`${currentLang.flag}  ${currentLang.nativeLabel}`}
+              onPress={() => setLangModal(true)}
+              last
+            />
           </Card>
         </Animated.View>
 
@@ -457,6 +490,57 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
         <ProfileFooterScene marginTop={-100} />
       </ScrollView>
 
+      {/* ── Language picker ──────────────────────────────────────────────── */}
+      <Modal visible={langModal} transparent animationType="fade" onRequestClose={() => setLangModal(false)}>
+        <Pressable style={[styles.modalOverlay, { backgroundColor: theme.colors.overlay }]} onPress={() => setLangModal(false)}>
+          <Pressable style={[styles.modalCard, { backgroundColor: theme.colors.card, ...theme.shadows.lg }]}>
+            <AppText variant="h3" align="center" style={{ marginBottom: 4 }}>
+              {t('settings.chooseLanguage')}
+            </AppText>
+            <View style={{ marginTop: 12 }}>
+              {LANGUAGES.map((lang) => {
+                const selected = currentLang.code === lang.code;
+                return (
+                  <Pressable
+                    key={lang.code}
+                    onPress={() => {
+                      setLanguage(lang.code);
+                      setLangModal(false);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    style={({ pressed }) => [
+                      styles.langRow,
+                      {
+                        backgroundColor: selected
+                          ? theme.colors.primarySoft
+                          : pressed
+                            ? theme.colors.surface
+                            : 'transparent',
+                        borderRadius: theme.radii.md,
+                      },
+                    ]}
+                  >
+                    <AppText style={styles.langFlag}>{lang.flag}</AppText>
+                    <View style={{ flex: 1 }}>
+                      <AppText variant="body" color={selected ? 'brand' : 'primary'}>
+                        {lang.nativeLabel}
+                      </AppText>
+                      <AppText variant="caption" color="secondary">
+                        {lang.englishLabel}
+                      </AppText>
+                    </View>
+                    {selected ? (
+                      <Feather name="check" size={18} color={theme.colors.primary} />
+                    ) : null}
+                  </Pressable>
+                );
+              })}
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
+
       {/* ── Delete confirmation ──────────────────────────────────────────── */}
       <Modal visible={confirmDelete} transparent animationType="fade" onRequestClose={() => setConfirmDelete(false)}>
         <Pressable style={[styles.modalOverlay, { backgroundColor: theme.colors.overlay }]} onPress={() => (deleting ? null : setConfirmDelete(false))}>
@@ -494,6 +578,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
+  },
+  langRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingVertical: 11,
+    paddingHorizontal: 10,
+  },
+  langFlag: {
+    fontSize: 22,
   },
   modalCard: {
     width: '100%',

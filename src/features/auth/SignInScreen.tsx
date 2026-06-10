@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { FontAwesome5, Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { ArrowRightIcon } from 'phosphor-react-native';
 
 import { AppText } from '@/components/typography/AppText';
@@ -22,6 +23,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const SignInScreen: React.FC = () => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
@@ -73,7 +75,7 @@ export const SignInScreen: React.FC = () => {
         <Animated.View entering={SlideInDown.duration(260)} style={styles.modalSheetWrap}>
         <Pressable style={[styles.modalSheet, { backgroundColor: theme.colors.background, paddingBottom: insets.bottom + 16 }]}>
           <View style={[styles.sheetHandle, { backgroundColor: theme.colors.border }]} />
-          <AppText variant="h3" style={styles.sheetTitle}>Create your account</AppText>
+          <AppText variant="h3" style={styles.sheetTitle}>{t('auth.createAccount')}</AppText>
           <AppText variant="bodySm" color="secondary" style={styles.sheetSub}>
             Who are you signing up as?
           </AppText>
@@ -87,9 +89,9 @@ export const SignInScreen: React.FC = () => {
               <View style={styles.selectorIconBox}>
                 <FontAwesome5 name="paw" size={26} color={theme.colors.primary} solid />
               </View>
-              <AppText variant="h4" style={styles.selectorTitle}>Pet Owner</AppText>
+              <AppText variant="h4" style={styles.selectorTitle}>{t('auth.petOwner')}</AppText>
               <AppText variant="caption" color="secondary" style={styles.selectorCaption}>
-                Track pets, book appointments & set reminders
+                {t('auth.petOwnerDesc')}
               </AppText>
             </Pressable>
 
@@ -101,9 +103,9 @@ export const SignInScreen: React.FC = () => {
               <View style={styles.selectorIconBox}>
                 <Feather name="briefcase" size={26} color={theme.colors.info} />
               </View>
-              <AppText variant="h4" style={styles.selectorTitle}>Business</AppText>
+              <AppText variant="h4" style={styles.selectorTitle}>{t('auth.business')}</AppText>
               <AppText variant="caption" color="secondary" style={styles.selectorCaption}>
-                Manage your clinic or grooming salon
+                {t('auth.businessDesc')}
               </AppText>
             </Pressable>
           </View>

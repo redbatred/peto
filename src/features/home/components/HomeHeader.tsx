@@ -1,16 +1,17 @@
 import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 import { IconButton } from '@/components/buttons/IconButton';
 import { RemindersIcon } from '@/components/icons';
 
-function getGreeting(): string {
+function greetingKey(): string {
   const h = new Date().getHours();
-  if (h < 12) return 'Good morning';
-  if (h < 17) return 'Good afternoon';
-  return 'Good evening';
+  if (h < 12) return 'home.greetingMorning';
+  if (h < 17) return 'home.greetingAfternoon';
+  return 'home.greetingEvening';
 }
 
 interface HomeHeaderProps {
@@ -29,6 +30,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
   onNotificationsPress,
 }) => {
   const theme  = useTheme();
+  const { t }  = useTranslation();
   const first  = fullName.split(' ')[0] || 'there';
   const initials =
     fullName
@@ -61,7 +63,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
       {/* Greeting text */}
       <View style={styles.textBlock}>
         <AppText variant="bodySm" color="secondary">
-          {getGreeting()}
+          {t(greetingKey())}
         </AppText>
         <View style={styles.nameRow}>
           <AppText variant="h2">{first}</AppText>

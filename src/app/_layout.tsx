@@ -1,4 +1,6 @@
 import React from 'react';
+import '@/i18n';               // initialise i18next (side-effect)
+import '@/i18n/languageStore'; // start language-preference hydration at boot
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';

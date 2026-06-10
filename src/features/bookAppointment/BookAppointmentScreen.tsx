@@ -19,6 +19,7 @@ import { useRouter, type Href } from 'expo-router';
 import { XIcon, ArrowRightIcon } from 'phosphor-react-native';
 import { Feather, FontAwesome5 } from '@expo/vector-icons';
 import { differenceInYears } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { AppText } from '@/components/typography/AppText';
@@ -69,10 +70,10 @@ interface BookingErrors {
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const BOOKING_STEPS: StepConfig[] = [
-  { label: 'Pet',     renderIcon: (c) => <FontAwesome5 name="paw" size={18} color={c} /> },
-  { label: 'Service', renderIcon: (c) => <Feather name="heart" size={20} color={c} /> },
-  { label: 'Clinic',  renderIcon: (c) => <Feather name="home" size={20} color={c} /> },
-  { label: 'Confirm', renderIcon: (c) => <Feather name="check" size={20} color={c} /> },
+  { label: 'booking.stepPet',     renderIcon: (c) => <FontAwesome5 name="paw" size={18} color={c} /> },
+  { label: 'booking.stepService', renderIcon: (c) => <Feather name="heart" size={20} color={c} /> },
+  { label: 'booking.stepClinic',  renderIcon: (c) => <Feather name="home" size={20} color={c} /> },
+  { label: 'booking.stepConfirm', renderIcon: (c) => <Feather name="check" size={20} color={c} /> },
 ];
 
 const SPECIES_ICON: Record<string, string> = {
@@ -157,6 +158,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
   initialClinicId,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const router = useRouter();
   const { pets } = usePets();
   const { clinics }                          = useClinics();
@@ -768,12 +770,12 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
 
         {/* Date picker */}
         <DatePickerField
-          label="Date"
+          label={t('booking.date')}
           value={form.date}
           onChange={(d) => setField('date', d)}
           minimumDate={new Date()}
           isDateDisabled={(d) => isClinicClosedOn(form.clinic?.openingHours, d)}
-          placeholder="Select date"
+          placeholder={t('booking.selectDate')}
           style={styles.dateField}
         />
         {errors.date ? (
@@ -787,7 +789,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
 
         {/* Time slots */}
         <AppText variant="label" style={styles.timeLabel}>
-          Time
+          {t('booking.time')}
         </AppText>
         <ScrollView
           horizontal
@@ -1020,7 +1022,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
       {/* Step progress */}
       {!done && (
         <View style={{ paddingHorizontal: theme.spacing.lg, paddingBottom: 4 }}>
-          <StepProgressBar steps={BOOKING_STEPS} currentStep={step} />
+          <StepProgressBar steps={BOOKING_STEPS.map((s) => ({ ...s, label: t(s.label) }))} currentStep={step} />
         </View>
       )}
 
