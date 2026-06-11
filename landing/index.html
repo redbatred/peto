@@ -76,7 +76,8 @@
     }
     h1, h2, h3 { font-family: var(--fdisplay); line-height: 1.12; font-weight: 600; color: var(--navy); letter-spacing: -0.01em; }
     a { color: inherit; text-decoration: none; }
-    img { display: block; max-width: 100%; }
+    /* Images never distort: scale proportionally, scale down on small screens. */
+    img { display: block; max-width: 100%; height: auto; object-fit: contain; }
     button, input { font-family: inherit; font-size: inherit; }
     ::selection { background: rgba(22,179,166,0.22); }
     .wrap { width: min(1160px, 90%); margin: 0 auto; position: relative; z-index: 2; }
@@ -90,6 +91,19 @@
     @keyframes drift1 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(40px,30px) scale(1.08)} }
     @keyframes drift2 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-50px,40px) scale(1.06)} }
     @keyframes drift3 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(30px,-40px) scale(1.1)} }
+    .atmos-scroll { position: absolute; inset: -10% 0; will-change: transform; }
+    /* a soft luminous orb that follows the cursor */
+    .cursor-glow { position: fixed; left: 0; top: 0; width: 480px; height: 480px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(30,203,189,0.20), rgba(255,138,101,0.10) 45%, transparent 66%);
+      filter: blur(18px); z-index: 0; pointer-events: none;
+      transform: translate(calc(var(--gx, 50vw) - 240px), calc(var(--gy, 34vh) - 240px)); }
+    /* drifting, mouse-reactive paw field */
+    .paws { position: absolute; inset: 0; }
+    .paws b { position: absolute; display: block; will-change: transform; }
+    .paws b svg { display: block; }
+    /* scroll progress */
+    .scroll-prog { position: fixed; top: 0; left: 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: left;
+      background: linear-gradient(90deg, var(--teal), var(--amber), var(--coral)); z-index: 100; }
 
     /* ── Header ─────────────────────────────────── */
     .header { position: sticky; top: 0; z-index: 60; background: rgba(255,252,247,0.82); backdrop-filter: blur(12px); border-bottom: 1px solid transparent; transition: border-color .3s, box-shadow .3s; }
@@ -97,7 +111,7 @@
     .header-in { display: flex; align-items: center; gap: 16px; padding: 14px 0; }
     .brand { display: inline-flex; align-items: center; transition: transform .3s var(--ease); }
     .brand:hover { transform: rotate(-2deg) scale(1.03); }
-    .brand img { height: 40px; width: auto; }
+    .brand img { height: clamp(30px, 7vw, 40px); width: auto; max-width: 46vw; object-fit: contain; }
     .lang { margin-left: auto; display: flex; gap: 2px; background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 3px; box-shadow: var(--shadow-sm); }
     .lang button { border: 0; background: transparent; cursor: pointer; font-weight: 700; font-size: 13px; color: var(--ink-2); padding: 6px 13px; border-radius: 999px; transition: color .2s, background .3s var(--ease); }
     .lang button.on { background: var(--navy); color: #fff; }
@@ -108,7 +122,7 @@
     .btn-cta:active { transform: translateY(-1px) scale(.97); }
     @keyframes sheen { to { left: 130%; } }
     .header .btn-cta { padding: 9px 18px; }
-    @media (max-width: 640px) { .header .btn-cta { display: none; } .brand img { height: 34px; } }
+    @media (max-width: 640px) { .header .btn-cta { display: none; } }
 
     /* ── Hero ─────────────────────────────────── */
     .hero { position: relative; padding: 70px 0 70px; }
@@ -281,8 +295,9 @@
     /* Footer */
     .footer { background: var(--navy); color: #8FA3BC; padding: 36px 0; font-size: 13.5px; }
     .footer-in { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-    .footer img { height: 30px; }
+    .footer img { height: clamp(24px, 6vw, 30px); width: auto; max-width: 60vw; object-fit: contain; }
     .footer-right { margin-left: auto; }
+    @media (max-width: 560px) { .footer-in { justify-content: center; text-align: center; } .footer-right { margin-left: 0; width: 100%; } }
 
     /* Scroll reveal */
     .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
@@ -302,8 +317,13 @@
   </style>
 </head>
 <body>
+  <div class="scroll-prog" id="scrollProg" aria-hidden="true"></div>
   <div class="atmos" aria-hidden="true">
-    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    <div class="cursor-glow" id="cursorGlow"></div>
+    <div class="atmos-scroll" id="atmosScroll">
+      <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+      <div class="paws" id="pawField"></div>
+    </div>
   </div>
 
   <header class="header">
@@ -752,6 +772,71 @@
         });
         decos.forEach(function (c, i) { var d = (i + 1) * 8; c.style.transform = 'translate(' + (x * d) + 'px,' + (y * d) + 'px)'; });
       }, { passive: true });
+    }
+
+    // ── Interactive living background + scroll depth ──
+    var prog = document.getElementById('scrollProg');
+    var atmosScroll = document.getElementById('atmosScroll');
+    var glow = document.getElementById('cursorGlow');
+    var field = document.getElementById('pawField');
+    var curScroll = 0, sTick = false;
+    function onScroll() {
+      curScroll = window.pageYOffset || 0;
+      var max = document.documentElement.scrollHeight - innerHeight;
+      if (prog) prog.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, curScroll / max) : 0) + ')';
+      if (!reduce && atmosScroll) atmosScroll.style.transform = 'translate3d(0,' + (curScroll * 0.14) + 'px,0)';
+      sTick = false;
+    }
+    addEventListener('scroll', function () { if (!sTick) { sTick = true; requestAnimationFrame(onScroll); } }, { passive: true });
+    onScroll();
+
+    // Drifting, mouse-aware paw field
+    var PAW = '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor"><circle cx="7" cy="8" r="2.1"/><circle cx="12.5" cy="6.2" r="2.1"/><circle cx="17.6" cy="8.4" r="2"/><path d="M12 11c2.6 0 4.6 2 4.6 4.2 0 1.6-1.2 2.4-2.5 2.4-.9 0-1.4-.4-2.1-.4s-1.2.4-2.1.4c-1.3 0-2.5-.8-2.5-2.4C7.4 13 9.4 11 12 11z"/></svg>';
+    var COLORS = ['var(--teal)', 'var(--coral)', 'var(--purple)', 'var(--amber)'];
+    var paws = [];
+    if (field && !reduce) {
+      var N = innerWidth < 700 ? 9 : 16;
+      for (var i = 0; i < N; i++) {
+        var b = document.createElement('b');
+        var size = 16 + Math.random() * 26;
+        b.style.left = (4 + Math.random() * 92) + '%';
+        b.style.top = (4 + Math.random() * 92) + '%';
+        b.style.width = size + 'px'; b.style.height = size + 'px';
+        b.style.color = COLORS[i % COLORS.length];
+        b.style.opacity = (0.06 + Math.random() * 0.10).toFixed(3);
+        b.innerHTML = PAW;
+        field.appendChild(b);
+        paws.push({ el: b, rot: Math.random() * 60 - 30, sp: 0.3 + Math.random() * 0.5, ph: Math.random() * 6.28, ox: 0, oy: 0, bx: 0, by: 0 });
+      }
+      var measure = function () {
+        paws.forEach(function (p) { var r = p.el.getBoundingClientRect(); p.bx = r.left + r.width / 2; p.by = r.top + r.height / 2 - curScroll * 0.14; });
+      };
+      measure();
+      addEventListener('resize', measure, { passive: true });
+    }
+
+    var mx = innerWidth / 2, my = innerHeight * 0.34, gx = mx, gy = my, hasMouse = false;
+    if (!reduce && fine) {
+      addEventListener('mousemove', function (e) { mx = e.clientX; my = e.clientY; hasMouse = true; }, { passive: true });
+      (function loop(time) {
+        var t = time / 1000;
+        gx += (mx - gx) * 0.09; gy += (my - gy) * 0.09;
+        if (glow) { glow.style.setProperty('--gx', gx + 'px'); glow.style.setProperty('--gy', gy + 'px'); }
+        for (var k = 0; k < paws.length; k++) {
+          var p = paws[k];
+          var dx = Math.sin(t * p.sp + p.ph) * 9, dy = Math.cos(t * p.sp * 0.85 + p.ph) * 9;
+          if (hasMouse) {
+            var sx = p.bx + p.ox, sy = p.by + curScroll * 0.14 + p.oy;
+            var vx = sx - mx, vy = sy - my, dist = Math.sqrt(vx * vx + vy * vy);
+            if (dist < 170 && dist > 0.1) { var f = (170 - dist) / 170 * 38; dx += vx / dist * f; dy += vy / dist * f; }
+          }
+          p.ox += (dx - p.ox) * 0.06; p.oy += (dy - p.oy) * 0.06;
+          p.el.style.transform = 'translate3d(' + p.ox.toFixed(1) + 'px,' + p.oy.toFixed(1) + 'px,0) rotate(' + p.rot + 'deg)';
+        }
+        requestAnimationFrame(loop);
+      })(0);
+    } else {
+      paws.forEach(function (p) { p.el.style.transform = 'rotate(' + p.rot + 'deg)'; });
     }
   })();
   </script>
