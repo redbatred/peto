@@ -86,6 +86,22 @@
     ::selection { background: rgba(22,179,166,0.22); }
     .wrap { width: min(1160px, 90%); margin: 0 auto; position: relative; z-index: 2; }
 
+    /* ── Custom cursor: JS-driven bone (default) → animated paw (interactive) ── */
+    @media (pointer: fine) { *, *::before, *::after { cursor: none !important; } }
+    #petoCursor { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 99999; will-change: transform; display: none; }
+    @media (pointer: fine) { #petoCursor { display: block; opacity: 0; transition: opacity .18s; } }
+    #petoCursor.vis { opacity: 1; }
+    #petoCursorInner { display: block; width: 36px; height: 36px; margin: -18px 0 0 -18px; filter: drop-shadow(0 2px 7px rgba(13,27,42,.30)); will-change: transform; transition: width .14s var(--ease), height .14s var(--ease), margin .14s var(--ease); }
+    #petoCursorInner svg { display: block; width: 100%; height: 100%; }
+    @keyframes pawStamp {
+      0%   { transform: scale(1)    rotate(0deg); }
+      22%  { transform: scale(.55)  rotate(-15deg); }
+      55%  { transform: scale(1.25) rotate(9deg); }
+      80%  { transform: scale(.96)  rotate(-2deg); }
+      100% { transform: scale(1)    rotate(0deg); }
+    }
+    @keyframes cursorPop { from { transform: scale(.45); } to { transform: scale(1); } }
+
     /* ── Drifting atmosphere ─────────────────────────────────── */
     .atmos { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
     .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.5; will-change: transform; }
@@ -182,19 +198,22 @@
     /* Waitlist card */
     .join-card { position: relative; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; border: 1px solid var(--line); max-width: 530px; }
     .seg { position: relative; display: flex; background: var(--mint); padding: 5px; border-radius: 14px; margin-bottom: 14px; }
-    .seg .seg-ind { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px); background: var(--white); border-radius: 10px; box-shadow: var(--shadow-sm); transition: transform .35s var(--ease); }
-    .seg.biz .seg-ind { transform: translateX(100%); }
-    .seg button { position: relative; z-index: 1; flex: 1; border: 0; cursor: pointer; background: transparent; font-weight: 700; font-size: 14px; color: var(--ink-2); padding: 10px 8px; border-radius: 10px; transition: color .25s; }
+    .seg .seg-ind { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px); background: var(--white); border-radius: 10px; box-shadow: var(--shadow-sm); transition: left .3s var(--ease); }
+    .seg.biz .seg-ind { left: 50%; }
+    .seg button { position: relative; z-index: 1; flex: 1; border: 0; background: transparent; font-weight: 700; font-size: 14px; color: var(--ink-2); padding: 10px 8px; border-radius: 10px; transition: color .25s; outline: none; -webkit-tap-highlight-color: transparent; }
     .seg button.on { color: var(--teal-deep); }
     .join-row { display: flex; gap: 9px; }
     .join-row input, #bizName { flex: 1; min-width: 0; border: 1.6px solid var(--line); border-radius: 14px; padding: 14px 16px; font-size: 15px; font-weight: 600; color: var(--ink); outline: none; transition: border-color .2s, box-shadow .2s; background: #FFFDFB; }
     .join-row input:focus, #bizName:focus { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(22,179,166,0.14); }
     .join-row input::placeholder, #bizName::placeholder { color: #A6B2BF; font-weight: 600; }
-    #bizName { width: 100%; margin-bottom: 9px; display: none; }
+    #bizName { width: 100%; }
+    #bizNameWrap { margin-bottom: 9px; opacity: 0; pointer-events: none; transition: opacity .22s; }
+    #bizNameWrap.open { opacity: 1; pointer-events: auto; }
     .join-btn { border: 0; cursor: pointer; white-space: nowrap; background: var(--teal); color: #fff; font-weight: 700; font-size: 15px; padding: 14px 22px; border-radius: 14px; box-shadow: 0 12px 22px -12px rgba(22,179,166,0.85); transition: transform .22s var(--ease), background .2s; }
     .join-btn:hover { background: var(--teal-deep); transform: translateY(-2px); }
     .join-btn:active { transform: scale(.96); }
     .join-btn:disabled { opacity: .55; cursor: wait; transform: none; }
+    @media (max-width: 768px) { .join-row input, #bizName { font-size: 16px; } } /* prevent iOS auto-zoom */
     @media (max-width: 470px) { .join-row { flex-direction: column; } .join-btn { width: 100%; } }
     .join-note { font-size: 12px; color: var(--ink-2); margin-top: 12px; }
     .join-err { display: none; color: var(--coral-dark); font-weight: 700; font-size: 13px; margin-top: 9px; }
@@ -321,6 +340,7 @@
   </style>
 </head>
 <body>
+  <div id="petoCursor" aria-hidden="true"><span id="petoCursorInner"></span></div>
   <div class="scroll-prog" id="scrollProg" aria-hidden="true"></div>
   <div class="atmos" aria-hidden="true">
     <div class="cursor-glow" id="cursorGlow"></div>
@@ -365,7 +385,7 @@
                 <button type="button" data-kind="consumer" class="on" data-i18n="form.owner">Pronar kafshe</button>
                 <button type="button" data-kind="business" data-i18n="form.business">Biznes</button>
               </div>
-              <input id="bizName" type="text" autocomplete="organization" data-i18n-ph="form.bizName" placeholder="Emri i klinikës ose sallonit">
+              <div id="bizNameWrap"><input id="bizName" type="text" autocomplete="organization" data-i18n-ph="form.bizName" placeholder="Emri i klinikës ose sallonit"></div>
               <div class="join-row">
                 <input id="contact" type="text" inputmode="email" autocomplete="email" data-i18n-ph="form.contact" placeholder="Email ose numër telefoni" aria-label="Email ose telefon">
                 <button class="join-btn" type="submit" data-i18n="form.cta">Më rezervo vendin</button>
@@ -694,12 +714,15 @@
     var contact = document.getElementById('contact');
     var err = document.getElementById('joinErr');
     var ok = document.getElementById('joinOk');
+    var bizWrap = document.getElementById('bizNameWrap');
+    bizName.tabIndex = -1;
     document.querySelectorAll('.seg button').forEach(function (b) {
       b.addEventListener('click', function () {
         kind = b.getAttribute('data-kind');
         document.querySelectorAll('.seg button').forEach(function (x) { x.classList.toggle('on', x === b); });
         seg.classList.toggle('biz', kind === 'business');
-        bizName.style.display = kind === 'business' ? 'block' : 'none';
+        bizWrap.classList.toggle('open', kind === 'business');
+        bizName.tabIndex = kind === 'business' ? 0 : -1;
       });
     });
     document.getElementById('bizCta').addEventListener('click', function () {
@@ -840,6 +863,50 @@
       })(0);
     } else {
       paws.forEach(function (p) { p.el.style.transform = 'rotate(' + p.rot + 'deg)'; });
+    }
+
+    // ── Animated custom cursor ──────────────────────────────
+    var petoCursor = document.getElementById('petoCursor');
+    var petoCursorInner = document.getElementById('petoCursorInner');
+    if (petoCursor && petoCursorInner && fine && !reduce) {
+      var BONE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30"><g fill="#0D1B2A" stroke="#ffffff" stroke-width="1.4" transform="rotate(-38 15 15)"><rect x="8" y="12" width="14" height="6" rx="3"/><circle cx="7.6" cy="11.4" r="3.3"/><circle cx="7.6" cy="18.6" r="3.3"/><circle cx="22.4" cy="11.4" r="3.3"/><circle cx="22.4" cy="18.6" r="3.3"/></g></svg>';
+      var PAW_SVG  = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="#FF8A65" stroke="#ffffff" stroke-width="0.8" stroke-linejoin="round"><circle cx="7" cy="8" r="2.5"/><circle cx="12.5" cy="6" r="2.5"/><circle cx="17.6" cy="8.4" r="2.4"/><path d="M12 11c2.7 0 4.9 2 4.9 4.4 0 1.7-1.3 2.6-2.7 2.6-1 0-1.5-.4-2.2-.4s-1.2.4-2.2.4c-1.4 0-2.7-.9-2.7-2.6C7.1 13 9.3 11 12 11z"/></g></svg>';
+      var INTERACT = 'a,button,[role="button"],label,summary,.btn-cta,.join-btn,.lang button,.seg button';
+      var cX = innerWidth / 2, cY = innerHeight / 2, pX = cX, pY = cY;
+      var cHov = false;
+      petoCursorInner.innerHTML = BONE_SVG;
+
+      document.addEventListener('mousemove', function (e) {
+        cX = e.clientX; cY = e.clientY;
+        petoCursor.classList.add('vis');
+        var under = document.elementFromPoint(cX, cY);
+        var hit = !!(under && under.closest(INTERACT));
+        if (hit !== cHov) {
+          cHov = hit;
+          petoCursorInner.innerHTML = hit ? PAW_SVG : BONE_SVG;
+          petoCursorInner.style.width  = petoCursorInner.style.height = hit ? '42px' : '36px';
+          petoCursorInner.style.margin = hit ? '-21px 0 0 -21px' : '-18px 0 0 -18px';
+          petoCursorInner.style.animation = 'none';
+          void petoCursorInner.offsetWidth;
+          petoCursorInner.style.animation = 'cursorPop .18s cubic-bezier(.16,1,.3,1)';
+        }
+      }, { passive: true });
+
+      document.addEventListener('mousedown', function () {
+        petoCursorInner.style.animation = 'none';
+        void petoCursorInner.offsetWidth;
+        petoCursorInner.style.animation = 'pawStamp .38s cubic-bezier(.16,1,.3,1)';
+      });
+
+      document.addEventListener('mouseleave', function () { petoCursor.classList.remove('vis'); });
+      document.addEventListener('mouseenter', function () { petoCursor.classList.add('vis'); });
+
+      (function cursorTick() {
+        pX += (cX - pX) * 0.22;
+        pY += (cY - pY) * 0.22;
+        petoCursor.style.transform = 'translate(' + pX.toFixed(1) + 'px,' + pY.toFixed(1) + 'px)';
+        requestAnimationFrame(cursorTick);
+      })();
     }
   })();
   </script>
