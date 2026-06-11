@@ -15,7 +15,16 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.peto.app"
+      "bundleIdentifier": "com.peto.app",
+      "infoPlist": {
+        "CFBundleURLTypes": [
+          {
+            "CFBundleURLSchemes": [
+              "com.googleusercontent.apps.157940652569-28naqlf0mlaeero20a5s218f19g196ls"
+            ]
+          }
+        ]
+      }
     },
     "android": {
       "package": "com.peto.app",
