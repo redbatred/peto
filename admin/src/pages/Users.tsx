@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApi } from '../lib/api';
+import { useLiveRefetch } from '../lib/realtime';
 import { fmtDate } from '../lib/format';
 import { Avatar, Empty, ErrorBox, OnlineDot, Pager, Spinner } from '../components/ui';
 
@@ -20,7 +21,8 @@ export const Users: React.FC = () => {
 
   const params = new URLSearchParams({ page: String(page) });
   if (query) params.set('search', query);
-  const { data, error, loading } = useApi<UsersResponse>(`/users?${params}`, { refreshMs: 30_000 });
+  const { data, error, loading, refetch } = useApi<UsersResponse>(`/users?${params}`, { refreshMs: 30_000 });
+  useLiveRefetch(refetch, ['user']);
 
   return (
     <div className="fade-in table-as-cards">

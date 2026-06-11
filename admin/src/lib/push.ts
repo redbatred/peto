@@ -10,7 +10,8 @@ export const pushSupported = () =>
   'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
 async function registration(): Promise<ServiceWorkerRegistration> {
-  return navigator.serviceWorker.register('/admin/sw.js', { scope: '/admin/' });
+  const base = import.meta.env.BASE_URL || '/';
+  return navigator.serviceWorker.register(`${base}sw.js`, { scope: base });
 }
 
 export async function currentSubscription(): Promise<PushSubscription | null> {

@@ -49,6 +49,7 @@ export const authService = {
     void notifyAdmins({
       title: 'New user signup',
       body: `${user.fullName} (${user.email}) just joined.`,
+      type: 'user',
       url: `/users/${user.id}`,
       tag: 'user-signup',
     });
@@ -130,6 +131,7 @@ export const authService = {
       void notifyAdmins({
         title: 'New user signup (Google)',
         body: `${user.fullName} (${user.email}) just joined.`,
+        type: 'user',
         url: `/users/${user.id}`,
         tag: 'user-signup',
       });

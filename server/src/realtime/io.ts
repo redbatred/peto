@@ -18,7 +18,7 @@ import { prisma } from '@/prisma/client';
 import { RT, type RtEvent } from './events';
 
 interface SocketIdentity {
-  kind: 'user' | 'business';
+  kind: 'user' | 'business' | 'admin';
   userId?: string;
   clinicId?: string;
 }
@@ -100,6 +100,16 @@ async function markDelivered(identity: SocketIdentity, conversationId?: string):
 /** Verify the handshake token and resolve the caller's identity. */
 function identify(token: string | undefined): SocketIdentity | null {
   if (!token) return null;
+  // Admin tokens are signed with a separate secret and carry `adm: true`; they
+  // join a single broadcast room and never touch presence/chat logic.
+  if (env.ADMIN_JWT_SECRET) {
+    try {
+      const adm = jwt.verify(token, env.ADMIN_JWT_SECRET) as { sub: string; adm?: boolean };
+      if (adm.adm) return { kind: 'admin', userId: adm.sub };
+    } catch {
+      /* fall through to app token verification */
+    }
+  }
   try {
     const payload = jwt.verify(token, env.JWT_ACCESS_SECRET) as {
       sub: string;
@@ -137,6 +147,13 @@ export function initRealtime(server: HttpServer): IOServer {
 
   io.on('connection', (socket: Socket) => {
     const { identity } = socket.data as { identity: SocketIdentity };
+
+    // Admins just listen on a shared broadcast room - no presence or chat wiring.
+    if (identity.kind === 'admin') {
+      socket.join('admin');
+      return;
+    }
+
     const selfKind: 'user' | 'clinic' = identity.kind === 'business' ? 'clinic' : 'user';
     const id = selfId(identity);
     socket.join(`${selfKind}:${id}`);
@@ -212,6 +229,11 @@ export function emitToUser(userId: string, event: RtEvent, payload: unknown): vo
 /** Emit to every device of a clinic. No-op if the socket server isn't up. */
 export function emitToClinic(clinicId: string, event: RtEvent, payload: unknown): void {
   io?.to(`clinic:${clinicId}`).emit(event, payload);
+}
+
+/** Broadcast to every connected admin panel. No-op if the socket server isn't up. */
+export function emitToAdmins(event: RtEvent, payload: unknown): void {
+  io?.to('admin').emit(event, payload);
 }
 
 /** Snapshot of currently-online identities (read by the admin panel). */

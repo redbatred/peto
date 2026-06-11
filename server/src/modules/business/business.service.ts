@@ -47,6 +47,7 @@ export const businessService = {
     void notifyAdmins({
       title: 'New business registered',
       body: `${result.clinic.name} (${result.businessUser.email}) joined as a ${result.clinic.kind} business.`,
+      type: 'business',
       url: `/businesses/${result.businessUser.id}`,
       tag: 'business-signup',
     });

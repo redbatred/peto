@@ -1,6 +1,8 @@
 import webpush from 'web-push';
 import { env } from '@/config/env';
 import { prisma } from '@/prisma/client';
+import { emitToAdmins } from '@/realtime/io';
+import { RT } from '@/realtime/events';
 
 /**
  * Web Push (VAPID) to every registered admin browser/device. Fire-and-forget:
@@ -13,15 +15,24 @@ if (isAdminPushConfigured) {
   webpush.setVapidDetails(env.VAPID_SUBJECT, env.VAPID_PUBLIC_KEY!, env.VAPID_PRIVATE_KEY!);
 }
 
+/** Which dashboard section an event belongs to (drives live refetch + badges). */
+export type AdminEventType = 'user' | 'business' | 'booking' | 'report';
+
 export interface AdminPushPayload {
   title: string;
   body: string;
+  /** What kind of activity this is, so the panel can refetch + badge it. */
+  type: AdminEventType;
   /** Admin-panel path to open on tap, e.g. '/reports'. */
   url?: string;
   tag?: string;
 }
 
 export async function notifyAdmins(payload: AdminPushPayload): Promise<void> {
+  // Live, in-panel update for any admin with the dashboard open (works even
+  // without push permission). Safe no-op when the socket server isn't running.
+  emitToAdmins(RT.adminEvent, payload);
+
   if (!isAdminPushConfigured || env.NODE_ENV === 'test') return;
   try {
     const subs = await prisma.adminPushSub.findMany();

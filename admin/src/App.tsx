@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/auth';
+import { RealtimeProvider } from './lib/realtime';
 import { Layout } from './components/Layout';
 import { Spinner } from './components/ui';
 import { Login } from './pages/Login';
@@ -17,7 +18,11 @@ const Guarded: React.FC = () => {
   const { admin, ready } = useAuth();
   if (!ready) return <div className="login-wrap"><Spinner /></div>;
   if (!admin) return <Login />;
-  return <Layout />;
+  return (
+    <RealtimeProvider>
+      <Layout />
+    </RealtimeProvider>
+  );
 };
 
 export const App: React.FC = () => (

@@ -19,6 +19,8 @@ export const RT = {
   typing: 'typing',
   /** An identity came online or went offline. Payload: { kind, id, online } */
   presence: 'presence',
+  /** Platform activity for the admin panel. Payload: { type, title, body, url } */
+  adminEvent: 'admin:event',
 } as const;
 
 export type RtEvent = (typeof RT)[keyof typeof RT];

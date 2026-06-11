@@ -8,7 +8,10 @@ export default defineConfig({
   base: process.env.VITE_BASE_PATH ?? '/admin/',
   server: {
     port: 5180,
-    proxy: { '/api': 'http://localhost:4000' },
+    proxy: {
+      '/api': 'http://localhost:4000',
+      '/socket.io': { target: 'http://localhost:4000', ws: true },
+    },
   },
   build: { outDir: 'dist', sourcemap: false },
 });

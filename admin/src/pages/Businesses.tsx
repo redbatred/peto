@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApi } from '../lib/api';
+import { useLiveRefetch } from '../lib/realtime';
 import { fmtDate } from '../lib/format';
 import { Avatar, Empty, ErrorBox, OnlineDot, Pager, Spinner, StatusBadge } from '../components/ui';
 
@@ -23,7 +24,8 @@ export const Businesses: React.FC = () => {
 
   const params = new URLSearchParams({ page: String(page) });
   if (query) params.set('search', query);
-  const { data, error, loading } = useApi<BizResponse>(`/businesses?${params}`, { refreshMs: 30_000 });
+  const { data, error, loading, refetch } = useApi<BizResponse>(`/businesses?${params}`, { refreshMs: 30_000 });
+  useLiveRefetch(refetch, ['business']);
 
   return (
     <div className="fade-in table-as-cards">

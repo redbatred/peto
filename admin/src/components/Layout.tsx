@@ -1,42 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { toPng } from 'html-to-image';
 import { useAuth } from '../lib/auth';
-import { useApi } from '../lib/api';
+import { useRealtime, type Section } from '../lib/realtime';
+import { useInstallPrompt } from '../lib/install';
 import { currentSubscription, disablePush, enablePush, pushSupported } from '../lib/push';
 import { Icons } from './ui';
 
-const NAV = [
+const NAV: { to: string; label: string; icon: (p: { size?: number }) => React.ReactElement; end?: boolean; section?: Section }[] = [
   { to: '/', label: 'Dashboard', icon: Icons.dashboard, end: true },
-  { to: '/users', label: 'Users', icon: Icons.users },
-  { to: '/businesses', label: 'Businesses', icon: Icons.business },
-  { to: '/bookings', label: 'Bookings', icon: Icons.calendar },
-  { to: '/reports', label: 'Reports', icon: Icons.flag },
+  { to: '/users', label: 'Users', icon: Icons.users, section: 'users' },
+  { to: '/businesses', label: 'Businesses', icon: Icons.business, section: 'businesses' },
+  { to: '/bookings', label: 'Bookings', icon: Icons.calendar, section: 'bookings' },
+  { to: '/reports', label: 'Reports', icon: Icons.flag, section: 'reports' },
   { to: '/live', label: 'Live', icon: Icons.pulse },
-] as const;
-
-/**
- * Captures the current page as a PNG and downloads it - on phones this lands
- * in Files/Downloads and can be shared like any screenshot.
- */
-async function downloadScreenshot(setBusy: (b: boolean) => void) {
-  const node = document.getElementById('capture-root');
-  if (!node) return;
-  setBusy(true);
-  try {
-    const png = await toPng(node, {
-      backgroundColor: '#07090f',
-      pixelRatio: 2,
-      filter: (el) => !(el instanceof HTMLElement && el.dataset.nocapture !== undefined),
-    });
-    const a = document.createElement('a');
-    a.href = png;
-    a.download = `peto-admin-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.png`;
-    a.click();
-  } finally {
-    setBusy(false);
-  }
-}
+];
 
 function PushToggle() {
   const [enabled, setEnabled] = useState(false);
@@ -66,7 +43,6 @@ function PushToggle() {
       className="btn icon"
       onClick={toggle}
       disabled={busy}
-      data-nocapture
       title={enabled ? 'Disable push notifications' : 'Enable push notifications'}
       style={enabled ? { color: 'var(--mint)', borderColor: 'var(--mint)' } : undefined}
     >
@@ -75,34 +51,88 @@ function PushToggle() {
   );
 }
 
+/** "Add to home screen" button. Native prompt on Chrome/Android; iOS gets steps. */
+function InstallButton() {
+  const { installed, canInstall, isIOS, promptInstall } = useInstallPrompt();
+  const [showIosHelp, setShowIosHelp] = useState(false);
+
+  if (installed) return null;
+
+  const onClick = async () => {
+    if (canInstall) {
+      await promptInstall();
+    } else if (isIOS) {
+      setShowIosHelp(true);
+    } else {
+      // Desktop browsers that haven't fired the event yet (or already installed).
+      setShowIosHelp(true);
+    }
+  };
+
+  return (
+    <>
+      <button className="btn icon" onClick={onClick} title="Install / add to home screen">
+        <Icons.download />
+      </button>
+      {showIosHelp && (
+        <div className="modal-overlay" onClick={() => setShowIosHelp(false)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ marginTop: 0 }}>Add Peto Admin to your home screen</h3>
+            {isIOS ? (
+              <ol className="install-steps">
+                <li>Tap the <strong>Share</strong> button <Icons.share size={15} /> in Safari's toolbar.</li>
+                <li>Scroll and choose <strong>Add to Home Screen</strong>.</li>
+                <li>Tap <strong>Add</strong>. Open it from your home screen for push notifications.</li>
+              </ol>
+            ) : (
+              <ol className="install-steps">
+                <li>Open your browser menu (the <strong>⋮</strong> or install icon in the address bar).</li>
+                <li>Choose <strong>Install app</strong> / <strong>Add to Home screen</strong>.</li>
+                <li>Launch it from your home screen or desktop.</li>
+              </ol>
+            )}
+            <button className="btn primary" style={{ width: '100%' }} onClick={() => setShowIosHelp(false)}>
+              Got it
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 export const Layout: React.FC = () => {
   const { admin, logout } = useAuth();
   const location = useLocation();
-  const [shotBusy, setShotBusy] = useState(false);
+  const { unseen, connected, markSeen } = useRealtime();
 
-  // Open-reports badge for the nav, refreshed quietly in the background.
-  const { data: reportsPeek } = useApi<{ total: number }>('/reports?status=open', { refreshMs: 60_000 });
-  const openReports = reportsPeek?.total ?? 0;
-
-  useEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
+  // Mark the section seen whenever it becomes the active route, clearing its badge.
+  useEffect(() => {
+    const active = NAV.find((n) => (n.to === '/' ? location.pathname === '/' : location.pathname.startsWith(n.to)));
+    if (active?.section) markSeen(active.section);
+    window.scrollTo(0, 0);
+  }, [location.pathname, markSeen]);
 
   const links = (mobile: boolean) =>
-    NAV.map(({ to, label, icon: Icon, ...rest }) => (
-      <NavLink
-        key={to}
-        to={to}
-        end={'end' in rest ? rest.end : undefined}
-        className={({ isActive }) => `${mobile ? '' : 'nav-item'} ${isActive ? 'active' : ''}`}
-      >
-        <Icon size={mobile ? 19 : 17} />
-        <span>{label}</span>
-        {label === 'Reports' && openReports > 0 && <span className="nav-badge">{openReports}</span>}
-      </NavLink>
-    ));
+    NAV.map(({ to, label, icon: Icon, end, section }) => {
+      const count = section ? unseen[section] : 0;
+      return (
+        <NavLink
+          key={to}
+          to={to}
+          end={end}
+          className={({ isActive }) => `${mobile ? '' : 'nav-item'} ${isActive ? 'active' : ''}`}
+        >
+          <Icon size={mobile ? 19 : 17} />
+          <span>{label}</span>
+          {count > 0 && <span className="nav-badge">{count > 99 ? '99+' : count}</span>}
+        </NavLink>
+      );
+    });
 
   return (
     <div className="shell">
-      <aside className="sidebar" data-nocapture>
+      <aside className="sidebar">
         <div className="brand">
           <span className="brand-mark"><Icons.paw size={19} /></span>
           <span>
@@ -112,12 +142,12 @@ export const Layout: React.FC = () => {
         </div>
         {links(false)}
         <div className="sidebar-footer">
-          <div className="nav-item" style={{ cursor: 'default' }}>
-            <span className="dot on" />
+          <div className="nav-item" style={{ cursor: 'default' }} title={connected ? 'Live updates connected' : 'Reconnecting…'}>
+            <span className={`dot ${connected ? 'on' : 'off'}`} />
             <span className="col" style={{ minWidth: 0 }}>
               <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ink)' }}>{admin?.fullName}</span>
               <span className="dim" style={{ fontSize: 10.5, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {admin?.email}
+                {connected ? 'Live' : 'Offline'}
               </span>
             </span>
           </div>
@@ -132,24 +162,20 @@ export const Layout: React.FC = () => {
         <div className="topbar">
           <div>
             <h1>{NAV.find((n) => (n.to === '/' ? location.pathname === '/' : location.pathname.startsWith(n.to)))?.label ?? 'Peto Admin'}</h1>
-            <span className="sub">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+            <span className="sub">
+              <span className={`dot ${connected ? 'on' : 'off'}`} style={{ marginRight: 6 }} />
+              {connected ? 'Live' : 'Reconnecting…'} · {new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+            </span>
           </div>
-          <div className="topbar-actions" data-nocapture>
+          <div className="topbar-actions">
+            <InstallButton />
             <PushToggle />
-            <button
-              className="btn icon"
-              onClick={() => void downloadScreenshot(setShotBusy)}
-              disabled={shotBusy}
-              title="Download a screenshot of this page"
-            >
-              <Icons.camera />
-            </button>
           </div>
         </div>
         <Outlet />
       </main>
 
-      <nav className="bottombar" data-nocapture>{links(true)}</nav>
+      <nav className="bottombar">{links(true)}</nav>
     </div>
   );
 };

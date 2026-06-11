@@ -176,7 +176,7 @@ router.post('/push/unsubscribe', async (req: AdminRequest, res, next) => {
 
 router.post('/push/test', async (_req, res, next) => {
   try {
-    await notifyAdmins({ title: 'Peto Admin', body: 'Push notifications are working.', url: '/' });
+    await notifyAdmins({ title: 'Peto Admin', body: 'Push notifications are working.', type: 'report', url: '/' });
     res.status(204).send();
   } catch (err) { next(err); }
 });

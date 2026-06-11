@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useApi } from '../lib/api';
+import { useLiveRefetch } from '../lib/realtime';
 import { fmtMoneyShort, fmtNum, timeAgo } from '../lib/format';
 import { Avatar, BarChart, BarList, Delta, Donut, ErrorBox, Spinner, StatCard, StatusBadge } from '../components/ui';
 
@@ -43,7 +44,8 @@ const money = (list: Money[]) =>
   list.length === 0 ? '0' : fmtMoneyShort(list[0].cents, list[0].currency);
 
 export const Dashboard: React.FC = () => {
-  const { data, error, loading } = useApi<Overview>('/overview', { refreshMs: 30_000 });
+  const { data, error, loading, refetch } = useApi<Overview>('/overview', { refreshMs: 30_000 });
+  useLiveRefetch(refetch); // any platform activity refreshes the dashboard live
 
   if (loading && !data) return <Spinner />;
   if (error) return <ErrorBox>{error}</ErrorBox>;

@@ -28,6 +28,7 @@ export const moderationService = {
     void notifyAdmins({
       title: 'New report filed',
       body: `A ${input.targetType} was reported for ${input.reason}.`,
+      type: 'report',
       url: '/reports',
       tag: 'report',
     });

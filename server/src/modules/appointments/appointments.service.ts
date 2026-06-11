@@ -91,6 +91,7 @@ export const appointmentsService = {
     void notifyAdmins({
       title: 'New booking',
       body: `${user?.fullName ?? 'A customer'} booked "${service.name}" for ${pet.name}.`,
+      type: 'booking',
       url: '/bookings',
       tag: 'booking',
     });
@@ -138,6 +139,7 @@ export const appointmentsService = {
     void notifyAdmins({
       title: 'Booking cancelled',
       body: `"${existing.service.name}" for ${existing.pet.name} was cancelled by the customer.`,
+      type: 'booking',
       url: '/bookings',
       tag: 'booking',
     });

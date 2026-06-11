@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { api, useApi } from '../lib/api';
+import { useLiveRefetch } from '../lib/realtime';
 import { fmtDateTime } from '../lib/format';
 import { Empty, ErrorBox, Pager, Spinner, StatusBadge } from '../components/ui';
 
@@ -86,6 +87,7 @@ export const Reports: React.FC = () => {
   const params = new URLSearchParams({ page: String(page) });
   if (status !== 'all') params.set('status', status);
   const { data, error, loading, refetch } = useApi<ReportsResponse>(`/reports?${params}`, { refreshMs: 30_000 });
+  useLiveRefetch(refetch, ['report']);
 
   return (
     <div className="fade-in">

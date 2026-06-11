@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApi } from '../lib/api';
+import { useLiveRefetch } from '../lib/realtime';
 import { fmtDateTime, fmtMoney } from '../lib/format';
 import { Empty, ErrorBox, Pager, Spinner, StatusBadge } from '../components/ui';
 
@@ -24,7 +25,8 @@ export const Bookings: React.FC = () => {
   const params = new URLSearchParams({ page: String(page) });
   if (status !== 'all') params.set('status', status);
   if (query) params.set('search', query);
-  const { data, error, loading } = useApi<ApptResponse>(`/appointments?${params}`, { refreshMs: 30_000 });
+  const { data, error, loading, refetch } = useApi<ApptResponse>(`/appointments?${params}`, { refreshMs: 30_000 });
+  useLiveRefetch(refetch, ['booking']);
 
   return (
     <div className="fade-in table-as-cards">
