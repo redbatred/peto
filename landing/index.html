@@ -94,7 +94,7 @@
     .hero-sub { font-size: clamp(16px, 1.9vw, 18.5px); color: var(--ink-2); max-width: 47ch; margin-bottom: 26px; }
     .hero-art { position: relative; }
     .hero-art .halo { position: absolute; inset: 6% 8%; background: var(--bg-soft); border-radius: 50%; z-index: 0; }
-    .hero-art img { position: relative; z-index: 1; width: 100%; max-width: 520px; margin: 0 auto; }
+    .hero-art img { position: relative; z-index: 1; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
 
     /* Waitlist card */
     .join-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; border: 1px solid var(--line); max-width: 520px; }
@@ -138,7 +138,7 @@
     .show-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
     @media (max-width: 880px) { .show-grid { grid-template-columns: 1fr; gap: 26px; } }
     .show-art { display: grid; place-items: center; }
-    .show-art img { width: min(420px, 90%); }
+    .show-art img { width: min(420px, 100%); height: auto; }
     .show h2 { font-size: clamp(26px, 3.4vw, 36px); margin-bottom: 14px; }
     .show p { color: var(--ink-2); font-size: 16.5px; margin-bottom: 18px; }
     .show ul { list-style: none; display: grid; gap: 11px; }
@@ -156,8 +156,8 @@
     .biz-list { list-style: none; display: grid; gap: 12px; margin-bottom: 30px; }
     .biz-list li { display: flex; gap: 11px; align-items: flex-start; font-size: 15.5px; font-weight: 600; color: #D7E2EE; }
     .biz-list .check { background: var(--teal); color: #fff; }
-    .biz-art { background: #fff; border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
-    .biz-art img { width: 100%; border-radius: 12px; }
+    .biz-art { display: grid; place-items: center; }
+    .biz-art img { width: min(480px, 100%); height: auto; }
 
     /* Steps */
     .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
