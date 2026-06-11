@@ -22,7 +22,8 @@
     "tomorrow": "Утре",
     "yesterday": "Вчера",
     "optional": "Изборно",
-    "required": "Задолжително"
+    "required": "Задолжително",
+    "add": "Додај"
   },
   "tabs": {
     "home": "Дома",

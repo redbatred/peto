@@ -365,7 +365,7 @@ export const BusinessCustomersScreen: React.FC = () => {
             ))}
           </ScrollView>
 
-          {/* ── Search + Filter ───────────────────────────────────────────── */}
+          {/* ── Search ────────────────────────────────────────────────────── */}
           <View style={styles.searchRow}>
             <SearchInput
               placeholder={t('business.customersSearchPlaceholder')}
@@ -373,16 +373,6 @@ export const BusinessCustomersScreen: React.FC = () => {
               onChangeText={setQuery}
               style={{ flex: 1 }}
             />
-            <Pressable
-              style={[
-                styles.filterBtn,
-                { borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
-              ]}
-              hitSlop={6}
-            >
-              <Feather name="sliders" size={15} color={theme.colors.textPrimary} />
-              <AppText variant="bodySm" style={{ marginLeft: 6 }}>{t('business.customersFilter')}</AppText>
-            </Pressable>
           </View>
 
           {/* ── Filter chips ─────────────────────────────────────────────── */}
@@ -493,11 +483,6 @@ const styles = StyleSheet.create({
   statRow:      { flexDirection: 'row', alignItems: 'center' },
   statIconBox:  { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   searchRow:    { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: H_PAD, marginBottom: 12 },
-  filterBtn: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: 14, paddingVertical: 10,
-    borderRadius: 999, borderWidth: 1,
-  },
   chip: {
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 14, paddingVertical: 8,

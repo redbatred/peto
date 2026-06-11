@@ -22,7 +22,8 @@
     "tomorrow": "Domani",
     "yesterday": "Ieri",
     "optional": "Facoltativo",
-    "required": "Obbligatorio"
+    "required": "Obbligatorio",
+    "add": "Aggiungi"
   },
   "tabs": {
     "home": "Home",

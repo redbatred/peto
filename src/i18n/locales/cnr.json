@@ -22,7 +22,8 @@
     "tomorrow": "Sjutra",
     "yesterday": "Juče",
     "optional": "Opcionalno",
-    "required": "Obavezno"
+    "required": "Obavezno",
+    "add": "Dodaj"
   },
   "tabs": {
     "home": "Početna",

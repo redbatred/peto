@@ -22,7 +22,8 @@
     "tomorrow": "Sutra",
     "yesterday": "Jučer",
     "optional": "Neobavezno",
-    "required": "Obavezno"
+    "required": "Obavezno",
+    "add": "Dodaj"
   },
   "tabs": {
     "home": "Početna",

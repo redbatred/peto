@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 import { usePickMedia } from '@/hooks/usePickMedia';
@@ -29,6 +30,7 @@ export const MediaGalleryEditor: React.FC<MediaGalleryEditorProps> = ({
   size = 92,
 }) => {
   const theme = useTheme();
+  const { t } = useTranslation();
   const pickMedia = usePickMedia();
   const [uploading, setUploading] = useState(false);
 
@@ -65,7 +67,7 @@ export const MediaGalleryEditor: React.FC<MediaGalleryEditorProps> = ({
           onPress={handleAdd}
           disabled={uploading}
           accessibilityRole="button"
-          accessibilityLabel="Add photo or video"
+          accessibilityLabel={t('common.add')}
           style={[
             styles.addTile,
             { width: size, height: size, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
@@ -76,7 +78,7 @@ export const MediaGalleryEditor: React.FC<MediaGalleryEditorProps> = ({
           ) : (
             <>
               <Feather name="plus" size={22} color={theme.colors.primary} />
-              <AppText variant="caption" color="secondary" style={{ marginTop: 2 }}>Add</AppText>
+              <AppText variant="caption" color="secondary" style={{ marginTop: 2 }}>{t('common.add')}</AppText>
             </>
           )}
         </Pressable>

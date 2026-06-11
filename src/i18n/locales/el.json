@@ -22,7 +22,8 @@
     "tomorrow": "Αύριο",
     "yesterday": "Χθες",
     "optional": "Προαιρετικό",
-    "required": "Υποχρεωτικό"
+    "required": "Υποχρεωτικό",
+    "add": "Προσθήκη"
   },
   "tabs": {
     "home": "Αρχική",
