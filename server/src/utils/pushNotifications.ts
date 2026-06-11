@@ -32,10 +32,14 @@ export async function sendPushNotifications(
       if (!Expo.isExpoPushToken(to)) continue;
       messages.push({
         to,
-        title: notif.title,
-        body:  notif.body,
-        data:  notif.data ?? {},
-        sound: 'default',
+        title:    notif.title,
+        body:     notif.body,
+        data:     notif.data ?? {},
+        sound:    'default',
+        priority: 'high',
+        // Routes to the app's fully-configured Android channel (sound/vibration/
+        // lock screen/badge). Must match ANDROID_CHANNEL_ID in the app.
+        channelId: 'peto-default',
       });
     }
   }

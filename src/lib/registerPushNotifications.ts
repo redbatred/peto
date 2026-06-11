@@ -4,6 +4,36 @@ import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 /**
+ * Android notification channel id. Pushes MUST send this as `channelId` so the
+ * notification inherits the channel's sound / vibration / lock-screen / badge
+ * behaviour. Keep in sync with the server (`utils/push*.ts`).
+ */
+export const ANDROID_CHANNEL_ID = 'peto-default';
+
+/**
+ * Create (idempotently) a fully-configured Android channel. Channel settings are
+ * LOCKED by the OS after first creation, so we use a fresh id to escape any
+ * older, weakly-configured `default` channel left by earlier builds, and delete
+ * that legacy channel. MAX importance + sound + vibration + public lock screen
+ * + badge are what make the notification actually ring, buzz and show.
+ */
+export async function ensureAndroidChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
+    name: 'Peto',
+    importance: Notifications.AndroidImportance.MAX,
+    sound: 'default',
+    vibrationPattern: [0, 250, 250, 250],
+    enableVibrate: true,
+    lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+    showBadge: true,
+    lightColor: '#16B3A6',
+  });
+  // Legacy channel from earlier builds is locked with weaker settings; remove it.
+  await Notifications.deleteNotificationChannelAsync('default').catch(() => undefined);
+}
+
+/**
  * Requests push-notification permission (if not already granted), sets up the
  * Android channel, and returns the Expo push token - or null if unavailable.
  */
@@ -12,13 +42,7 @@ export async function registerPushNotifications(): Promise<string | null> {
   // consumer app silently mints no token (real devices return undefined here).
   if (!Device.isDevice) return null;
 
-  if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('default', {
-      name:             'default',
-      importance:       Notifications.AndroidImportance.MAX,
-      vibrationPattern: [0, 250, 250, 250],
-    });
-  }
+  await ensureAndroidChannel();
 
   const { status: existing } = await Notifications.getPermissionsAsync();
   let finalStatus = existing;

@@ -18,7 +18,16 @@ export async function sendExpoPush(
         Accept:         'application/json',
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ to: token, title, body, data: data ?? {} }),
+      body: JSON.stringify({
+        to: token,
+        title,
+        body,
+        data: data ?? {},
+        sound: 'default',
+        priority: 'high',
+        // Must match ANDROID_CHANNEL_ID in the app for sound/vibration/badge.
+        channelId: 'peto-default',
+      }),
     });
   } catch (err) {
     console.error('[push] Failed to send Expo push notification:', err);

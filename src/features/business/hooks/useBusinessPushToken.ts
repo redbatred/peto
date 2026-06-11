@@ -1,9 +1,8 @@
 import { useEffect } from 'react';
 import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
-import { Platform } from 'react-native';
 import { bizApi } from '@/lib/apiClient';
-import { easProjectId } from '@/lib/registerPushNotifications';
+import { easProjectId, ensureAndroidChannel } from '@/lib/registerPushNotifications';
 
 /**
  * Registers the device for Expo push notifications and stores the token
@@ -19,12 +18,7 @@ async function registerToken() {
   try {
     if (!Device.isDevice) return; // simulators don't support push
 
-    if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync('default', {
-        name: 'default',
-        importance: Notifications.AndroidImportance.MAX,
-      });
-    }
+    await ensureAndroidChannel();
 
     const { status: existing } = await Notifications.getPermissionsAsync();
     const finalStatus =
