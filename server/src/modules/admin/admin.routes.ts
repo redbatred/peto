@@ -112,6 +112,14 @@ router.get('/businesses/:id', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+router.get('/pets/:id', async (req, res, next) => {
+  try {
+    const pet = await adminService.petDetail(req.params.id);
+    if (!pet) throw new HttpError(404, 'Pet not found');
+    res.json(pet);
+  } catch (err) { next(err); }
+});
+
 router.get('/appointments', async (req, res, next) => {
   try {
     res.json(await adminService.listAppointments(
@@ -125,6 +133,14 @@ router.get('/appointments', async (req, res, next) => {
 router.get('/reports', async (req, res, next) => {
   try {
     res.json(await adminService.listReports(pageQuery(req.query.page), req.query.status as string | undefined));
+  } catch (err) { next(err); }
+});
+
+router.get('/reports/:id', async (req, res, next) => {
+  try {
+    const detail = await adminService.reportDetail(req.params.id);
+    if (!detail) throw new HttpError(404, 'Report not found');
+    res.json(detail);
   } catch (err) { next(err); }
 });
 

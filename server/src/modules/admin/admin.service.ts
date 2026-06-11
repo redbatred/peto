@@ -249,6 +249,53 @@ export const adminService = {
     };
   },
 
+  // ── Pets ───────────────────────────────────────────────────────────────────
+  async petDetail(id: string) {
+    const pet = await prisma.pet.findUnique({
+      where: { id },
+      include: {
+        owner: { select: { id: true, fullName: true, email: true, avatarUrl: true, phone: true } },
+        passport: true,
+        vaccines: { orderBy: [{ administeredAt: 'desc' }, { dueAt: 'desc' }] },
+        medicalRecords: { orderBy: { date: 'desc' } },
+        reminders: { orderBy: { dueAt: 'desc' } },
+        documents: { orderBy: { createdAt: 'desc' } },
+      },
+    });
+    if (!pet) return null;
+
+    const appointments = await prisma.appointment.findMany({
+      where: { petId: id },
+      orderBy: { startsAt: 'desc' }, take: 20,
+      select: {
+        id: true, status: true, startsAt: true, type: true, notes: true,
+        clinic: { select: { id: true, name: true } },
+        service: { select: { name: true, priceCents: true, currency: true } },
+      },
+    });
+
+    // Medical records and vaccines reference clinics by a loose id; resolve names.
+    const clinicIds = [
+      ...pet.medicalRecords.map((r) => r.clinicId),
+      ...pet.vaccines.map((v) => v.clinicId),
+    ].filter((x): x is string => Boolean(x));
+    const clinics = clinicIds.length
+      ? await prisma.clinic.findMany({ where: { id: { in: clinicIds } }, select: { id: true, name: true } })
+      : [];
+    const clinicName = new Map(clinics.map((c) => [c.id, c.name]));
+
+    return {
+      ...pet,
+      appointments,
+      medicalRecords: pet.medicalRecords.map((r) => ({
+        ...r, clinicName: r.clinicId ? clinicName.get(r.clinicId) ?? null : null,
+      })),
+      vaccines: pet.vaccines.map((v) => ({
+        ...v, clinicName: v.clinicId ? clinicName.get(v.clinicId) ?? null : null,
+      })),
+    };
+  },
+
   // ── Businesses ─────────────────────────────────────────────────────────────
   async listBusinesses(page: number, search?: string) {
     const where = search
@@ -419,6 +466,142 @@ export const adminService = {
       where: { id },
       data: { ...data, ...(resolved ? { resolvedAt: new Date() } : {}) },
     });
+  },
+
+  /** Everything we can surface about one dispute: both parties' profiles, the
+   *  reported content, the conversation between them, block status and history. */
+  async reportDetail(id: string) {
+    const report = await prisma.report.findUnique({ where: { id } });
+    if (!report) return null;
+
+    const userMini = (uid: string) =>
+      prisma.user.findUnique({
+        where: { id: uid },
+        select: { id: true, fullName: true, email: true, phone: true, avatarUrl: true, createdAt: true },
+      });
+    const clinicMini = (cid: string) =>
+      prisma.clinic.findUnique({
+        where: { id: cid },
+        select: {
+          id: true, name: true, city: true, kind: true, imageUrl: true, addressLine: true,
+          businessUser: { select: { id: true, fullName: true, email: true } },
+        },
+      });
+
+    // The two parties involved, derived from reporter + target.
+    let userId: string | null = null;
+    let clinicId: string | null = null;
+    let reportedMessage: unknown = null;
+    let reportedReview: unknown = null;
+
+    if (report.reporterType === 'user') userId = report.reporterId;
+    else clinicId = report.reporterId; // 'business' reporter id is a clinicId
+
+    switch (report.targetType) {
+      case 'user':
+        userId = userId ?? report.targetId;
+        break;
+      case 'clinic':
+        clinicId = clinicId ?? report.targetId;
+        break;
+      case 'message': {
+        const msg = await prisma.message.findUnique({
+          where: { id: report.targetId },
+          select: {
+            id: true, senderType: true, body: true, mediaUrl: true, mediaType: true,
+            fileName: true, createdAt: true, conversationId: true,
+            conversation: { select: { userId: true, clinicId: true } },
+          },
+        });
+        if (msg) {
+          userId = userId ?? msg.conversation.userId;
+          clinicId = clinicId ?? msg.conversation.clinicId;
+          const { conversation, ...rest } = msg;
+          void conversation;
+          reportedMessage = rest;
+        }
+        break;
+      }
+      case 'conversation': {
+        const convo = await prisma.conversation.findUnique({
+          where: { id: report.targetId },
+          select: { userId: true, clinicId: true },
+        });
+        if (convo) {
+          userId = userId ?? convo.userId;
+          clinicId = clinicId ?? convo.clinicId;
+        }
+        break;
+      }
+      case 'review': {
+        const rev = await prisma.review.findUnique({
+          where: { id: report.targetId },
+          select: {
+            id: true, rating: true, comment: true, createdAt: true, userId: true, clinicId: true,
+            user: { select: { fullName: true } }, clinic: { select: { name: true } },
+          },
+        });
+        if (rev) {
+          userId = userId ?? rev.userId;
+          clinicId = clinicId ?? rev.clinicId;
+          reportedReview = rev;
+        }
+        break;
+      }
+    }
+
+    const [user, clinic] = await Promise.all([
+      userId ? userMini(userId) : Promise.resolve(null),
+      clinicId ? clinicMini(clinicId) : Promise.resolve(null),
+    ]);
+
+    // The thread between the two parties (dispute context).
+    let conversation: { id: string; createdAt: Date; messages: unknown[] } | null = null;
+    if (userId && clinicId) {
+      const convo = await prisma.conversation.findUnique({
+        where: { userId_clinicId: { userId, clinicId } },
+        select: { id: true, createdAt: true },
+      });
+      if (convo) {
+        const messages = await prisma.message.findMany({
+          where: { conversationId: convo.id },
+          orderBy: { createdAt: 'desc' }, take: 40,
+          select: {
+            id: true, senderType: true, body: true, mediaUrl: true, mediaType: true,
+            fileName: true, createdAt: true, readAt: true,
+          },
+        });
+        conversation = { ...convo, messages: messages.reverse() };
+      }
+    }
+
+    const partyIds = [userId, clinicId, report.reporterId, report.targetId].filter(Boolean) as string[];
+    const [blocks, relatedReports, targetReportCount] = await Promise.all([
+      userId && clinicId
+        ? prisma.block.findMany({ where: { userId, clinicId }, select: { blockedBy: true, createdAt: true } })
+        : Promise.resolve([]),
+      prisma.report.findMany({
+        where: {
+          id: { not: report.id },
+          OR: [{ reporterId: { in: partyIds } }, { targetId: { in: partyIds } }],
+        },
+        orderBy: { createdAt: 'desc' }, take: 20,
+        select: { id: true, reporterType: true, targetType: true, reason: true, status: true, createdAt: true },
+      }),
+      prisma.report.count({ where: { targetType: report.targetType, targetId: report.targetId } }),
+    ]);
+
+    return {
+      report,
+      user,
+      clinic,
+      reportedMessage,
+      reportedReview,
+      conversation,
+      blocks,
+      relatedReports,
+      targetReportCount,
+    };
   },
 
   // ── Presence ───────────────────────────────────────────────────────────────

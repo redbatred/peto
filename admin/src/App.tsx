@@ -8,6 +8,7 @@ import { Login } from './pages/Login';
 import { Dashboard } from './pages/Dashboard';
 import { Users } from './pages/Users';
 import { UserDetail } from './pages/UserDetail';
+import { PetDetail } from './pages/PetDetail';
 import { Businesses } from './pages/Businesses';
 import { BusinessDetail } from './pages/BusinessDetail';
 import { Bookings } from './pages/Bookings';
@@ -33,6 +34,7 @@ export const App: React.FC = () => (
           <Route index element={<Dashboard />} />
           <Route path="users" element={<Users />} />
           <Route path="users/:id" element={<UserDetail />} />
+          <Route path="pets/:id" element={<PetDetail />} />
           <Route path="businesses" element={<Businesses />} />
           <Route path="businesses/:id" element={<BusinessDetail />} />
           <Route path="bookings" element={<Bookings />} />

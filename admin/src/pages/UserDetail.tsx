@@ -78,7 +78,7 @@ export const UserDetail: React.FC = () => {
           <h3>Pets</h3>
           {data.pets.length === 0 && <Empty>No pets.</Empty>}
           {data.pets.map((p) => (
-            <div key={p.id} className="row" style={{ padding: '7px 0' }}>
+            <Link to={`/pets/${p.id}`} key={p.id} className="row" style={{ padding: '7px 0' }}>
               <Avatar url={p.photoUrl} name={p.name} />
               <span className="col" style={{ flex: 1 }}>
                 <span style={{ fontWeight: 600, fontSize: 13 }}>{p.name}</span>
@@ -89,7 +89,7 @@ export const UserDetail: React.FC = () => {
               <span className="dim mono" style={{ fontSize: 11.5 }}>
                 {p._count.appointments} visits · {p._count.vaccines} vax
               </span>
-            </div>
+            </Link>
           ))}
         </div>
       </div>
