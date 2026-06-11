@@ -30,6 +30,26 @@ model User {
   blocks         Block[]
 }
 
+// Pre-launch waitlist signups from the public landing page. Email OR phone is
+// required; device + geo fields are derived server-side (User-Agent / IP).
+model WaitlistEntry {
+  id           String   @id @default(cuid())
+  email        String?  @unique
+  phone        String?  @unique
+  kind         String   @default("consumer") // consumer | business
+  businessName String?
+  locale       String   @default("sq")
+  ip           String?
+  city         String?
+  country      String?
+  deviceOs     String?  // iOS | Android | Windows | macOS | Linux | other
+  deviceModel  String?  // e.g. "SM-G991B", "iPhone", "Pixel 8"
+  userAgent    String?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+}
+
 model PasswordReset {
   id        String    @id @default(cuid())
   userId    String

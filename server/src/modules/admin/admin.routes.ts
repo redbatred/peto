@@ -9,6 +9,7 @@ import { HttpError } from '@/middleware/error';
 import { requireAdmin, type AdminRequest } from './admin.middleware';
 import { adminService } from './admin.service';
 import { isAdminPushConfigured, notifyAdmins } from './admin.push';
+import { waitlistService } from '@/modules/waitlist/waitlist.service';
 
 const router = Router();
 
@@ -153,6 +154,17 @@ router.patch('/reports/:id', async (req, res, next) => {
       })
       .parse(req.body);
     res.json(await adminService.updateReport(req.params.id, data));
+  } catch (err) { next(err); }
+});
+
+router.get('/waitlist', async (req, res, next) => {
+  try {
+    res.json(await waitlistService.list(
+      pageQuery(req.query.page),
+      25,
+      req.query.search as string | undefined,
+      req.query.kind as string | undefined,
+    ));
   } catch (err) { next(err); }
 });
 

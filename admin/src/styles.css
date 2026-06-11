@@ -486,6 +486,7 @@ select.input { appearance: none; width: auto; padding-right: 28px;
 .toast-dot.businesses { background: var(--blue); }
 .toast-dot.bookings { background: var(--amber); }
 .toast-dot.reports { background: var(--rose); }
+.toast-dot.waitlist { background: var(--violet); }
 .toast-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .toast-body strong { font-size: 13px; }
 .toast-body span { font-size: 12px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

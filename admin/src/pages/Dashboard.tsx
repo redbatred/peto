@@ -17,6 +17,7 @@ interface Overview {
   appointmentsByStatus: { upcoming: number; completed: number; canceled: number; no_show: number };
   online: { users: number; clinics: number };
   messages24h: number;
+  waitlist: { total: number; thisWeek: number };
   growth: { users: Trend; businesses: Trend; bookings: Trend };
   revenue: { earned: Money[]; pipeline: Money[] };
   avgRating: number;
@@ -63,6 +64,7 @@ export const Dashboard: React.FC = () => {
         <StatCard label="Revenue earned" value={money(revenue.earned)} hint={pipelineAll > 0 ? `${money(revenue.pipeline)} in pipeline` : `${byStatus.completed} completed`} accent="var(--mint)" />
         <StatCard label="Pets" value={fmtNum(totals.pets)} hint={`${(totals.pets / Math.max(1, totals.users)).toFixed(1)} per user`} accent="var(--violet)" />
         <StatCard label="Avg rating" value={`${data.avgRating.toFixed(2)} ★`} hint={`${fmtNum(totals.reviews)} reviews`} accent="var(--amber)" />
+        <StatCard label="Waitlist" value={fmtNum(data.waitlist.total)} hint={`+${data.waitlist.thisWeek} this week`} accent="var(--violet)" />
         <StatCard label="Messages 24h" value={fmtNum(data.messages24h)} hint={`${fmtNum(totals.messages)} all time`} accent="var(--blue)" />
         <StatCard
           label="Open reports"

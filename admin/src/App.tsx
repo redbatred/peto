@@ -13,6 +13,7 @@ import { Businesses } from './pages/Businesses';
 import { BusinessDetail } from './pages/BusinessDetail';
 import { Bookings } from './pages/Bookings';
 import { Reports } from './pages/Reports';
+import { Waitlist } from './pages/Waitlist';
 import { Live } from './pages/Live';
 
 const Guarded: React.FC = () => {
@@ -39,6 +40,7 @@ export const App: React.FC = () => (
           <Route path="businesses/:id" element={<BusinessDetail />} />
           <Route path="bookings" element={<Bookings />} />
           <Route path="reports" element={<Reports />} />
+          <Route path="waitlist" element={<Waitlist />} />
           <Route path="live" element={<Live />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

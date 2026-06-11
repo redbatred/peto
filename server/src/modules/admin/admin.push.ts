@@ -16,7 +16,7 @@ if (isAdminPushConfigured) {
 }
 
 /** Which dashboard section an event belongs to (drives live refetch + badges). */
-export type AdminEventType = 'user' | 'business' | 'booking' | 'report';
+export type AdminEventType = 'user' | 'business' | 'booking' | 'report' | 'waitlist';
 
 export interface AdminPushPayload {
   title: string;

@@ -18,6 +18,7 @@ import businessChatRoutes       from './chat/business-chat.routes';
 import moderationRoutes         from './moderation/moderation.routes';
 import businessModerationRoutes from './moderation/business-moderation.routes';
 import adminRoutes              from './admin/admin.routes';
+import waitlistRoutes           from './waitlist/waitlist.routes';
 
 const api = Router();
 
@@ -42,5 +43,6 @@ api.use('/business/chat',   businessChatRoutes);
 api.use('/business',        businessModerationRoutes);
 api.use('/business',        businessRoutes);
 api.use('/admin',           adminRoutes);
+api.use('/waitlist',        waitlistRoutes);
 
 export default api;

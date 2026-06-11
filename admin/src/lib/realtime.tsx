@@ -2,8 +2,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { io, type Socket } from 'socket.io-client';
 import { tokenStore } from './api';
 
-export type AdminEventType = 'user' | 'business' | 'booking' | 'report';
-export type Section = 'users' | 'businesses' | 'bookings' | 'reports';
+export type AdminEventType = 'user' | 'business' | 'booking' | 'report' | 'waitlist';
+export type Section = 'users' | 'businesses' | 'bookings' | 'reports' | 'waitlist';
 
 export interface AdminEvent {
   type: AdminEventType;
@@ -17,9 +17,10 @@ const SECTION_OF: Record<AdminEventType, Section> = {
   business: 'businesses',
   booking: 'bookings',
   report: 'reports',
+  waitlist: 'waitlist',
 };
 
-const ZERO: Record<Section, number> = { users: 0, businesses: 0, bookings: 0, reports: 0 };
+const ZERO: Record<Section, number> = { users: 0, businesses: 0, bookings: 0, reports: 0, waitlist: 0 };
 const SEEN_KEY = 'peto-admin-unseen';
 
 // On petoo the panel is same-origin with the API; on Vercel set VITE_SOCKET_URL.
@@ -101,7 +102,7 @@ export const RealtimeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
   }, []);
 
-  const total = unseen.users + unseen.businesses + unseen.bookings + unseen.reports;
+  const total = unseen.users + unseen.businesses + unseen.bookings + unseen.reports + unseen.waitlist;
   const value = useMemo<RealtimeCtx>(
     () => ({ connected, unseen, total, markSeen, subscribe }),
     [connected, unseen, total, markSeen, subscribe],

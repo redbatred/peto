@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Peto: Gjithçka për kafshën tuaj, në një aplikacion</title>
+  <meta name="description" content="Rezervoni veterinerin, bisedoni me klinikat, mbani pasaportën digjitale dhe vaksinat e kafshës suaj. Regjistrohuni në listën e pritjes dhe merrni 2 muaj falas!">
+  <link rel="canonical" href="https://petoo.duckdns.org/">
+  <link rel="alternate" hreflang="sq" href="https://petoo.duckdns.org/?lang=sq">
+  <link rel="alternate" hreflang="en" href="https://petoo.duckdns.org/?lang=en">
+  <link rel="alternate" hreflang="it" href="https://petoo.duckdns.org/?lang=it">
+  <link rel="alternate" hreflang="x-default" href="https://petoo.duckdns.org/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/og.png">
+
+  <!-- Open Graph / Twitter -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Peto">
+  <meta property="og:title" content="Peto: Gjithçka për kafshën tuaj 🐾">
+  <meta property="og:description" content="Regjistrohuni herët dhe merrni 2 muaj falas. Rezervime, biseda me klinikat, pasaportë digjitale dhe shumë më tepër.">
+  <meta property="og:url" content="https://petoo.duckdns.org/">
+  <meta property="og:image" content="https://petoo.duckdns.org/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Peto",
+    "operatingSystem": "iOS, Android",
+    "applicationCategory": "LifestyleApplication",
+    "description": "Aplikacioni për kujdesin e kafshëve shtëpiake: rezervime te veterineri dhe grooming, biseda me klinikat, pasaportë digjitale, vaksina dhe kujtesa.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+    "url": "https://petoo.duckdns.org/"
+  }
+  </script>
+
+  <style>
+    :root {
+      --teal: #16B3A6;
+      --teal-soft: #1ECBBD;
+      --teal-dark: #0E8A80;
+      --teal-deep: #0A6860;
+      --navy: #0D1B2A;
+      --navy-2: #16283C;
+      --coral: #FF8A65;
+      --coral-dark: #E56B47;
+      --purple: #7B6DFF;
+      --amber: #F5B54A;
+      --cream: #FFF6EE;
+      --mint: #E6F7F4;
+      --mint-strong: #C8EDE8;
+      --lavender: #EEEBFF;
+      --blush: #FFF0EB;
+      --ink: #0D1B2A;
+      --ink-2: #51647D;
+      --white: #fff;
+      --radius: 22px;
+      --font-display: 'Fredoka', system-ui, sans-serif;
+      --font-body: 'Nunito', system-ui, sans-serif;
+      --shadow-lg: 0 24px 60px -18px rgba(13, 27, 42, 0.22);
+      --shadow-md: 0 12px 32px -10px rgba(13, 27, 42, 0.16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      color: var(--ink);
+      background: var(--cream);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; font-weight: 600; }
+    a { color: inherit; text-decoration: none; }
+    img, svg { display: block; max-width: 100%; }
+    button, input { font-family: inherit; font-size: inherit; }
+    ::selection { background: rgba(22, 179, 166, 0.25); }
+
+    .wrap { width: min(1120px, 92%); margin: 0 auto; }
+
+    /* ── Header ─────────────────────────────────────────── */
+    .header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255, 246, 238, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(13, 27, 42, 0.06);
+    }
+    .header-in { display: flex; align-items: center; gap: 14px; padding: 14px 0; }
+    .logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 24px; }
+    .logo-mark {
+      width: 40px; height: 40px; border-radius: 13px;
+      background: linear-gradient(135deg, var(--teal-soft), var(--teal-dark));
+      display: grid; place-items: center;
+      box-shadow: 0 6px 16px -4px rgba(22, 179, 166, 0.5);
+    }
+    .lang { margin-left: auto; display: flex; gap: 4px; background: var(--white); border: 1.5px solid rgba(13,27,42,0.08); border-radius: 999px; padding: 4px; }
+    .lang button {
+      border: 0; background: transparent; cursor: pointer;
+      font-weight: 800; font-size: 12.5px; color: var(--ink-2);
+      padding: 6px 11px; border-radius: 999px; transition: all .18s;
+    }
+    .lang button.on { background: var(--navy); color: #fff; }
+    .header-cta {
+      display: inline-block; background: var(--coral); color: #fff;
+      font-weight: 800; font-size: 14.5px; padding: 11px 20px; border-radius: 999px;
+      box-shadow: 0 8px 20px -6px rgba(255, 138, 101, 0.55);
+      transition: transform .18s, box-shadow .18s;
+    }
+    .header-cta:hover { transform: translateY(-2px) scale(1.03); }
+    @media (max-width: 640px) { .header-cta { display: none; } }
+
+    /* ── Hero ───────────────────────────────────────────── */
+    .hero { position: relative; padding: 64px 0 110px; overflow: hidden; }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; }
+    @media (max-width: 880px) { .hero-grid { grid-template-columns: 1fr; gap: 26px; } .hero { padding: 36px 0 90px; } }
+
+    .offer-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--lavender); color: var(--purple);
+      font-weight: 800; font-size: 14px;
+      padding: 9px 18px; border-radius: 999px;
+      border: 1.5px dashed rgba(123, 109, 255, 0.45);
+      animation: wiggle 5s ease-in-out infinite;
+    }
+    @keyframes wiggle { 0%, 88%, 100% { transform: rotate(0); } 90% { transform: rotate(-2.5deg); } 94% { transform: rotate(2.5deg); } 98% { transform: rotate(-1.5deg); } }
+
+    .hero h1 { font-size: clamp(36px, 5.4vw, 58px); margin: 18px 0 14px; letter-spacing: -0.01em; }
+    .hero h1 .squiggle { color: var(--teal); position: relative; white-space: nowrap; }
+    .hero h1 .squiggle svg { position: absolute; left: 0; bottom: -10px; width: 100%; }
+    .hero-sub { font-size: clamp(16px, 2vw, 19px); color: var(--ink-2); max-width: 48ch; margin-bottom: 28px; }
+
+    /* form */
+    .join-card {
+      background: var(--white); border-radius: var(--radius);
+      box-shadow: var(--shadow-lg); padding: 22px;
+      border: 1.5px solid rgba(13, 27, 42, 0.05);
+      max-width: 520px;
+    }
+    .seg { display: flex; gap: 6px; background: var(--mint); padding: 5px; border-radius: 999px; margin-bottom: 14px; }
+    .seg button {
+      flex: 1; border: 0; cursor: pointer; background: transparent;
+      font-weight: 800; font-size: 14px; color: var(--teal-deep);
+      padding: 9px 10px; border-radius: 999px; transition: all .2s;
+    }
+    .seg button.on { background: var(--white); color: var(--teal-dark); box-shadow: 0 3px 10px -2px rgba(13,27,42,0.14); }
+    .join-row { display: flex; gap: 10px; }
+    .join-row input, #bizName {
+      flex: 1; min-width: 0; border: 2px solid rgba(13, 27, 42, 0.1); border-radius: 16px;
+      padding: 14px 16px; font-size: 15.5px; font-weight: 600; color: var(--ink);
+      outline: none; transition: border-color .2s, box-shadow .2s; background: #FFFDFB;
+    }
+    .join-row input:focus, #bizName:focus { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(22, 179, 166, 0.14); }
+    .join-row input::placeholder, #bizName::placeholder { color: #A7B4C5; font-weight: 600; }
+    #bizName { width: 100%; margin-bottom: 10px; display: none; }
+    .join-btn {
+      border: 0; cursor: pointer; white-space: nowrap;
+      background: linear-gradient(135deg, var(--teal-soft), var(--teal-dark));
+      color: #fff; font-weight: 800; font-size: 15.5px;
+      padding: 14px 22px; border-radius: 16px;
+      box-shadow: 0 10px 24px -8px rgba(22, 179, 166, 0.6);
+      transition: transform .15s, box-shadow .15s, filter .15s;
+    }
+    .join-btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .join-btn:active { transform: scale(0.97); }
+    .join-btn:disabled { opacity: .6; transform: none; cursor: wait; }
+    @media (max-width: 480px) { .join-row { flex-direction: column; } .join-btn { width: 100%; } }
+    .join-note { font-size: 12px; color: var(--ink-2); margin-top: 11px; }
+    .join-err { display: none; color: var(--coral-dark); font-weight: 700; font-size: 13.5px; margin-top: 10px; }
+    .join-ok { display: none; text-align: center; padding: 14px 6px 6px; }
+    .join-ok .big { font-size: 44px; animation: popIn .5s cubic-bezier(.18,1.4,.4,1) both; }
+    .join-ok h3 { font-size: 21px; margin: 8px 0 4px; color: var(--teal-dark); }
+    .join-ok p { color: var(--ink-2); font-size: 14.5px; }
+    @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+    .website-field { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
+
+    /* hero illustration */
+    .hero-art { position: relative; }
+    .hero-art > svg { width: 100%; height: auto; animation: bob 5.5s ease-in-out infinite; }
+    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+
+    /* floating paws */
+    .paw-float { position: absolute; opacity: 0.13; animation: drift 14s ease-in-out infinite; pointer-events: none; }
+    @keyframes drift {
+      0%, 100% { transform: translate(0, 0) rotate(-8deg); }
+      50% { transform: translate(12px, -26px) rotate(10deg); }
+    }
+
+    /* wave divider */
+    .wave { display: block; width: 100%; height: 70px; margin-bottom: -1px; }
+
+    /* ── Features ───────────────────────────────────────── */
+    .features { background: var(--mint); padding: 30px 0 84px; }
+    .sec-head { text-align: center; max-width: 640px; margin: 0 auto 46px; }
+    .sec-head h2 { font-size: clamp(28px, 3.8vw, 40px); margin-bottom: 10px; }
+    .sec-head p { color: var(--ink-2); font-size: 17px; }
+    .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 880px) { .feat-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .feat-grid { grid-template-columns: 1fr; } }
+    .feat {
+      background: var(--white); border-radius: var(--radius); padding: 26px 22px;
+      box-shadow: 0 6px 22px -10px rgba(13, 27, 42, 0.12);
+      transition: transform .25s, box-shadow .25s;
+      border: 1.5px solid rgba(13, 27, 42, 0.04);
+    }
+    .feat:hover { transform: translateY(-6px) rotate(-0.5deg); box-shadow: var(--shadow-md); }
+    .feat .ico {
+      width: 52px; height: 52px; border-radius: 17px; display: grid; place-items: center;
+      font-size: 25px; margin-bottom: 14px;
+    }
+    .feat h3 { font-size: 18.5px; margin-bottom: 6px; }
+    .feat p { color: var(--ink-2); font-size: 14.5px; }
+
+    /* ── Business banner ────────────────────────────────── */
+    .biz { position: relative; background: linear-gradient(135deg, var(--navy) 0%, #11354A 55%, var(--teal-deep) 130%); color: #fff; padding: 88px 0; overflow: hidden; }
+    .biz::before, .biz::after {
+      content: ''; position: absolute; border-radius: 50%;
+      background: radial-gradient(circle, rgba(30, 203, 189, 0.18), transparent 70%);
+    }
+    .biz::before { width: 480px; height: 480px; top: -180px; right: -120px; }
+    .biz::after { width: 380px; height: 380px; bottom: -160px; left: -100px; }
+    .biz-grid { position: relative; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 44px; align-items: center; z-index: 1; }
+    @media (max-width: 880px) { .biz-grid { grid-template-columns: 1fr; } }
+    .biz-tag {
+      display: inline-block; background: rgba(30, 203, 189, 0.16); color: var(--teal-soft);
+      font-weight: 800; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 8px 16px; border-radius: 999px; margin-bottom: 18px;
+      border: 1px solid rgba(30, 203, 189, 0.35);
+    }
+    .biz h2 { font-size: clamp(30px, 4.4vw, 46px); margin-bottom: 14px; }
+    .biz h2 em { font-style: normal; color: var(--teal-soft); }
+    .biz-sub { color: #B8C7D9; font-size: 17px; max-width: 52ch; margin-bottom: 26px; }
+    .biz-list { list-style: none; display: grid; gap: 12px; margin-bottom: 30px; }
+    .biz-list li { display: flex; gap: 11px; align-items: flex-start; font-size: 15.5px; color: #DCE6F2; font-weight: 600; }
+    .biz-list .check {
+      flex-shrink: 0; width: 24px; height: 24px; border-radius: 8px; margin-top: 1px;
+      background: var(--teal); display: grid; place-items: center; font-size: 13px; color: #fff;
+    }
+    .biz-cta {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--coral); color: #fff; border: 0; cursor: pointer;
+      font-weight: 800; font-size: 17px; font-family: var(--font-body);
+      padding: 17px 32px; border-radius: 18px;
+      box-shadow: 0 14px 34px -8px rgba(255, 138, 101, 0.55);
+      transition: transform .18s, box-shadow .18s;
+      animation: pulse 2.6s ease-in-out infinite;
+    }
+    .biz-cta:hover { transform: translateY(-3px) scale(1.03); animation-play-state: paused; }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 14px 34px -8px rgba(255,138,101,.55); } 50% { box-shadow: 0 14px 44px -2px rgba(255,138,101,.75); } }
+    .biz-art { display: grid; place-items: center; }
+    .biz-art svg { width: min(330px, 80%); }
+
+    /* ── Steps ──────────────────────────────────────────── */
+    .steps { padding: 84px 0; }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: step; }
+    @media (max-width: 760px) { .steps-grid { grid-template-columns: 1fr; max-width: 460px; margin: 0 auto; } }
+    .step { position: relative; background: var(--white); border-radius: var(--radius); padding: 30px 24px 26px; box-shadow: 0 6px 22px -10px rgba(13,27,42,.1); border: 1.5px solid rgba(13,27,42,.04); }
+    .step .n {
+      width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+      font-family: var(--font-display); font-weight: 700; font-size: 20px; color: #fff;
+      margin-bottom: 14px;
+    }
+    .step:nth-child(1) .n { background: var(--teal); }
+    .step:nth-child(2) .n { background: var(--coral); }
+    .step:nth-child(3) .n { background: var(--purple); }
+    .step h3 { font-size: 19px; margin-bottom: 6px; }
+    .step p { color: var(--ink-2); font-size: 14.5px; }
+
+    /* ── Final CTA + footer ─────────────────────────────── */
+    .final { background: var(--blush); padding: 80px 0 90px; text-align: center; }
+    .final h2 { font-size: clamp(28px, 4vw, 42px); margin-bottom: 12px; }
+    .final p { color: var(--ink-2); font-size: 17px; margin-bottom: 30px; }
+    .final .join-card { margin: 0 auto; text-align: left; }
+
+    .footer { background: var(--navy); color: #8FA3BC; padding: 36px 0; font-size: 13.5px; }
+    .footer-in { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .footer .logo { font-size: 18px; color: #fff; }
+    .footer .logo-mark { width: 30px; height: 30px; border-radius: 9px; }
+    .footer-right { margin-left: auto; display: flex; gap: 18px; }
+
+    /* scroll reveal */
+    .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.16,1,.3,1); }
+    .reveal.in { opacity: 1; transform: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ── -->
+  <header class="header">
+    <div class="wrap header-in">
+      <a class="logo" href="#" aria-label="Peto">
+        <span class="logo-mark">
+          <svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><g fill="#fff"><ellipse cx="22" cy="22" rx="6" ry="7.5"/><ellipse cx="42" cy="22" rx="6" ry="7.5"/><ellipse cx="12.5" cy="33" rx="5" ry="6.5"/><ellipse cx="51.5" cy="33" rx="5" ry="6.5"/><path d="M32 30c8 0 15 6.5 15 13.5 0 5-4 7.5-8 7.5-2.8 0-4.6-1.2-7-1.2s-4.2 1.2-7 1.2c-4 0-8-2.5-8-7.5C17 36.5 24 30 32 30z"/></g></svg>
+        </span>
+        Peto
+      </a>
+      <div class="lang" role="group" aria-label="Language">
+        <button data-lang="sq" class="on">SQ</button>
+        <button data-lang="en">EN</button>
+        <button data-lang="it">IT</button>
+      </div>
+      <a class="header-cta" href="#join" data-i18n="nav.cta">Merr 2 muaj falas</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ── Hero ── -->
+    <section class="hero">
+      <!-- floating paws -->
+      <svg class="paw-float" style="top:12%; left:4%; width:46px;" viewBox="0 0 64 64" aria-hidden="true"><g fill="#16B3A6"><ellipse cx="22" cy="22" rx="6" ry="7.5"/><ellipse cx="42" cy="22" rx="6" ry="7.5"/><ellipse cx="12.5" cy="33" rx="5" ry="6.5"/><ellipse cx="51.5" cy="33" rx="5" ry="6.5"/><path d="M32 30c8 0 15 6.5 15 13.5 0 5-4 7.5-8 7.5-2.8 0-4.6-1.2-7-1.2s-4.2 1.2-7 1.2c-4 0-8-2.5-8-7.5C17 36.5 24 30 32 30z"/></g></svg>
+      <svg class="paw-float" style="top:64%; left:46%; width:34px; animation-delay:-5s;" viewBox="0 0 64 64" aria-hidden="true"><g fill="#FF8A65"><ellipse cx="22" cy="22" rx="6" ry="7.5"/><ellipse cx="42" cy="22" rx="6" ry="7.5"/><ellipse cx="12.5" cy="33" rx="5" ry="6.5"/><ellipse cx="51.5" cy="33" rx="5" ry="6.5"/><path d="M32 30c8 0 15 6.5 15 13.5 0 5-4 7.5-8 7.5-2.8 0-4.6-1.2-7-1.2s-4.2 1.2-7 1.2c-4 0-8-2.5-8-7.5C17 36.5 24 30 32 30z"/></g></svg>
+      <svg class="paw-float" style="top:8%; right:8%; width:40px; animation-delay:-9s;" viewBox="0 0 64 64" aria-hidden="true"><g fill="#7B6DFF"><ellipse cx="22" cy="22" rx="6" ry="7.5"/><ellipse cx="42" cy="22" rx="6" ry="7.5"/><ellipse cx="12.5" cy="33" rx="5" ry="6.5"/><ellipse cx="51.5" cy="33" rx="5" ry="6.5"/><path d="M32 30c8 0 15 6.5 15 13.5 0 5-4 7.5-8 7.5-2.8 0-4.6-1.2-7-1.2s-4.2 1.2-7 1.2c-4 0-8-2.5-8-7.5C17 36.5 24 30 32 30z"/></g></svg>
+
+      <div class="wrap hero-grid">
+        <div>
+          <span class="offer-badge"><span aria-hidden="true">🎁</span> <span data-i18n="hero.badge">2 muaj FALAS për regjistrimet e hershme</span></span>
+          <h1>
+            <span data-i18n="hero.title1">Gjithçka për miqtë tuaj</span>
+            <span class="squiggle"><span data-i18n="hero.title2">me push</span>
+              <svg viewBox="0 0 220 14" fill="none" aria-hidden="true"><path d="M3 10 C 40 2, 75 12, 110 7 S 185 3, 217 8" stroke="#FF8A65" stroke-width="5" stroke-linecap="round"/></svg>
+            </span>
+          </h1>
+          <p class="hero-sub" data-i18n="hero.sub">Rezervoni veterinerin ose grooming, bisedoni direkt me klinikat, mbani pasaportën digjitale, vaksinat dhe kujtesat e kafshës suaj, të gjitha në një aplikacion të vetëm.</p>
+
+          <!-- Waitlist form -->
+          <div class="join-card" id="join">
+            <form id="joinForm" novalidate>
+              <div class="seg" role="tablist">
+                <button type="button" data-kind="consumer" class="on" data-i18n="form.owner">🐾 Pronar kafshe</button>
+                <button type="button" data-kind="business" data-i18n="form.business">🏥 Biznes</button>
+              </div>
+              <input id="bizName" type="text" autocomplete="organization" data-i18n-ph="form.bizName" placeholder="Emri i klinikës ose sallonit">
+              <div class="join-row">
+                <input id="contact" type="text" inputmode="email" autocomplete="email" data-i18n-ph="form.contact" placeholder="Email ose numër telefoni" aria-label="Email ose telefon">
+                <button class="join-btn" type="submit" data-i18n="form.cta">Më rezervo vendin</button>
+              </div>
+              <input class="website-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <p class="join-err" id="joinErr" role="alert"></p>
+              <p class="join-note" data-i18n="form.note">Pa spam, vetëm njoftimi i nisjes. Ofertën 2-mujore e merrni me email/SMS. 💌</p>
+            </form>
+            <div class="join-ok" id="joinOk">
+              <div class="big" aria-hidden="true">🐶🎉</div>
+              <h3 data-i18n="form.okTitle">Jeni në listë!</h3>
+              <p data-i18n="form.okSub">Do t'ju njoftojmë sapo Peto të niset, me 2 muajt tuaj falas.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero illustration: cat + dog scene -->
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 460 420" fill="none">
+            <ellipse cx="230" cy="225" rx="195" ry="185" fill="#E6F7F4"/>
+            <ellipse cx="318" cy="118" rx="56" ry="52" fill="#EEEBFF"/>
+            <ellipse cx="118" cy="312" rx="44" ry="40" fill="#FFF0EB"/>
+            <!-- dog -->
+            <g>
+              <ellipse cx="170" cy="332" rx="86" ry="16" fill="#0D1B2A" opacity=".07"/>
+              <path d="M104 230 C 100 168, 142 132, 172 132 C 202 132, 244 168, 240 230 C 238 290, 212 322, 172 322 C 132 322, 106 290, 104 230 Z" fill="#F5B54A"/>
+              <path d="M116 152 C 96 120, 96 96, 112 90 C 130 84, 146 108, 150 130 Z" fill="#E5963B"/>
+              <path d="M228 152 C 248 120, 248 96, 232 90 C 214 84, 198 108, 194 130 Z" fill="#E5963B"/>
+              <ellipse cx="172" cy="252" rx="50" ry="44" fill="#FFF6EE"/>
+              <circle cx="148" cy="206" r="9" fill="#0D1B2A"/>
+              <circle cx="196" cy="206" r="9" fill="#0D1B2A"/>
+              <circle cx="151" cy="203" r="3" fill="#fff"/>
+              <circle cx="199" cy="203" r="3" fill="#fff"/>
+              <ellipse cx="172" cy="238" rx="13" ry="10" fill="#0D1B2A"/>
+              <path d="M172 248 C 172 262, 160 266, 152 262" stroke="#0D1B2A" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <path d="M172 248 C 172 262, 184 266, 192 262" stroke="#0D1B2A" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <path d="M164 266 C 166 280, 178 280, 180 266 Z" fill="#FF8A65"/>
+            </g>
+            <!-- cat -->
+            <g>
+              <ellipse cx="318" cy="338" rx="64" ry="13" fill="#0D1B2A" opacity=".07"/>
+              <path d="M262 262 C 262 216, 290 192, 318 192 C 346 192, 374 216, 374 262 C 374 304, 352 330, 318 330 C 284 330, 262 304, 262 262 Z" fill="#7B6DFF"/>
+              <path d="M276 212 L 264 172 L 296 192 Z" fill="#7B6DFF"/>
+              <path d="M360 212 L 372 172 L 340 192 Z" fill="#7B6DFF"/>
+              <path d="M279 207 L 272 182 L 291 195 Z" fill="#EEEBFF"/>
+              <path d="M357 207 L 364 182 L 345 195 Z" fill="#EEEBFF"/>
+              <circle cx="299" cy="252" r="7.5" fill="#0D1B2A"/>
+              <circle cx="337" cy="252" r="7.5" fill="#0D1B2A"/>
+              <circle cx="301.5" cy="249.5" r="2.5" fill="#fff"/>
+              <circle cx="339.5" cy="249.5" r="2.5" fill="#fff"/>
+              <path d="M311 272 L 318 279 L 325 272" stroke="#0D1B2A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <path d="M282 266 L 256 262 M283 274 L 258 276" stroke="#0D1B2A" stroke-width="3.5" stroke-linecap="round" opacity=".55"/>
+              <path d="M354 266 L 380 262 M353 274 L 378 276" stroke="#0D1B2A" stroke-width="3.5" stroke-linecap="round" opacity=".55"/>
+              <path d="M374 290 C 402 286, 408 258, 392 246" stroke="#7B6DFF" stroke-width="13" stroke-linecap="round" fill="none"/>
+            </g>
+            <!-- hearts -->
+            <path d="M236 96 c -7 -10, -22 -4, -19 8 c 2 9, 19 17, 19 17 s 17 -8, 19 -17 c 3 -12, -12 -18, -19 -8 Z" fill="#FF8A65"/>
+            <path d="M86 92 c -5 -7, -15 -3, -13 6 c 1 6, 13 12, 13 12 s 12 -6, 13 -12 c 2 -9, -8 -13, -13 -6 Z" fill="#16B3A6" opacity=".7"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- wave into features -->
+    <svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true" style="background:var(--cream)"><path d="M0,40 C240,76 480,8 720,28 C960,48 1200,70 1440,30 L1440,70 L0,70 Z" fill="#E6F7F4"/></svg>
+
+    <!-- ── Features ── -->
+    <section class="features" id="features">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <h2 data-i18n="feat.title">Një shtëpi e re për kujdesin e kafshës 🏡</h2>
+          <p data-i18n="feat.sub">Gjithçka që ju duhet, e thjeshtë dhe e bukur.</p>
+        </div>
+        <div class="feat-grid">
+          <div class="feat reveal"><div class="ico" style="background:var(--mint-strong)">📅</div><h3 data-i18n="feat.1t">Rezervime online</h3><p data-i18n="feat.1s">Gjeni veterinerin ose groomer-in më të afërt dhe rezervoni në sekonda, pa telefonata.</p></div>
+          <div class="feat reveal"><div class="ico" style="background:var(--lavender)">💬</div><h3 data-i18n="feat.2t">Bisedë direkte</h3><p data-i18n="feat.2s">Pyesni klinikat në çast: foto, video, audio dhe dokumente në një bisedë të vetme.</p></div>
+          <div class="feat reveal"><div class="ico" style="background:var(--blush)">🛂</div><h3 data-i18n="feat.3t">Pasaportë digjitale</h3><p data-i18n="feat.3s">Të dhënat, mikroçipi dhe dokumentet e kafshës, gjithmonë me vete në telefon.</p></div>
+          <div class="feat reveal"><div class="ico" style="background:#FFF3D6">💉</div><h3 data-i18n="feat.4t">Vaksina & kujtesa</h3><p data-i18n="feat.4s">Asnjë vaksinë e harruar: njoftime automatike për çdo datë të rëndësishme.</p></div>
+          <div class="feat reveal"><div class="ico" style="background:var(--mint-strong)">📋</div><h3 data-i18n="feat.5t">Kartela mjekësore</h3><p data-i18n="feat.5s">Historiku i plotë i vizitave dhe trajtimeve, i organizuar dhe i sigurt.</p></div>
+          <div class="feat reveal"><div class="ico" style="background:var(--lavender)">🌍</div><h3 data-i18n="feat.6t">12 gjuhë</h3><p data-i18n="feat.6s">Shqip, anglisht, italisht dhe 9 gjuhë të tjera: Peto flet gjuhën tuaj.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Business banner ── -->
+    <section class="biz" id="business">
+      <div class="wrap biz-grid">
+        <div class="reveal">
+          <span class="biz-tag" data-i18n="biz.tag">Për klinika & salone</span>
+          <h2><span data-i18n="biz.title1">Keni klinikë veterinare ose sallon grooming?</span> <em data-i18n="biz.title2">Klientët po ju presin.</em></h2>
+          <p class="biz-sub" data-i18n="biz.sub">Bashkohuni me Peto që në nisje dhe merrni klientë të rinj nga zona juaj, kalendar rezervimesh dhe bisedë direkte me pronarët e kafshëve.</p>
+          <ul class="biz-list">
+            <li><span class="check">✓</span><span data-i18n="biz.b1">Profil biznesi me shërbimet dhe çmimet tuaja</span></li>
+            <li><span class="check">✓</span><span data-i18n="biz.b2">Rezervime dhe kalendar i menaxhuar nga aplikacioni</span></li>
+            <li><span class="check">✓</span><span data-i18n="biz.b3">2 muaj falas + pozicionim i veçuar në nisje</span></li>
+          </ul>
+          <button class="biz-cta" id="bizCta"><span aria-hidden="true">🚀</span> <span data-i18n="biz.cta">Regjistroni biznesin tuaj</span></button>
+        </div>
+        <div class="biz-art reveal" aria-hidden="true">
+          <svg viewBox="0 0 300 300" fill="none">
+            <rect x="40" y="70" width="220" height="170" rx="22" fill="#16283C" stroke="#1ECBBD" stroke-width="2.5"/>
+            <rect x="40" y="70" width="220" height="44" rx="22" fill="#1ECBBD" opacity=".16"/>
+            <circle cx="66" cy="92" r="7" fill="#FF8A65"/>
+            <circle cx="88" cy="92" r="7" fill="#F5B54A"/>
+            <circle cx="110" cy="92" r="7" fill="#1ECBBD"/>
+            <rect x="62" y="132" width="120" height="13" rx="6.5" fill="#2C4258"/>
+            <rect x="62" y="158" width="176" height="13" rx="6.5" fill="#2C4258"/>
+            <rect x="62" y="184" width="90" height="13" rx="6.5" fill="#2C4258"/>
+            <rect x="62" y="206" width="74" height="20" rx="10" fill="#1ECBBD"/>
+            <g transform="translate(196 168) scale(1.05)">
+              <circle cx="32" cy="32" r="40" fill="#FF8A65"/>
+              <g fill="#fff" transform="translate(8 8) scale(.75)">
+                <ellipse cx="22" cy="22" rx="6" ry="7.5"/><ellipse cx="42" cy="22" rx="6" ry="7.5"/><ellipse cx="12.5" cy="33" rx="5" ry="6.5"/><ellipse cx="51.5" cy="33" rx="5" ry="6.5"/><path d="M32 30c8 0 15 6.5 15 13.5 0 5-4 7.5-8 7.5-2.8 0-4.6-1.2-7-1.2s-4.2 1.2-7 1.2c-4 0-8-2.5-8-7.5C17 36.5 24 30 32 30z"/>
+              </g>
+            </g>
+            <path d="M150 28 l6 14 15 2 -11 10 3 15 -13 -7 -13 7 3 -15 -11 -10 15 -2 Z" fill="#F5B54A"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Steps ── -->
+    <section class="steps">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <h2 data-i18n="steps.title">Si funksionon? E thjeshtë. 🐾</h2>
+        </div>
+        <div class="steps-grid">
+          <div class="step reveal"><div class="n">1</div><h3 data-i18n="steps.1t">Regjistrohuni në listë</h3><p data-i18n="steps.1s">Lini emailin ose numrin e telefonit, ju merrni vendin tuaj në radhë.</p></div>
+          <div class="step reveal"><div class="n">2</div><h3 data-i18n="steps.2t">Merrni ftesën e parë</h3><p data-i18n="steps.2s">Sapo Peto të niset, ju njoftojmë të parët me email ose SMS.</p></div>
+          <div class="step reveal"><div class="n">3</div><h3 data-i18n="steps.3t">Shijoni 2 muaj falas</h3><p data-i18n="steps.3s">Shkarkoni aplikacionin dhe oferta juaj aktivizohet automatikisht. 🎉</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Final CTA ── -->
+    <section class="final">
+      <div class="wrap reveal">
+        <h2 data-i18n="final.title">Vendi juaj në radhë po pret 🐕🐈</h2>
+        <p data-i18n="final.sub">Bashkohuni me listën e pritjes, zgjat 10 sekonda.</p>
+        <a class="biz-cta" href="#join" style="text-decoration:none" data-i18n="final.cta">Më rezervo vendin falas</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-in">
+      <span class="logo"><span class="logo-mark"><svg width="16" height="16" viewBox="0 0 64 64" aria-hidden="true"><g fill="#fff"><ellipse cx="22" cy="22" rx="6" ry="7.5"/><ellipse cx="42" cy="22" rx="6" ry="7.5"/><ellipse cx="12.5" cy="33" rx="5" ry="6.5"/><ellipse cx="51.5" cy="33" rx="5" ry="6.5"/><path d="M32 30c8 0 15 6.5 15 13.5 0 5-4 7.5-8 7.5-2.8 0-4.6-1.2-7-1.2s-4.2 1.2-7 1.2c-4 0-8-2.5-8-7.5C17 36.5 24 30 32 30z"/></g></svg></span>Peto</span>
+      <span data-i18n="footer.tag">Bërë me ❤️ për kafshët.</span>
+      <div class="footer-right">
+        <span>© 2026 Peto</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ── i18n ─────────────────────────────────────────── */
+    var I18N = {
+      sq: {
+        'meta.title': 'Peto: Gjithçka për kafshën tuaj, në një aplikacion',
+        'meta.desc': 'Rezervoni veterinerin, bisedoni me klinikat, mbani pasaportën digjitale dhe vaksinat e kafshës suaj. Regjistrohuni në listën e pritjes dhe merrni 2 muaj falas!',
+        'nav.cta': 'Merr 2 muaj falas',
+        'hero.badge': '2 muaj FALAS për regjistrimet e hershme',
+        'hero.title1': 'Gjithçka për miqtë tuaj',
+        'hero.title2': 'me push',
+        'hero.sub': 'Rezervoni veterinerin ose grooming, bisedoni direkt me klinikat, mbani pasaportën digjitale, vaksinat dhe kujtesat e kafshës suaj, të gjitha në një aplikacion të vetëm.',
+        'form.owner': '🐾 Pronar kafshe',
+        'form.business': '🏥 Biznes',
+        'form.bizName': 'Emri i klinikës ose sallonit',
+        'form.contact': 'Email ose numër telefoni',
+        'form.cta': 'Më rezervo vendin',
+        'form.note': 'Pa spam, vetëm njoftimi i nisjes. Ofertën 2-mujore e merrni me email/SMS. 💌',
+        'form.okTitle': 'Jeni në listë!',
+        'form.okSub': "Do t'ju njoftojmë sapo Peto të niset, me 2 muajt tuaj falas.",
+        'form.okAgain': 'Ju ishit tashmë në listë, vendi juaj është i sigurt! 😊',
+        'form.errEmpty': 'Shkruani një email ose numër telefoni.',
+        'form.errInvalid': 'Ky nuk duket si email apo numër i saktë, provoni përsëri.',
+        'form.errBiz': 'Shkruani emrin e biznesit tuaj.',
+        'form.errNet': 'Diçka shkoi keq. Provoni përsëri pas pak.',
+        'feat.title': 'Një shtëpi e re për kujdesin e kafshës 🏡',
+        'feat.sub': 'Gjithçka që ju duhet, e thjeshtë dhe e bukur.',
+        'feat.1t': 'Rezervime online', 'feat.1s': 'Gjeni veterinerin ose groomer-in më të afërt dhe rezervoni në sekonda, pa telefonata.',
+        'feat.2t': 'Bisedë direkte', 'feat.2s': 'Pyesni klinikat në çast: foto, video, audio dhe dokumente në një bisedë të vetme.',
+        'feat.3t': 'Pasaportë digjitale', 'feat.3s': 'Të dhënat, mikroçipi dhe dokumentet e kafshës, gjithmonë me vete në telefon.',
+        'feat.4t': 'Vaksina & kujtesa', 'feat.4s': 'Asnjë vaksinë e harruar: njoftime automatike për çdo datë të rëndësishme.',
+        'feat.5t': 'Kartela mjekësore', 'feat.5s': 'Historiku i plotë i vizitave dhe trajtimeve, i organizuar dhe i sigurt.',
+        'feat.6t': '12 gjuhë', 'feat.6s': 'Shqip, anglisht, italisht dhe 9 gjuhë të tjera: Peto flet gjuhën tuaj.',
+        'biz.tag': 'Për klinika & salone',
+        'biz.title1': 'Keni klinikë veterinare ose sallon grooming?',
+        'biz.title2': 'Klientët po ju presin.',
+        'biz.sub': 'Bashkohuni me Peto që në nisje dhe merrni klientë të rinj nga zona juaj, kalendar rezervimesh dhe bisedë direkte me pronarët e kafshëve.',
+        'biz.b1': 'Profil biznesi me shërbimet dhe çmimet tuaja',
+        'biz.b2': 'Rezervime dhe kalendar i menaxhuar nga aplikacioni',
+        'biz.b3': '2 muaj falas + pozicionim i veçuar në nisje',
+        'biz.cta': 'Regjistroni biznesin tuaj',
+        'steps.title': 'Si funksionon? E thjeshtë. 🐾',
+        'steps.1t': 'Regjistrohuni në listë', 'steps.1s': 'Lini emailin ose numrin e telefonit, ju merrni vendin tuaj në radhë.',
+        'steps.2t': 'Merrni ftesën e parë', 'steps.2s': 'Sapo Peto të niset, ju njoftojmë të parët me email ose SMS.',
+        'steps.3t': 'Shijoni 2 muaj falas', 'steps.3s': 'Shkarkoni aplikacionin dhe oferta juaj aktivizohet automatikisht. 🎉',
+        'final.title': 'Vendi juaj në radhë po pret 🐕🐈',
+        'final.sub': 'Bashkohuni me listën e pritjes, zgjat 10 sekonda.',
+        'final.cta': 'Më rezervo vendin falas',
+        'footer.tag': 'Bërë me ❤️ për kafshët.'
+      },
+      en: {
+        'meta.title': 'Peto: Everything for your pet, in one app',
+        'meta.desc': 'Book vets and grooming, chat with clinics, keep a digital pet passport and vaccine reminders. Join the waitlist and get 2 months free!',
+        'nav.cta': 'Get 2 months free',
+        'hero.badge': '2 months FREE for early signups',
+        'hero.title1': 'Everything for your furry friends',
+        'hero.title2': 'in one app',
+        'hero.sub': 'Book vet or grooming appointments, chat directly with clinics, keep your pet’s digital passport, vaccines and reminders, all in a single app.',
+        'form.owner': '🐾 Pet owner',
+        'form.business': '🏥 Business',
+        'form.bizName': 'Clinic or salon name',
+        'form.contact': 'Email or phone number',
+        'form.cta': 'Save my spot',
+        'form.note': 'No spam, just the launch notice. Your 2-month offer arrives by email/SMS. 💌',
+        'form.okTitle': 'You’re on the list!',
+        'form.okSub': 'We’ll let you know the moment Peto launches, with your 2 free months.',
+        'form.okAgain': 'You were already on the list, your spot is safe! 😊',
+        'form.errEmpty': 'Please enter an email or phone number.',
+        'form.errInvalid': 'That doesn’t look like a valid email or phone, try again.',
+        'form.errBiz': 'Please enter your business name.',
+        'form.errNet': 'Something went wrong. Please try again shortly.',
+        'feat.title': 'A new home for pet care 🏡',
+        'feat.sub': 'Everything you need, simple and beautiful.',
+        'feat.1t': 'Online booking', 'feat.1s': 'Find the nearest vet or groomer and book in seconds, no phone calls.',
+        'feat.2t': 'Direct chat', 'feat.2s': 'Ask clinics anything instantly: photos, video, audio and documents in one thread.',
+        'feat.3t': 'Digital passport', 'feat.3s': 'Your pet’s details, microchip and documents, always in your pocket.',
+        'feat.4t': 'Vaccines & reminders', 'feat.4s': 'Never miss a shot: automatic notifications for every important date.',
+        'feat.5t': 'Medical records', 'feat.5s': 'The full history of visits and treatments, organised and safe.',
+        'feat.6t': '12 languages', 'feat.6s': 'Albanian, English, Italian and 9 more: Peto speaks your language.',
+        'biz.tag': 'For clinics & salons',
+        'biz.title1': 'Run a vet clinic or grooming salon?',
+        'biz.title2': 'Your clients are waiting.',
+        'biz.sub': 'Join Peto at launch and get new clients from your area, a booking calendar and direct chat with pet owners.',
+        'biz.b1': 'A business profile with your services and prices',
+        'biz.b2': 'Bookings and calendar managed from the app',
+        'biz.b3': '2 months free + featured placement at launch',
+        'biz.cta': 'Register your business',
+        'steps.title': 'How it works? Simple. 🐾',
+        'steps.1t': 'Join the waitlist', 'steps.1s': 'Leave your email or phone number, your spot in line is saved.',
+        'steps.2t': 'Get the first invite', 'steps.2s': 'The moment Peto launches, you’re the first to know by email or SMS.',
+        'steps.3t': 'Enjoy 2 months free', 'steps.3s': 'Download the app and your offer activates automatically. 🎉',
+        'final.title': 'Your spot in line is waiting 🐕🐈',
+        'final.sub': 'Join the waitlist, it takes 10 seconds.',
+        'final.cta': 'Save my spot for free',
+        'footer.tag': 'Made with ❤️ for pets.'
+      },
+      it: {
+        'meta.title': 'Peto: Tutto per il tuo animale, in un’unica app',
+        'meta.desc': 'Prenota veterinario e toelettatura, chatta con le cliniche, passaporto digitale e promemoria vaccini. Iscriviti alla lista d’attesa: 2 mesi gratis!',
+        'nav.cta': 'Ottieni 2 mesi gratis',
+        'hero.badge': '2 mesi GRATIS per chi si iscrive ora',
+        'hero.title1': 'Tutto per i tuoi amici pelosi',
+        'hero.title2': 'in un’app',
+        'hero.sub': 'Prenota veterinario o toelettatura, chatta direttamente con le cliniche, conserva passaporto digitale, vaccini e promemoria del tuo animale, tutto in un’unica app.',
+        'form.owner': '🐾 Proprietario',
+        'form.business': '🏥 Attività',
+        'form.bizName': 'Nome della clinica o del salone',
+        'form.contact': 'Email o numero di telefono',
+        'form.cta': 'Riserva il mio posto',
+        'form.note': 'Niente spam, solo l’avviso di lancio. L’offerta di 2 mesi arriva via email/SMS. 💌',
+        'form.okTitle': 'Sei in lista!',
+        'form.okSub': 'Ti avviseremo appena Peto sarà disponibile, con i tuoi 2 mesi gratis.',
+        'form.okAgain': 'Eri già in lista, il tuo posto è al sicuro! 😊',
+        'form.errEmpty': 'Inserisci un’email o un numero di telefono.',
+        'form.errInvalid': 'Non sembra un’email o un numero valido, riprova.',
+        'form.errBiz': 'Inserisci il nome della tua attività.',
+        'form.errNet': 'Qualcosa è andato storto. Riprova tra poco.',
+        'feat.title': 'Una nuova casa per la cura del tuo animale 🏡',
+        'feat.sub': 'Tutto ciò che ti serve, semplice e bello.',
+        'feat.1t': 'Prenotazioni online', 'feat.1s': 'Trova il veterinario o toelettatore più vicino e prenota in pochi secondi.',
+        'feat.2t': 'Chat diretta', 'feat.2s': 'Chiedi alle cliniche in tempo reale: foto, video, audio e documenti in un’unica chat.',
+        'feat.3t': 'Passaporto digitale', 'feat.3s': 'Dati, microchip e documenti del tuo animale, sempre in tasca.',
+        'feat.4t': 'Vaccini & promemoria', 'feat.4s': 'Nessun vaccino dimenticato: notifiche automatiche per ogni data importante.',
+        'feat.5t': 'Cartella clinica', 'feat.5s': 'Lo storico completo di visite e trattamenti, organizzato e al sicuro.',
+        'feat.6t': '12 lingue', 'feat.6s': 'Albanese, inglese, italiano e altre 9: Peto parla la tua lingua.',
+        'biz.tag': 'Per cliniche & saloni',
+        'biz.title1': 'Hai una clinica veterinaria o un salone di toelettatura?',
+        'biz.title2': 'I tuoi clienti ti aspettano.',
+        'biz.sub': 'Unisciti a Peto dal lancio: nuovi clienti dalla tua zona, calendario prenotazioni e chat diretta con i proprietari.',
+        'biz.b1': 'Profilo business con i tuoi servizi e prezzi',
+        'biz.b2': 'Prenotazioni e calendario gestiti dall’app',
+        'biz.b3': '2 mesi gratis + visibilità in evidenza al lancio',
+        'biz.cta': 'Registra la tua attività',
+        'steps.title': 'Come funziona? Semplice. 🐾',
+        'steps.1t': 'Iscriviti alla lista', 'steps.1s': 'Lascia email o telefono, il tuo posto in fila è salvato.',
+        'steps.2t': 'Ricevi il primo invito', 'steps.2s': 'Appena Peto sarà online, sarai il primo a saperlo via email o SMS.',
+        'steps.3t': 'Goditi 2 mesi gratis', 'steps.3s': 'Scarica l’app e la tua offerta si attiva automaticamente. 🎉',
+        'final.title': 'Il tuo posto in fila ti aspetta 🐕🐈',
+        'final.sub': 'Iscriviti alla lista d’attesa, bastano 10 secondi.',
+        'final.cta': 'Riserva il mio posto gratis',
+        'footer.tag': 'Fatto con ❤️ per gli animali.'
+      }
+    };
+
+    var lang = 'sq';
+    function t(key) { return (I18N[lang] && I18N[lang][key]) || I18N.sq[key] || key; }
+
+    function applyLang(next) {
+      lang = I18N[next] ? next : 'sq';
+      try { localStorage.setItem('peto-lang', lang); } catch (e) {}
+      document.documentElement.lang = lang;
+      document.title = t('meta.title');
+      var md = document.querySelector('meta[name="description"]');
+      if (md) md.setAttribute('content', t('meta.desc'));
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+      document.querySelectorAll('[data-i18n-ph]').forEach(function (el) {
+        el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph')));
+      });
+      document.querySelectorAll('.lang button').forEach(function (b) {
+        b.classList.toggle('on', b.getAttribute('data-lang') === lang);
+      });
+    }
+
+    document.querySelectorAll('.lang button').forEach(function (b) {
+      b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang')); });
+    });
+
+    var urlLang = new URLSearchParams(location.search).get('lang');
+    var saved = null;
+    try { saved = localStorage.getItem('peto-lang'); } catch (e) {}
+    applyLang(urlLang || saved || 'sq');
+
+    /* ── Waitlist form ────────────────────────────────── */
+    var kind = 'consumer';
+    var form = document.getElementById('joinForm');
+    var bizName = document.getElementById('bizName');
+    var contact = document.getElementById('contact');
+    var err = document.getElementById('joinErr');
+    var ok = document.getElementById('joinOk');
+
+    document.querySelectorAll('.seg button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        kind = b.getAttribute('data-kind');
+        document.querySelectorAll('.seg button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        bizName.style.display = kind === 'business' ? 'block' : 'none';
+      });
+    });
+
+    // The big business CTA scrolls to the form preset to "business".
+    document.getElementById('bizCta').addEventListener('click', function () {
+      var bizBtn = document.querySelector('.seg button[data-kind="business"]');
+      if (bizBtn) bizBtn.click();
+      document.getElementById('join').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(function () { (kind === 'business' ? bizName : contact).focus(); }, 600);
+    });
+
+    var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    var PHONE_RE = /^\+?[0-9][0-9\s\-()]{6,19}$/;
+
+    function showErr(msg) { err.textContent = msg; err.style.display = 'block'; }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      err.style.display = 'none';
+      var raw = contact.value.trim();
+      if (!raw) return showErr(t('form.errEmpty'));
+
+      var payload = { kind: kind, locale: lang, website: form.querySelector('.website-field').value };
+      if (raw.indexOf('@') !== -1) {
+        if (!EMAIL_RE.test(raw)) return showErr(t('form.errInvalid'));
+        payload.email = raw.toLowerCase();
+      } else if (PHONE_RE.test(raw)) {
+        payload.phone = raw;
+      } else {
+        return showErr(t('form.errInvalid'));
+      }
+      if (kind === 'business') {
+        var bn = bizName.value.trim();
+        if (bn.length < 2) return showErr(t('form.errBiz'));
+        payload.businessName = bn;
+      }
+
+      var btn = form.querySelector('.join-btn');
+      btn.disabled = true;
+      fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) {
+          if (!r.ok) throw new Error('http ' + r.status);
+          return r.json();
+        })
+        .then(function (data) {
+          form.style.display = 'none';
+          ok.style.display = 'block';
+          if (data.alreadyJoined) {
+            ok.querySelector('p').textContent = t('form.okAgain');
+          }
+        })
+        .catch(function () {
+          btn.disabled = false;
+          showErr(t('form.errNet'));
+        });
+    });
+
+    /* ── Scroll reveal ────────────────────────────────── */
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+    } else {
+      document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+    }
+  })();
+  </script>
+</body>
+</html>

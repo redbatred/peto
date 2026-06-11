@@ -63,6 +63,7 @@ export const adminService = {
       // Revenue + ratings + leaderboards.
       completedRows, upcomingRows, ratingAgg,
       topClinics, citiesGroup, speciesGroup,
+      waitlistCount, waitlistThisWeek,
     ] = await Promise.all([
       prisma.user.count(),
       prisma.businessUser.count(),
@@ -124,6 +125,8 @@ export const adminService = {
       }),
       prisma.clinic.groupBy({ by: ['city'], _count: { city: true }, orderBy: { _count: { city: 'desc' } }, take: 6 }),
       prisma.pet.groupBy({ by: ['species'], _count: { species: true }, orderBy: { _count: { species: 'desc' } } }),
+      prisma.waitlistEntry.count(),
+      prisma.waitlistEntry.count({ where: { createdAt: { gte: since7 } } }),
     ]);
 
     const presence = getPresenceSnapshot();
@@ -137,6 +140,7 @@ export const adminService = {
       appointmentsByStatus: { upcoming, completed, canceled, no_show: noShow },
       online: { users: presence.userIds.length, clinics: presence.clinicIds.length },
       messages24h,
+      waitlist: { total: waitlistCount, thisWeek: waitlistThisWeek },
       growth: {
         users: { thisWeek: usersThisWeek, delta: pctDelta(usersThisWeek, usersPrevWeek) },
         businesses: { thisWeek: bizThisWeek, delta: pctDelta(bizThisWeek, bizPrevWeek) },
