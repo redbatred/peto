@@ -27,6 +27,9 @@ source "$SECRETS_FILE"
 : "${PETO_DB_PASSWORD:?missing in deploy.secrets.sh}"
 : "${PETO_JWT_ACCESS_SECRET:?missing in deploy.secrets.sh}"
 : "${PETO_JWT_REFRESH_SECRET:?missing in deploy.secrets.sh}"
+: "${PETO_GOOGLE_WEB_CLIENT_ID:?missing in deploy.secrets.sh}"
+: "${PETO_GOOGLE_IOS_CLIENT_ID:?missing in deploy.secrets.sh}"
+: "${PETO_GOOGLE_ANDROID_CLIENT_ID:?missing in deploy.secrets.sh}"
 
 SSH="ssh -i $SSH_KEY -o BatchMode=yes"
 
@@ -54,10 +57,10 @@ JWT_REFRESH_SECRET=$PETO_JWT_REFRESH_SECRET
 JWT_ACCESS_TTL=15m
 JWT_REFRESH_TTL=30d
 CORS_ORIGIN=*
-# Optional Google Sign-In (fill to enable in production)
-GOOGLE_WEB_CLIENT_ID=
-GOOGLE_IOS_CLIENT_ID=
-GOOGLE_ANDROID_CLIENT_ID=
+# Google Sign-In
+GOOGLE_WEB_CLIENT_ID=$PETO_GOOGLE_WEB_CLIENT_ID
+GOOGLE_IOS_CLIENT_ID=$PETO_GOOGLE_IOS_CLIENT_ID
+GOOGLE_ANDROID_CLIENT_ID=$PETO_GOOGLE_ANDROID_CLIENT_ID
 ENVEOF
 $SSH "$SERVER" "test -f $REMOTE_DIR/.env" \
   && echo "  .env already present — leaving it untouched" \

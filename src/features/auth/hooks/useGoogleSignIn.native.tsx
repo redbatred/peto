@@ -70,6 +70,9 @@ export function useGoogleSignIn() {
       // Android needs Play Services; no-op on iOS.
       await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
 
+      // Sign out any cached account so the native account picker is always shown.
+      await GoogleSignin.signOut().catch(() => {});
+
       const response = await GoogleSignin.signIn();
       if (!isSuccessResponse(response)) {
         // User dismissed the native picker.
