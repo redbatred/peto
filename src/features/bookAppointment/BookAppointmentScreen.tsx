@@ -117,7 +117,7 @@ function petAgePill(pet: Pet, t: (key: string, opts?: Record<string, unknown>) =
   const parts: string[] = [];
   if (pet.birthDate) {
     const age = differenceInYears(new Date(), new Date(pet.birthDate));
-    parts.push(t('visits.years', { count: age }));
+    parts.push(t(age === 1 ? 'visits.years_one' : 'visits.years_other', { count: age }));
   }
   if (pet.gender === 'male') parts.push(t('visits.male'));
   else if (pet.gender === 'female') parts.push(t('visits.female'));
@@ -618,7 +618,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
                   </AppText>
                   <View style={styles.serviceMetaRow}>
                     <AppText variant="bodySm" color="secondary">
-                      {t('visits.minutes', { count: svc.durationMin })}
+                      {t(svc.durationMin === 1 ? 'visits.minutes_one' : 'visits.minutes_other', { count: svc.durationMin })}
                     </AppText>
                     <AppText
                       variant="bodySm"
@@ -753,7 +753,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
           <SummaryRow label={t('visits.summaryPet')} value={`${pet.name} · ${cap(pet.species)}`} />
           <SummaryRow
             label={t('visits.summaryService')}
-            value={`${service.name} (${t('visits.minutes', { count: service.durationMin })})`}
+            value={`${service.name} (${t(service.durationMin === 1 ? 'visits.minutes_one' : 'visits.minutes_other', { count: service.durationMin })})`}
           />
           <SummaryRow
             label={t('visits.summaryPrice')}

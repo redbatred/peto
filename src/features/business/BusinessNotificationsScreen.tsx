@@ -58,7 +58,7 @@ export const BusinessNotificationsScreen: React.FC = () => {
       tone: 'primary',
       title: c.customer.fullName,
       subtitle: c.lastMessage?.body ?? t('business.notifNewMessage'),
-      meta: c.unreadCount > 1 ? t('business.notifCountNew', { count: c.unreadCount }) : t('business.notifNew'),
+      meta: c.unreadCount > 1 ? t('business.notifCountNew_other', { count: c.unreadCount }) : t('business.notifNew'),
       onPress: () => router.push(`/business-chat/${c.id}` as never),
     }));
 

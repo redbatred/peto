@@ -512,7 +512,7 @@ export const BusinessProfileScreen: React.FC = () => {
                 <Feather name="star" size={13} color={STAR_YELLOW} />
                 <AppText variant="bodySm" style={{ marginLeft: 4 }}>{rating.toFixed(1)}</AppText>
                 <AppText variant="caption" color="secondary" style={{ marginLeft: 4 }}>
-                  · {t('business.profileReviews', { count: clinic.reviewCount })}
+                  · {t(clinic.reviewCount === 1 ? 'business.profileReviews_one' : 'business.profileReviews_other', { count: clinic.reviewCount })}
                 </AppText>
               </View>
               {hoursLabel && (

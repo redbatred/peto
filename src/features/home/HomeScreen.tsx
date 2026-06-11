@@ -133,7 +133,7 @@ export const HomeScreen: React.FC = () => {
       (i.kind === 'reminder' && i.data.status === 'overdue'),
   );
 
-  const subtitle = `${t('misc.petCount', { count: pets.length })} · ${t('misc.upcomingCount', {
+  const subtitle = `${t(pets.length === 1 ? 'misc.petCount_one' : 'misc.petCount_other', { count: pets.length })} · ${t('misc.upcomingCount', {
     count: appointments.filter((a) => a.status === 'upcoming').length,
   })}`;
 

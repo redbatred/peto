@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
@@ -55,7 +55,12 @@ export const VetsScreen: React.FC = () => {
           placeholder={t('clinics.searchPlaceholder')}
           style={styles.search}
         />
-        <View style={styles.chips}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chips}
+          style={styles.chipsScroll}
+        >
           {CLINIC_SORTS.map((opt) => {
             const active = opt.value === sort;
             return (
@@ -75,7 +80,7 @@ export const VetsScreen: React.FC = () => {
               </Pressable>
             );
           })}
-        </View>
+        </ScrollView>
       </View>
 
       {isLoading ? (
@@ -108,7 +113,9 @@ export const VetsScreen: React.FC = () => {
 const styles = StyleSheet.create({
   header: { paddingHorizontal: 20, paddingTop: 8, gap: 12 },
   search: { marginTop: 6 },
-  chips: { flexDirection: 'row', gap: 8 },
+  // horizontal scroller bleeds to full width; content padding keeps chips aligned
+  chipsScroll: { flexGrow: 0, marginHorizontal: -20 },
+  chips: { flexDirection: 'row', gap: 8, paddingHorizontal: 20, alignItems: 'center' },
   chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, borderWidth: 1 },
   content: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24, gap: 12 },
   cardWrap: {},
