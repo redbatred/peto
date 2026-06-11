@@ -20,6 +20,15 @@ import { RemindersProvider } from '@/store/RemindersContext';
 import { MedicalRecordsProvider } from '@/store/MedicalRecordsContext';
 import { PassportProvider } from '@/store/PassportContext';
 
+function ThemedGestureRoot({ children }: { children: React.ReactNode }) {
+  const theme = useTheme();
+  return (
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: theme.colors.background }}>
+      {children}
+    </GestureHandlerRootView>
+  );
+}
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -37,6 +46,7 @@ function RouterStack() {
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: theme.colors.background },
+        sceneContainerStyle: { backgroundColor: theme.colors.background },
         animation: 'fade',
       }}
     >
@@ -198,37 +208,37 @@ function RouterStack() {
 
 export default function RootLayout() {
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <KeyboardProvider>
-      <SafeAreaProvider>
-        <QueryClientProvider client={queryClient}>
-          <ThemeProvider>
-            <AppErrorBoundary>
-              <OtaUpdater />
-              <DialogProvider>
-              <RealtimeProvider>
-                <AuthPromptProvider>
-                <PetsProvider>
-                  <AppointmentsProvider>
-                    <VaccinesProvider>
-                      <RemindersProvider>
-                        <MedicalRecordsProvider>
-                          <PassportProvider>
-                            <RouterStack />
-                          </PassportProvider>
-                        </MedicalRecordsProvider>
-                      </RemindersProvider>
-                    </VaccinesProvider>
-                  </AppointmentsProvider>
-                </PetsProvider>
-                </AuthPromptProvider>
-              </RealtimeProvider>
-              </DialogProvider>
-            </AppErrorBoundary>
-          </ThemeProvider>
-        </QueryClientProvider>
-      </SafeAreaProvider>
-      </KeyboardProvider>
-    </GestureHandlerRootView>
+    <SafeAreaProvider>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <ThemedGestureRoot>
+            <KeyboardProvider>
+              <AppErrorBoundary>
+                <OtaUpdater />
+                <DialogProvider>
+                <RealtimeProvider>
+                  <AuthPromptProvider>
+                  <PetsProvider>
+                    <AppointmentsProvider>
+                      <VaccinesProvider>
+                        <RemindersProvider>
+                          <MedicalRecordsProvider>
+                            <PassportProvider>
+                              <RouterStack />
+                            </PassportProvider>
+                          </MedicalRecordsProvider>
+                        </RemindersProvider>
+                      </VaccinesProvider>
+                    </AppointmentsProvider>
+                  </PetsProvider>
+                  </AuthPromptProvider>
+                </RealtimeProvider>
+                </DialogProvider>
+              </AppErrorBoundary>
+            </KeyboardProvider>
+          </ThemedGestureRoot>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </SafeAreaProvider>
   );
 }
