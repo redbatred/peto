@@ -46,6 +46,12 @@ rsync -az --delete \
   -e "ssh -i $SSH_KEY" \
   "$REPO/server/" "$SERVER:$REMOTE_DIR/"
 
+echo "→ Uploading landing page (rsync)..."
+$SSH "$SERVER" "mkdir -p /var/www/peto-landing"
+rsync -az --delete \
+  -e "ssh -i $SSH_KEY" \
+  "$REPO/landing/" "$SERVER:/var/www/peto-landing/"
+
 echo "→ Writing production .env if absent (never clobbers existing secrets)..."
 TMPENV="$(mktemp)"
 cat > "$TMPENV" <<ENVEOF
