@@ -18,6 +18,17 @@ export function timeAgo(iso: string): string {
 export const fmtMoney = (cents: number, currency: string) =>
   `${(cents / 100).toLocaleString(undefined, { maximumFractionDigits: 2 })} ${currency}`;
 
+/** Compact money for stat cards: 12.4k, 3.1M. Keeps the currency suffix. */
+export const fmtMoneyShort = (cents: number, currency: string) => {
+  const v = cents / 100;
+  const abs = Math.abs(v);
+  const compact =
+    abs >= 1_000_000 ? `${(v / 1_000_000).toFixed(1)}M`
+    : abs >= 1_000 ? `${(v / 1_000).toFixed(1)}k`
+    : v.toLocaleString(undefined, { maximumFractionDigits: 0 });
+  return `${compact} ${currency}`;
+};
+
 export const fmtNum = (n: number) => n.toLocaleString();
 
 export const initials = (name: string) =>

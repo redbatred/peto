@@ -27,7 +27,7 @@ export const Bookings: React.FC = () => {
   const { data, error, loading } = useApi<ApptResponse>(`/appointments?${params}`, { refreshMs: 30_000 });
 
   return (
-    <div className="fade-in">
+    <div className="fade-in table-as-cards">
       <div className="filter-pills">
         {STATUSES.map((s) => (
           <button
@@ -65,28 +65,28 @@ export const Bookings: React.FC = () => {
             <div className="table-wrap">
               <table>
                 <thead>
-                  <tr><th>When</th><th>Pet</th><th>Owner</th><th>Clinic</th><th>Service</th><th>Price</th><th>Status</th></tr>
+                  <tr><th>Pet</th><th>When</th><th>Owner</th><th>Clinic</th><th>Service</th><th>Price</th><th>Status</th></tr>
                 </thead>
                 <tbody>
                   {data.appointments.map((a) => (
                     <tr key={a.id}>
-                      <td className="mono" style={{ whiteSpace: 'nowrap' }}>{fmtDateTime(a.startsAt)}</td>
-                      <td>
+                      <td data-label="Pet">
                         <span className="col">
                           <span style={{ fontWeight: 600 }}>{a.pet.name}</span>
                           <span className="dim" style={{ fontSize: 11, textTransform: 'capitalize' }}>{a.pet.species}</span>
                         </span>
                       </td>
-                      <td><Link to={`/users/${a.pet.owner.id}`} style={{ color: 'var(--blue)' }}>{a.pet.owner.fullName}</Link></td>
-                      <td>
-                        <span className="col">
+                      <td data-label="When" className="mono" style={{ whiteSpace: 'nowrap' }}>{fmtDateTime(a.startsAt)}</td>
+                      <td data-label="Owner"><Link to={`/users/${a.pet.owner.id}`} style={{ color: 'var(--blue)' }}>{a.pet.owner.fullName}</Link></td>
+                      <td data-label="Clinic">
+                        <span className="col" style={{ alignItems: 'flex-end' }}>
                           <span>{a.clinic.name}</span>
                           <span className="dim" style={{ fontSize: 11 }}>{a.clinic.city}</span>
                         </span>
                       </td>
-                      <td className="ink2">{a.service.name}</td>
-                      <td className="mono">{fmtMoney(a.service.priceCents, a.service.currency)}</td>
-                      <td><StatusBadge value={a.status} /></td>
+                      <td data-label="Service" className="ink2">{a.service.name}</td>
+                      <td data-label="Price" className="mono">{fmtMoney(a.service.priceCents, a.service.currency)}</td>
+                      <td data-label="Status"><StatusBadge value={a.status} /></td>
                     </tr>
                   ))}
                 </tbody>

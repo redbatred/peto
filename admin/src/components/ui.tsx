@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { initials } from '../lib/format';
 
 // ── Icons (inline, stroke-based) ─────────────────────────────────────────────
@@ -75,13 +76,66 @@ export const StatCard: React.FC<{
   value: React.ReactNode;
   hint?: string;
   accent?: string;
-}> = ({ label, value, hint, accent }) => (
+  delta?: React.ReactNode;
+}> = ({ label, value, hint, accent, delta }) => (
   <div className="stat" style={accent ? ({ '--accent': accent } as React.CSSProperties) : undefined}>
     <div className="label">{label}</div>
-    <div className="value">{value}</div>
+    <div className="stat-value-row">
+      <div className="value">{value}</div>
+      {delta}
+    </div>
     {hint && <div className="hint">{hint}</div>}
   </div>
 );
+
+/** Week-over-week trend chip. `null` = no prior baseline (brand new). */
+export const Delta: React.FC<{ value: number | null; suffix?: string }> = ({ value, suffix = '' }) => {
+  if (value === null) return <span className="delta flat">new</span>;
+  if (value === 0) return <span className="delta flat">0%</span>;
+  const up = value > 0;
+  return (
+    <span className={`delta ${up ? 'up' : 'down'}`} title={`${up ? '+' : ''}${value}% vs last week`}>
+      {up ? '▲' : '▼'} {Math.abs(value)}%{suffix}
+    </span>
+  );
+};
+
+/** Horizontal ranked bar list - leaderboards & breakdowns. */
+export const BarList: React.FC<{
+  items: { label: string; value: number; sub?: string; href?: string; avatar?: string | null }[];
+  unit?: string;
+  color?: string;
+}> = ({ items, unit, color = 'var(--mint)' }) => {
+  const max = Math.max(1, ...items.map((i) => i.value));
+  if (items.length === 0) return <Empty>No data yet.</Empty>;
+  return (
+    <div className="barlist">
+      {items.map((it, i) => {
+        const inner = (
+          <>
+            <span className="barlist-rank">{i + 1}</span>
+            {it.avatar !== undefined && <Avatar url={it.avatar} name={it.label} size={26} />}
+            <span className="barlist-main">
+              <span className="barlist-top">
+                <span className="barlist-label">{it.label}</span>
+                <span className="barlist-value mono">{it.value.toLocaleString()}{unit ? ` ${unit}` : ''}</span>
+              </span>
+              <span className="barlist-track">
+                <span className="barlist-fill" style={{ width: `${(it.value / max) * 100}%`, background: color }} />
+              </span>
+              {it.sub && <span className="barlist-sub dim">{it.sub}</span>}
+            </span>
+          </>
+        );
+        return it.href ? (
+          <Link className="barlist-item" key={it.label + i} to={it.href}>{inner}</Link>
+        ) : (
+          <div className="barlist-item" key={it.label + i}>{inner}</div>
+        );
+      })}
+    </div>
+  );
+};
 
 export const Pager: React.FC<{
   page: number;

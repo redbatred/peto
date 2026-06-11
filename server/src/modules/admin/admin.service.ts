@@ -21,11 +21,33 @@ function dailySeries(rows: { createdAt: Date }[], days: number): { date: string;
   return out;
 }
 
+/** Percentage change of `cur` vs `prev`, rounded. Null when there is no baseline. */
+function pctDelta(cur: number, prev: number): number | null {
+  if (prev === 0) return cur > 0 ? 100 : null;
+  return Math.round(((cur - prev) / prev) * 100);
+}
+
+/** Sum booking prices grouped by currency (the app allows per-service currencies). */
+function sumByCurrency(
+  rows: { service: { priceCents: number; currency: string } }[],
+): { currency: string; cents: number }[] {
+  const totals = new Map<string, number>();
+  for (const r of rows) {
+    totals.set(r.service.currency, (totals.get(r.service.currency) ?? 0) + r.service.priceCents);
+  }
+  return [...totals.entries()]
+    .map(([currency, cents]) => ({ currency, cents }))
+    .sort((a, b) => b.cents - a.cents);
+}
+
 export const adminService = {
   // ── Dashboard ──────────────────────────────────────────────────────────────
   async overview() {
-    const since14 = new Date(Date.now() - 14 * 86_400_000);
-    const since24h = new Date(Date.now() - 86_400_000);
+    const now = Date.now();
+    const since14 = new Date(now - 14 * 86_400_000);
+    const since24h = new Date(now - 86_400_000);
+    const since7 = new Date(now - 7 * 86_400_000);
+    const since14to7 = { gte: since14, lt: since7 }; // the week before last
 
     const [
       userCount, businessCount, petCount, appointmentCount,
@@ -34,6 +56,13 @@ export const adminService = {
       openReports, totalReports, blockCount,
       newUsers14, newAppointments14, messages24h,
       recentUsers, recentAppointments, recentReports,
+      // Week-over-week growth (this week vs the week before).
+      usersThisWeek, usersPrevWeek,
+      bizThisWeek, bizPrevWeek,
+      bookingsThisWeek, bookingsPrevWeek,
+      // Revenue + ratings + leaderboards.
+      completedRows, upcomingRows, ratingAgg,
+      topClinics, citiesGroup, speciesGroup,
     ] = await Promise.all([
       prisma.user.count(),
       prisma.businessUser.count(),
@@ -69,6 +98,32 @@ export const adminService = {
         orderBy: { createdAt: 'desc' }, take: 6,
         select: { id: true, reason: true, targetType: true, status: true, createdAt: true },
       }),
+      prisma.user.count({ where: { createdAt: { gte: since7 } } }),
+      prisma.user.count({ where: { createdAt: since14to7 } }),
+      prisma.businessUser.count({ where: { createdAt: { gte: since7 } } }),
+      prisma.businessUser.count({ where: { createdAt: since14to7 } }),
+      prisma.appointment.count({ where: { createdAt: { gte: since7 } } }),
+      prisma.appointment.count({ where: { createdAt: since14to7 } }),
+      prisma.appointment.findMany({
+        where: { status: 'completed' },
+        select: { service: { select: { priceCents: true, currency: true } } },
+      }),
+      prisma.appointment.findMany({
+        where: { status: 'upcoming' },
+        select: { service: { select: { priceCents: true, currency: true } } },
+      }),
+      prisma.review.aggregate({ _avg: { rating: true } }),
+      prisma.clinic.findMany({
+        take: 5,
+        orderBy: { appointments: { _count: 'desc' } },
+        select: {
+          id: true, name: true, city: true, rating: true,
+          imageUrl: true, businessUser: { select: { id: true } },
+          _count: { select: { appointments: true } },
+        },
+      }),
+      prisma.clinic.groupBy({ by: ['city'], _count: { city: true }, orderBy: { _count: { city: 'desc' } }, take: 6 }),
+      prisma.pet.groupBy({ by: ['species'], _count: { species: true }, orderBy: { _count: { species: 'desc' } } }),
     ]);
 
     const presence = getPresenceSnapshot();
@@ -82,6 +137,25 @@ export const adminService = {
       appointmentsByStatus: { upcoming, completed, canceled, no_show: noShow },
       online: { users: presence.userIds.length, clinics: presence.clinicIds.length },
       messages24h,
+      growth: {
+        users: { thisWeek: usersThisWeek, delta: pctDelta(usersThisWeek, usersPrevWeek) },
+        businesses: { thisWeek: bizThisWeek, delta: pctDelta(bizThisWeek, bizPrevWeek) },
+        bookings: { thisWeek: bookingsThisWeek, delta: pctDelta(bookingsThisWeek, bookingsPrevWeek) },
+      },
+      revenue: {
+        earned: sumByCurrency(completedRows),   // from completed bookings
+        pipeline: sumByCurrency(upcomingRows),  // booked but not yet completed
+      },
+      avgRating: Number((ratingAgg._avg.rating ?? 0).toFixed(2)),
+      leaderboards: {
+        topClinics: topClinics.map((c) => ({
+          id: c.id, name: c.name, city: c.city, rating: c.rating, imageUrl: c.imageUrl,
+          businessUserId: c.businessUser?.id ?? null,
+          bookings: c._count.appointments,
+        })),
+        cities: citiesGroup.map((g) => ({ label: g.city, value: g._count.city })),
+        species: speciesGroup.map((g) => ({ label: g.species, value: g._count.species })),
+      },
       series: {
         newUsers: dailySeries(newUsers14, 14),
         newBookings: dailySeries(newAppointments14, 14),

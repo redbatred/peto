@@ -26,7 +26,7 @@ export const Businesses: React.FC = () => {
   const { data, error, loading } = useApi<BizResponse>(`/businesses?${params}`, { refreshMs: 30_000 });
 
   return (
-    <div className="fade-in">
+    <div className="fade-in table-as-cards">
       <form
         className="search-row"
         onSubmit={(e) => { e.preventDefault(); setPage(1); setQuery(search.trim()); }}
@@ -66,20 +66,20 @@ export const Businesses: React.FC = () => {
                           <span style={{ fontWeight: 600 }}>{b.clinic.name}</span>
                         </span>
                       </td>
-                      <td><OnlineDot online={b.online} label /></td>
-                      <td><StatusBadge value={b.clinic.kind} /></td>
-                      <td className="ink2">{b.clinic.city}</td>
-                      <td>
-                        <span className="col">
+                      <td data-label="Status"><OnlineDot online={b.online} label /></td>
+                      <td data-label="Type"><StatusBadge value={b.clinic.kind} /></td>
+                      <td data-label="City" className="ink2">{b.clinic.city}</td>
+                      <td data-label="Owner">
+                        <span className="col" style={{ alignItems: 'flex-end' }}>
                           <span>{b.fullName}</span>
                           <span className="dim" style={{ fontSize: 11.5 }}>{b.email}</span>
                         </span>
                       </td>
-                      <td className="mono">{b.clinic.rating.toFixed(1)} <span className="dim">({b.clinic.reviewCount})</span></td>
-                      <td className="mono">{b.clinic._count.services}</td>
-                      <td className="mono">{b.clinic._count.appointments}</td>
-                      <td>{b.pushEnabled ? <span className="badge mint">on</span> : <span className="badge dim">off</span>}</td>
-                      <td className="dim mono" style={{ whiteSpace: 'nowrap' }}>{fmtDate(b.createdAt)}</td>
+                      <td data-label="Rating" className="mono">{b.clinic.rating.toFixed(1)} <span className="dim">({b.clinic.reviewCount})</span></td>
+                      <td data-label="Services" className="mono">{b.clinic._count.services}</td>
+                      <td data-label="Bookings" className="mono">{b.clinic._count.appointments}</td>
+                      <td data-label="Push">{b.pushEnabled ? <span className="badge mint">on</span> : <span className="badge dim">off</span>}</td>
+                      <td data-label="Joined" className="dim mono" style={{ whiteSpace: 'nowrap' }}>{fmtDate(b.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>

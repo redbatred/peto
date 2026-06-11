@@ -1,8 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useApi } from '../lib/api';
-import { fmtNum, timeAgo } from '../lib/format';
-import { Avatar, BarChart, Donut, ErrorBox, Spinner, StatCard, StatusBadge } from '../components/ui';
+import { fmtMoneyShort, fmtNum, timeAgo } from '../lib/format';
+import { Avatar, BarChart, BarList, Delta, Donut, ErrorBox, Spinner, StatCard, StatusBadge } from '../components/ui';
+
+interface Money { currency: string; cents: number }
+interface Trend { thisWeek: number; delta: number | null }
 
 interface Overview {
   totals: {
@@ -13,6 +16,14 @@ interface Overview {
   appointmentsByStatus: { upcoming: number; completed: number; canceled: number; no_show: number };
   online: { users: number; clinics: number };
   messages24h: number;
+  growth: { users: Trend; businesses: Trend; bookings: Trend };
+  revenue: { earned: Money[]; pipeline: Money[] };
+  avgRating: number;
+  leaderboards: {
+    topClinics: { id: string; name: string; city: string; rating: number; imageUrl: string | null; businessUserId: string | null; bookings: number }[];
+    cities: { label: string; value: number }[];
+    species: { label: string; value: number }[];
+  };
   series: {
     newUsers: { date: string; count: number }[];
     newBookings: { date: string; count: number }[];
@@ -28,6 +39,9 @@ interface Overview {
   };
 }
 
+const money = (list: Money[]) =>
+  list.length === 0 ? '0' : fmtMoneyShort(list[0].cents, list[0].currency);
+
 export const Dashboard: React.FC = () => {
   const { data, error, loading } = useApi<Overview>('/overview', { refreshMs: 30_000 });
 
@@ -35,16 +49,19 @@ export const Dashboard: React.FC = () => {
   if (error) return <ErrorBox>{error}</ErrorBox>;
   if (!data) return null;
 
-  const { totals, online, appointmentsByStatus: byStatus } = data;
+  const { totals, online, appointmentsByStatus: byStatus, growth, revenue } = data;
+  const pipelineAll = revenue.pipeline.reduce((s, m) => s + m.cents, 0);
 
   return (
     <div className="fade-in">
       <div className="grid grid-stats" style={{ marginBottom: 14 }}>
-        <StatCard label="Users" value={fmtNum(totals.users)} hint={`${online.users} online now`} />
-        <StatCard label="Businesses" value={fmtNum(totals.businesses)} hint={`${online.clinics} online now`} accent="var(--blue)" />
-        <StatCard label="Pets" value={fmtNum(totals.pets)} accent="var(--violet)" />
-        <StatCard label="Bookings" value={fmtNum(totals.appointments)} hint={`${byStatus.upcoming} upcoming`} accent="var(--amber)" />
-        <StatCard label="Messages 24h" value={fmtNum(data.messages24h)} hint={`${fmtNum(totals.messages)} all time`} />
+        <StatCard label="Users" value={fmtNum(totals.users)} hint={`${online.users} online · +${growth.users.thisWeek} this week`} delta={<Delta value={growth.users.delta} />} />
+        <StatCard label="Businesses" value={fmtNum(totals.businesses)} hint={`${online.clinics} online · +${growth.businesses.thisWeek} this week`} accent="var(--blue)" delta={<Delta value={growth.businesses.delta} />} />
+        <StatCard label="Bookings" value={fmtNum(totals.appointments)} hint={`${byStatus.upcoming} upcoming · +${growth.bookings.thisWeek} this week`} accent="var(--amber)" delta={<Delta value={growth.bookings.delta} />} />
+        <StatCard label="Revenue earned" value={money(revenue.earned)} hint={pipelineAll > 0 ? `${money(revenue.pipeline)} in pipeline` : `${byStatus.completed} completed`} accent="var(--mint)" />
+        <StatCard label="Pets" value={fmtNum(totals.pets)} hint={`${(totals.pets / Math.max(1, totals.users)).toFixed(1)} per user`} accent="var(--violet)" />
+        <StatCard label="Avg rating" value={`${data.avgRating.toFixed(2)} ★`} hint={`${fmtNum(totals.reviews)} reviews`} accent="var(--amber)" />
+        <StatCard label="Messages 24h" value={fmtNum(data.messages24h)} hint={`${fmtNum(totals.messages)} all time`} accent="var(--blue)" />
         <StatCard
           label="Open reports"
           value={fmtNum(totals.openReports)}
@@ -72,6 +89,29 @@ export const Dashboard: React.FC = () => {
               { label: 'No-show', value: byStatus.no_show, color: 'var(--amber)' },
             ]}
           />
+        </div>
+      </div>
+
+      <div className="grid grid-3" style={{ marginBottom: 14 }}>
+        <div className="card">
+          <h3>Top clinics by bookings</h3>
+          <BarList
+            items={data.leaderboards.topClinics.map((c) => ({
+              label: c.name,
+              value: c.bookings,
+              sub: `${c.city} · ${c.rating.toFixed(1)} ★`,
+              avatar: c.imageUrl,
+              href: c.businessUserId ? `/businesses/${c.businessUserId}` : undefined,
+            }))}
+          />
+        </div>
+        <div className="card">
+          <h3>Pets by species</h3>
+          <BarList color="var(--violet)" items={data.leaderboards.species.map((s) => ({ label: s.label, value: s.value }))} />
+        </div>
+        <div className="card">
+          <h3>Clinics by city</h3>
+          <BarList color="var(--blue)" items={data.leaderboards.cities.map((c) => ({ label: c.label, value: c.value }))} />
         </div>
       </div>
 

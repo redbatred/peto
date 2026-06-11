@@ -23,7 +23,7 @@ export const Users: React.FC = () => {
   const { data, error, loading } = useApi<UsersResponse>(`/users?${params}`, { refreshMs: 30_000 });
 
   return (
-    <div className="fade-in">
+    <div className="fade-in table-as-cards">
       <form
         className="search-row"
         onSubmit={(e) => { e.preventDefault(); setPage(1); setQuery(search.trim()); }}
@@ -66,14 +66,14 @@ export const Users: React.FC = () => {
                           </span>
                         </span>
                       </td>
-                      <td><OnlineDot online={u.online} label /></td>
-                      <td className="mono dim">{u.phone ?? '—'}</td>
-                      <td className="mono">{u._count.pets}</td>
-                      <td className="mono">{u._count.conversations}</td>
-                      <td className="mono">{u._count.reviews}</td>
-                      <td>{u._count.pushTokens > 0 ? <span className="badge mint">on</span> : <span className="badge dim">off</span>}</td>
-                      <td>{u.googleLinked ? <span className="badge blue">Google</span> : <span className="badge dim">email</span>}</td>
-                      <td className="dim mono" style={{ whiteSpace: 'nowrap' }}>{fmtDate(u.createdAt)}</td>
+                      <td data-label="Status"><OnlineDot online={u.online} label /></td>
+                      <td data-label="Phone" className="mono dim">{u.phone ?? '—'}</td>
+                      <td data-label="Pets" className="mono">{u._count.pets}</td>
+                      <td data-label="Chats" className="mono">{u._count.conversations}</td>
+                      <td data-label="Reviews" className="mono">{u._count.reviews}</td>
+                      <td data-label="Push">{u._count.pushTokens > 0 ? <span className="badge mint">on</span> : <span className="badge dim">off</span>}</td>
+                      <td data-label="Sign-in">{u.googleLinked ? <span className="badge blue">Google</span> : <span className="badge dim">email</span>}</td>
+                      <td data-label="Joined" className="dim mono" style={{ whiteSpace: 'nowrap' }}>{fmtDate(u.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>
