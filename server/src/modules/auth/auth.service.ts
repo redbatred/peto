@@ -9,6 +9,7 @@ import {
 } from '@/utils/jwt';
 import { verifyGoogleIdToken } from '@/utils/google';
 import { notifyAdmins } from '@/modules/admin/admin.push';
+import { audit } from '@/utils/audit';
 import { LoginInput, RegisterInput } from './auth.schemas';
 
 /** Public user fields returned to the client (never includes passwordHash). */
@@ -22,10 +23,11 @@ const publicUserSelect = {
   createdAt: true,
 } as const;
 
-function issueSession(user: { id: string }) {
+function issueSession(user: { id: string; tokenVersion?: number }) {
+  const tv = user.tokenVersion ?? 0;
   return {
-    accessToken:  signAccessToken(user.id),
-    refreshToken: signRefreshToken(user.id),
+    accessToken:  signAccessToken(user.id, tv),
+    refreshToken: signRefreshToken(user.id, tv),
   };
 }
 
@@ -54,11 +56,7 @@ export const authService = {
       tag: 'user-signup',
     });
 
-    return {
-      user,
-      accessToken: signAccessToken(user.id),
-      refreshToken: signRefreshToken(user.id),
-    };
+    return { user, ...issueSession(user) };
   },
 
   async login(input: LoginInput) {
@@ -85,8 +83,7 @@ export const authService = {
         locale:    user.locale,
         createdAt: user.createdAt,
       },
-      accessToken: signAccessToken(user.id),
-      refreshToken: signRefreshToken(user.id),
+      ...issueSession(user),
     };
   },
 
@@ -151,16 +148,22 @@ export const authService = {
     };
   },
 
-  refresh(refreshToken: string) {
+  async refresh(refreshToken: string) {
+    let payload: { sub: string; tv: number };
     try {
-      const { sub } = verifyRefreshToken(refreshToken);
-      return {
-        accessToken: signAccessToken(sub),
-        refreshToken: signRefreshToken(sub),
-      };
+      payload = verifyRefreshToken(refreshToken);
     } catch {
       throw new HttpError(401, 'Invalid refresh token');
     }
+    // Reject tokens from a revoked session (tokenVersion bumped / account gone).
+    const user = await prisma.user.findUnique({
+      where: { id: payload.sub },
+      select: { id: true, tokenVersion: true },
+    });
+    if (!user || user.tokenVersion !== payload.tv) {
+      throw new HttpError(401, 'Session expired');
+    }
+    return issueSession(user);
   },
 
   /**
@@ -209,11 +212,17 @@ export const authService = {
     await prisma.$transaction([
       prisma.user.update({
         where: { id: user.id },
-        data:  { passwordHash: await hashPassword(newPassword) },
+        // Bump tokenVersion: a password reset logs out every existing session.
+        data:  { passwordHash: await hashPassword(newPassword), tokenVersion: { increment: 1 } },
       }),
       prisma.passwordReset.update({ where: { id: reset.id }, data: { usedAt: new Date() } }),
       // Drop any other outstanding codes for this user.
       prisma.passwordReset.deleteMany({ where: { userId: user.id, usedAt: null } }),
     ]);
+
+    void audit({
+      actorType: 'user', actorId: user.id, actorLabel: user.email,
+      action: 'password.reset', targetType: 'user', targetId: user.id,
+    });
   },
 };

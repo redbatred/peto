@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { api } from '../lib/api';
 import { initials } from '../lib/format';
 
 // ── Icons (inline, stroke-based) ─────────────────────────────────────────────
@@ -70,6 +71,28 @@ const STATUS_TONE: Record<string, string> = {
 export const StatusBadge: React.FC<{ value: string }> = ({ value }) => (
   <span className={`badge ${STATUS_TONE[value] ?? 'dim'}`}>{value.replace('_', ' ')}</span>
 );
+
+/** Admin kill-switch: force-logout every session of an account (bumps tokenVersion). */
+export const RevokeSessionsButton: React.FC<{ path: string; label?: string }> = ({ path, label = 'Force log out' }) => {
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const click = async () => {
+    if (!window.confirm('Force log out all sessions for this account? They will have to sign in again.')) return;
+    setBusy(true);
+    try {
+      await api(path, { method: 'POST' });
+      setDone(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (done) return <span className="badge rose">Sessions revoked</span>;
+  return (
+    <button className="btn sm danger" disabled={busy} onClick={click} title="Revoke all sessions for this account">
+      {busy ? '…' : label}
+    </button>
+  );
+};
 
 export const OnlineDot: React.FC<{ online: boolean; label?: boolean }> = ({ online, label }) => (
   <span className="row" style={{ gap: 6 }}>

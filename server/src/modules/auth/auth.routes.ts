@@ -67,7 +67,7 @@ router.post('/login', async (req, res, next) => {
 router.post('/refresh', async (req, res, next) => {
   try {
     const { refreshToken } = refreshSchema.parse(req.body);
-    res.json(authService.refresh(refreshToken));
+    res.json(await authService.refresh(refreshToken));
   } catch (err) {
     next(err);
   }

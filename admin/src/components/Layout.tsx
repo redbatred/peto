@@ -13,6 +13,7 @@ const NAV: { to: string; label: string; icon: (p: { size?: number }) => React.Re
   { to: '/bookings', label: 'Bookings', icon: Icons.calendar, section: 'bookings' },
   { to: '/reports', label: 'Reports', icon: Icons.flag, section: 'reports' },
   { to: '/waitlist', label: 'Waitlist', icon: Icons.mail, section: 'waitlist' },
+  { to: '/audit', label: 'Audit', icon: Icons.shield },
   { to: '/live', label: 'Live', icon: Icons.pulse },
 ];
 

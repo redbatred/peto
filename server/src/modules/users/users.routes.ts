@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { requireAuth, type AuthedRequest } from '@/middleware/auth';
 import { updateProfileSchema } from './users.schemas';
 import { usersService } from './users.service';
+import { audit } from '@/utils/audit';
 
 const router = Router();
 
@@ -27,6 +28,7 @@ router.patch('/me', requireAuth, async (req: AuthedRequest, res, next) => {
 router.delete('/me', requireAuth, async (req: AuthedRequest, res, next) => {
   try {
     await usersService.deleteAccount(req.userId!);
+    void audit({ actorType: 'user', actorId: req.userId, action: 'account.delete', targetType: 'user', targetId: req.userId, ip: req.ip });
     res.status(204).send();
   } catch (err) {
     next(err);

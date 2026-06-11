@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { api, registerUser, bearer } from '@/test/helpers';
+import { prisma } from '@/prisma/client';
 
 describe('auth', () => {
   it('registers a user and returns the full public profile + tokens', async () => {
@@ -126,6 +127,27 @@ describe('auth', () => {
       const res = await api.post('/api/auth/forgot-password').send({ email: 'ghost@test.dev' });
       expect(res.status).toBe(200);
       expect(res.body.devCode).toBeUndefined();
+    });
+  });
+
+  describe('session kill-switch (tokenVersion)', () => {
+    it('rejects access + refresh tokens once tokenVersion is bumped', async () => {
+      const { token, refreshToken, user } = await registerUser('killswitch@test.dev');
+
+      // a fresh access token works
+      const ok = await api.get('/api/users/me').set(bearer(token));
+      expect(ok.status).toBe(200);
+
+      // admin "force log out" bumps tokenVersion
+      await prisma.user.update({ where: { id: user.id }, data: { tokenVersion: { increment: 1 } } });
+
+      // the previously valid access token is now rejected
+      const revoked = await api.get('/api/users/me').set(bearer(token));
+      expect(revoked.status).toBe(401);
+
+      // and the old refresh token can no longer mint a new session
+      const refreshed = await api.post('/api/auth/refresh').send({ refreshToken });
+      expect(refreshed.status).toBe(401);
     });
   });
 });

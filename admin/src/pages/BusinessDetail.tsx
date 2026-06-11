@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useApi } from '../lib/api';
 import { fmtDate, fmtDateTime, fmtMoney } from '../lib/format';
-import { Avatar, Empty, ErrorBox, OnlineDot, Spinner, StatCard, StatusBadge } from '../components/ui';
+import { Avatar, Empty, ErrorBox, OnlineDot, RevokeSessionsButton, Spinner, StatCard, StatusBadge } from '../components/ui';
 
 interface Detail {
   id: string; email: string; fullName: string; phone: string | null;
@@ -49,11 +49,14 @@ export const BusinessDetail: React.FC = () => {
             {clinic.addressLine}, {clinic.city}
           </div>
         </div>
-        {data.reportsAgainst > 0 && (
-          <span className="badge rose" style={{ marginLeft: 'auto' }}>
-            {data.reportsAgainst} report{data.reportsAgainst > 1 ? 's' : ''} against
-          </span>
-        )}
+        <div className="row" style={{ marginLeft: 'auto', gap: 8 }}>
+          {data.reportsAgainst > 0 && (
+            <span className="badge rose">
+              {data.reportsAgainst} report{data.reportsAgainst > 1 ? 's' : ''} against
+            </span>
+          )}
+          <RevokeSessionsButton path={`/businesses/${data.id}/revoke-sessions`} />
+        </div>
       </div>
 
       <div className="grid grid-stats" style={{ marginBottom: 14 }}>

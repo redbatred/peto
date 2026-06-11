@@ -19,6 +19,8 @@ model User {
   phone        String?
   avatarUrl    String?
   locale       String   @default("en")
+  // Bumped to revoke every existing session of this account (logout everywhere).
+  tokenVersion Int      @default(0)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -142,12 +144,32 @@ model BusinessUser {
   fullName     String
   phone        String?
   pushToken    String?
+  tokenVersion Int      @default(0)
   clinicId     String   @unique
   clinic       Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
   passwordResets BusinessPasswordReset[]
+}
+
+/// Immutable trail of security-sensitive actions (logins, force-logout, account
+/// deletion, moderation, password resets) for accountability + incident review.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorType  String   // admin | user | business | system
+  actorId    String?
+  actorLabel String?  // email/name snapshot, for readability if the actor is deleted
+  action     String   // e.g. admin.login, admin.revoke_sessions, account.delete
+  targetType String?  // user | business | clinic | report | ...
+  targetId   String?
+  metadata   Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorType, createdAt])
+  @@index([targetType, targetId])
 }
 
 model BusinessPasswordReset {

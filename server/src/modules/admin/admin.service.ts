@@ -608,6 +608,39 @@ export const adminService = {
     };
   },
 
+  // ── Security ────────────────────────────────────────────────────────────────
+  /** Force-logout a pet owner everywhere by bumping their token version. */
+  async revokeUserSessions(userId: string) {
+    return prisma.user.update({
+      where:  { id: userId },
+      data:   { tokenVersion: { increment: 1 } },
+      select: { id: true, fullName: true, email: true, tokenVersion: true },
+    });
+  },
+
+  /** Force-logout a business everywhere by bumping their token version. */
+  async revokeBusinessSessions(businessUserId: string) {
+    return prisma.businessUser.update({
+      where:  { id: businessUserId },
+      data:   { tokenVersion: { increment: 1 } },
+      select: { id: true, fullName: true, email: true, tokenVersion: true },
+    });
+  },
+
+  async listAudit(page: number, actorType?: string) {
+    const where = actorType && actorType !== 'all' ? { actorType } : {};
+    const [total, entries] = await Promise.all([
+      prisma.auditLog.count({ where }),
+      prisma.auditLog.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * PAGE_SIZE,
+        take: PAGE_SIZE,
+      }),
+    ]);
+    return { total, page, pageSize: PAGE_SIZE, entries };
+  },
+
   // ── Presence ───────────────────────────────────────────────────────────────
   async presence() {
     const snap = getPresenceSnapshot();

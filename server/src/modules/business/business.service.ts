@@ -9,6 +9,7 @@ import {
 } from '@/utils/jwt';
 import type { BusinessRegisterInput, BusinessLoginInput } from './business.schemas';
 import { notifyAdmins } from '@/modules/admin/admin.push';
+import { audit } from '@/utils/audit';
 
 export const businessService = {
   async register(input: BusinessRegisterInput) {
@@ -71,8 +72,8 @@ export const businessService = {
     return {
       businessUser: { id: user.id, email: user.email, fullName: user.fullName, clinicId: user.clinicId },
       clinic:       user.clinic,
-      accessToken:  signBusinessAccessToken(user.id, user.clinicId),
-      refreshToken: signBusinessRefreshToken(user.id, user.clinicId),
+      accessToken:  signBusinessAccessToken(user.id, user.clinicId, user.tokenVersion),
+      refreshToken: signBusinessRefreshToken(user.id, user.clinicId, user.tokenVersion),
     };
   },
 
@@ -141,35 +142,42 @@ export const businessService = {
     await prisma.$transaction([
       prisma.businessUser.update({
         where: { id: user.id },
-        data:  { passwordHash: await hashPassword(newPassword) },
+        // Bump tokenVersion: a password reset logs out every existing session.
+        data:  { passwordHash: await hashPassword(newPassword), tokenVersion: { increment: 1 } },
       }),
       prisma.businessPasswordReset.update({ where: { id: reset.id }, data: { usedAt: new Date() } }),
       prisma.businessPasswordReset.deleteMany({ where: { businessUserId: user.id, usedAt: null } }),
     ]);
+
+    void audit({
+      actorType: 'business', actorId: user.id, actorLabel: user.email,
+      action: 'password.reset', targetType: 'business', targetId: user.id,
+    });
   },
 
   async refresh(refreshToken: string) {
     let sub: string;
     let clinicId: string;
+    let tv: number;
     try {
-      ({ sub, clinicId } = verifyBusinessRefreshToken(refreshToken));
+      ({ sub, clinicId, tv } = verifyBusinessRefreshToken(refreshToken));
     } catch {
       throw new HttpError(401, 'Invalid refresh token');
     }
 
-    // Re-load the account so the client can fully restore session state,
-    // and so deleted/disabled accounts can't refresh into a valid session.
+    // Re-load the account so the client can fully restore session state, and so
+    // deleted accounts or revoked sessions (tokenVersion bumped) can't refresh.
     const user = await prisma.businessUser.findUnique({
       where:   { id: sub },
       include: { clinic: { include: { services: { orderBy: { name: 'asc' } } } } },
     });
-    if (!user) throw new HttpError(401, 'Invalid refresh token');
+    if (!user || user.tokenVersion !== tv) throw new HttpError(401, 'Session expired');
 
     return {
       businessUser: { id: user.id, email: user.email, fullName: user.fullName, clinicId: user.clinicId },
       clinic:       user.clinic,
-      accessToken:  signBusinessAccessToken(user.id, clinicId),
-      refreshToken: signBusinessRefreshToken(user.id, clinicId),
+      accessToken:  signBusinessAccessToken(user.id, clinicId, user.tokenVersion),
+      refreshToken: signBusinessRefreshToken(user.id, clinicId, user.tokenVersion),
     };
   },
 };

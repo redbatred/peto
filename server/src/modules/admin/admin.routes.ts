@@ -10,11 +10,16 @@ import { requireAdmin, type AdminRequest } from './admin.middleware';
 import { adminService } from './admin.service';
 import { isAdminPushConfigured, notifyAdmins } from './admin.push';
 import { waitlistService } from '@/modules/waitlist/waitlist.service';
+import { audit } from '@/utils/audit';
 
 const router = Router();
 
 const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1) });
 const pageQuery = (q: unknown) => Math.max(1, Number((q as string) ?? 1) || 1);
+
+/** Readable label for the acting admin in audit entries. */
+const adminLabel = async (id?: string): Promise<string | null> =>
+  id ? (await prisma.adminUser.findUnique({ where: { id }, select: { email: true } }))?.email ?? null : null;
 
 /** Brute-force guard: the admin login is the panel's front door. */
 const adminLoginLimiter = rateLimit({
@@ -42,6 +47,7 @@ router.post('/auth/login', adminLoginLimiter, async (req, res, next) => {
     const token = jwt.sign({ sub: admin.id, adm: true }, env.ADMIN_JWT_SECRET, {
       expiresIn: env.ADMIN_JWT_TTL,
     } as jwt.SignOptions);
+    void audit({ actorType: 'admin', actorId: admin.id, actorLabel: admin.email, action: 'admin.login', ip: req.ip });
     res.json({
       token,
       admin: { id: admin.id, email: admin.email, fullName: admin.fullName },
@@ -76,6 +82,7 @@ router.patch('/me/password', async (req: AdminRequest, res, next) => {
       where: { id: admin.id },
       data: { passwordHash: await bcrypt.hash(newPassword, 12) },
     });
+    void audit({ actorType: 'admin', actorId: admin.id, actorLabel: admin.email, action: 'admin.password_change', ip: req.ip });
     res.status(204).send();
   } catch (err) { next(err); }
 });
@@ -145,7 +152,7 @@ router.get('/reports/:id', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-router.patch('/reports/:id', async (req, res, next) => {
+router.patch('/reports/:id', async (req: AdminRequest, res, next) => {
   try {
     const data = z
       .object({
@@ -153,7 +160,44 @@ router.patch('/reports/:id', async (req, res, next) => {
         adminNote: z.string().max(2000).optional(),
       })
       .parse(req.body);
-    res.json(await adminService.updateReport(req.params.id, data));
+    const updated = await adminService.updateReport(req.params.id, data);
+    void audit({
+      actorType: 'admin', actorId: req.adminId, actorLabel: await adminLabel(req.adminId),
+      action: 'admin.report_update', targetType: 'report', targetId: req.params.id,
+      metadata: { status: data.status }, ip: req.ip,
+    });
+    res.json(updated);
+  } catch (err) { next(err); }
+});
+
+// ── Security: force-logout (kill-switch) + audit trail ───────────────────────
+router.post('/users/:id/revoke-sessions', async (req: AdminRequest, res, next) => {
+  try {
+    const user = await adminService.revokeUserSessions(req.params.id);
+    void audit({
+      actorType: 'admin', actorId: req.adminId, actorLabel: await adminLabel(req.adminId),
+      action: 'admin.revoke_sessions', targetType: 'user', targetId: user.id,
+      metadata: { email: user.email }, ip: req.ip,
+    });
+    res.json({ ok: true, tokenVersion: user.tokenVersion });
+  } catch (err) { next(err); }
+});
+
+router.post('/businesses/:id/revoke-sessions', async (req: AdminRequest, res, next) => {
+  try {
+    const biz = await adminService.revokeBusinessSessions(req.params.id);
+    void audit({
+      actorType: 'admin', actorId: req.adminId, actorLabel: await adminLabel(req.adminId),
+      action: 'admin.revoke_sessions', targetType: 'business', targetId: biz.id,
+      metadata: { email: biz.email }, ip: req.ip,
+    });
+    res.json({ ok: true, tokenVersion: biz.tokenVersion });
+  } catch (err) { next(err); }
+});
+
+router.get('/audit', async (req, res, next) => {
+  try {
+    res.json(await adminService.listAudit(pageQuery(req.query.page), req.query.actorType as string | undefined));
   } catch (err) { next(err); }
 });
 

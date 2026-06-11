@@ -8,6 +8,7 @@ import { businessService } from './business.service';
 import { appointmentsService } from '@/modules/appointments/appointments.service';
 import { passwordResetLimiter } from '@/middleware/rateLimiters';
 import { hashPassword } from '@/utils/password';
+import { audit } from '@/utils/audit';
 import { notifyUser } from '@/utils/notify';
 import { emitToUser } from '@/realtime/io';
 import { RT } from '@/realtime/events';
@@ -151,6 +152,7 @@ router.patch('/profile', requireBusinessAuth, async (req: BusinessAuthedRequest,
 router.delete('/account', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
   try {
     await businessService.deleteAccount(req.clinicId!);
+    void audit({ actorType: 'business', actorId: req.businessUserId, action: 'account.delete', targetType: 'clinic', targetId: req.clinicId, ip: req.ip });
     res.status(204).send();
   } catch (err) { next(err); }
 });
