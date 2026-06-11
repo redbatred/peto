@@ -23,7 +23,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 
   <script type="application/ld+json">
   {
@@ -41,156 +41,274 @@
   <style>
     :root {
       --teal: #16B3A6;
-      --teal-dark: #0E8A80;
+      --teal-soft: #1ECBBD;
+      --teal-deep: #0A6860;
       --navy: #0D1B2A;
-      --navy-soft: #1C3247;
+      --navy-2: #16293B;
       --coral: #FF8A65;
       --coral-dark: #E56B47;
-      --ink: #16293B;
-      --ink-2: #5A6B82;
-      --line: #E7EDF2;
-      --bg: #FFFFFF;
-      --bg-soft: #F1FAF9;
+      --amber: #F5B54A;
+      --purple: #8C7DFF;
+      --ink: #17293B;
+      --ink-2: #5C6E82;
+      --line: #ECE7DF;
+      --bg: #FFFCF7;
+      --mint: #E9F7F3;
+      --blush: #FFF1EB;
+      --lav: #F0EDFF;
+      --cream: #FFF7EE;
       --white: #fff;
-      --radius: 20px;
-      --font-display: 'Fredoka', system-ui, sans-serif;
-      --font-body: 'Nunito', system-ui, sans-serif;
-      --shadow: 0 18px 44px -22px rgba(13, 27, 42, 0.28);
-      --shadow-sm: 0 8px 24px -14px rgba(13, 27, 42, 0.22);
+      --radius: 26px;
+      --radius-sm: 16px;
+      --fdisplay: 'Fredoka', system-ui, sans-serif;
+      --fbody: 'Nunito', system-ui, sans-serif;
+      --fhand: 'Caveat', cursive;
+      --shadow: 0 30px 60px -32px rgba(13,27,42,0.30);
+      --shadow-sm: 0 14px 30px -16px rgba(13,27,42,0.22);
+      --ease: cubic-bezier(.16,1,.3,1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      font-family: var(--font-body); color: var(--ink); background: var(--bg);
+      font-family: var(--fbody); color: var(--ink); background: var(--bg);
       line-height: 1.62; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+      position: relative;
     }
-    h1, h2, h3 { font-family: var(--font-display); line-height: 1.16; font-weight: 600; color: var(--navy); }
+    h1, h2, h3 { font-family: var(--fdisplay); line-height: 1.12; font-weight: 600; color: var(--navy); letter-spacing: -0.01em; }
     a { color: inherit; text-decoration: none; }
     img { display: block; max-width: 100%; }
     button, input { font-family: inherit; font-size: inherit; }
-    ::selection { background: rgba(22, 179, 166, 0.2); }
-    .wrap { width: min(1140px, 91%); margin: 0 auto; }
+    ::selection { background: rgba(22,179,166,0.22); }
+    .wrap { width: min(1160px, 90%); margin: 0 auto; position: relative; z-index: 2; }
 
-    /* Header */
-    .header { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,0.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-    .header-in { display: flex; align-items: center; gap: 16px; padding: 13px 0; }
-    .brand img { height: 38px; width: auto; }
-    .lang { margin-left: auto; display: flex; gap: 2px; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
-    .lang button { border: 0; background: transparent; cursor: pointer; font-weight: 700; font-size: 13px; color: var(--ink-2); padding: 6px 13px; border-radius: 999px; transition: color .15s, background .15s; }
+    /* ── Drifting atmosphere ─────────────────────────────────── */
+    .atmos { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.5; will-change: transform; }
+    .blob.b1 { width: 460px; height: 460px; background: #BCEDE6; top: -140px; left: -110px; animation: drift1 22s ease-in-out infinite; }
+    .blob.b2 { width: 420px; height: 420px; background: #FFD9C9; top: 36%; right: -150px; animation: drift2 26s ease-in-out infinite; }
+    .blob.b3 { width: 380px; height: 380px; background: #E3DCFF; bottom: -120px; left: 18%; animation: drift3 30s ease-in-out infinite; }
+    @keyframes drift1 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(40px,30px) scale(1.08)} }
+    @keyframes drift2 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-50px,40px) scale(1.06)} }
+    @keyframes drift3 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(30px,-40px) scale(1.1)} }
+
+    /* ── Header ─────────────────────────────────── */
+    .header { position: sticky; top: 0; z-index: 60; background: rgba(255,252,247,0.82); backdrop-filter: blur(12px); border-bottom: 1px solid transparent; transition: border-color .3s, box-shadow .3s; }
+    .header.stuck { border-color: var(--line); box-shadow: 0 8px 24px -20px rgba(13,27,42,0.4); }
+    .header-in { display: flex; align-items: center; gap: 16px; padding: 14px 0; }
+    .brand { display: inline-flex; align-items: center; transition: transform .3s var(--ease); }
+    .brand:hover { transform: rotate(-2deg) scale(1.03); }
+    .brand img { height: 40px; width: auto; }
+    .lang { margin-left: auto; display: flex; gap: 2px; background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 3px; box-shadow: var(--shadow-sm); }
+    .lang button { border: 0; background: transparent; cursor: pointer; font-weight: 700; font-size: 13px; color: var(--ink-2); padding: 6px 13px; border-radius: 999px; transition: color .2s, background .3s var(--ease); }
     .lang button.on { background: var(--navy); color: #fff; }
-    .btn-cta { display: inline-block; background: var(--coral); color: #fff; font-weight: 700; font-size: 14.5px; padding: 11px 21px; border-radius: 12px; transition: background .18s, transform .18s; }
-    .btn-cta:hover { background: var(--coral-dark); transform: translateY(-1px); }
+    .btn-cta { position: relative; display: inline-flex; align-items: center; gap: 8px; background: var(--coral); color: #fff; font-weight: 700; font-size: 14.5px; padding: 12px 22px; border-radius: 14px; box-shadow: 0 12px 24px -12px rgba(255,138,101,0.8); transition: transform .25s var(--ease), box-shadow .25s; overflow: hidden; }
+    .btn-cta::after { content:''; position:absolute; top:0; left:-120%; width:60%; height:100%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent); transform:skewX(-18deg); }
+    .btn-cta:hover { transform: translateY(-3px); box-shadow: 0 18px 30px -12px rgba(255,138,101,0.85); }
+    .btn-cta:hover::after { animation: sheen .9s var(--ease); }
+    .btn-cta:active { transform: translateY(-1px) scale(.97); }
+    @keyframes sheen { to { left: 130%; } }
     .header .btn-cta { padding: 9px 18px; }
-    @media (max-width: 620px) { .header .btn-cta { display: none; } .brand img { height: 32px; } }
+    @media (max-width: 640px) { .header .btn-cta { display: none; } .brand img { height: 34px; } }
 
-    /* Hero */
-    .hero { padding: 70px 0 80px; }
-    .hero-grid { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 50px; align-items: center; }
-    @media (max-width: 900px) { .hero { padding: 40px 0 56px; } .hero-grid { grid-template-columns: 1fr; gap: 30px; } .hero-art { order: -1; } }
-    .pill { display: inline-flex; align-items: center; gap: 9px; background: var(--bg-soft); color: var(--teal-dark); font-weight: 700; font-size: 13.5px; padding: 8px 16px; border-radius: 999px; border: 1px solid #D5EFEB; }
-    .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--coral); }
-    .hero h1 { font-size: clamp(34px, 5vw, 54px); margin: 20px 0 16px; letter-spacing: -0.015em; }
-    .hero h1 .accent { color: var(--teal); }
-    .hero-sub { font-size: clamp(16px, 1.9vw, 18.5px); color: var(--ink-2); max-width: 47ch; margin-bottom: 26px; }
+    /* ── Hero ─────────────────────────────────── */
+    .hero { position: relative; padding: 70px 0 70px; }
+    .hero-grid { display: grid; grid-template-columns: 1.04fr 0.96fr; gap: 48px; align-items: center; }
+    @media (max-width: 900px) { .hero { padding: 30px 0 50px; } .hero-grid { grid-template-columns: 1fr; gap: 18px; } .hero-art { order: -1; } }
+
+    .pill { position: relative; display: inline-flex; align-items: center; gap: 9px; background: var(--white); color: var(--teal-deep); font-weight: 700; font-size: 13.5px; padding: 9px 17px; border-radius: 999px; border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+    .pill .spark { width: 16px; height: 16px; color: var(--coral); animation: twinkle 2.6s ease-in-out infinite; }
+    @keyframes twinkle { 0%,100%{transform:scale(1) rotate(0); opacity:1} 50%{transform:scale(.7) rotate(20deg); opacity:.7} }
+    .hand { font-family: var(--fhand); color: var(--coral); font-size: 23px; transform: rotate(-7deg); display: inline-block; margin-left: 2px; }
+
+    .hero h1 { font-size: clamp(36px, 5.6vw, 60px); margin: 20px 0 16px; }
+    .hero h1 .accent { color: var(--teal); position: relative; }
+    .hero h1 .accent::after { content:''; position:absolute; left:2%; right:2%; bottom:6%; height:34%; background: rgba(30,203,189,0.18); border-radius: 8px; z-index:-1; transform: scaleX(0); transform-origin:left; transition: transform .7s .5s var(--ease); }
+    body.loaded .hero h1 .accent::after { transform: scaleX(1); }
+    .hero-sub { font-size: clamp(16px, 1.9vw, 18.5px); color: var(--ink-2); max-width: 46ch; margin-bottom: 26px; }
+
+    /* entrance: hero children rise with stagger once loaded */
+    .hero [data-rise] { opacity: 0; transform: translateY(26px); transition: opacity .7s var(--ease), transform .8s var(--ease); }
+    body.loaded .hero [data-rise] { opacity: 1; transform: none; }
+    body.loaded .hero [data-rise="1"] { transition-delay: .05s; }
+    body.loaded .hero [data-rise="2"] { transition-delay: .15s; }
+    body.loaded .hero [data-rise="3"] { transition-delay: .27s; }
+    body.loaded .hero [data-rise="4"] { transition-delay: .4s; }
+
+    /* Hero illustration */
     .hero-art { position: relative; }
-    .hero-art .halo { position: absolute; inset: 6% 8%; background: var(--bg-soft); border-radius: 50%; z-index: 0; }
-    .hero-art img { position: relative; z-index: 1; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
+    .hero-art .stage { position: relative; width: min(540px, 96%); margin: 0 auto; }
+    .hero-art .ring { position: absolute; inset: 4%; border-radius: 50%; border: 2px dashed rgba(22,179,166,0.28); animation: spin 38s linear infinite; }
+    .hero-art .disc { position: absolute; inset: 9%; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #FFFFFF, var(--mint) 72%); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hero-art .pet { position: relative; z-index: 2; width: 100%; filter: drop-shadow(0 30px 30px rgba(13,27,42,0.16)); animation: bob 6s ease-in-out infinite; will-change: transform; }
+    .hero-art .parallax { opacity: 0; transform: scale(.9); transition: opacity .9s .35s var(--ease), transform .9s .35s var(--ease); }
+    body.loaded .hero-art .parallax { opacity: 1; transform: none; }
+    @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+
+    /* floating decor chips around the pet */
+    .chip { position: absolute; z-index: 3; background: var(--white); border-radius: 16px; padding: 9px 13px; box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; color: var(--navy); will-change: transform; }
+    .chip svg { width: 17px; height: 17px; }
+    .chip.c1 { top: 6%; left: -6%; color: var(--teal-deep); animation: floaty 5.5s ease-in-out infinite; }
+    .chip.c2 { bottom: 16%; right: -8%; color: var(--coral-dark); animation: floaty 6.4s ease-in-out .8s infinite; }
+    .chip.c3 { bottom: -2%; left: 14%; color: var(--purple); animation: floaty 5.9s ease-in-out .4s infinite; }
+    @keyframes floaty { 0%,100%{transform:translateY(0) rotate(-1deg)} 50%{transform:translateY(-12px) rotate(1.5deg)} }
+    @media (max-width: 520px) { .chip { font-size: 11.5px; padding: 7px 10px; } .chip.c1{left:-2%} .chip.c2{right:-2%} }
+
+    /* drifting paws/hearts behind hero */
+    .deco { position: absolute; z-index: 1; opacity: .5; will-change: transform; }
+    .deco svg { display: block; }
+    .deco.d1 { top: 12%; left: 4%; color: var(--teal); animation: floaty 8s ease-in-out infinite; }
+    .deco.d2 { top: 70%; left: 40%; color: var(--coral); animation: floaty 9s ease-in-out 1s infinite; }
+    .deco.d3 { top: 22%; right: 6%; color: var(--purple); animation: floaty 7.5s ease-in-out .5s infinite; }
 
     /* Waitlist card */
-    .join-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; border: 1px solid var(--line); max-width: 520px; }
-    .seg { display: flex; gap: 5px; background: var(--bg-soft); padding: 4px; border-radius: 13px; margin-bottom: 13px; }
-    .seg button { flex: 1; border: 0; cursor: pointer; background: transparent; font-weight: 700; font-size: 14px; color: var(--ink-2); padding: 9px 8px; border-radius: 10px; transition: background .18s, color .18s, box-shadow .18s; }
-    .seg button.on { background: var(--white); color: var(--teal-dark); box-shadow: var(--shadow-sm); }
+    .join-card { position: relative; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; border: 1px solid var(--line); max-width: 530px; }
+    .seg { position: relative; display: flex; background: var(--mint); padding: 5px; border-radius: 14px; margin-bottom: 14px; }
+    .seg .seg-ind { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px); background: var(--white); border-radius: 10px; box-shadow: var(--shadow-sm); transition: transform .35s var(--ease); }
+    .seg.biz .seg-ind { transform: translateX(100%); }
+    .seg button { position: relative; z-index: 1; flex: 1; border: 0; cursor: pointer; background: transparent; font-weight: 700; font-size: 14px; color: var(--ink-2); padding: 10px 8px; border-radius: 10px; transition: color .25s; }
+    .seg button.on { color: var(--teal-deep); }
     .join-row { display: flex; gap: 9px; }
-    .join-row input, #bizName { flex: 1; min-width: 0; border: 1.5px solid var(--line); border-radius: 13px; padding: 13px 15px; font-size: 15px; font-weight: 600; color: var(--ink); outline: none; transition: border-color .18s, box-shadow .18s; background: #FCFDFE; }
-    .join-row input:focus, #bizName:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(22,179,166,0.13); }
-    .join-row input::placeholder, #bizName::placeholder { color: #9DABBC; font-weight: 600; }
+    .join-row input, #bizName { flex: 1; min-width: 0; border: 1.6px solid var(--line); border-radius: 14px; padding: 14px 16px; font-size: 15px; font-weight: 600; color: var(--ink); outline: none; transition: border-color .2s, box-shadow .2s; background: #FFFDFB; }
+    .join-row input:focus, #bizName:focus { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(22,179,166,0.14); }
+    .join-row input::placeholder, #bizName::placeholder { color: #A6B2BF; font-weight: 600; }
     #bizName { width: 100%; margin-bottom: 9px; display: none; }
-    .join-btn { border: 0; cursor: pointer; white-space: nowrap; background: var(--teal); color: #fff; font-weight: 700; font-size: 15px; padding: 13px 22px; border-radius: 13px; transition: background .18s, transform .15s; }
-    .join-btn:hover { background: var(--teal-dark); transform: translateY(-1px); }
+    .join-btn { border: 0; cursor: pointer; white-space: nowrap; background: var(--teal); color: #fff; font-weight: 700; font-size: 15px; padding: 14px 22px; border-radius: 14px; box-shadow: 0 12px 22px -12px rgba(22,179,166,0.85); transition: transform .22s var(--ease), background .2s; }
+    .join-btn:hover { background: var(--teal-deep); transform: translateY(-2px); }
+    .join-btn:active { transform: scale(.96); }
     .join-btn:disabled { opacity: .55; cursor: wait; transform: none; }
     @media (max-width: 470px) { .join-row { flex-direction: column; } .join-btn { width: 100%; } }
-    .join-note { font-size: 12px; color: var(--ink-2); margin-top: 11px; }
+    .join-note { font-size: 12px; color: var(--ink-2); margin-top: 12px; }
     .join-err { display: none; color: var(--coral-dark); font-weight: 700; font-size: 13px; margin-top: 9px; }
-    .join-ok { display: none; text-align: center; padding: 8px 6px; }
-    .join-ok h3 { font-size: 20px; margin-bottom: 5px; color: var(--teal-dark); }
-    .join-ok p { color: var(--ink-2); font-size: 14.5px; }
     .website-field { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
 
-    /* Sections */
-    .sec { padding: 80px 0; }
-    .sec.soft { background: var(--bg-soft); }
-    .sec-head { max-width: 620px; margin: 0 auto 48px; text-align: center; }
-    .sec-head h2 { font-size: clamp(27px, 3.6vw, 38px); margin-bottom: 11px; }
+    .join-ok { display: none; text-align: center; padding: 12px 6px 6px; }
+    .join-ok.show { display: block; animation: pop .5s var(--ease) both; }
+    @keyframes pop { from{opacity:0; transform:scale(.9)} to{opacity:1; transform:none} }
+    .ok-mark { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%; background: var(--mint); display: grid; place-items: center; }
+    .ok-mark svg { width: 34px; height: 34px; stroke: var(--teal); }
+    .ok-mark .draw { stroke-dasharray: 30; stroke-dashoffset: 30; }
+    .join-ok.show .ok-mark .draw { animation: draw .5s .15s var(--ease) forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    .join-ok h3 { font-size: 21px; margin-bottom: 5px; color: var(--teal-deep); }
+    .join-ok p { color: var(--ink-2); font-size: 14.5px; }
+    .heart { position: absolute; bottom: 40%; color: var(--coral); opacity: 0; }
+    .join-ok.show .heart { animation: rise 1.1s var(--ease) forwards; }
+    .join-ok.show .heart.h2 { animation-delay: .12s; } .join-ok.show .heart.h3 { animation-delay: .24s; }
+    @keyframes rise { 0%{opacity:0; transform:translateY(0) scale(.6)} 30%{opacity:1} 100%{opacity:0; transform:translateY(-90px) scale(1)} }
+
+    /* ── Marquee ─────────────────────────────────── */
+    .marquee { position: relative; overflow: hidden; padding: 16px 0; margin-top: 8px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+    .marquee-track { display: flex; width: max-content; gap: 0; animation: marq 26s linear infinite; }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
+    .marquee-track span { display: inline-flex; align-items: center; gap: 16px; padding: 0 22px; font-family: var(--fdisplay); font-weight: 600; font-size: clamp(18px,2.4vw,26px); color: var(--navy); white-space: nowrap; }
+    .marquee-track span svg { width: 22px; height: 22px; color: var(--teal); }
+    @keyframes marq { to { transform: translateX(-50%); } }
+
+    /* ── Sections ─────────────────────────────────── */
+    .sec { padding: 86px 0; position: relative; }
+    .sec.soft { background: linear-gradient(180deg, var(--mint), #F4FBF8); }
+    .sec-head { max-width: 640px; margin: 0 auto 50px; text-align: center; }
+    .sec-head .kicker { font-family: var(--fhand); font-size: 24px; color: var(--coral); transform: rotate(-2deg); display: inline-block; }
+    .sec-head h2 { font-size: clamp(28px, 3.8vw, 40px); margin: 4px 0 11px; }
     .sec-head p { color: var(--ink-2); font-size: 17px; }
 
-    /* Features */
-    .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    /* Features (no icon highlight boxes) */
+    .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
     @media (max-width: 880px) { .feat-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 540px) { .feat-grid { grid-template-columns: 1fr; } }
-    .feat { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 23px; transition: transform .22s, box-shadow .22s; }
-    .feat:hover { transform: translateY(-4px); box-shadow: var(--shadow-sm); }
-    .feat .ico { width: 50px; height: 50px; border-radius: 14px; background: var(--bg-soft); display: grid; place-items: center; color: var(--teal); margin-bottom: 15px; }
-    .feat h3 { font-size: 18.5px; margin-bottom: 6px; }
+    .feat { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 24px; transition: transform .3s var(--ease), box-shadow .3s; }
+    .feat:hover { transform: translateY(-7px); box-shadow: var(--shadow); }
+    .feat .ico { color: var(--teal); margin-bottom: 16px; display: inline-flex; transition: transform .4s var(--ease); }
+    .feat:hover .ico { transform: translateY(-3px) rotate(-6deg) scale(1.08); }
+    .feat .ico svg { width: 34px; height: 34px; }
+    .feat:nth-child(2) .ico { color: var(--coral); } .feat:nth-child(3) .ico { color: var(--purple); }
+    .feat:nth-child(4) .ico { color: var(--amber); } .feat:nth-child(5) .ico { color: var(--teal-deep); } .feat:nth-child(6) .ico { color: var(--coral); }
+    .feat h3 { font-size: 19px; margin-bottom: 6px; }
     .feat p { color: var(--ink-2); font-size: 14.5px; }
 
     /* Showcase */
-    .show-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+    .show-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
     @media (max-width: 880px) { .show-grid { grid-template-columns: 1fr; gap: 26px; } }
-    .show-art { display: grid; place-items: center; }
-    .show-art img { width: min(420px, 100%); height: auto; }
+    .show-art { position: relative; display: grid; place-items: center; }
+    .show-art .halo { position: absolute; width: 78%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, var(--lav), transparent 70%); }
+    .show-art img { position: relative; width: min(430px, 88%); animation: bob 7s ease-in-out infinite; }
     .show h2 { font-size: clamp(26px, 3.4vw, 36px); margin-bottom: 14px; }
-    .show p { color: var(--ink-2); font-size: 16.5px; margin-bottom: 18px; }
-    .show ul { list-style: none; display: grid; gap: 11px; }
-    .show li { display: flex; gap: 11px; align-items: flex-start; font-size: 15.5px; font-weight: 600; color: var(--ink); }
-    .check { flex-shrink: 0; width: 23px; height: 23px; border-radius: 7px; background: var(--bg-soft); color: var(--teal); display: grid; place-items: center; margin-top: 1px; }
+    .show p { color: var(--ink-2); font-size: 16.5px; margin-bottom: 20px; }
+    .show ul { list-style: none; display: grid; gap: 13px; }
+    .show li { display: flex; gap: 12px; align-items: flex-start; font-size: 15.5px; font-weight: 600; color: var(--ink); }
+    .tick { flex-shrink: 0; color: var(--teal); margin-top: 2px; }
+    .tick svg { width: 19px; height: 19px; }
 
     /* Business */
-    .biz { background: var(--navy); color: #fff; padding: 84px 0; }
-    .biz-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
+    .biz { background: var(--navy); color: #fff; padding: 88px 0; position: relative; overflow: hidden; }
+    .biz .glow { position: absolute; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(22,179,166,0.22), transparent 68%); top: -160px; right: -120px; }
+    .biz-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 50px; align-items: center; position: relative; }
     @media (max-width: 880px) { .biz-grid { grid-template-columns: 1fr; gap: 30px; } }
-    .biz-tag { display: inline-block; background: rgba(22,179,166,0.16); color: #4ED8C9; font-weight: 700; font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 7px 15px; border-radius: 999px; margin-bottom: 18px; }
-    .biz h2 { color: #fff; font-size: clamp(28px, 4.1vw, 42px); margin-bottom: 14px; }
-    .biz h2 .accent { color: #4ED8C9; }
-    .biz-sub { color: #AFC0D2; font-size: 17px; max-width: 50ch; margin-bottom: 24px; }
-    .biz-list { list-style: none; display: grid; gap: 12px; margin-bottom: 30px; }
-    .biz-list li { display: flex; gap: 11px; align-items: flex-start; font-size: 15.5px; font-weight: 600; color: #D7E2EE; }
-    .biz-list .check { background: var(--teal); color: #fff; }
-    .biz-art { display: grid; place-items: center; }
-    .biz-art img { width: min(480px, 100%); height: auto; }
+    .biz-tag { display: inline-flex; align-items: center; gap: 8px; background: rgba(22,179,166,0.16); color: #54DCCD; font-weight: 700; font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 15px; border-radius: 999px; margin-bottom: 18px; }
+    .biz h2 { color: #fff; font-size: clamp(28px, 4.2vw, 44px); margin-bottom: 14px; }
+    .biz h2 .accent { color: #54DCCD; }
+    .biz-sub { color: #AEC0D2; font-size: 17px; max-width: 50ch; margin-bottom: 24px; }
+    .biz-list { list-style: none; display: grid; gap: 13px; margin-bottom: 30px; }
+    .biz-list li { display: flex; gap: 12px; align-items: flex-start; font-size: 15.5px; font-weight: 600; color: #DCE6F1; }
+    .biz-list .tick { color: #54DCCD; }
+    .biz-art { position: relative; background: #fff; border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); animation: bob 7.5s ease-in-out infinite; }
+    .biz-art img { width: 100%; border-radius: 16px; }
 
-    /* Steps */
-    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    /* Steps with a self-drawing path */
+    .steps-wrap { position: relative; }
+    .steps-path { position: absolute; top: 34px; left: 8%; right: 8%; height: 60px; z-index: 0; display: none; }
+    @media (min-width: 761px) { .steps-path { display: block; } }
+    .steps-path path { fill: none; stroke: var(--teal); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 8 12; opacity: .55; stroke-dashoffset: 600; transition: stroke-dashoffset 1.6s var(--ease); }
+    .steps-path.draw path { stroke-dashoffset: 0; }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; position: relative; z-index: 1; }
     @media (max-width: 760px) { .steps-grid { grid-template-columns: 1fr; max-width: 440px; margin: 0 auto; } }
-    .step { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 24px; }
-    .step .n { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 600; font-size: 19px; color: #fff; background: var(--teal); margin-bottom: 14px; }
-    .step:nth-child(2) .n { background: var(--coral); }
-    .step:nth-child(3) .n { background: var(--navy); }
-    .step h3 { font-size: 18.5px; margin-bottom: 6px; }
+    .step { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 30px 24px; text-align: center; transition: transform .3s var(--ease); }
+    .step:hover { transform: translateY(-5px); }
+    .step .n { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 16px; font-family: var(--fdisplay); font-weight: 600; font-size: 23px; color: #fff; background: var(--teal); box-shadow: 0 12px 22px -10px rgba(22,179,166,0.8); }
+    .step:nth-child(2) .n { background: var(--coral); box-shadow: 0 12px 22px -10px rgba(255,138,101,0.8); }
+    .step:nth-child(3) .n { background: var(--purple); box-shadow: 0 12px 22px -10px rgba(140,125,255,0.8); }
+    .step h3 { font-size: 19px; margin-bottom: 6px; }
     .step p { color: var(--ink-2); font-size: 14.5px; }
 
     /* Final */
-    .final { background: var(--bg-soft); text-align: center; }
-    .final h2 { font-size: clamp(27px, 3.8vw, 40px); margin-bottom: 11px; }
-    .final p { color: var(--ink-2); font-size: 17px; margin-bottom: 28px; }
+    .final { text-align: center; background: linear-gradient(180deg, #FFF4EC, var(--blush)); position: relative; overflow: hidden; }
+    .final .pawline { position: absolute; inset: 0; pointer-events: none; opacity: .35; }
+    .final h2 { font-size: clamp(28px, 4vw, 42px); margin-bottom: 11px; }
+    .final p { color: var(--ink-2); font-size: 17px; margin-bottom: 30px; }
+    .final .btn-cta { font-size: 17px; padding: 17px 34px; border-radius: 18px; }
 
     /* Footer */
-    .footer { background: var(--navy); color: #8FA3BC; padding: 34px 0; font-size: 13.5px; }
+    .footer { background: var(--navy); color: #8FA3BC; padding: 36px 0; font-size: 13.5px; }
     .footer-in { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-    .footer img { height: 30px; width: auto; }
+    .footer img { height: 30px; }
     .footer-right { margin-left: auto; }
 
-    /* Reveal */
-    .reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s cubic-bezier(.16,1,.3,1); }
+    /* Scroll reveal */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
     .reveal.in { opacity: 1; transform: none; }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } html { scroll-behavior: auto; } }
+    .stagger > * { opacity: 0; transform: translateY(26px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+    .stagger.in > * { opacity: 1; transform: none; }
+    .stagger.in > *:nth-child(1){transition-delay:.04s} .stagger.in > *:nth-child(2){transition-delay:.12s}
+    .stagger.in > *:nth-child(3){transition-delay:.20s} .stagger.in > *:nth-child(4){transition-delay:.28s}
+    .stagger.in > *:nth-child(5){transition-delay:.36s} .stagger.in > *:nth-child(6){transition-delay:.44s}
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal, .stagger > *, .hero [data-rise], .hero-art .parallax, .join-ok { opacity: 1 !important; transform: none !important; }
+      html { scroll-behavior: auto; }
+      .steps-path path { stroke-dashoffset: 0; }
+    }
   </style>
 </head>
 <body>
+  <div class="atmos" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  </div>
 
   <header class="header">
     <div class="wrap header-in">
-      <a class="brand" href="#" aria-label="Peto"><img src="/assets/logo.png" alt="Peto" width="180" height="38"></a>
+      <a class="brand" href="#" aria-label="Peto"><img src="/assets/logo.png" alt="Peto" width="190" height="40"></a>
       <div class="lang" role="group" aria-label="Language">
         <button data-lang="sq" class="on">SQ</button>
         <button data-lang="en">EN</button>
@@ -203,15 +321,23 @@
   <main>
     <!-- Hero -->
     <section class="hero">
+      <span class="deco d1" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="8" r="2.1"/><circle cx="12.5" cy="6.2" r="2.1"/><circle cx="17.6" cy="8.4" r="2"/><path d="M12 11c2.6 0 4.6 2 4.6 4.2 0 1.6-1.2 2.4-2.5 2.4-.9 0-1.4-.4-2.1-.4s-1.2.4-2.1.4c-1.3 0-2.5-.8-2.5-2.4C7.4 13 9.4 11 12 11z"/></svg></span>
+      <span class="deco d2" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.4-9.3-8.6C1 9 2.6 5.6 6 5.6c2 0 3.2 1.2 4 2.4.8-1.2 2-2.4 4-2.4 3.4 0 5 3.4 3.3 6.8C19 16.6 12 21 12 21z"/></svg></span>
+      <span class="deco d3" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="8" r="2.1"/><circle cx="12.5" cy="6.2" r="2.1"/><circle cx="17.6" cy="8.4" r="2"/><path d="M12 11c2.6 0 4.6 2 4.6 4.2 0 1.6-1.2 2.4-2.5 2.4-.9 0-1.4-.4-2.1-.4s-1.2.4-2.1.4c-1.3 0-2.5-.8-2.5-2.4C7.4 13 9.4 11 12 11z"/></svg></span>
+
       <div class="wrap hero-grid">
         <div>
-          <span class="pill"><span class="dot"></span> <span data-i18n="hero.badge">2 muaj falas për regjistrimet e hershme</span></span>
-          <h1><span data-i18n="hero.title1">Gjithçka për</span> <span class="accent" data-i18n="hero.title2">kafshën tuaj</span><span data-i18n="hero.title3">, në një aplikacion.</span></h1>
-          <p class="hero-sub" data-i18n="hero.sub">Rezervoni veterinerin ose grooming, bisedoni direkt me klinikat dhe mbani pasaportën digjitale, vaksinat dhe kujtesat e kafshës suaj në një vend të vetëm.</p>
+          <span class="pill" data-rise="1">
+            <svg class="spark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.4L19 9l-5.2 1.6L12 16l-1.8-5.4L5 9l5.2-1.6z"/></svg>
+            <span data-i18n="hero.badge">2 muaj falas për regjistrimet e hershme</span>
+          </span>
+          <h1 data-rise="2"><span data-i18n="hero.title1">Gjithçka për</span> <span class="accent" data-i18n="hero.title2">kafshën tuaj</span><span data-i18n="hero.title3">, në një aplikacion.</span></h1>
+          <p class="hero-sub" data-rise="3" data-i18n="hero.sub">Rezervoni veterinerin ose grooming, bisedoni direkt me klinikat dhe mbani pasaportën digjitale, vaksinat dhe kujtesat e kafshës suaj në një vend të vetëm.</p>
 
-          <div class="join-card" id="join">
+          <div class="join-card" id="join" data-rise="4">
             <form id="joinForm" novalidate>
-              <div class="seg" role="tablist">
+              <div class="seg" id="seg">
+                <span class="seg-ind" aria-hidden="true"></span>
                 <button type="button" data-kind="consumer" class="on" data-i18n="form.owner">Pronar kafshe</button>
                 <button type="button" data-kind="business" data-i18n="form.business">Biznes</button>
               </div>
@@ -225,6 +351,10 @@
               <p class="join-note" data-i18n="form.note">Pa spam, vetëm njoftimi i nisjes. Ofertën 2-mujore e merrni me email ose SMS.</p>
             </form>
             <div class="join-ok" id="joinOk">
+              <span class="heart h1" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.4-9.3-8.6C1 9 2.6 5.6 6 5.6c2 0 3.2 1.2 4 2.4.8-1.2 2-2.4 4-2.4 3.4 0 5 3.4 3.3 6.8C19 16.6 12 21 12 21z"/></svg></span>
+              <span class="heart h2" style="left:60%" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.4-9.3-8.6C1 9 2.6 5.6 6 5.6c2 0 3.2 1.2 4 2.4.8-1.2 2-2.4 4-2.4 3.4 0 5 3.4 3.3 6.8C19 16.6 12 21 12 21z"/></svg></span>
+              <span class="heart h3" style="left:38%" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.4-9.3-8.6C1 9 2.6 5.6 6 5.6c2 0 3.2 1.2 4 2.4.8-1.2 2-2.4 4-2.4 3.4 0 5 3.4 3.3 6.8C19 16.6 12 21 12 21z"/></svg></span>
+              <div class="ok-mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="draw" d="M20 6 9 17l-5-5"/></svg></div>
               <h3 data-i18n="form.okTitle">Jeni në listë.</h3>
               <p data-i18n="form.okSub">Do t'ju njoftojmë sapo Peto të niset, me 2 muajt tuaj falas.</p>
             </div>
@@ -232,44 +362,38 @@
         </div>
 
         <div class="hero-art">
-          <span class="halo" aria-hidden="true"></span>
-          <img src="/assets/hero.png" alt="Qen dhe mace bashkë me kartelën e shëndetit" width="520" height="390" fetchpriority="high">
+          <div class="stage parallax" id="heroStage">
+            <span class="ring" aria-hidden="true"></span>
+            <span class="disc" aria-hidden="true"></span>
+            <img class="pet" src="/assets/hero.png" alt="Qen dhe mace bashkë me kartelën e shëndetit" width="540" height="405" fetchpriority="high">
+            <span class="chip c1" data-float="14"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> <span data-i18n="feat.1t">Rezervime online</span></span>
+            <span class="chip c2" data-float="20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> <span data-i18n="feat.2t">Bisedë direkte</span></span>
+            <span class="chip c3" data-float="10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg> <span data-i18n="feat.4t">Vaksina dhe kujtesa</span></span>
+          </div>
         </div>
       </div>
     </section>
+
+    <!-- Marquee -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track" id="marquee"></div>
+    </div>
 
     <!-- Features -->
     <section class="sec soft" id="features">
       <div class="wrap">
         <div class="sec-head reveal">
+          <span class="kicker">cute &amp; care</span>
           <h2 data-i18n="feat.title">Një vend i vetëm për kujdesin e kafshës</h2>
           <p data-i18n="feat.sub">Gjithçka që ju duhet, e thjeshtë dhe e qartë.</p>
         </div>
-        <div class="feat-grid">
-          <div class="feat reveal">
-            <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
-            <h3 data-i18n="feat.1t">Rezervime online</h3><p data-i18n="feat.1s">Gjeni veterinerin ose groomer-in më të afërt dhe rezervoni në sekonda, pa telefonata.</p>
-          </div>
-          <div class="feat reveal">
-            <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-            <h3 data-i18n="feat.2t">Bisedë direkte</h3><p data-i18n="feat.2s">Pyesni klinikat në çast: foto, video dhe dokumente në një bisedë të vetme.</p>
-          </div>
-          <div class="feat reveal">
-            <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a2 2 0 0 1 2-2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 2v5h5"/><circle cx="12" cy="13" r="2.4"/><path d="M9 19c0-2 1.4-3 3-3s3 1 3 3"/></svg></div>
-            <h3 data-i18n="feat.3t">Pasaportë digjitale</h3><p data-i18n="feat.3s">Të dhënat, mikroçipi dhe dokumentet e kafshës, gjithmonë me ju në telefon.</p>
-          </div>
-          <div class="feat reveal">
-            <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
-            <h3 data-i18n="feat.4t">Vaksina dhe kujtesa</h3><p data-i18n="feat.4s">Asnjë vaksinë e harruar: njoftime automatike për çdo datë të rëndësishme.</p>
-          </div>
-          <div class="feat reveal">
-            <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1z"/><path d="M9 13h6M9 17h4"/></svg></div>
-            <h3 data-i18n="feat.5t">Kartela mjekësore</h3><p data-i18n="feat.5s">Historiku i plotë i vizitave dhe trajtimeve, i organizuar dhe i sigurt.</p>
-          </div>
-          <div class="feat reveal">
-            <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 6 3.5 9S14.5 18.5 12 21c-2.5-2.5-3.5-6-3.5-9S9.5 5.5 12 3z"/></svg></div>
-            <h3 data-i18n="feat.6t">12 gjuhë</h3><p data-i18n="feat.6s">Shqip, anglisht, italisht dhe 9 gjuhë të tjera. Peto flet gjuhën tuaj.</p>
-          </div>
+        <div class="feat-grid stagger reveal">
+          <div class="feat"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><h3 data-i18n="feat.1t">Rezervime online</h3><p data-i18n="feat.1s">Gjeni veterinerin ose groomer-in më të afërt dhe rezervoni në sekonda, pa telefonata.</p></div>
+          <div class="feat"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><h3 data-i18n="feat.2t">Bisedë direkte</h3><p data-i18n="feat.2s">Pyesni klinikat në çast: foto, video dhe dokumente në një bisedë të vetme.</p></div>
+          <div class="feat"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a2 2 0 0 1 2-2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 2v5h5"/><circle cx="12" cy="13" r="2.4"/><path d="M9 19c0-2 1.4-3 3-3s3 1 3 3"/></svg></span><h3 data-i18n="feat.3t">Pasaportë digjitale</h3><p data-i18n="feat.3s">Të dhënat, mikroçipi dhe dokumentet e kafshës, gjithmonë me ju në telefon.</p></div>
+          <div class="feat"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><h3 data-i18n="feat.4t">Vaksina dhe kujtesa</h3><p data-i18n="feat.4s">Asnjë vaksinë e harruar: njoftime automatike për çdo datë të rëndësishme.</p></div>
+          <div class="feat"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1z"/><path d="M9 13h6M9 17h4"/></svg></span><h3 data-i18n="feat.5t">Kartela mjekësore</h3><p data-i18n="feat.5s">Historiku i plotë i vizitave dhe trajtimeve, i organizuar dhe i sigurt.</p></div>
+          <div class="feat"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 6 3.5 9S14.5 18.5 12 21c-2.5-2.5-3.5-6-3.5-9S9.5 5.5 12 3z"/></svg></span><h3 data-i18n="feat.6t">12 gjuhë</h3><p data-i18n="feat.6s">Shqip, anglisht, italisht dhe 9 gjuhë të tjera. Peto flet gjuhën tuaj.</p></div>
         </div>
       </div>
     </section>
@@ -277,14 +401,15 @@
     <!-- Showcase: passport -->
     <section class="sec show">
       <div class="wrap show-grid">
-        <div class="show-art reveal"><img src="/assets/passport.png" alt="Pasaporta digjitale e kafshës" width="420" height="315" loading="lazy"></div>
+        <div class="show-art reveal"><span class="halo" aria-hidden="true"></span><img src="/assets/passport.png" alt="Pasaporta digjitale e kafshës" width="430" height="322" loading="lazy"></div>
         <div class="reveal">
+          <span class="kicker" style="font-family:var(--fhand);font-size:24px;color:var(--coral);transform:rotate(-2deg);display:inline-block">always with you</span>
           <h2 data-i18n="show.title">Pasaporta e kafshës, gjithmonë me ju</h2>
           <p data-i18n="show.sub">Mbani të dhënat e plota të kafshës suaj në një vend të vetëm dhe ndajeni me klinikën kur ju nevojitet.</p>
-          <ul>
-            <li><span class="check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span data-i18n="show.b1">Mikroçipi, raca, mosha dhe pesha</span></li>
-            <li><span class="check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span data-i18n="show.b2">Historiku i vaksinave dhe dokumentet</span></li>
-            <li><span class="check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span data-i18n="show.b3">Gati për udhëtim brenda dhe jashtë vendit</span></li>
+          <ul class="stagger reveal">
+            <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span data-i18n="show.b1">Mikroçipi, raca, mosha dhe pesha</span></li>
+            <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span data-i18n="show.b2">Historiku i vaksinave dhe dokumentet</span></li>
+            <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span data-i18n="show.b3">Gati për udhëtim brenda dhe jashtë vendit</span></li>
           </ul>
         </div>
       </div>
@@ -292,15 +417,16 @@
 
     <!-- Business -->
     <section class="biz" id="business">
+      <span class="glow" aria-hidden="true"></span>
       <div class="wrap biz-grid">
         <div class="reveal">
           <span class="biz-tag" data-i18n="biz.tag">Për klinika dhe salone</span>
           <h2><span data-i18n="biz.title1">Keni klinikë veterinare ose sallon grooming?</span> <span class="accent" data-i18n="biz.title2">Klientët po ju presin.</span></h2>
           <p class="biz-sub" data-i18n="biz.sub">Bashkohuni me Peto që në nisje dhe merrni klientë të rinj nga zona juaj, me kalendar rezervimesh dhe bisedë direkte me pronarët e kafshëve.</p>
-          <ul class="biz-list">
-            <li><span class="check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span data-i18n="biz.b1">Profil biznesi me shërbimet dhe çmimet tuaja</span></li>
-            <li><span class="check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span data-i18n="biz.b2">Rezervime dhe kalendar i menaxhuar nga aplikacioni</span></li>
-            <li><span class="check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span data-i18n="biz.b3">2 muaj falas dhe pozicionim i veçuar në nisje</span></li>
+          <ul class="biz-list stagger reveal">
+            <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span data-i18n="biz.b1">Profil biznesi me shërbimet dhe çmimet tuaja</span></li>
+            <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span data-i18n="biz.b2">Rezervime dhe kalendar i menaxhuar nga aplikacioni</span></li>
+            <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span data-i18n="biz.b3">2 muaj falas dhe pozicionim i veçuar në nisje</span></li>
           </ul>
           <button class="btn-cta" id="bizCta" data-i18n="biz.cta">Regjistroni biznesin tuaj</button>
         </div>
@@ -311,11 +437,14 @@
     <!-- Steps -->
     <section class="sec">
       <div class="wrap">
-        <div class="sec-head reveal"><h2 data-i18n="steps.title">Si funksionon</h2></div>
-        <div class="steps-grid">
-          <div class="step reveal"><div class="n">1</div><h3 data-i18n="steps.1t">Regjistrohuni në listë</h3><p data-i18n="steps.1s">Lini emailin ose numrin e telefonit dhe merrni vendin tuaj në radhë.</p></div>
-          <div class="step reveal"><div class="n">2</div><h3 data-i18n="steps.2t">Merrni ftesën e parë</h3><p data-i18n="steps.2s">Sapo Peto të niset, ju njoftojmë të parët me email ose SMS.</p></div>
-          <div class="step reveal"><div class="n">3</div><h3 data-i18n="steps.3t">Shijoni 2 muaj falas</h3><p data-i18n="steps.3s">Shkarkoni aplikacionin dhe oferta juaj aktivizohet automatikisht.</p></div>
+        <div class="sec-head reveal"><span class="kicker">easy peasy</span><h2 data-i18n="steps.title">Si funksionon</h2></div>
+        <div class="steps-wrap">
+          <svg class="steps-path" id="stepsPath" viewBox="0 0 800 60" preserveAspectRatio="none" aria-hidden="true"><path d="M10 30 C 180 -10, 260 70, 400 30 S 620 -10, 790 30"/></svg>
+          <div class="steps-grid">
+            <div class="step reveal"><div class="n">1</div><h3 data-i18n="steps.1t">Regjistrohuni në listë</h3><p data-i18n="steps.1s">Lini emailin ose numrin e telefonit dhe merrni vendin tuaj në radhë.</p></div>
+            <div class="step reveal"><div class="n">2</div><h3 data-i18n="steps.2t">Merrni ftesën e parë</h3><p data-i18n="steps.2s">Sapo Peto të niset, ju njoftojmë të parët me email ose SMS.</p></div>
+            <div class="step reveal"><div class="n">3</div><h3 data-i18n="steps.3t">Shijoni 2 muaj falas</h3><p data-i18n="steps.3s">Shkarkoni aplikacionin dhe oferta juaj aktivizohet automatikisht.</p></div>
+          </div>
         </div>
       </div>
     </section>
@@ -323,6 +452,7 @@
     <!-- Final CTA -->
     <section class="sec final">
       <div class="wrap reveal">
+        <span class="kicker">join us</span>
         <h2 data-i18n="final.title">Vendi juaj në radhë po pret</h2>
         <p data-i18n="final.sub">Bashkohuni me listën e pritjes. Zgjat vetëm 10 sekonda.</p>
         <a class="btn-cta" href="#join" data-i18n="final.cta">Më rezervo vendin falas</a>
@@ -494,6 +624,20 @@
     var lang = 'sq';
     function t(key) { return (I18N[lang] && I18N[lang][key]) || I18N.sq[key] || key; }
 
+    // Marquee items (translate via the same i18n keys)
+    var marqKeys = ['feat.1t','feat.2t','feat.3t','feat.4t','feat.5t','feat.6t'];
+    var paw = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="8" r="2.1"/><circle cx="12.5" cy="6.2" r="2.1"/><circle cx="17.6" cy="8.4" r="2"/><path d="M12 11c2.6 0 4.6 2 4.6 4.2 0 1.6-1.2 2.4-2.5 2.4-.9 0-1.4-.4-2.1-.4s-1.2.4-2.1.4c-1.3 0-2.5-.8-2.5-2.4C7.4 13 9.4 11 12 11z"/></svg>';
+    (function buildMarquee() {
+      var track = document.getElementById('marquee');
+      var html = '';
+      for (var r = 0; r < 2; r++) {
+        for (var i = 0; i < marqKeys.length; i++) {
+          html += '<span>' + paw + '<em data-i18n="' + marqKeys[i] + '" style="font-style:normal"></em></span>';
+        }
+      }
+      track.innerHTML = html;
+    })();
+
     function applyLang(next) {
       lang = I18N[next] ? next : 'sq';
       try { localStorage.setItem('peto-lang', lang); } catch (e) {}
@@ -505,30 +649,36 @@
       document.querySelectorAll('[data-i18n-ph]').forEach(function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
       document.querySelectorAll('.lang button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === lang); });
     }
-
     document.querySelectorAll('.lang button').forEach(function (b) {
       b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang')); });
     });
-
     var urlLang = new URLSearchParams(location.search).get('lang');
     var saved = null; try { saved = localStorage.getItem('peto-lang'); } catch (e) {}
     applyLang(urlLang || saved || 'sq');
 
+    // Entrance
+    requestAnimationFrame(function () { document.body.classList.add('loaded'); });
+
+    // Header shadow on scroll
+    var header = document.querySelector('.header');
+    addEventListener('scroll', function () { header.classList.toggle('stuck', scrollY > 8); }, { passive: true });
+
+    // Segmented toggle (slides the indicator)
     var kind = 'consumer';
+    var seg = document.getElementById('seg');
     var form = document.getElementById('joinForm');
     var bizName = document.getElementById('bizName');
     var contact = document.getElementById('contact');
     var err = document.getElementById('joinErr');
     var ok = document.getElementById('joinOk');
-
     document.querySelectorAll('.seg button').forEach(function (b) {
       b.addEventListener('click', function () {
         kind = b.getAttribute('data-kind');
         document.querySelectorAll('.seg button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        seg.classList.toggle('biz', kind === 'business');
         bizName.style.display = kind === 'business' ? 'block' : 'none';
       });
     });
-
     document.getElementById('bizCta').addEventListener('click', function () {
       var bizBtn = document.querySelector('.seg button[data-kind="business"]');
       if (bizBtn) bizBtn.click();
@@ -539,7 +689,6 @@
     var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     var PHONE_RE = /^\+?[0-9][0-9\s\-()]{6,19}$/;
     function showErr(msg) { err.textContent = msg; err.style.display = 'block'; }
-
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       err.style.display = 'none';
@@ -563,19 +712,46 @@
         .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
         .then(function (data) {
           form.style.display = 'none';
-          ok.style.display = 'block';
           if (data.alreadyJoined) ok.querySelector('p').textContent = t('form.okAgain');
+          ok.classList.add('show');
         })
         .catch(function () { btn.disabled = false; showErr(t('form.errNet')); });
     });
 
+    // Scroll reveal + steps path draw
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-      }, { threshold: 0.12 });
-      document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+      }, { threshold: 0.14 });
+      document.querySelectorAll('.reveal, .stagger').forEach(function (el) { io.observe(el); });
+      var sp = document.getElementById('stepsPath');
+      if (sp) {
+        var io2 = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { sp.classList.add('draw'); io2.unobserve(en.target); } });
+        }, { threshold: 0.5 });
+        io2.observe(sp);
+      }
     } else {
-      document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+      document.querySelectorAll('.reveal, .stagger').forEach(function (el) { el.classList.add('in'); });
+    }
+
+    // Mouse parallax (desktop, fine pointer, motion allowed)
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fine = matchMedia('(pointer: fine)').matches;
+    if (!reduce && fine) {
+      var stage = document.getElementById('heroStage');
+      var chips = document.querySelectorAll('.chip[data-float]');
+      var decos = document.querySelectorAll('.deco');
+      addEventListener('mousemove', function (e) {
+        var x = (e.clientX / innerWidth - 0.5);
+        var y = (e.clientY / innerHeight - 0.5);
+        if (stage) stage.style.transform = 'translate(' + (x * 14) + 'px,' + (y * 14) + 'px)';
+        chips.forEach(function (c) {
+          var d = parseFloat(c.getAttribute('data-float')) || 12;
+          c.style.marginLeft = (x * d) + 'px'; c.style.marginTop = (y * d) + 'px';
+        });
+        decos.forEach(function (c, i) { var d = (i + 1) * 8; c.style.transform = 'translate(' + (x * d) + 'px,' + (y * d) + 'px)'; });
+      }, { passive: true });
     }
   })();
   </script>
