@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
 import { Platform } from 'react-native';
 import { bizApi } from '@/lib/apiClient';
+import { easProjectId } from '@/lib/registerPushNotifications';
 
 /**
  * Registers the device for Expo push notifications and stores the token
@@ -33,7 +34,7 @@ async function registerToken() {
 
     if (finalStatus !== 'granted') return;
 
-    const { data: token } = await Notifications.getExpoPushTokenAsync();
+    const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId: easProjectId() });
 
     await bizApi.post<void>('/business/push-token', { token });
   } catch {

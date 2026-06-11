@@ -28,9 +28,22 @@ export async function registerPushNotifications(): Promise<string | null> {
   if (finalStatus !== 'granted') return null;
 
   try {
-    const tokenData = await Notifications.getExpoPushTokenAsync();
+    const tokenData = await Notifications.getExpoPushTokenAsync({ projectId: easProjectId() });
     return tokenData.data;
   } catch {
     return null;
   }
+}
+
+/**
+ * The EAS project id is required by `getExpoPushTokenAsync` in standalone builds
+ * (Expo Go can infer it, a compiled app often cannot). Resolve it from the
+ * embedded manifest, falling back to the literal id so token minting never fails.
+ */
+export function easProjectId(): string {
+  return (
+    Constants.expoConfig?.extra?.eas?.projectId ??
+    (Constants as { easConfig?: { projectId?: string } }).easConfig?.projectId ??
+    '44051c99-5e53-466e-b8d8-de60543e7677'
+  );
 }
