@@ -1,9 +1,9 @@
 import React from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
+import { FadeInOnMount } from '@/components/layout/FadeInOnMount';
 import { SectionHeader } from '@/components/layout/SectionHeader';
 import { AppointmentCard } from '@/components/cards/AppointmentCard';
 import { Card } from '@/components/cards/Card';
@@ -165,7 +165,7 @@ export const HomeScreen: React.FC = () => {
         }
       >
         {/* Header */}
-        <Animated.View entering={FadeInDown.delay(0).duration(450).springify()}>
+        <FadeInOnMount delay={0} duration={450}>
           <HomeHeader
             fullName={user?.fullName ?? ''}
             avatarUrl={user?.avatarUrl}
@@ -178,13 +178,10 @@ export const HomeScreen: React.FC = () => {
               })
             }
           />
-        </Animated.View>
+        </FadeInOnMount>
 
         {/* My Pets */}
-        <Animated.View
-          entering={FadeInDown.delay(80).duration(450).springify()}
-          style={styles.section}
-        >
+        <FadeInOnMount delay={80} duration={450} style={styles.section}>
           <SectionHeader
             title={t('home.myPets')}
             actionLabel={t('common.seeAll')}
@@ -204,13 +201,10 @@ export const HomeScreen: React.FC = () => {
               router.push({ pathname: '/pet/[id]', params: { id: pet.id } } as unknown as Href)
             }
           />
-        </Animated.View>
+        </FadeInOnMount>
 
         {/* Quick Actions - horizontal scrollable pills */}
-        <Animated.View
-          entering={FadeInDown.delay(160).duration(450).springify()}
-          style={styles.section}
-        >
+        <FadeInOnMount delay={160} duration={450} style={styles.section}>
           <SectionHeader title={t('home.quickActions')} />
           <ScrollView
             horizontal
@@ -268,13 +262,10 @@ export const HomeScreen: React.FC = () => {
               );
             })}
           </ScrollView>
-        </Animated.View>
+        </FadeInOnMount>
 
         {/* Upcoming Visit */}
-        <Animated.View
-          entering={FadeInDown.delay(240).duration(450).springify()}
-          style={styles.section}
-        >
+        <FadeInOnMount delay={240} duration={450} style={styles.section}>
           <SectionHeader
             title={t('misc.upcomingVisit')}
             actionLabel={t('common.seeAll')}
@@ -300,13 +291,10 @@ export const HomeScreen: React.FC = () => {
               }
             />
           )}
-        </Animated.View>
+        </FadeInOnMount>
 
         {/* Care & Vaccines */}
-        <Animated.View
-          entering={FadeInDown.delay(320).duration(450).springify()}
-          style={styles.section}
-        >
+        <FadeInOnMount delay={320} duration={450} style={styles.section}>
           <SectionHeader
             title={t('misc.careAndVaccines')}
             actionLabel={t('common.seeAll')}
@@ -342,18 +330,15 @@ export const HomeScreen: React.FC = () => {
               description={t('misc.careUpToDateDesc')}
             />
           )}
-        </Animated.View>
+        </FadeInOnMount>
 
         {/* Footer */}
-        <Animated.View
-          entering={FadeInDown.delay(400).duration(450).springify()}
-          style={styles.footer}
-        >
+        <FadeInOnMount delay={400} duration={450} style={styles.footer}>
           <MyPetsIcon size={16} color={theme.colors.textSecondary} variant={theme.mode} />
           <AppText variant="caption" color="secondary" style={styles.footerText}>
             {t('misc.homeFooterTagline')}
           </AppText>
-        </Animated.View>
+        </FadeInOnMount>
       </ScrollView>
 
       {/* Cute floating chat bubble (replaces the old header chat icon) */}

@@ -1,7 +1,6 @@
 import React from 'react';
 import { goBack } from '@/lib/goBack';
 import { Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import {
@@ -19,6 +18,7 @@ import { useLanguageStore } from '@/i18n/languageStore';
 import { LANGUAGES, languageMeta } from '@/i18n/languages';
 
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
+import { FadeInOnMount } from '@/components/layout/FadeInOnMount';
 import { Header } from '@/components/layout/Header';
 import { ProfileFooterScene } from '@/components/decor/ProfileFooterScene';
 import { AppText } from '@/components/typography/AppText';
@@ -199,13 +199,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
   return (
     <ScreenContainer padded={false}>
       {/* Header */}
-      <Animated.View entering={FadeInDown.delay(0).duration(400).springify()}>
+      <FadeInOnMount delay={0} duration={400}>
         <Header
           title={t('settings.title')}
           onBack={asTab ? undefined : () => goBack(router)}
           style={{ paddingHorizontal: theme.spacing.lg }}
         />
-      </Animated.View>
+      </FadeInOnMount>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -215,10 +215,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
         ]}
       >
         {/* ── Account ─────────────────────────────────────────────────── */}
-        <Animated.View
-          entering={FadeInDown.delay(60).duration(350).springify()}
-          style={styles.section}
-        >
+        <FadeInOnMount delay={60} duration={350} style={styles.section}>
           <AppText variant="label" color="secondary" style={styles.sectionLabel}>
             {t('settings.account').toUpperCase()}
           </AppText>
@@ -300,13 +297,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
               </View>
             </>
           )}
-        </Animated.View>
+        </FadeInOnMount>
 
         {/* ── Appearance ──────────────────────────────────────────────── */}
-        <Animated.View
-          entering={FadeInDown.delay(120).duration(350).springify()}
-          style={styles.section}
-        >
+        <FadeInOnMount delay={120} duration={350} style={styles.section}>
           <AppText variant="label" color="secondary" style={styles.sectionLabel}>
             {t('settings.appearance').toUpperCase()}
           </AppText>
@@ -316,13 +310,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
             </AppText>
             <ThemeChipRow />
           </Card>
-        </Animated.View>
+        </FadeInOnMount>
 
         {/* ── Language ─────────────────────────────────────────────────── */}
-        <Animated.View
-          entering={FadeInDown.delay(150).duration(350).springify()}
-          style={styles.section}
-        >
+        <FadeInOnMount delay={150} duration={350} style={styles.section}>
           <AppText variant="label" color="secondary" style={styles.sectionLabel}>
             {t('settings.language').toUpperCase()}
           </AppText>
@@ -335,14 +326,11 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
               last
             />
           </Card>
-        </Animated.View>
+        </FadeInOnMount>
 
         {/* ── Notifications ────────────────────────────────────────────── */}
         {!isGuest && (
-        <Animated.View
-          entering={FadeInDown.delay(180).duration(350).springify()}
-          style={styles.section}
-        >
+        <FadeInOnMount delay={180} duration={350} style={styles.section}>
           <AppText variant="label" color="secondary" style={styles.sectionLabel}>
             {t('settings.notifications').toUpperCase()}
           </AppText>
@@ -387,14 +375,11 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
               last
             />
           </Card>
-        </Animated.View>
+        </FadeInOnMount>
         )}
 
         {/* ── Support ─────────────────────────────────────────────────── */}
-        <Animated.View
-          entering={FadeInDown.delay(240).duration(350).springify()}
-          style={styles.section}
-        >
+        <FadeInOnMount delay={240} duration={350} style={styles.section}>
           <AppText variant="label" color="secondary" style={styles.sectionLabel}>
             {t('misc.support').toUpperCase()}
           </AppText>
@@ -445,14 +430,11 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
               last
             />
           </Card>
-        </Animated.View>
+        </FadeInOnMount>
 
         {/* ── Sign Out ─────────────────────────────────────────────────── */}
         {!isGuest && (
-        <Animated.View
-          entering={FadeInDown.delay(300).duration(350).springify()}
-          style={styles.section}
-        >
+        <FadeInOnMount delay={300} duration={350} style={styles.section}>
           <Card padded={false}>
             <Pressable
               onPress={handleSignOut}
@@ -469,21 +451,18 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
               </AppText>
             </Pressable>
           </Card>
-        </Animated.View>
+        </FadeInOnMount>
         )}
 
         {/* ── Delete Account (store-policy requirement) ──────────────────── */}
         {!isGuest && (
-        <Animated.View
-          entering={FadeInDown.delay(350).duration(350).springify()}
-          style={styles.section}
-        >
+        <FadeInOnMount delay={350} duration={350} style={styles.section}>
           <Pressable onPress={() => setConfirmDelete(true)} accessibilityRole="button">
             <AppText variant="bodySm" align="center" style={{ color: theme.colors.danger }}>
               {t('settings.deleteAccount')}
             </AppText>
           </Pressable>
-        </Animated.View>
+        </FadeInOnMount>
         )}
 
         {/* Decorative scene at the very bottom of the page */}
