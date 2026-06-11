@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ShieldCheckIcon } from 'phosphor-react-native';
 
 import { AppText } from '@/components/typography/AppText';
+import { LanguageSelector } from '@/components/flags/LanguageSelector';
 import { useTheme } from '@/theme';
 
 const LOGO_LIGHT = require('../../../../public/assets/sign-in-logo.png');
@@ -72,6 +73,9 @@ export const AuthScreenLayout: React.FC<AuthScreenLayoutProps> = ({
         backgroundColor={screenBg}
       />
       <SafeAreaView style={styles.flex} edges={['top', 'bottom']}>
+        <View style={styles.langCorner} pointerEvents="box-none">
+          <LanguageSelector variant="compact" />
+        </View>
         <KeyboardAvoidingView
           style={styles.flex}
           behavior="padding"
@@ -143,6 +147,13 @@ export const AuthScreenLayout: React.FC<AuthScreenLayoutProps> = ({
 const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
+  langCorner: {
+    position: 'absolute',
+    top: 8,
+    right: 16,
+    zIndex: 20,
+    alignItems: 'flex-end',
+  },
   scrollContent: { flexGrow: 1 },
   logoArea: { alignItems: 'center', paddingBottom: 0 },
   logo: { width: 320, height: 100 },

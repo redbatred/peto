@@ -15,6 +15,7 @@ import { uploadClinicPhoto } from '@/lib/uploadClinicPhoto';
 import { uploadBusinessChatMedia } from '@/lib/uploadChatMedia';
 import { usePickImage } from '@/hooks/usePickImage';
 import { MediaGalleryEditor } from '@/components/media/MediaGalleryEditor';
+import { LanguageSelector } from '@/components/flags/LanguageSelector';
 
 import { useTheme, useThemeController } from '@/theme';
 import type { ThemePreference } from '@/theme/ThemeProvider';
@@ -417,6 +418,10 @@ export const BusinessProfileScreen: React.FC = () => {
             );
           })}
         </View>
+      </Card>
+
+      <Card padded={false} style={{ marginTop: theme.spacing.lg }}>
+        <LanguageSelector variant="row" />
       </Card>
     </View>
   );
