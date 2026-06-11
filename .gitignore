@@ -28,3 +28,7 @@ deploy/deploy.secrets.sh
 # Local dev uploads
 server/uploads/
 *.tsbuildinfo
+
+# FCM / Google service-account keys (secrets — never commit)
+*-service-account*.json
+peto-*-*.json
