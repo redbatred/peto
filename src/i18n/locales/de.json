@@ -75,7 +75,9 @@
     "forgotPassword": "Passwort vergessen?",
     "continueAsGuest": "Als Gast fortfahren",
     "noAccount": "Noch kein Konto?",
-    "haveAccount": "Bereits ein Konto?"
+    "haveAccount": "Bereits ein Konto?",
+    "clinicPrompt": "Betreiben Sie eine Klinik oder einen Pflegesalon?",
+    "clinicPortalCta": "Unternehmen registrieren"
   },
   "booking": {
     "title": "Termin buchen",

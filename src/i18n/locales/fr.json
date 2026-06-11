@@ -75,7 +75,9 @@
     "forgotPassword": "Mot de passe oublié ?",
     "continueAsGuest": "Continuer en tant qu'invité",
     "noAccount": "Vous n'avez pas de compte ?",
-    "haveAccount": "Vous avez déjà un compte ?"
+    "haveAccount": "Vous avez déjà un compte ?",
+    "clinicPrompt": "Vous gérez une clinique ou un salon de toilettage ?",
+    "clinicPortalCta": "Inscrivez votre entreprise"
   },
   "booking": {
     "title": "Prendre rendez-vous",

@@ -75,7 +75,9 @@
     "forgotPassword": "Zaboravljena lozinka?",
     "continueAsGuest": "Nastavi kao gost",
     "noAccount": "Nemate račun?",
-    "haveAccount": "Već imate račun?"
+    "haveAccount": "Već imate račun?",
+    "clinicPrompt": "Imate kliniku ili salon za njegu?",
+    "clinicPortalCta": "Registrirajte svoju tvrtku"
   },
   "booking": {
     "title": "Naruči termin",

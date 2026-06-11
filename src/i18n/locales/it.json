@@ -75,7 +75,9 @@
     "forgotPassword": "Password dimenticata?",
     "continueAsGuest": "Continua come ospite",
     "noAccount": "Non hai un account?",
-    "haveAccount": "Hai già un account?"
+    "haveAccount": "Hai già un account?",
+    "clinicPrompt": "Hai una clinica o un salone di toelettatura?",
+    "clinicPortalCta": "Registra la tua attività"
   },
   "booking": {
     "title": "Prenota appuntamento",

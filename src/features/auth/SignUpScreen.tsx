@@ -11,6 +11,7 @@ import { useTheme } from '@/theme';
 
 import { AuthScreenLayout } from './components/AuthScreenLayout';
 import { GoogleSignInButton } from './components/GoogleSignInButton';
+import { ClinicPortalLink } from './components/ClinicPortalLink';
 import { useSignUp } from './hooks/useSignUp';
 
 interface FormState { fullName: string; email: string; password: string; confirmPassword: string }
@@ -161,6 +162,8 @@ export const SignUpScreen: React.FC = () => {
           </AppText>
           {t('misc.termsAgreeSuffix')}
         </AppText>
+
+        <ClinicPortalLink />
       </View>
     </AuthScreenLayout>
   );

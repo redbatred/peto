@@ -75,7 +75,9 @@
     "forgotPassword": "Forgot password?",
     "continueAsGuest": "Continue as guest",
     "noAccount": "Don't have an account?",
-    "haveAccount": "Already have an account?"
+    "haveAccount": "Already have an account?",
+    "clinicPrompt": "Own a clinic or grooming salon?",
+    "clinicPortalCta": "Register your business"
   },
   "booking": {
     "title": "Book appointment",

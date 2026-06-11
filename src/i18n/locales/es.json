@@ -75,7 +75,9 @@
     "forgotPassword": "¿Olvidaste tu contraseña?",
     "continueAsGuest": "Continuar como invitado",
     "noAccount": "¿No tienes cuenta?",
-    "haveAccount": "¿Ya tienes cuenta?"
+    "haveAccount": "¿Ya tienes cuenta?",
+    "clinicPrompt": "¿Tienes una clínica o peluquería?",
+    "clinicPortalCta": "Registra tu negocio"
   },
   "booking": {
     "title": "Reservar cita",

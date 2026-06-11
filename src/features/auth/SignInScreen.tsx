@@ -15,6 +15,7 @@ import { useAuthStore } from '@/store/authStore';
 
 import { AuthScreenLayout } from './components/AuthScreenLayout';
 import { GoogleSignInButton } from './components/GoogleSignInButton';
+import { ClinicPortalLink } from './components/ClinicPortalLink';
 import { useSignIn } from './hooks/useSignIn';
 
 interface FormState { email: string; password: string }
@@ -208,6 +209,8 @@ export const SignInScreen: React.FC = () => {
           {t('auth.continueAsGuest')}
         </AppText>
       </Pressable>
+
+      <ClinicPortalLink />
     </AuthScreenLayout>
   );
 };

@@ -75,7 +75,9 @@
     "forgotPassword": "Şifrenizi mi unuttunuz?",
     "continueAsGuest": "Misafir olarak devam et",
     "noAccount": "Hesabınız yok mu?",
-    "haveAccount": "Zaten hesabınız var mı?"
+    "haveAccount": "Zaten hesabınız var mı?",
+    "clinicPrompt": "Bir klinik veya bakım salonunuz mu var?",
+    "clinicPortalCta": "İşletmenizi kaydedin"
   },
   "booking": {
     "title": "Randevu al",

@@ -75,7 +75,9 @@
     "forgotPassword": "Заборавена лозинка?",
     "continueAsGuest": "Продолжи како гостин",
     "noAccount": "Немате сметка?",
-    "haveAccount": "Веќе имате сметка?"
+    "haveAccount": "Веќе имате сметка?",
+    "clinicPrompt": "Имате клиника или салон за нега?",
+    "clinicPortalCta": "Регистрирајте го вашиот бизнис"
   },
   "booking": {
     "title": "Закажи термин",

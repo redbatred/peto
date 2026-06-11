@@ -75,7 +75,9 @@
     "forgotPassword": "Harruat fjalëkalimin?",
     "continueAsGuest": "Vazhdo si vizitor",
     "noAccount": "Nuk keni llogari?",
-    "haveAccount": "Keni tashmë një llogari?"
+    "haveAccount": "Keni tashmë një llogari?",
+    "clinicPrompt": "Keni një klinikë ose sallon zbukurimi?",
+    "clinicPortalCta": "Regjistroni biznesin tuaj"
   },
   "booking": {
     "title": "Rezervo takim",
