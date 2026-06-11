@@ -2,7 +2,10 @@
   "expo": {
     "name": "Peto",
     "slug": "peto",
-    "scheme": "peto",
+    "scheme": [
+      "peto",
+      "com.peto.app"
+    ],
     "version": "1.0.3",
     "icon": "./assets/icon.png",
     "orientation": "portrait",
