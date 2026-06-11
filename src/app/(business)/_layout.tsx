@@ -14,6 +14,8 @@ import {
   UserIcon,
 } from 'phosphor-react-native';
 
+import { useTranslation } from 'react-i18next';
+
 import { useTheme } from '@/theme';
 import { useBusinessAuthStore } from '@/store/businessAuthStore';
 import { useBusinessPushToken } from '@/features/business/hooks/useBusinessPushToken';
@@ -28,6 +30,7 @@ export default function BusinessLayout() {
   const segments = useSegments();
   const theme    = useTheme();
   const insets   = useSafeAreaInsets();
+  const { t }    = useTranslation();
 
   // Register push token so the business receives booking notifications
   useBusinessPushToken();
@@ -44,21 +47,21 @@ export default function BusinessLayout() {
   const tabs: TabItem[] = [
     {
       key: '/(business)',
-      label: 'Dashboard',
+      label: t('business.navDashboard'),
       renderIcon: ({ color, size, active }) => (
         <HouseIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
       ),
     },
     {
       key: '/(business)/bookings',
-      label: 'Bookings',
+      label: t('business.navBookings'),
       renderIcon: ({ color, size, active }) => (
         <CalendarCheckIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
       ),
     },
     {
       key: '/(business)/pets',
-      label: 'Pets',
+      label: t('business.navPets'),
       raised: true,
       renderIcon: ({ color, size, active }) => (
         <PawPrintIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
@@ -66,14 +69,14 @@ export default function BusinessLayout() {
     },
     {
       key: '/(business)/customers',
-      label: 'Customers',
+      label: t('business.navCustomers'),
       renderIcon: ({ color, size, active }) => (
         <UsersIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
       ),
     },
     {
       key: '/(business)/profile',
-      label: 'Profile',
+      label: t('business.navProfile'),
       renderIcon: ({ color, size, active }) => (
         <UserIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
       ),

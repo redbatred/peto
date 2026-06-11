@@ -46,7 +46,6 @@ function RouterStack() {
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: theme.colors.background },
-        sceneContainerStyle: { backgroundColor: theme.colors.background },
         animation: 'fade',
       }}
     >
