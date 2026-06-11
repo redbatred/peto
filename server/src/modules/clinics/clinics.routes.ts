@@ -5,10 +5,60 @@ import { requireAuth, type AuthedRequest } from '@/middleware/auth';
 
 const router = Router();
 
-router.get('/', async (_req, res, next) => {
+/** Great-circle distance between two lat/lng points, in kilometres. */
+function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+const listQuery = z.object({
+  lat: z.coerce.number().min(-90).max(90).optional(),
+  lng: z.coerce.number().min(-180).max(180).optional(),
+  radiusKm: z.coerce.number().positive().max(20_000).optional(),
+  sort: z.enum(['name', 'rating', 'reviews', 'distance']).optional(),
+});
+
+// GET /clinics  (optionally ?lat=&lng=&radiusKm=&sort=distance for "Near Me")
+// Distance is computed server-side and only `distanceKm` is returned: raw
+// coordinates stay hidden so they can't be reversed into the gated address.
+router.get('/', async (req, res, next) => {
   try {
+    const { lat, lng, radiusKm, sort } = listQuery.parse(req.query);
+    const hasLoc = lat != null && lng != null;
+
     const clinics = await prisma.clinic.findMany({ orderBy: { name: 'asc' } });
-    res.json(clinics);
+
+    let result = clinics.map(({ latitude, longitude, ...rest }) => {
+      const distanceKm =
+        hasLoc && latitude != null && longitude != null
+          ? Math.round(haversineKm(lat, lng, latitude, longitude) * 10) / 10
+          : undefined;
+      return { ...rest, hasLocation: latitude != null && longitude != null, distanceKm };
+    });
+
+    if (hasLoc && radiusKm != null) {
+      result = result.filter((c) => c.distanceKm != null && c.distanceKm <= radiusKm);
+    }
+
+    const order = sort ?? (hasLoc ? 'distance' : 'name');
+    result.sort((a, b) => {
+      if (order === 'distance') {
+        const da = a.distanceKm ?? Infinity;
+        const db = b.distanceKm ?? Infinity;
+        return da - db || a.name.localeCompare(b.name);
+      }
+      if (order === 'rating') return b.rating - a.rating || b.reviewCount - a.reviewCount;
+      if (order === 'reviews') return b.reviewCount - a.reviewCount || b.rating - a.rating;
+      return a.name.localeCompare(b.name);
+    });
+
+    res.json(result);
   } catch (err) { next(err); }
 });
 

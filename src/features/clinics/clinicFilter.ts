@@ -1,7 +1,7 @@
 import type { Clinic, ClinicKind } from '@/types';
 
 /** How the clinic results are ordered. */
-export type ClinicSort = 'rating' | 'name' | 'reviews';
+export type ClinicSort = 'rating' | 'name' | 'reviews' | 'distance';
 
 export interface ClinicFilterOptions {
   /** Free-text match against name, city and address. */
@@ -38,6 +38,10 @@ export function filterAndSortClinics(clinics: Clinic[], opts: ClinicFilterOption
   const filtered = clinics.filter((c) => matchesKind(c, kind) && matchesQuery(c, q));
 
   return [...filtered].sort((a, b) => {
+    if (sort === 'distance') {
+      // Nearest first; clinics without a known distance sink to the bottom.
+      return (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity) || b.rating - a.rating;
+    }
     if (sort === 'name') return a.name.localeCompare(b.name);
     if (sort === 'reviews') return b.reviewCount - a.reviewCount || b.rating - a.rating;
     // 'rating' (default): best rating first, ties broken by review count.

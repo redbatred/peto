@@ -1,0 +1,62 @@
+import React, { forwardRef, useImperativeHandle, useRef } from 'react';
+import { StyleSheet } from 'react-native';
+import {
+  Map,
+  Camera,
+  UserLocation,
+  type CameraRef,
+  type MapProps,
+} from '@maplibre/maplibre-react-native';
+import { mapStyle } from './mapStyle';
+import type { Coords } from './useCurrentLocation';
+
+export interface LocationPickerMapHandle {
+  /** Smoothly recenter the map (used after search / locate-me). */
+  flyTo: (c: Coords) => void;
+}
+
+interface Props {
+  initial: Coords;
+  mode: 'light' | 'dark';
+  /** Fires once the map settles after a pan/zoom, with the new center. */
+  onCenterChange: (c: Coords) => void;
+  /** Fires when the user starts dragging the map. */
+  onInteractionStart?: () => void;
+}
+
+/**
+ * Center-pin map: the pin is a fixed overlay drawn by the parent; the map moves
+ * underneath it, and we report the center coordinate on settle. Much easier to
+ * aim on a phone than dragging a tiny marker.
+ */
+export const LocationPickerMap = forwardRef<LocationPickerMapHandle, Props>(
+  ({ initial, mode, onCenterChange, onInteractionStart }, ref) => {
+    const cameraRef = useRef<CameraRef>(null);
+
+    useImperativeHandle(ref, () => ({
+      flyTo: (c) => cameraRef.current?.flyTo({ center: [c.longitude, c.latitude], duration: 650 }),
+    }));
+
+    return (
+      <Map
+        style={StyleSheet.absoluteFill}
+        mapStyle={mapStyle(mode) as MapProps['mapStyle']}
+        attribution
+        logo={false}
+        onRegionWillChange={() => onInteractionStart?.()}
+        onRegionDidChange={(e) => {
+          const [longitude, latitude] = e.nativeEvent.center;
+          onCenterChange({ latitude, longitude });
+        }}
+      >
+        <Camera
+          ref={cameraRef}
+          initialViewState={{ center: [initial.longitude, initial.latitude], zoom: 14 }}
+        />
+        <UserLocation />
+      </Map>
+    );
+  },
+);
+
+LocationPickerMap.displayName = 'LocationPickerMap';

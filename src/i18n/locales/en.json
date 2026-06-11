@@ -1,4 +1,13 @@
 {
+  "maps": {
+    "searchPlaceholder": "Search for an address",
+    "selectedLocation": "Selected location",
+    "findingAddress": "Finding address…",
+    "droppedPin": "Dropped pin",
+    "useThisLocation": "Use this location",
+    "setOnMap": "Set location on map",
+    "locationSet": "Map location set"
+  },
   "common": {
     "save": "Save",
     "cancel": "Cancel",
@@ -536,6 +545,10 @@
     "sortRating": "Top rated",
     "sortReviews": "Most reviewed",
     "sortName": "A to Z",
+    "sortDistance": "Nearest",
+    "nearMe": "Near me",
+    "locationDeniedTitle": "Location needed",
+    "locationDeniedMessage": "Enable location access to sort clinics by distance.",
     "noClinicsTitle": "No clinics yet",
     "noClinicsDescription": "Check back soon.",
     "noMatches": "No matches",

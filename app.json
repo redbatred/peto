@@ -6,12 +6,12 @@
       "peto",
       "com.peto.app"
     ],
-    "version": "1.0.4",
+    "version": "1.0.5",
     "icon": "./assets/icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "runtimeVersion": "1.0.4",
+    "runtimeVersion": "1.0.5",
     "updates": {
       "url": "https://u.expo.dev/44051c99-5e53-466e-b8d8-de60543e7677",
       "fallbackToCacheTimeout": 0
@@ -78,6 +78,13 @@
         "@react-native-google-signin/google-signin",
         {
           "iosUrlScheme": "com.googleusercontent.apps.157940652569-28naqlf0mlaeero20a5s218f19g196ls"
+        }
+      ],
+      "@maplibre/maplibre-react-native",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Peto to use your location to find clinics near you and set your business address on the map."
         }
       ]
     ],

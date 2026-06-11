@@ -37,6 +37,7 @@ import { TextInputField } from '@/components/inputs/TextInputField';
 import { TextAreaField } from '@/components/inputs/TextAreaField';
 import { SelectField } from '@/components/inputs/SelectField';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
+import { LocationPickerSheet, type PickedLocation } from '@/features/maps/LocationPickerSheet';
 import { BusinessHeader } from './components/BusinessHeader';
 import { BusinessStatCard } from './components/BusinessStatCard';
 import { TopTabs } from '@/components/navigation/TopTabs';
@@ -166,6 +167,18 @@ export const BusinessProfileScreen: React.FC = () => {
   const [name,        setName]        = useState(clinic?.name        ?? '');
   const [addressLine, setAddressLine] = useState(clinic?.addressLine ?? '');
   const [city,        setCity]        = useState(clinic?.city        ?? '');
+  const [latitude,    setLatitude]    = useState<number | undefined>(clinic?.latitude);
+  const [longitude,   setLongitude]   = useState<number | undefined>(clinic?.longitude);
+  const [showLocationPicker, setShowLocationPicker] = useState(false);
+
+  const handlePickLocation = (loc: PickedLocation) => {
+    setLatitude(loc.latitude);
+    setLongitude(loc.longitude);
+    // Offer the resolved street/city only when the fields are still empty,
+    // so we never clobber an address the clinic typed deliberately.
+    if (loc.addressLine && !addressLine.trim()) setAddressLine(loc.addressLine);
+    if (loc.city && !city.trim()) setCity(loc.city);
+  };
   const [phone,       setPhone]       = useState(clinic?.phone       ?? '');
   const [email,       setEmail]       = useState(clinic?.email       ?? '');
   const [websiteUrl,  setWebsiteUrl]  = useState(clinic?.websiteUrl  ?? '');
@@ -215,6 +228,7 @@ export const BusinessProfileScreen: React.FC = () => {
     if (!name.trim()) { void dialog.alert({ title: t('business.profileValidationTitle'), message: t('business.profileNameRequired'), tone: 'danger' }); return; }
     updateProfile({
       name: name.trim(), addressLine: addressLine.trim(), city: city.trim(),
+      latitude, longitude,
       phone: phone.trim() || undefined, email: email.trim() || undefined,
       websiteUrl: websiteUrl.trim() || undefined, description: description.trim() || undefined,
       kind: kind as 'vet' | 'grooming' | 'both' | undefined,
@@ -297,6 +311,29 @@ export const BusinessProfileScreen: React.FC = () => {
           placeholder={t('business.profileCityPlaceholder')}
           style={styles.field}
         />
+        <Pressable
+          onPress={() => setShowLocationPicker(true)}
+          style={({ pressed }) => [
+            styles.mapButton,
+            {
+              backgroundColor: latitude != null ? theme.colors.primarySoft : theme.colors.surface,
+              borderColor: latitude != null ? theme.colors.primary : theme.colors.border,
+              opacity: pressed ? 0.85 : 1,
+            },
+          ]}
+        >
+          <Feather
+            name={latitude != null ? 'check-circle' : 'map-pin'}
+            size={18}
+            color={theme.colors.primary}
+          />
+          <AppText variant="bodySm" style={{ flex: 1, fontWeight: '600', color: theme.colors.textPrimary }}>
+            {latitude != null
+              ? t('maps.locationSet', 'Map location set')
+              : t('maps.setOnMap', 'Set location on map')}
+          </AppText>
+          <Feather name="chevron-right" size={18} color={theme.colors.textTertiary} />
+        </Pressable>
         <TextInputField
           label={t('business.profilePhone')}
           value={phone}
@@ -576,6 +613,13 @@ export const BusinessProfileScreen: React.FC = () => {
         {/* Decorative scene at the very bottom of the page */}
         <ProfileFooterScene />
       </ScrollView>
+
+      <LocationPickerSheet
+        visible={showLocationPicker}
+        initial={latitude != null && longitude != null ? { latitude, longitude } : null}
+        onClose={() => setShowLocationPicker(false)}
+        onConfirm={handlePickLocation}
+      />
     </ScreenContainer>
   );
 };
@@ -583,6 +627,7 @@ export const BusinessProfileScreen: React.FC = () => {
 // ── Styles ────────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
+  mapButton:    { flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 13, marginBottom: 14 },
   heroRow:      { flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginBottom: 4 },
   heroInfo:     { flex: 1 },
   avatar:       { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', overflow: 'visible' },

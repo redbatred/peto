@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,8 @@ import { AnimatedSearchBar } from '@/components/inputs/AnimatedSearchBar';
 import { ClinicCard } from '@/components/cards/ClinicCard';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
+import { useDialog } from '@/components/feedback/DialogProvider';
+import { useCurrentLocation } from '@/lib/maps/useCurrentLocation';
 import { useTheme } from '@/theme';
 import { useClinics } from './hooks/useClinics';
 import { filterAndSortClinics, CLINIC_SORTS, type ClinicSort } from './clinicFilter';
@@ -23,21 +25,43 @@ const SORT_LABEL_KEYS: Record<ClinicSort, string> = {
   rating: 'clinics.sortRating',
   reviews: 'clinics.sortReviews',
   name: 'clinics.sortName',
+  distance: 'clinics.sortDistance',
 };
 
 export const VetsScreen: React.FC = () => {
   const theme = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
-  const { clinics, isLoading } = useClinics();
+  const dialog = useDialog();
 
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<ClinicSort>('rating');
+  const [nearMe, setNearMe] = useState(false);
 
+  const { coords, request: requestLocation, loading: locating } = useCurrentLocation();
+  const near = nearMe && coords ? coords : null;
+  const { clinics, isLoading } = useClinics(near);
+
+  // When "Near me" is on, distance wins; otherwise honour the chosen sort.
+  const effectiveSort: ClinicSort = nearMe ? 'distance' : sort;
   const results = useMemo(
-    () => filterAndSortClinics(clinics, { query, sort }),
-    [clinics, query, sort],
+    () => filterAndSortClinics(clinics, { query, sort: effectiveSort }),
+    [clinics, query, effectiveSort],
   );
+
+  const toggleNearMe = async () => {
+    if (nearMe) { setNearMe(false); return; }
+    const c = coords ?? (await requestLocation());
+    if (c) {
+      setNearMe(true);
+    } else {
+      void dialog.alert({
+        title: t('clinics.locationDeniedTitle', 'Location needed'),
+        message: t('clinics.locationDeniedMessage', 'Enable location access to sort clinics by distance.'),
+        tone: 'danger',
+      });
+    }
+  };
 
   const openClinic = (id: string) =>
     router.push({ pathname: '/clinic/[id]', params: { id } } as unknown as Href);
@@ -61,12 +85,31 @@ export const VetsScreen: React.FC = () => {
           contentContainerStyle={styles.chips}
           style={styles.chipsScroll}
         >
+          <Pressable
+            onPress={toggleNearMe}
+            accessibilityRole="button"
+            accessibilityState={{ selected: nearMe }}
+            style={[
+              styles.chip,
+              styles.nearChip,
+              { backgroundColor: nearMe ? theme.colors.primary : theme.colors.surface, borderColor: nearMe ? theme.colors.primary : theme.colors.border },
+            ]}
+          >
+            {locating ? (
+              <ActivityIndicator size="small" color={nearMe ? theme.colors.textOnPrimary : theme.colors.primary} />
+            ) : (
+              <Feather name="navigation" size={13} color={nearMe ? theme.colors.textOnPrimary : theme.colors.primary} />
+            )}
+            <AppText variant="caption" style={{ color: nearMe ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
+              {t('clinics.nearMe', 'Near me')}
+            </AppText>
+          </Pressable>
           {CLINIC_SORTS.map((opt) => {
-            const active = opt.value === sort;
+            const active = !nearMe && opt.value === sort;
             return (
               <Pressable
                 key={opt.value}
-                onPress={() => setSort(opt.value)}
+                onPress={() => { setSort(opt.value); setNearMe(false); }}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
                 style={[
@@ -117,6 +160,7 @@ const styles = StyleSheet.create({
   chipsScroll: { flexGrow: 0, marginHorizontal: -20 },
   chips: { flexDirection: 'row', gap: 8, paddingHorizontal: 20, alignItems: 'center' },
   chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, borderWidth: 1 },
+  nearChip: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   content: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24, gap: 12 },
   cardWrap: {},
 });

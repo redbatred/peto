@@ -78,9 +78,13 @@ export interface Clinic {
   reviewCount: number;
   addressLine: string;
   city: string;
+  latitude?: number;
+  longitude?: number;
   phone?: string;
   imageUrl?: string;
   distanceKm?: number;
+  /** True when the clinic has set map coordinates (consumer list flag). */
+  hasLocation?: boolean;
   isOpenNow?: boolean;
   description?: string;
   email?: string;

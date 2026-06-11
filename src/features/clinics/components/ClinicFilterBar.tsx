@@ -10,6 +10,7 @@ const SORT_LABEL_KEYS: Record<ClinicSort, string> = {
   rating: 'clinics.sortRating',
   reviews: 'clinics.sortReviews',
   name: 'clinics.sortName',
+  distance: 'clinics.sortDistance',
 };
 
 interface ClinicFilterBarProps {

@@ -38,6 +38,8 @@ export const UpdateProfileSchema = z.object({
   websiteUrl:   z.string().url().optional().or(z.literal('')),
   addressLine:  z.string().min(3).optional(),
   city:         z.string().min(2).optional(),
+  latitude:     z.number().min(-90).max(90).optional(),
+  longitude:    z.number().min(-180).max(180).optional(),
   imageUrl:     z.string().optional(),
   openingHours: z.array(z.object({
     day:      z.number().int().min(0).max(6),

@@ -97,6 +97,8 @@ model Clinic {
   reviewCount  Int      @default(0)
   addressLine  String
   city         String
+  latitude     Float?   // set via the in-app map location picker
+  longitude    Float?
   phone        String?
   imageUrl     String?
   description  String?
