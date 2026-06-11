@@ -70,7 +70,11 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      font-family: var(--fbody); color: var(--ink); background: var(--bg);
+      font-family: var(--fbody); color: var(--ink);
+      /* one seamless gradient spanning the whole document: scrolling glides
+         through soft pastel zones, and the fixed animated atmos shows through
+         every (now transparent) section on top of it. */
+      background: linear-gradient(180deg, #FFFCF7 0%, #E9F7F1 16%, #EFFAF6 32%, #F1EEFF 50%, #FFF0EA 68%, #EAF8F3 84%, #FFFCF7 100%);
       line-height: 1.62; overflow-x: hidden; -webkit-font-smoothing: antialiased;
       position: relative;
     }
@@ -221,7 +225,7 @@
 
     /* ── Sections ─────────────────────────────────── */
     .sec { padding: 86px 0; position: relative; }
-    .sec.soft { background: linear-gradient(180deg, var(--mint), #F4FBF8); }
+    .sec.soft { background: transparent; }
     .sec-head { max-width: 640px; margin: 0 auto 50px; text-align: center; }
     .sec-head .kicker { font-family: var(--fhand); font-size: 24px; color: var(--coral); transform: rotate(-2deg); display: inline-block; }
     .sec-head h2 { font-size: clamp(28px, 3.8vw, 40px); margin: 4px 0 11px; }
@@ -254,20 +258,20 @@
     .tick { flex-shrink: 0; color: var(--teal); margin-top: 2px; }
     .tick svg { width: 19px; height: 19px; }
 
-    /* Business */
-    .biz { background: var(--navy); color: #fff; padding: 88px 0; position: relative; overflow: hidden; }
-    .biz .glow { position: absolute; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(22,179,166,0.22), transparent 68%); top: -160px; right: -120px; }
+    /* Business (light, blends into the flowing background) */
+    .biz { padding: 86px 0; position: relative; }
     .biz-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 50px; align-items: center; position: relative; }
-    @media (max-width: 880px) { .biz-grid { grid-template-columns: 1fr; gap: 30px; } }
-    .biz-tag { display: inline-flex; align-items: center; gap: 8px; background: rgba(22,179,166,0.16); color: #54DCCD; font-weight: 700; font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 15px; border-radius: 999px; margin-bottom: 18px; }
-    .biz h2 { color: #fff; font-size: clamp(28px, 4.2vw, 44px); margin-bottom: 14px; }
-    .biz h2 .accent { color: #54DCCD; }
-    .biz-sub { color: #AEC0D2; font-size: 17px; max-width: 50ch; margin-bottom: 24px; }
+    @media (max-width: 880px) { .biz-grid { grid-template-columns: 1fr; gap: 24px; } }
+    .biz-tag { display: inline-flex; align-items: center; gap: 8px; background: var(--mint); color: var(--teal-deep); font-weight: 700; font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 15px; border-radius: 999px; margin-bottom: 18px; }
+    .biz h2 { font-size: clamp(28px, 4.2vw, 44px); margin-bottom: 14px; }
+    .biz h2 .accent { color: var(--teal); }
+    .biz-sub { color: var(--ink-2); font-size: 17px; max-width: 50ch; margin-bottom: 24px; }
     .biz-list { list-style: none; display: grid; gap: 13px; margin-bottom: 30px; }
-    .biz-list li { display: flex; gap: 12px; align-items: flex-start; font-size: 15.5px; font-weight: 600; color: #DCE6F1; }
-    .biz-list .tick { color: #54DCCD; }
-    .biz-art { position: relative; background: #fff; border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); animation: bob 7.5s ease-in-out infinite; }
-    .biz-art img { width: 100%; border-radius: 16px; }
+    .biz-list li { display: flex; gap: 12px; align-items: flex-start; font-size: 15.5px; font-weight: 600; color: var(--ink); }
+    .biz-list .tick { color: var(--teal); }
+    /* photo sits free, no card, just a soft float + drop shadow */
+    .biz-art { position: relative; animation: bob 7.5s ease-in-out infinite; }
+    .biz-art img { width: 100%; filter: drop-shadow(0 26px 30px rgba(13,27,42,0.16)); }
 
     /* Steps with a self-drawing path */
     .steps-wrap { position: relative; }
@@ -286,7 +290,7 @@
     .step p { color: var(--ink-2); font-size: 14.5px; }
 
     /* Final */
-    .final { text-align: center; background: linear-gradient(180deg, #FFF4EC, var(--blush)); position: relative; overflow: hidden; }
+    .final { text-align: center; background: transparent; position: relative; }
     .final .pawline { position: absolute; inset: 0; pointer-events: none; opacity: .35; }
     .final h2 { font-size: clamp(28px, 4vw, 42px); margin-bottom: 11px; }
     .final p { color: var(--ink-2); font-size: 17px; margin-bottom: 30px; }
@@ -437,7 +441,6 @@
 
     <!-- Business -->
     <section class="biz" id="business">
-      <span class="glow" aria-hidden="true"></span>
       <div class="wrap biz-grid">
         <div class="reveal">
           <span class="biz-tag" data-i18n="biz.tag">Për klinika dhe salone</span>
