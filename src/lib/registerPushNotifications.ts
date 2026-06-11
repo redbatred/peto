@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import * as Device from 'expo-device';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
@@ -7,7 +8,9 @@ import { Platform } from 'react-native';
  * Android channel, and returns the Expo push token - or null if unavailable.
  */
 export async function registerPushNotifications(): Promise<string | null> {
-  if (!Constants.isDevice) return null;
+  // `Constants.isDevice` was removed in SDK 50+; use expo-device, or the
+  // consumer app silently mints no token (real devices return undefined here).
+  if (!Device.isDevice) return null;
 
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
