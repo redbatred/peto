@@ -213,3 +213,11 @@ export function emitToUser(userId: string, event: RtEvent, payload: unknown): vo
 export function emitToClinic(clinicId: string, event: RtEvent, payload: unknown): void {
   io?.to(`clinic:${clinicId}`).emit(event, payload);
 }
+
+/** Snapshot of currently-online identities (read by the admin panel). */
+export function getPresenceSnapshot(): { userIds: string[]; clinicIds: string[] } {
+  return {
+    userIds:   [...onlineUsers.keys()],
+    clinicIds: [...onlineClinics.keys()],
+  };
+}

@@ -1,0 +1,14 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+// Served at https://<host>/admin/ behind nginx; API calls go to the same
+// origin's /api which nginx proxies to the Node backend.
+export default defineConfig({
+  plugins: [react()],
+  base: '/admin/',
+  server: {
+    port: 5180,
+    proxy: { '/api': 'http://localhost:4000' },
+  },
+  build: { outDir: 'dist', sourcemap: false },
+});

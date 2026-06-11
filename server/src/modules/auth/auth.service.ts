@@ -8,6 +8,7 @@ import {
   verifyRefreshToken,
 } from '@/utils/jwt';
 import { verifyGoogleIdToken } from '@/utils/google';
+import { notifyAdmins } from '@/modules/admin/admin.push';
 import { LoginInput, RegisterInput } from './auth.schemas';
 
 /** Public user fields returned to the client (never includes passwordHash). */
@@ -43,6 +44,13 @@ export const authService = {
         fullName: input.fullName,
       },
       select: publicUserSelect,
+    });
+
+    void notifyAdmins({
+      title: 'New user signup',
+      body: `${user.fullName} (${user.email}) just joined.`,
+      url: `/users/${user.id}`,
+      tag: 'user-signup',
     });
 
     return {
@@ -118,6 +126,12 @@ export const authService = {
           googleId:  profile.googleId,
           avatarUrl: profile.picture ?? null,
         },
+      });
+      void notifyAdmins({
+        title: 'New user signup (Google)',
+        body: `${user.fullName} (${user.email}) just joined.`,
+        url: `/users/${user.id}`,
+        tag: 'user-signup',
       });
     }
 

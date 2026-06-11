@@ -1,6 +1,7 @@
 import { prisma } from '@/prisma/client';
 import { HttpError } from '@/middleware/error';
 import { notifyClinic } from '@/utils/notify';
+import { notifyAdmins } from '@/modules/admin/admin.push';
 import { emitToClinic } from '@/realtime/io';
 import { RT } from '@/realtime/events';
 import type { CreateAppointmentInput, UpdateAppointmentInput } from './appointments.schemas';
@@ -87,6 +88,13 @@ export const appointmentsService = {
     // Live-refresh the clinic's bookings list.
     emitToClinic(input.clinicId, RT.bookingNew, { appointmentId: appointment.id });
 
+    void notifyAdmins({
+      title: 'New booking',
+      body: `${user?.fullName ?? 'A customer'} booked "${service.name}" for ${pet.name}.`,
+      url: '/bookings',
+      tag: 'booking',
+    });
+
     return appointment;
   },
 
@@ -126,6 +134,13 @@ export const appointmentsService = {
 
     // Live-refresh the clinic's bookings list.
     emitToClinic(existing.clinicId, RT.bookingUpdated, { appointmentId: id });
+
+    void notifyAdmins({
+      title: 'Booking cancelled',
+      body: `"${existing.service.name}" for ${existing.pet.name} was cancelled by the customer.`,
+      url: '/bookings',
+      tag: 'booking',
+    });
 
     return updated;
   },

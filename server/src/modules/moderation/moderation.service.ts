@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { prisma } from '@/prisma/client';
+import { notifyAdmins } from '@/modules/admin/admin.push';
 
 export const reportSchema = z.object({
   targetType: z.enum(['message', 'review', 'conversation', 'user', 'clinic']),
@@ -12,7 +13,7 @@ export type ReportInput = z.infer<typeof reportSchema>;
 export const moderationService = {
   /** Records a moderation report for review. */
   async createReport(reporterType: 'user' | 'business', reporterId: string, input: ReportInput) {
-    return prisma.report.create({
+    const report = await prisma.report.create({
       data: {
         reporterType,
         reporterId,
@@ -23,5 +24,14 @@ export const moderationService = {
       },
       select: { id: true, createdAt: true },
     });
+
+    void notifyAdmins({
+      title: 'New report filed',
+      body: `A ${input.targetType} was reported for ${input.reason}.`,
+      url: '/reports',
+      tag: 'report',
+    });
+
+    return report;
   },
 };

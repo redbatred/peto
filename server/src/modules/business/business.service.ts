@@ -8,6 +8,7 @@ import {
   verifyBusinessRefreshToken,
 } from '@/utils/jwt';
 import type { BusinessRegisterInput, BusinessLoginInput } from './business.schemas';
+import { notifyAdmins } from '@/modules/admin/admin.push';
 
 export const businessService = {
   async register(input: BusinessRegisterInput) {
@@ -41,6 +42,13 @@ export const businessService = {
         select: { id: true, email: true, fullName: true, clinicId: true, createdAt: true },
       });
       return { businessUser, clinic };
+    });
+
+    void notifyAdmins({
+      title: 'New business registered',
+      body: `${result.clinic.name} (${result.businessUser.email}) joined as a ${result.clinic.kind} business.`,
+      url: `/businesses/${result.businessUser.id}`,
+      tag: 'business-signup',
     });
 
     return {

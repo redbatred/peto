@@ -17,6 +17,17 @@ const schema = z.object({
   GOOGLE_WEB_CLIENT_ID: z.string().optional(),
   GOOGLE_IOS_CLIENT_ID: z.string().optional(),
   GOOGLE_ANDROID_CLIENT_ID: z.string().optional(),
+
+  // Admin panel - optional. Signed with its own secret (never the app's) so a
+  // leaked app token can never reach admin routes. Admin login is disabled
+  // entirely when the secret is unset.
+  ADMIN_JWT_SECRET: z.string().min(16).optional(),
+  ADMIN_JWT_TTL: z.string().default('12h'),
+
+  // Web Push (VAPID) for admin notifications - optional.
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.string().default('mailto:admin@peto.app'),
 });
 
 const parsed = schema.safeParse(process.env);

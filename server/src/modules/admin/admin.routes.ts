@@ -1,0 +1,184 @@
+import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { z } from 'zod';
+import { env } from '@/config/env';
+import { prisma } from '@/prisma/client';
+import { HttpError } from '@/middleware/error';
+import { requireAdmin, type AdminRequest } from './admin.middleware';
+import { adminService } from './admin.service';
+import { isAdminPushConfigured, notifyAdmins } from './admin.push';
+
+const router = Router();
+
+const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1) });
+const pageQuery = (q: unknown) => Math.max(1, Number((q as string) ?? 1) || 1);
+
+/** Brute-force guard: the admin login is the panel's front door. */
+const adminLoginLimiter = rateLimit({
+  windowMs: 15 * 60_000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === 'test',
+  message: { error: 'Too many attempts. Try again later.' },
+});
+
+// ── Auth ─────────────────────────────────────────────────────────────────────
+router.post('/auth/login', adminLoginLimiter, async (req, res, next) => {
+  try {
+    if (!env.ADMIN_JWT_SECRET) throw new HttpError(503, 'Admin panel is not configured');
+    const { email, password } = loginSchema.parse(req.body);
+
+    const admin = await prisma.adminUser.findUnique({ where: { email: email.toLowerCase() } });
+    // Hash a dummy on miss so response timing doesn't reveal which emails exist.
+    const hash = admin?.passwordHash ?? '$2a$12$invalidinvalidinvalidinvalidinvalidinvalidinvalidinv';
+    const ok = await bcrypt.compare(password, hash);
+    if (!admin || !ok) throw new HttpError(401, 'Invalid credentials');
+
+    await prisma.adminUser.update({ where: { id: admin.id }, data: { lastLoginAt: new Date() } });
+    const token = jwt.sign({ sub: admin.id, adm: true }, env.ADMIN_JWT_SECRET, {
+      expiresIn: env.ADMIN_JWT_TTL,
+    } as jwt.SignOptions);
+    res.json({
+      token,
+      admin: { id: admin.id, email: admin.email, fullName: admin.fullName },
+    });
+  } catch (err) { next(err); }
+});
+
+// Everything below requires an admin session.
+router.use(requireAdmin);
+
+router.get('/me', async (req: AdminRequest, res, next) => {
+  try {
+    const admin = await prisma.adminUser.findUnique({
+      where: { id: req.adminId! },
+      select: { id: true, email: true, fullName: true, lastLoginAt: true },
+    });
+    if (!admin) throw new HttpError(401, 'Unauthorized');
+    res.json(admin);
+  } catch (err) { next(err); }
+});
+
+router.patch('/me/password', async (req: AdminRequest, res, next) => {
+  try {
+    const { currentPassword, newPassword } = z
+      .object({ currentPassword: z.string().min(1), newPassword: z.string().min(10) })
+      .parse(req.body);
+    const admin = await prisma.adminUser.findUnique({ where: { id: req.adminId! } });
+    if (!admin || !(await bcrypt.compare(currentPassword, admin.passwordHash))) {
+      throw new HttpError(401, 'Current password is incorrect');
+    }
+    await prisma.adminUser.update({
+      where: { id: admin.id },
+      data: { passwordHash: await bcrypt.hash(newPassword, 12) },
+    });
+    res.status(204).send();
+  } catch (err) { next(err); }
+});
+
+// ── Data ─────────────────────────────────────────────────────────────────────
+router.get('/overview', async (_req, res, next) => {
+  try { res.json(await adminService.overview()); } catch (err) { next(err); }
+});
+
+router.get('/users', async (req, res, next) => {
+  try {
+    res.json(await adminService.listUsers(pageQuery(req.query.page), req.query.search as string | undefined));
+  } catch (err) { next(err); }
+});
+
+router.get('/users/:id', async (req, res, next) => {
+  try {
+    const user = await adminService.userDetail(req.params.id);
+    if (!user) throw new HttpError(404, 'User not found');
+    res.json(user);
+  } catch (err) { next(err); }
+});
+
+router.get('/businesses', async (req, res, next) => {
+  try {
+    res.json(await adminService.listBusinesses(pageQuery(req.query.page), req.query.search as string | undefined));
+  } catch (err) { next(err); }
+});
+
+router.get('/businesses/:id', async (req, res, next) => {
+  try {
+    const biz = await adminService.businessDetail(req.params.id);
+    if (!biz) throw new HttpError(404, 'Business not found');
+    res.json(biz);
+  } catch (err) { next(err); }
+});
+
+router.get('/appointments', async (req, res, next) => {
+  try {
+    res.json(await adminService.listAppointments(
+      pageQuery(req.query.page),
+      req.query.status as string | undefined,
+      req.query.search as string | undefined,
+    ));
+  } catch (err) { next(err); }
+});
+
+router.get('/reports', async (req, res, next) => {
+  try {
+    res.json(await adminService.listReports(pageQuery(req.query.page), req.query.status as string | undefined));
+  } catch (err) { next(err); }
+});
+
+router.patch('/reports/:id', async (req, res, next) => {
+  try {
+    const data = z
+      .object({
+        status: z.enum(['open', 'reviewing', 'resolved', 'dismissed']).optional(),
+        adminNote: z.string().max(2000).optional(),
+      })
+      .parse(req.body);
+    res.json(await adminService.updateReport(req.params.id, data));
+  } catch (err) { next(err); }
+});
+
+router.get('/presence', async (_req, res, next) => {
+  try { res.json(await adminService.presence()); } catch (err) { next(err); }
+});
+
+// ── Web Push ─────────────────────────────────────────────────────────────────
+router.get('/push/key', (_req, res) => {
+  res.json({ configured: isAdminPushConfigured, publicKey: env.VAPID_PUBLIC_KEY ?? null });
+});
+
+router.post('/push/subscribe', async (req: AdminRequest, res, next) => {
+  try {
+    const sub = z
+      .object({
+        endpoint: z.string().url(),
+        keys: z.object({ p256dh: z.string(), auth: z.string() }),
+      })
+      .parse(req.body);
+    await prisma.adminPushSub.upsert({
+      where:  { endpoint: sub.endpoint },
+      create: { endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth, adminId: req.adminId! },
+      update: { p256dh: sub.keys.p256dh, auth: sub.keys.auth, adminId: req.adminId! },
+    });
+    res.status(204).send();
+  } catch (err) { next(err); }
+});
+
+router.post('/push/unsubscribe', async (req: AdminRequest, res, next) => {
+  try {
+    const { endpoint } = z.object({ endpoint: z.string() }).parse(req.body);
+    await prisma.adminPushSub.deleteMany({ where: { endpoint, adminId: req.adminId! } });
+    res.status(204).send();
+  } catch (err) { next(err); }
+});
+
+router.post('/push/test', async (_req, res, next) => {
+  try {
+    await notifyAdmins({ title: 'Peto Admin', body: 'Push notifications are working.', url: '/' });
+    res.status(204).send();
+  } catch (err) { next(err); }
+});
+
+export default router;

@@ -17,6 +17,7 @@ import chatRoutes               from './chat/chat.routes';
 import businessChatRoutes       from './chat/business-chat.routes';
 import moderationRoutes         from './moderation/moderation.routes';
 import businessModerationRoutes from './moderation/business-moderation.routes';
+import adminRoutes              from './admin/admin.routes';
 
 const api = Router();
 
@@ -40,5 +41,6 @@ api.use('/',                moderationRoutes);
 api.use('/business/chat',   businessChatRoutes);
 api.use('/business',        businessModerationRoutes);
 api.use('/business',        businessRoutes);
+api.use('/admin',           adminRoutes);
 
 export default api;

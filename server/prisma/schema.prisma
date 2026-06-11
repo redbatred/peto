@@ -303,14 +303,46 @@ model Block {
 // A user-submitted report of objectionable content or a person. Kept as a
 // moderation record (no FK so it survives content/account deletion).
 model Report {
-  id           String   @id @default(cuid())
-  reporterType String   // 'user' | 'business'
-  reporterId   String   // userId or clinicId
-  targetType   String   // 'message' | 'review' | 'conversation' | 'user' | 'clinic'
+  id           String    @id @default(cuid())
+  reporterType String    // 'user' | 'business'
+  reporterId   String    // userId or clinicId
+  targetType   String    // 'message' | 'review' | 'conversation' | 'user' | 'clinic'
   targetId     String
-  reason       String   // 'spam' | 'harassment' | 'inappropriate' | 'other'
+  reason       String    // 'spam' | 'harassment' | 'inappropriate' | 'other'
   note         String?
-  createdAt    DateTime @default(now())
+  status       String    @default("open") // open | reviewing | resolved | dismissed
+  adminNote    String?
+  resolvedAt   DateTime?
+  createdAt    DateTime  @default(now())
 
   @@index([targetType, targetId])
+  @@index([status, createdAt])
+}
+
+// ── Admin panel (web) ────────────────────────────────────────────────────────
+// Platform administrators. No signup endpoint exists: rows are created only by
+// the server-side seed script, and they authenticate with a JWT signed by a
+// secret separate from the app's.
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  fullName     String
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  pushSubs AdminPushSub[]
+}
+
+// Web Push subscription for an admin's browser/device (VAPID).
+model AdminPushSub {
+  id        String    @id @default(cuid())
+  adminId   String
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  endpoint  String    @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime  @default(now())
+
+  @@index([adminId])
 }
