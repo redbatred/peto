@@ -1,9 +1,9 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { FadeInRight } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { Pet } from '@/types';
+import { FadeInOnMount } from '@/components/layout/FadeInOnMount';
 import { PetCard } from '@/components/cards/PetCard';
 import { AppText } from '@/components/typography/AppText';
 import { AddPetIcon } from '@/components/icons';
@@ -60,9 +60,12 @@ export const HomePetRow: React.FC<HomePetRowProps> = ({
       style={styles.scrollView}
     >
       {pets.map((pet, i) => (
-        <Animated.View
+        <FadeInOnMount
           key={pet.id}
-          entering={FadeInRight.delay(i * 60).springify()}
+          delay={i * 60}
+          duration={320}
+          offsetX={24}
+          offsetY={0}
           style={styles.petWrap}
         >
           <PetCard
@@ -71,12 +74,15 @@ export const HomePetRow: React.FC<HomePetRowProps> = ({
             hasPassport={passportPetIds.has(pet.id)}
             onPress={() => onPetPress?.(pet)}
           />
-        </Animated.View>
+        </FadeInOnMount>
       ))}
 
       {/* Add-pet card */}
-      <Animated.View
-        entering={FadeInRight.delay(pets.length * 60).springify()}
+      <FadeInOnMount
+        delay={pets.length * 60}
+        duration={320}
+        offsetX={24}
+        offsetY={0}
         style={styles.addWrap}
       >
         <Pressable
@@ -96,7 +102,7 @@ export const HomePetRow: React.FC<HomePetRowProps> = ({
             {t('misc.addPet')}
           </AppText>
         </Pressable>
-      </Animated.View>
+      </FadeInOnMount>
     </ScrollView>
   );
 };

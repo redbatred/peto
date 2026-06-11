@@ -5,9 +5,9 @@ import Animated, {
   useAnimatedStyle,
   withSpring,
   withTiming,
-  FadeInDown,
 } from 'react-native-reanimated';
 import { useTheme } from '@/theme';
+import { FadeInOnMount } from '@/components/layout/FadeInOnMount';
 import { AppText } from '@/components/typography/AppText';
 import { resolveToneColors, type QuickActionTone } from '@/utils/toneUtils';
 
@@ -51,7 +51,7 @@ export const QuickActionPill: React.FC<QuickActionPillProps> = ({
   // ── Render ────────────────────────────────────────────────────────────────
   return (
     // Outer shell: ONLY the entrance animation - no transform style here
-    <Animated.View entering={FadeInDown.delay(index * 50).duration(260)}>
+    <FadeInOnMount delay={index * 50} duration={260}>
       {/* Inner shell: ONLY the press-scale transform */}
       <Animated.View style={[cardStyle, styles.wrapper]}>
         <Pressable
@@ -110,7 +110,7 @@ export const QuickActionPill: React.FC<QuickActionPillProps> = ({
         </AppText>
       </Pressable>
       </Animated.View>
-    </Animated.View>
+    </FadeInOnMount>
   );
 };
 

@@ -7,35 +7,45 @@ import Animated, {
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
+import { useTheme } from '@/theme';
 
 interface FadeInOnMountProps extends ViewProps {
-  /** Delay before the entrance starts, in ms. Stagger sections by bumping this. */
+  /** Delay before the entrance starts, in ms. Stagger items by bumping this. */
   delay?: number;
   /** Entrance duration, in ms. */
   duration?: number;
   /** How far below its resting position the view starts, in px. */
   offsetY?: number;
+  /** How far to the side the view starts, in px (positive = from the right). */
+  offsetX?: number;
 }
 
 /**
- * Fade + slide-up entrance driven by an explicit shared value.
+ * Mount entrance (fade + slide) driven by an explicit shared value.
  *
- * Deliberately does NOT use Reanimated layout animations (`entering={...}`).
- * Layout animations composite the view offscreen for one or more frames; on a
- * card that carries a shadow/elevation this paints the shadow against an empty
- * buffer, which flashes as a dark halo on first render in light mode (dark mode
- * hides it because the small shadow tokens are transparent there). Animating a
- * shared value in place avoids that snapshot entirely, so shadowed cards animate
- * in cleanly on both themes.
+ * The opacity fade is applied in DARK mode only. In LIGHT mode the view stays
+ * fully opaque and merely slides into place. The reason: every card/button
+ * carries a soft dark shadow in light mode. While a shadowed view is
+ * semi-transparent mid-fade it no longer occludes its own rectangular drop
+ * shadow, so the shadow bleeds through the rounded corners as a dark halo that
+ * "comes in" with the element. Keeping the element opaque (slide-only) removes
+ * the semi-transparent frames entirely, so no shadow ever shows. Dark mode keeps
+ * the fade because its shadow tokens are negligible, so there is nothing to leak.
+ *
+ * Deliberately avoids Reanimated layout animations (`entering={...}`), which
+ * composite offscreen and reintroduce the same shadow flash.
  */
 export const FadeInOnMount: React.FC<FadeInOnMountProps> = ({
   delay = 0,
   duration = 400,
   offsetY = 16,
+  offsetX = 0,
   style,
   children,
   ...rest
 }) => {
+  const theme = useTheme();
+  const fadeOpacity = theme.mode === 'dark';
   const progress = useSharedValue(0);
 
   useEffect(() => {
@@ -46,8 +56,11 @@ export const FadeInOnMount: React.FC<FadeInOnMountProps> = ({
   }, [delay, duration, progress]);
 
   const animatedStyle = useAnimatedStyle(() => ({
-    opacity: progress.value,
-    transform: [{ translateY: (1 - progress.value) * offsetY }],
+    opacity: fadeOpacity ? progress.value : 1,
+    transform: [
+      { translateY: (1 - progress.value) * offsetY },
+      { translateX: (1 - progress.value) * offsetX },
+    ],
   }));
 
   return (
