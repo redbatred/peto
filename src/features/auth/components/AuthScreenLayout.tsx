@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ShieldCheckIcon } from 'phosphor-react-native';
 
 import { AppText } from '@/components/typography/AppText';
@@ -58,6 +58,7 @@ export const AuthScreenLayout: React.FC<AuthScreenLayoutProps> = ({
 }) => {
   const theme = useTheme();
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
 
   const imageW = width * 0.82;
   const imageLeft = (width - imageW) / 2;
@@ -73,7 +74,7 @@ export const AuthScreenLayout: React.FC<AuthScreenLayoutProps> = ({
         backgroundColor={screenBg}
       />
       <SafeAreaView style={styles.flex} edges={['top', 'bottom']}>
-        <View style={styles.langCorner} pointerEvents="box-none">
+        <View style={[styles.langCorner, { top: insets.top + 8 }]} pointerEvents="box-none">
           <LanguageSelector variant="compact" />
         </View>
         <KeyboardAvoidingView
@@ -149,7 +150,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   langCorner: {
     position: 'absolute',
-    top: 8,
     right: 16,
     zIndex: 20,
     alignItems: 'flex-end',
