@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react';
 // origin's /api which nginx proxies to the Node backend.
 export default defineConfig({
   plugins: [react()],
-  base: '/admin/',
+  base: process.env.VITE_BASE_PATH ?? '/admin/',
   server: {
     port: 5180,
     proxy: { '/api': 'http://localhost:4000' },

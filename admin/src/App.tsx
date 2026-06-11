@@ -22,7 +22,7 @@ const Guarded: React.FC = () => {
 
 export const App: React.FC = () => (
   <AuthProvider>
-    <BrowserRouter basename="/admin">
+    <BrowserRouter basename={import.meta.env.VITE_BASE_PATH ?? '/admin'}>
       <Routes>
         <Route element={<Guarded />}>
           <Route index element={<Dashboard />} />
