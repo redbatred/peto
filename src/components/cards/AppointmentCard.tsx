@@ -10,6 +10,7 @@ import { AppText } from '../typography/AppText';
 import { Card } from './Card';
 import { CardIconBox } from './CardIconBox';
 import { Badge } from '../feedback/Badge';
+import { STATUS_META } from '@/features/appointments/status';
 
 interface AppointmentCardProps {
   appointment: Appointment;
@@ -41,12 +42,7 @@ export const AppointmentCard: React.FC<AppointmentCardProps> = ({
   const start = new Date(appointment.startsAt);
   const dateLabel = format(start, 'MMM d, yyyy • h:mm a');
 
-  const statusTone =
-    appointment.status === 'completed'
-      ? 'success'
-      : appointment.status === 'canceled'
-        ? 'neutral'
-        : 'primary';
+  const statusMeta = STATUS_META[appointment.status];
 
   return (
     <Card onPress={onPress}>
@@ -78,7 +74,10 @@ export const AppointmentCard: React.FC<AppointmentCardProps> = ({
             </AppText>
           ) : null}
           <View style={styles.badge}>
-            <Badge label={appointment.status} tone={statusTone} />
+            <Badge
+              label={statusMeta ? t(statusMeta.consumerKey) : appointment.status}
+              tone={statusMeta?.tone ?? 'primary'}
+            />
           </View>
         </View>
       </View>

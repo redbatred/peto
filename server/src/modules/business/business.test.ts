@@ -43,7 +43,7 @@ describe('business', () => {
       petId: pet.body.id, serviceId, type: 'vet', startsAt: '2999-01-01T10:00:00.000Z',
     });
     expect(booking.status).toBe(201);
-    expect(booking.body).toMatchObject({ status: 'upcoming', serviceId });
+    expect(booking.body).toMatchObject({ status: 'confirmed', serviceId });
     expect(booking.body.pet.name).toBe('Rex');
 
     // It shows up in the clinic's bookings list.

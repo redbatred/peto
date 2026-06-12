@@ -51,8 +51,14 @@ export const UpdateProfileSchema = z.object({
     url:  z.string().min(1),
     type: z.enum(['image', 'video']),
   })).max(30).optional(),
+  autoConfirm:  z.boolean().optional(),
 });
 export type UpdateProfileInput = z.infer<typeof UpdateProfileSchema>;
+
+export const RescheduleBookingSchema = z.object({
+  startsAt: z.string().datetime(),
+});
+export type RescheduleBookingInput = z.infer<typeof RescheduleBookingSchema>;
 
 export const CreateBookingSchema = z.object({
   petId:     z.string().min(1),

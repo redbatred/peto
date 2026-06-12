@@ -22,30 +22,27 @@ import { FontAwesome5 } from '@expo/vector-icons';
 import { useTheme } from '@/theme';
 import { useBusinessBookings } from './hooks/useBusinessBookings';
 import { useUpdateBookingStatus } from './hooks/useUpdateBookingStatus';
+import { useRescheduleBooking } from './hooks/useRescheduleBooking';
+import { useBookingEvents } from './hooks/useBookingEvents';
 import { useStartBusinessConversation } from '@/features/chat/hooks';
 import { AppText } from '@/components/typography/AppText';
 import { Card } from '@/components/cards/Card';
-import { Badge, type BadgeTone } from '@/components/feedback/Badge';
+import { Badge } from '@/components/feedback/Badge';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { useDialog } from '@/components/feedback/DialogProvider';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { SecondaryButton } from '@/components/buttons/SecondaryButton';
 import { BusinessHeader } from './components/BusinessHeader';
-import type { AppointmentStatus } from '@/types';
+import { RescheduleModal } from '@/features/appointments/components/RescheduleModal';
+import { STATUS_META } from '@/features/appointments/status';
+import type { AppointmentStatus, AppointmentEventType } from '@/types';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const H_PAD = 20;
 
 type FeatherName = React.ComponentProps<typeof Feather>['name'];
-
-const STATUS_BADGE: Record<string, { labelKey: string; tone: BadgeTone }> = {
-  upcoming:  { labelKey: 'business.statusUpcoming',  tone: 'primary' },
-  completed: { labelKey: 'business.statusCompleted', tone: 'success' },
-  canceled:  { labelKey: 'business.statusCancelled', tone: 'danger'  },
-  no_show:   { labelKey: 'business.statusNoShow',    tone: 'warning' },
-};
 
 const SERVICE_ICON: Record<string, FeatherName> = {
   consultation:    'activity',
@@ -58,11 +55,16 @@ const SERVICE_ICON: Record<string, FeatherName> = {
   other:           'list',
 };
 
-const TIMELINE_STEPS = [
-  { labelKey: 'business.timelineBooked'    },
-  { labelKey: 'business.timelineConfirmed' },
-  { labelKey: 'business.timelineDone'      },
-] as const;
+// Real timeline: icon + i18n label for each event type.
+const EVENT_META: Record<AppointmentEventType, { icon: FeatherName; labelKey: string }> = {
+  created:     { icon: 'calendar',    labelKey: 'business.eventCreated'     },
+  confirmed:   { icon: 'check',       labelKey: 'business.eventConfirmed'   },
+  rescheduled: { icon: 'clock',       labelKey: 'business.eventRescheduled' },
+  completed:   { icon: 'check-circle',labelKey: 'business.eventCompleted'   },
+  no_show:     { icon: 'user-x',      labelKey: 'business.eventNoShow'      },
+  canceled:    { icon: 'x-circle',    labelKey: 'business.eventCanceled'    },
+  expired:     { icon: 'slash',       labelKey: 'business.eventExpired'     },
+};
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -96,7 +98,12 @@ export const BusinessBookingDetailScreen: React.FC = () => {
 
   const { bookings, isLoading } = useBusinessBookings();
   const { updateStatus, isPending } = useUpdateBookingStatus();
+  const { reschedule, isPending: rescheduling, error: rescheduleError } = useRescheduleBooking();
+  const { events } = useBookingEvents(id);
   const { mutate: startConversation } = useStartBusinessConversation();
+
+  const [showReschedule, setShowReschedule] = React.useState(false);
+  const [, setRescheduleDate] = React.useState<Date | undefined>(undefined);
 
   const booking = bookings.find((b) => b.id === id);
 
@@ -111,18 +118,20 @@ export const BusinessBookingDetailScreen: React.FC = () => {
 
   if (!booking) return null;
 
-  const badge    = STATUS_BADGE[booking.status] ?? { labelKey: '', tone: 'neutral' as BadgeTone };
-  const badgeLabel = badge.labelKey ? t(badge.labelKey) : booking.status;
+  const statusMeta = STATUS_META[booking.status];
+  const badgeLabel = statusMeta ? t(statusMeta.businessKey) : booking.status;
+  const badgeTone  = statusMeta?.tone ?? 'neutral';
   const durationMins = differenceInMinutes(new Date(booking.endsAt), new Date(booking.startsAt));
   const serviceIcon  = SERVICE_ICON[booking.service.category] ?? 'list';
-  const isCanceledOrNoShow = booking.status === 'canceled' || booking.status === 'no_show';
-  const timelineActiveIdx  = booking.status === 'completed' ? 2 : 1;
 
-  const handleStatus = async (status: AppointmentStatus) => {
+  const handleStatus = async (status: AppointmentStatus, reason?: string) => {
     const messages: Record<string, string> = {
+      confirmed: t('business.bookingDetailConfirmAccept'),
       completed: t('business.bookingDetailConfirmCompleted'),
       no_show:   t('business.bookingDetailConfirmNoShow'),
-      canceled:  t('business.bookingDetailConfirmCancel'),
+      canceled:  reason === 'declined'
+        ? t('business.bookingDetailConfirmDecline')
+        : t('business.bookingDetailConfirmCancel'),
     };
     const destructive = status === 'canceled' || status === 'no_show';
     if (await dialog.confirm({
@@ -132,8 +141,12 @@ export const BusinessBookingDetailScreen: React.FC = () => {
       cancelLabel: t('common.no'),
       tone: destructive ? 'danger' : 'primary',
     })) {
-      updateStatus({ id: booking.id, status });
+      updateStatus({ id: booking.id, status, reason });
     }
+  };
+
+  const handleConfirmReschedule = (startsAtIso: string) => {
+    reschedule({ id: booking.id, startsAt: startsAtIso }, { onSuccess: () => setShowReschedule(false) });
   };
 
   return (
@@ -151,7 +164,7 @@ export const BusinessBookingDetailScreen: React.FC = () => {
 
         {/* ── Status strip ──────────────────────────────────────────────── */}
         <View style={styles.statusStrip}>
-          <Badge label={badgeLabel} tone={badge.tone} />
+          <Badge label={badgeLabel} tone={badgeTone} />
         </View>
 
         {/* ── Pet Hero Card ──────────────────────────────────────────────── */}
@@ -294,63 +307,36 @@ export const BusinessBookingDetailScreen: React.FC = () => {
           </Card>
         ) : null}
 
-        {/* ── Status Timeline Card ───────────────────────────────────────── */}
-        <Card style={styles.card}>
-          {isCanceledOrNoShow ? (
-            <View style={styles.canceledCenter}>
-              <Badge label={badgeLabel} tone={badge.tone} />
-              <AppText variant="caption" color="secondary" style={{ marginTop: 6, textAlign: 'center' }}>
-                {booking.status === 'canceled'
-                  ? t('business.bookingDetailWasCancelled')
-                  : t('business.bookingDetailNoShowText')}
-              </AppText>
-            </View>
-          ) : (
-            <View style={styles.timelineRow}>
-              {TIMELINE_STEPS.map((step, idx) => {
-                const isPastOrActive = idx <= timelineActiveIdx;
-                return (
-                  <React.Fragment key={step.labelKey}>
-                    <View style={styles.timelineStep}>
-                      <View
-                        style={[
-                          styles.timelineDot,
-                          isPastOrActive
-                            ? { backgroundColor: theme.colors.primary }
-                            : {
-                                backgroundColor: theme.colors.surface,
-                                borderWidth: 1,
-                                borderColor: theme.colors.border,
-                              },
-                        ]}
-                      >
-                        {isPastOrActive && (
-                          <Feather name="check" size={12} color="white" />
-                        )}
-                      </View>
-                      <AppText variant="caption" color="secondary" style={styles.timelineLabel}>
-                        {t(step.labelKey)}
-                      </AppText>
+        {/* ── Status Timeline Card (real event history) ──────────────────── */}
+        {events.length > 0 ? (
+          <Card style={styles.card}>
+            <AppText variant="caption" color="secondary" style={{ marginBottom: 12 }}>
+              {t('business.bookingDetailTimeline')}
+            </AppText>
+            {events.map((ev, idx) => {
+              const meta = EVENT_META[ev.type] ?? { icon: 'circle' as FeatherName, labelKey: '' };
+              const last = idx === events.length - 1;
+              return (
+                <View key={ev.id} style={styles.eventRow}>
+                  <View style={styles.eventRail}>
+                    <View style={[styles.eventDot, { backgroundColor: theme.colors.primary }]}>
+                      <Feather name={meta.icon} size={11} color="white" />
                     </View>
-                    {idx < TIMELINE_STEPS.length - 1 && (
-                      <View
-                        style={[
-                          styles.timelineConnector,
-                          {
-                            backgroundColor:
-                              idx < timelineActiveIdx
-                                ? theme.colors.primary
-                                : theme.colors.border,
-                          },
-                        ]}
-                      />
-                    )}
-                  </React.Fragment>
-                );
-              })}
-            </View>
-          )}
-        </Card>
+                    {!last && <View style={[styles.eventLine, { backgroundColor: theme.colors.border }]} />}
+                  </View>
+                  <View style={styles.eventBody}>
+                    <AppText variant="bodySm" style={{ fontWeight: '600' }}>
+                      {meta.labelKey ? t(meta.labelKey) : ev.type}
+                    </AppText>
+                    <AppText variant="caption" color="secondary">
+                      {format(new Date(ev.createdAt), 'd MMM yyyy, HH:mm')}
+                    </AppText>
+                  </View>
+                </View>
+              );
+            })}
+          </Card>
+        ) : null}
       </ScrollView>
 
       {/* ── Sticky Action Bar ─────────────────────────────────────────────── */}
@@ -361,7 +347,28 @@ export const BusinessBookingDetailScreen: React.FC = () => {
           { backgroundColor: theme.colors.background, borderTopColor: theme.colors.border },
         ]}
       >
-        {booking.status === 'upcoming' ? (
+        {booking.status === 'pending' ? (
+          <>
+            <PrimaryButton
+              label={t('business.bookingDetailAccept')}
+              fullWidth
+              loading={isPending}
+              onPress={() => handleStatus('confirmed')}
+            />
+            <View style={styles.actionRow}>
+              <SecondaryButton
+                label={t('business.bookingDetailDecline')}
+                style={{ flex: 1 }}
+                onPress={() => handleStatus('canceled', 'declined')}
+              />
+              <SecondaryButton
+                label={t('business.bookingDetailReschedule')}
+                style={{ flex: 1 }}
+                onPress={() => setShowReschedule(true)}
+              />
+            </View>
+          </>
+        ) : booking.status === 'confirmed' ? (
           <>
             <PrimaryButton
               label={t('business.bookingDetailMarkCompleted')}
@@ -376,12 +383,31 @@ export const BusinessBookingDetailScreen: React.FC = () => {
                 onPress={() => handleStatus('no_show')}
               />
               <SecondaryButton
-                label={t('business.bookingDetailCancelBtn')}
+                label={t('business.bookingDetailReschedule')}
                 style={{ flex: 1 }}
-                onPress={() => handleStatus('canceled')}
+                onPress={() => setShowReschedule(true)}
               />
             </View>
+            <SecondaryButton
+              label={t('business.bookingDetailCancelBtn')}
+              fullWidth
+              onPress={() => handleStatus('canceled')}
+            />
           </>
+        ) : booking.status === 'awaiting_outcome' ? (
+          <View style={styles.actionRow}>
+            <PrimaryButton
+              label={t('business.bookingDetailMarkCompleted')}
+              style={{ flex: 1 }}
+              loading={isPending}
+              onPress={() => handleStatus('completed')}
+            />
+            <SecondaryButton
+              label={t('business.bookingDetailNoShowBtn')}
+              style={{ flex: 1 }}
+              onPress={() => handleStatus('no_show')}
+            />
+          </View>
         ) : (
           <SecondaryButton
             label={t('business.bookingDetailRebook')}
@@ -390,6 +416,17 @@ export const BusinessBookingDetailScreen: React.FC = () => {
           />
         )}
       </View>
+
+      <RescheduleModal
+        visible={showReschedule}
+        durationMin={Math.max(15, durationMins)}
+        busy={[]}
+        isSubmitting={rescheduling}
+        error={rescheduleError}
+        onDateChange={setRescheduleDate}
+        onClose={() => setShowReschedule(false)}
+        onConfirm={handleConfirmReschedule}
+      />
     </ScreenContainer>
   );
 };
@@ -426,13 +463,12 @@ const styles = StyleSheet.create({
   // Notes
   notesRow:         { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
 
-  // Timeline
-  canceledCenter:   { alignItems: 'center', paddingVertical: 8 },
-  timelineRow:      { flexDirection: 'row', alignItems: 'flex-start' },
-  timelineStep:     { alignItems: 'center', gap: 4 },
-  timelineDot:      { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  timelineConnector:{ flex: 1, height: 2, marginTop: 11 },
-  timelineLabel:    { textAlign: 'center', maxWidth: 64 },
+  // Timeline (real event history)
+  eventRow:         { flexDirection: 'row', gap: 12 },
+  eventRail:        { alignItems: 'center', width: 22 },
+  eventDot:         { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  eventLine:        { width: 2, flex: 1, marginVertical: 2, minHeight: 14 },
+  eventBody:        { flex: 1, paddingBottom: 14 },
 
   // Action Bar
   actionBar: {

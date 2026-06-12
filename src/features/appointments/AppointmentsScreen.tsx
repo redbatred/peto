@@ -25,6 +25,7 @@ import { GuestGate } from '@/components/feedback/GuestGate';
 import { useCancelAppointment } from './hooks/useCancelAppointment';
 import type { Appointment } from '@/types';
 import { CancelAppointmentModal } from './components/CancelAppointmentModal';
+import { UPCOMING_STATUSES, PAST_STATUSES, CANCELLED_STATUSES, isUpcomingStatus } from './status';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -143,15 +144,15 @@ export const AppointmentsScreen: React.FC = () => {
 
     if (activeTab === 'upcoming') {
       filtered = appointments
-        .filter((a) => a.status === 'upcoming')
+        .filter((a) => UPCOMING_STATUSES.includes(a.status))
         .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
     } else if (activeTab === 'past') {
       filtered = appointments
-        .filter((a) => a.status === 'completed' || a.status === 'no_show')
+        .filter((a) => PAST_STATUSES.includes(a.status))
         .sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime());
     } else {
       filtered = appointments
-        .filter((a) => a.status === 'canceled')
+        .filter((a) => CANCELLED_STATUSES.includes(a.status))
         .sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime());
     }
 

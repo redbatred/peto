@@ -19,9 +19,9 @@ async function sendDayBeforeAlerts() {
     select: { id: true, title: true, pet: { select: { ownerId: true } } },
   });
 
-  // Appointments starting tomorrow - join through pet to get userId
+  // Confirmed appointments starting tomorrow - join through pet to get userId.
   const appointments = await prisma.appointment.findMany({
-    where:  { status: 'upcoming', startsAt: range },
+    where:  { status: 'confirmed', startsAt: range },
     select: { id: true, startsAt: true, pet: { select: { name: true, ownerId: true } } },
   });
 
@@ -45,12 +45,56 @@ async function sendDayBeforeAlerts() {
   }
 }
 
+/**
+ * Advance appointments whose time has passed but whose outcome was never
+ * recorded. Confirmed visits past their end time await an outcome from the
+ * clinic; pending requests never confirmed before their start time expire.
+ * Each transition writes a `system` timeline event. Returns the counts moved.
+ */
+export async function sweepStaleAppointments(now: Date = new Date()) {
+  const dueConfirmed = await prisma.appointment.findMany({
+    where:  { status: 'confirmed', endsAt: { lt: now } },
+    select: { id: true },
+  });
+  const stalePending = await prisma.appointment.findMany({
+    where:  { status: 'pending', startsAt: { lt: now } },
+    select: { id: true },
+  });
+
+  // The awaiting_outcome move is a system bookkeeping nudge, not a real outcome,
+  // so it isn't logged as a timeline event; the clinic's later completed/no_show
+  // is what gets recorded.
+  if (dueConfirmed.length > 0) {
+    await prisma.appointment.updateMany({
+      where: { id: { in: dueConfirmed.map((a) => a.id) } },
+      data:  { status: 'awaiting_outcome' },
+    });
+  }
+  for (const { id } of stalePending) {
+    await prisma.appointment.update({
+      where: { id },
+      data:  { status: 'expired', events: { create: { type: 'expired', actor: 'system' } } },
+    });
+  }
+
+  return { awaitingOutcome: dueConfirmed.length, expired: stalePending.length };
+}
+
 export function startScheduler() {
   // Run every day at 08:00 server local time
   cron.schedule('0 8 * * *', () => {
     sendDayBeforeAlerts().catch((err) => {
       // eslint-disable-next-line no-console
       console.error('[scheduler] day-before alerts failed:', err);
+    });
+  });
+
+  // Every hour, move past appointments out of their upcoming states so they
+  // stop showing as "upcoming" and surface for the clinic to close out.
+  cron.schedule('0 * * * *', () => {
+    sweepStaleAppointments().catch((err) => {
+      // eslint-disable-next-line no-console
+      console.error('[scheduler] stale-appointment sweep failed:', err);
     });
   });
 }

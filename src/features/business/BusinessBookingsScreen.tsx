@@ -22,31 +22,38 @@ import { useBusinessAuthStore } from '@/store/businessAuthStore';
 import { useBusinessBookings } from './hooks/useBusinessBookings';
 import { AppText } from '@/components/typography/AppText';
 import { Card } from '@/components/cards/Card';
-import { Badge, type BadgeTone } from '@/components/feedback/Badge';
+import { Badge } from '@/components/feedback/Badge';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { TopTabs } from '@/components/navigation/TopTabs';
 import { SectionHeader } from '@/components/layout/SectionHeader';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { FloatingActionButton } from '@/components/buttons/FloatingActionButton';
 import { BusinessHeader } from './components/BusinessHeader';
-import type { BusinessBooking } from '@/types';
+import { STATUS_META } from '@/features/appointments/status';
+import type { AppointmentStatus, BusinessBooking } from '@/types';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const H_PAD = 20;
 
 const TABS = [
-  { key: 'all',       labelKey: 'business.bookingsTabAll'       },
-  { key: 'upcoming',  labelKey: 'business.bookingsTabUpcoming'  },
-  { key: 'completed', labelKey: 'business.bookingsTabCompleted' },
-  { key: 'canceled',  labelKey: 'business.bookingsTabCancelled' },
+  { key: 'all',              labelKey: 'business.bookingsTabAll'         },
+  { key: 'pending',          labelKey: 'business.bookingsTabPending'     },
+  { key: 'upcoming',         labelKey: 'business.bookingsTabUpcoming'    },
+  { key: 'awaiting_outcome', labelKey: 'business.bookingsTabNeedsReview' },
+  { key: 'completed',        labelKey: 'business.bookingsTabCompleted'   },
+  { key: 'canceled',         labelKey: 'business.bookingsTabCancelled'   },
 ];
 
-const STATUS_BADGE: Record<string, { labelKey: string; tone: BadgeTone }> = {
-  upcoming:  { labelKey: 'business.statusUpcoming',  tone: 'primary' },
-  completed: { labelKey: 'business.statusCompleted', tone: 'success' },
-  canceled:  { labelKey: 'business.statusCancelled', tone: 'danger'  },
-  no_show:   { labelKey: 'business.statusNoShow',    tone: 'warning' },
+// Which statuses each filter tab surfaces. "Upcoming" is confirmed-only because
+// pending has its own tab; completed groups past outcomes, cancelled groups the
+// dead-end states.
+const TAB_STATUSES: Record<string, AppointmentStatus[]> = {
+  pending:          ['pending'],
+  upcoming:         ['confirmed'],
+  awaiting_outcome: ['awaiting_outcome'],
+  completed:        ['completed', 'no_show'],
+  canceled:         ['canceled', 'expired'],
 };
 
 // ── Screen ────────────────────────────────────────────────────────────────────
@@ -65,8 +72,9 @@ export const BusinessBookingsScreen: React.FC = () => {
 
   const { businessUser: _biz } = useBusinessAuthStore();
 
-  const statusFilter = activeTab === 'all' ? undefined : activeTab;
-  const { bookings, isLoading, refetch } = useBusinessBookings(statusFilter);
+  // Fetch all bookings and filter client-side: tabs like "Upcoming" span more
+  // than one DB status, which the server's exact-match ?status= can't express.
+  const { bookings, isLoading, refetch } = useBusinessBookings();
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -74,24 +82,32 @@ export const BusinessBookingsScreen: React.FC = () => {
     setRefreshing(false);
   };
 
-  // Date-filtered helpers (only used in 'all' tab)
-  const dateFiltered = (list: BusinessBooking[]) =>
-    list.filter(
-      (b) =>
-        new Date(b.startsAt).toDateString() === selectedDate.toDateString(),
-    );
+  const byTimeAsc = (a: BusinessBooking, b: BusinessBooking) =>
+    new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime();
 
-  const upcomingForDate = dateFiltered(bookings)
-    .filter((b) => b.status === 'upcoming')
-    .sort(
-      (a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime(),
-    );
+  // 'all' tab: the selected day's bookings grouped into status sections.
+  const dateFiltered = bookings.filter(
+    (b) => new Date(b.startsAt).toDateString() === selectedDate.toDateString(),
+  );
+  const daySections = (
+    [
+      { statuses: ['pending'],               headerKey: 'business.bookingsPendingHeader'      },
+      { statuses: ['confirmed'],             headerKey: 'business.bookingsUpcomingHeader'     },
+      { statuses: ['awaiting_outcome'],      headerKey: 'business.bookingsNeedsReviewHeader'  },
+      { statuses: ['completed', 'no_show'],  headerKey: 'business.bookingsCompletedTodayHeader' },
+      { statuses: ['canceled', 'expired'],   headerKey: 'business.bookingsCancelledHeader'    },
+    ] as { statuses: AppointmentStatus[]; headerKey: string }[]
+  )
+    .map((s) => ({
+      headerKey: s.headerKey,
+      items: dateFiltered.filter((b) => s.statuses.includes(b.status)).sort(byTimeAsc),
+    }))
+    .filter((s) => s.items.length > 0);
 
-  const completedForDate = dateFiltered(bookings)
-    .filter((b) => b.status === 'completed')
-    .sort(
-      (a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime(),
-    );
+  // Status tabs: flat list filtered by the tab's status set.
+  const tabFiltered = bookings
+    .filter((b) => (TAB_STATUSES[activeTab] ?? []).includes(b.status))
+    .sort(byTimeAsc);
 
   const shiftWindow = (dir: 1 | -1) =>
     setWindowStart((d) => addDays(d, dir * 5));
@@ -110,16 +126,18 @@ export const BusinessBookingsScreen: React.FC = () => {
           style={{ paddingHorizontal: H_PAD, marginBottom: theme.spacing.md }}
         />
 
-        {/* ── Date strip ──────────────────────────────────────────────────── */}
-        <View style={{ paddingHorizontal: H_PAD, marginBottom: theme.spacing.md }}>
-          <DateStrip
-            windowStart={windowStart}
-            selectedDate={selectedDate}
-            onSelectDate={setSelectedDate}
-            onPrevWindow={() => shiftWindow(-1)}
-            onNextWindow={() => shiftWindow(1)}
-          />
-        </View>
+        {/* ── Date strip (day overview only) ──────────────────────────────── */}
+        {activeTab === 'all' && (
+          <View style={{ paddingHorizontal: H_PAD, marginBottom: theme.spacing.md }}>
+            <DateStrip
+              windowStart={windowStart}
+              selectedDate={selectedDate}
+              onSelectDate={setSelectedDate}
+              onPrevWindow={() => shiftWindow(-1)}
+              onNextWindow={() => shiftWindow(1)}
+            />
+          </View>
+        )}
 
         {/* ── List area ───────────────────────────────────────────────────── */}
         <ScrollView
@@ -138,57 +156,38 @@ export const BusinessBookingsScreen: React.FC = () => {
           }}
         >
           {isLoading ? null : activeTab === 'all' ? (
-            // ── Grouped view ───────────────────────────────────────────────
+            // ── Grouped view (selected day) ────────────────────────────────
             <>
-              {upcomingForDate.length > 0 && (
-                <>
-                  <SectionHeader title={t('business.bookingsUpcomingHeader')} />
-                  {upcomingForDate.map((b) => (
-                    <BookingCard
-                      key={b.id}
-                      booking={b}
-                      onPress={() =>
-                        router.push(`/(business)/booking/${b.id}` as any)
-                      }
-                    />
-                  ))}
-                </>
-              )}
-
-              {completedForDate.length > 0 && (
-                <>
-                  <View style={{ marginTop: theme.spacing.xl }}>
-                    <SectionHeader title={t('business.bookingsCompletedTodayHeader')} />
-                  </View>
-                  {completedForDate.map((b) => (
-                    <BookingCard
-                      key={b.id}
-                      booking={b}
-                      onPress={() =>
-                        router.push(`/(business)/booking/${b.id}` as any)
-                      }
-                    />
-                  ))}
-                </>
-              )}
-
-              {upcomingForDate.length === 0 && completedForDate.length === 0 && (
+              {daySections.length === 0 ? (
                 <EmptyState
                   title={t('business.bookingsEmptyTitle')}
                   description={t('business.bookingsEmptyDay')}
                 />
+              ) : (
+                daySections.map((section, i) => (
+                  <View key={section.headerKey} style={i > 0 ? { marginTop: theme.spacing.xl } : undefined}>
+                    <SectionHeader title={t(section.headerKey)} />
+                    {section.items.map((b) => (
+                      <BookingCard
+                        key={b.id}
+                        booking={b}
+                        onPress={() => router.push(`/(business)/booking/${b.id}` as any)}
+                      />
+                    ))}
+                  </View>
+                ))
               )}
             </>
           ) : (
             // ── Flat filtered view ─────────────────────────────────────────
             <>
-              {bookings.length === 0 ? (
+              {tabFiltered.length === 0 ? (
                 <EmptyState
                   title={t('business.bookingsEmptyTitle')}
                   description={t('business.bookingsEmptyFilter')}
                 />
               ) : (
-                bookings.map((b) => (
+                tabFiltered.map((b) => (
                   <BookingCard
                     key={b.id}
                     booking={b}
@@ -330,11 +329,9 @@ function BookingCard({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const badge = STATUS_BADGE[booking.status] ?? {
-    labelKey: '',
-    tone: 'primary' as BadgeTone,
-  };
-  const badgeLabel = badge.labelKey ? t(badge.labelKey) : booking.status;
+  const statusMeta = STATUS_META[booking.status];
+  const badgeLabel = statusMeta ? t(statusMeta.businessKey) : booking.status;
+  const badgeTone = statusMeta?.tone ?? 'primary';
 
   const meta =
     SERVICE_META(theme)[booking.service.category] ?? {
@@ -423,7 +420,7 @@ function BookingCard({
 
         {/* Right: badge + chevron + price */}
         <View style={styles.rightCol}>
-          <Badge label={badgeLabel} tone={badge.tone} />
+          <Badge label={badgeLabel} tone={badgeTone} />
           <Feather
             name="chevron-right"
             size={18}

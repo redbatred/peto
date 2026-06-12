@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '@/prisma/client';
 import { requireAuth, type AuthedRequest } from '@/middleware/auth';
+import { BLOCKING_STATUSES } from '@/modules/appointments/lifecycle';
 
 const router = Router();
 
@@ -145,7 +146,7 @@ router.get('/:id/availability', requireAuth, async (req: AuthedRequest, res, nex
     const appointments = await prisma.appointment.findMany({
       where: {
         clinicId: req.params.id,
-        status:   { notIn: ['canceled', 'no_show'] },
+        status:   { in: BLOCKING_STATUSES },
         startsAt: { lte: dayEnd },
         endsAt:   { gte: dayStart },
       },
