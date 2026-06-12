@@ -6,7 +6,7 @@ import { AppText } from '@/components/typography/AppText';
 import type { Coords } from './useCurrentLocation';
 
 export interface LocationPickerMapHandle {
-  flyTo: (c: Coords) => void;
+  flyTo: (c: Coords, zoom?: number) => void;
 }
 
 interface Props {

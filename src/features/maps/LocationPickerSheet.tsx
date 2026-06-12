@@ -150,14 +150,14 @@ export const LocationPickerSheet: React.FC<Props> = ({ visible, initial, onClose
     setAddress(place);
     setResults([]);
     setQuery('');
-    mapRef.current?.flyTo(c);
+    mapRef.current?.flyTo(c, 16); // swoop in to the chosen place
   };
 
   const locateMe = async () => {
     const c = await requestLocation();
     if (c) {
       setCenter(c);
-      mapRef.current?.flyTo(c);
+      mapRef.current?.flyTo(c, 16); // zoom in on the user's location
       resolveAddress(c);
     }
   };

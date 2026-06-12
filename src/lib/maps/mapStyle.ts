@@ -40,34 +40,72 @@ function styleFont(style: AnyStyle): string[] {
   return Array.isArray(font) ? (font as string[]) : ['Noto Sans Regular'];
 }
 
-/** Append a POI label layer (shop/cafe/amenity names) to the style. */
+// Google-Maps-style icon picked from the POI's class (subclass for a couple of
+// cases). The `ofm` sprite shipped by positron/dark provides these icons.
+const POI_ICON = [
+  'match',
+  ['get', 'subclass'],
+  ['florist', 'furniture'],
+  ['get', 'subclass'],
+  ['get', 'class'],
+];
+
+/**
+ * Append rank-tiered POI label layers (name + icon) to the style. OpenMapTiles
+ * ranks POIs by prominence (1 = most prominent); we reveal them in tiers as the
+ * user zooms in, so only a few important places show when zoomed out and more
+ * appear the closer you get. MapLibre's label collision then keeps it tidy.
+ * Mirrors OpenFreeMap "liberty"'s POI tiering.
+ */
 function addPoiLabels(style: AnyStyle, mode: 'light' | 'dark') {
   const src = vectorSourceId(style);
   if (!src || !style.layers) return;
-  const textColor = mode === 'dark' ? '#D7DEEC' : '#5B6B82';
+  const textColor = mode === 'dark' ? '#CFD8E8' : '#566377';
   const halo = mode === 'dark' ? '#10141C' : '#FFFFFF';
-  style.layers.push({
-    id: 'peto-poi-label',
-    type: 'symbol',
-    source: src,
-    'source-layer': 'poi',
-    minzoom: 14,
-    filter: ['has', 'name'],
-    layout: {
-      'text-field': ['coalesce', ['get', 'name:latin'], ['get', 'name']],
-      'text-font': styleFont(style),
-      'text-size': ['interpolate', ['linear'], ['zoom'], 14, 10, 18, 13],
-      'text-anchor': 'top',
-      'text-offset': [0, 0.4],
-      'text-max-width': 9,
-      'text-optional': true,
-    },
-    paint: {
-      'text-color': textColor,
-      'text-halo-color': halo,
-      'text-halo-width': 1.2,
-    },
-  });
+  const font = styleFont(style);
+
+  const tier = (
+    id: string,
+    minzoom: number,
+    rankMin: number,
+    rankMax: number | null,
+  ): Record<string, unknown> => {
+    const rankFilter: unknown[] =
+      rankMax == null
+        ? ['>=', ['get', 'rank'], rankMin]
+        : ['all', ['>=', ['get', 'rank'], rankMin], ['<', ['get', 'rank'], rankMax]];
+    return {
+      id,
+      type: 'symbol',
+      source: src,
+      'source-layer': 'poi',
+      minzoom,
+      filter: ['all', ['match', ['geometry-type'], ['Point', 'MultiPoint'], true, false], rankFilter],
+      layout: {
+        'icon-image': POI_ICON,
+        'icon-size': 0.9,
+        'icon-optional': true,
+        'text-field': ['coalesce', ['get', 'name:latin'], ['get', 'name']],
+        'text-font': font,
+        'text-anchor': 'top',
+        'text-offset': [0, 0.55],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 14, 10.5, 18, 13],
+        'text-max-width': 9,
+        'text-optional': true,
+      },
+      paint: {
+        'text-color': textColor,
+        'text-halo-color': halo,
+        'text-halo-width': 1.1,
+        'text-halo-blur': 0.4,
+      },
+    };
+  };
+
+  // Most prominent first (low rank, lower zoom); fill in the rest as you zoom in.
+  style.layers.push(tier('peto-poi-r1', 15, 1, 7));
+  style.layers.push(tier('peto-poi-r7', 16, 7, 20));
+  style.layers.push(tier('peto-poi-r20', 17, 20, null));
 }
 
 /** Lift the near-black `dark` base to a softer slate so it's not too dark. */

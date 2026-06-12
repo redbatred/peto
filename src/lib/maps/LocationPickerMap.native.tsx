@@ -11,8 +11,8 @@ import { loadMapStyle, mapStyleUrl } from './mapStyle';
 import type { Coords } from './useCurrentLocation';
 
 export interface LocationPickerMapHandle {
-  /** Smoothly recenter the map (used after search / locate-me). */
-  flyTo: (c: Coords) => void;
+  /** Smoothly fly the camera to a point, optionally zooming in (search / locate-me). */
+  flyTo: (c: Coords, zoom?: number) => void;
 }
 
 interface Props {
@@ -50,7 +50,14 @@ export const LocationPickerMap = forwardRef<LocationPickerMapHandle, Props>(
     }, [mode]);
 
     useImperativeHandle(ref, () => ({
-      flyTo: (c) => cameraRef.current?.flyTo({ center: [c.longitude, c.latitude], duration: 650 }),
+      // flyTo does MapLibre's parabolic "swoop" (zoom out, glide, zoom in); a
+      // target zoom + slightly longer duration makes arriving feel deliberate.
+      flyTo: (c, zoom) =>
+        cameraRef.current?.flyTo({
+          center: [c.longitude, c.latitude],
+          ...(zoom != null ? { zoom } : {}),
+          duration: 1500,
+        }),
     }));
 
     if (!style) {
