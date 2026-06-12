@@ -14,6 +14,7 @@ import { useBusinessServices } from './hooks/useBusinessServices';
 import { BusinessHeader } from './components/BusinessHeader';
 import { AppText } from '@/components/typography/AppText';
 import { Card } from '@/components/cards/Card';
+import { Badge } from '@/components/feedback/Badge';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { EmptyState } from '@/components/feedback/EmptyState';
@@ -304,10 +305,10 @@ export const BusinessServicesScreen: React.FC = () => {
           ) : (
             <View style={{ paddingHorizontal: H_PAD, gap: 10 }}>
               {filtered.map((svc) => (
-                <Card key={svc.id}>
-                  <View style={styles.serviceCard}>
-                    {/* Icon box */}
-                    <View style={styles.iconBox}>
+                <Card key={svc.id} onPress={() => openEdit(svc)} padded={false}>
+                  <View style={styles.cardRow}>
+                    {/* Avatar (category icon) */}
+                    <View style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}>
                       <Feather
                         name={SERVICE_ICON[svc.category] ?? 'list'}
                         size={20}
@@ -316,7 +317,7 @@ export const BusinessServicesScreen: React.FC = () => {
                     </View>
 
                     {/* Info */}
-                    <View style={styles.serviceInfo}>
+                    <View style={styles.infoCol}>
                       <AppText variant="h4">{svc.name}</AppText>
                       <AppText variant="caption" color="secondary" style={{ textTransform: 'capitalize' }}>
                         {svc.category.replace(/-/g, ' ')} · {svc.durationMin} min
@@ -329,18 +330,14 @@ export const BusinessServicesScreen: React.FC = () => {
                     </View>
 
                     {/* Price + actions */}
-                    <View style={styles.serviceRight}>
-                      <View style={[styles.priceChip, { backgroundColor: `${theme.colors.success}18` }]}>
-                        <AppText variant="caption" style={{ color: theme.colors.success, fontWeight: '700' }}>
-                          {svc.currency} {(svc.priceCents / 100).toFixed(0)}
-                        </AppText>
-                      </View>
-                      <View style={styles.serviceActions}>
-                        <Pressable onPress={() => openEdit(svc)} style={styles.iconBtn} hitSlop={8}>
-                          <Feather name="edit-2" size={15} color={theme.colors.textSecondary} />
+                    <View style={styles.rightCol}>
+                      <Badge label={`${svc.currency} ${(svc.priceCents / 100).toFixed(0)}`} tone="success" />
+                      <View style={styles.actionBtns}>
+                        <Pressable onPress={() => openEdit(svc)} style={[styles.actionBtn, { borderColor: theme.colors.border }]} hitSlop={6}>
+                          <Feather name="edit-2" size={13} color={theme.colors.primary} />
                         </Pressable>
-                        <Pressable onPress={() => handleDelete(svc)} style={styles.iconBtn} hitSlop={8}>
-                          <Feather name="trash-2" size={15} color={theme.colors.danger} />
+                        <Pressable onPress={() => handleDelete(svc)} style={[styles.actionBtn, { borderColor: theme.colors.border }]} hitSlop={6}>
+                          <Feather name="trash-2" size={13} color={theme.colors.danger} />
                         </Pressable>
                       </View>
                     </View>
@@ -415,14 +412,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center',
     paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999,
   },
-  // Service cards
-  serviceCard:    { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  iconBox:        { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  serviceInfo:    { flex: 1, gap: 2 },
-  serviceRight:   { alignItems: 'flex-end', gap: 6 },
-  priceChip:      { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  serviceActions: { flexDirection: 'row', gap: 4 },
-  iconBtn:        { padding: 6 },
+  // Service cards (shared list-card layout, matching Customers / Pets)
+  cardRow:    { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 14 },
+  avatar:     { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  infoCol:    { flex: 1, gap: 3 },
+  rightCol:   { alignItems: 'flex-end', gap: 6 },
+  actionBtns: { flexDirection: 'row', gap: 4 },
+  actionBtn:  { width: 30, height: 30, borderRadius: 15, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   // FAB pill
   fabWrapper: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
