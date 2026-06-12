@@ -86,21 +86,29 @@
     ::selection { background: rgba(22,179,166,0.22); }
     .wrap { width: min(1160px, 90%); margin: 0 auto; position: relative; z-index: 2; }
 
-    /* ── Custom cursor: JS-driven bone (default) → animated paw (interactive) ── */
-    @media (pointer: fine) { *, *::before, *::after { cursor: none !important; } }
-    #petoCursor { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 99999; will-change: transform; display: none; }
-    @media (pointer: fine) { #petoCursor { display: block; opacity: 0; transition: opacity .18s; } }
-    #petoCursor.vis { opacity: 1; }
-    #petoCursorInner { display: block; width: 36px; height: 36px; margin: -18px 0 0 -18px; filter: drop-shadow(0 2px 7px rgba(13,27,42,.30)); will-change: transform; transition: width .14s var(--ease), height .14s var(--ease), margin .14s var(--ease); }
-    #petoCursorInner svg { display: block; width: 100%; height: 100%; }
-    @keyframes pawStamp {
-      0%   { transform: scale(1)    rotate(0deg); }
-      22%  { transform: scale(.55)  rotate(-15deg); }
-      55%  { transform: scale(1.25) rotate(9deg); }
-      80%  { transform: scale(.96)  rotate(-2deg); }
-      100% { transform: scale(1)    rotate(0deg); }
+    /* ── Custom pet cursor: brand arrow (default) → lively paw (clickable) ── */
+    @media (pointer: fine) {
+      *, *::before, *::after { cursor: none !important; }
+      input, textarea, select, [contenteditable] { cursor: text !important; }
     }
-    @keyframes cursorPop { from { transform: scale(.45); } to { transform: scale(1); } }
+    #petoTrail, #petoCursor { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 99999; will-change: transform; display: none; }
+    @media (pointer: fine) { #petoTrail, #petoCursor { display: block; opacity: 0; transition: opacity .2s; } }
+    #petoCursor.vis, #petoTrail.vis { opacity: 1; }
+    /* the trailing comet that lags behind for a sense of life */
+    #petoTrail { width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(22,179,166,.42), transparent 68%);
+      transition: width .25s var(--ease), height .25s var(--ease), margin .25s var(--ease), background .25s; }
+    #petoTrail.hot { width: 50px; height: 50px; margin: -25px 0 0 -25px; background: radial-gradient(circle, rgba(255,138,101,.34), transparent 68%); }
+    #petoCursorInner { display: block; width: 40px; height: 40px; will-change: transform; }
+    #petoCursorInner svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 5px rgba(13,27,42,.26)); }
+    #petoCursorInner.arrow { margin: -3px 0 0 -4px; }    /* tip anchored to the true pointer */
+    #petoCursorInner.paw   { margin: -20px 0 0 -20px; }  /* paw centred on the pointer */
+    .pc-tail { transform-box: fill-box; transform-origin: 4% 74%; animation: pcwag 1.5s ease-in-out infinite; }
+    @keyframes pcwag { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-18deg); } }
+    #petoCursorInner.paw svg > g { transform-box: fill-box; transform-origin: 50% 72%; animation: pcbreath 2s ease-in-out infinite; }
+    @keyframes pcbreath { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+    @keyframes pawStamp { 0%{transform:scale(1) rotate(0)} 25%{transform:scale(.58) rotate(-14deg)} 55%{transform:scale(1.22) rotate(8deg)} 100%{transform:scale(1) rotate(0)} }
+    @keyframes cursorPop { 0%{transform:scale(.5)} 60%{transform:scale(1.12)} 100%{transform:scale(1)} }
 
     /* ── Drifting atmosphere ─────────────────────────────────── */
     .atmos { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
@@ -340,7 +348,8 @@
   </style>
 </head>
 <body>
-  <div id="petoCursor" aria-hidden="true"><span id="petoCursorInner"></span></div>
+  <div id="petoTrail" aria-hidden="true"></div>
+  <div id="petoCursor" aria-hidden="true"><span id="petoCursorInner" class="arrow"></span></div>
   <div class="scroll-prog" id="scrollProg" aria-hidden="true"></div>
   <div class="atmos" aria-hidden="true">
     <div class="cursor-glow" id="cursorGlow"></div>
@@ -867,28 +876,31 @@
 
     // ── Animated custom cursor ──────────────────────────────
     var petoCursor = document.getElementById('petoCursor');
+    var petoTrail = document.getElementById('petoTrail');
     var petoCursorInner = document.getElementById('petoCursorInner');
-    if (petoCursor && petoCursorInner && fine && !reduce) {
-      var BONE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30"><g fill="#0D1B2A" stroke="#ffffff" stroke-width="1.4" transform="rotate(-38 15 15)"><rect x="8" y="12" width="14" height="6" rx="3"/><circle cx="7.6" cy="11.4" r="3.3"/><circle cx="7.6" cy="18.6" r="3.3"/><circle cx="22.4" cy="11.4" r="3.3"/><circle cx="22.4" cy="18.6" r="3.3"/></g></svg>';
-      var PAW_SVG  = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="#FF8A65" stroke="#ffffff" stroke-width="0.8" stroke-linejoin="round"><circle cx="7" cy="8" r="2.5"/><circle cx="12.5" cy="6" r="2.5"/><circle cx="17.6" cy="8.4" r="2.4"/><path d="M12 11c2.7 0 4.9 2 4.9 4.4 0 1.7-1.3 2.6-2.7 2.6-1 0-1.5-.4-2.2-.4s-1.2.4-2.2.4c-1.4 0-2.7-.9-2.7-2.6C7.1 13 9.3 11 12 11z"/></g></svg>';
+    if (petoCursor && petoTrail && petoCursorInner && fine && !reduce) {
+      var ARROW_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="pcag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1C3650"/><stop offset="1" stop-color="#0D1B2A"/></linearGradient></defs><g class="pc-tail"><path d="M15 21 C 25 25 33.5 21 31.5 12.5 C 30.4 8.2 25.6 8.8 26.8 13" fill="none" stroke="#16B3A6" stroke-width="3.2" stroke-linecap="round"/></g><path d="M4 3 L4 27 L11 20 L15.4 29.6 L19.7 27.7 L15.3 18.4 L23 18.4 Z" fill="url(#pcag)" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+      var PAW_SVG  = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><linearGradient id="pcpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFAD90"/><stop offset="1" stop-color="#FF7A52"/></linearGradient></defs><g fill="url(#pcpg)" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round"><ellipse cx="9.6" cy="15" rx="3" ry="3.9"/><ellipse cx="16.6" cy="11.3" rx="3.2" ry="4.1"/><ellipse cx="23.4" cy="11.3" rx="3.2" ry="4.1"/><ellipse cx="30.4" cy="15" rx="3" ry="3.9"/><path d="M20 18c5.2 0 9 3.7 9 8 0 3-2.5 4.7-5.1 4.7-1.9 0-2.9-.8-3.9-.8s-2 .8-3.9.8c-2.6 0-5.1-1.7-5.1-4.7C11 21.7 14.8 18 20 18z"/></g></svg>';
       var INTERACT = 'a,button,[role="button"],label,summary,.btn-cta,.join-btn,.lang button,.seg button';
-      var cX = innerWidth / 2, cY = innerHeight / 2, pX = cX, pY = cY;
-      var cHov = false;
-      petoCursorInner.innerHTML = BONE_SVG;
+      var cX = innerWidth / 2, cY = innerHeight / 2, pX = cX, pY = cY, tX = cX, tY = cY;
+      var cHov = false, TEXTSEL = 'input,textarea,select,[contenteditable]';
+      petoCursorInner.innerHTML = ARROW_SVG;
 
       document.addEventListener('mousemove', function (e) {
         cX = e.clientX; cY = e.clientY;
-        petoCursor.classList.add('vis');
         var under = document.elementFromPoint(cX, cY);
+        // over a text field: let the native I-beam show, hide the pet cursor
+        if (under && under.closest(TEXTSEL)) { petoCursor.classList.remove('vis'); petoTrail.classList.remove('vis'); return; }
+        petoCursor.classList.add('vis'); petoTrail.classList.add('vis');
         var hit = !!(under && under.closest(INTERACT));
         if (hit !== cHov) {
           cHov = hit;
-          petoCursorInner.innerHTML = hit ? PAW_SVG : BONE_SVG;
-          petoCursorInner.style.width  = petoCursorInner.style.height = hit ? '42px' : '36px';
-          petoCursorInner.style.margin = hit ? '-21px 0 0 -21px' : '-18px 0 0 -18px';
+          petoCursorInner.innerHTML = hit ? PAW_SVG : ARROW_SVG;
+          petoCursorInner.className = hit ? 'paw' : 'arrow';
+          petoTrail.classList.toggle('hot', hit);
           petoCursorInner.style.animation = 'none';
           void petoCursorInner.offsetWidth;
-          petoCursorInner.style.animation = 'cursorPop .18s cubic-bezier(.16,1,.3,1)';
+          petoCursorInner.style.animation = 'cursorPop .26s cubic-bezier(.16,1,.3,1)';
         }
       }, { passive: true });
 
@@ -898,13 +910,14 @@
         petoCursorInner.style.animation = 'pawStamp .38s cubic-bezier(.16,1,.3,1)';
       });
 
-      document.addEventListener('mouseleave', function () { petoCursor.classList.remove('vis'); });
-      document.addEventListener('mouseenter', function () { petoCursor.classList.add('vis'); });
+      document.addEventListener('mouseleave', function () { petoCursor.classList.remove('vis'); petoTrail.classList.remove('vis'); });
+      document.addEventListener('mouseenter', function () { petoCursor.classList.add('vis'); petoTrail.classList.add('vis'); });
 
       (function cursorTick() {
-        pX += (cX - pX) * 0.22;
-        pY += (cY - pY) * 0.22;
+        pX += (cX - pX) * 0.34; pY += (cY - pY) * 0.34;
+        tX += (cX - tX) * 0.16; tY += (cY - tY) * 0.16;
         petoCursor.style.transform = 'translate(' + pX.toFixed(1) + 'px,' + pY.toFixed(1) + 'px)';
+        petoTrail.style.transform = 'translate(' + tX.toFixed(1) + 'px,' + tY.toFixed(1) + 'px)';
         requestAnimationFrame(cursorTick);
       })();
     }
