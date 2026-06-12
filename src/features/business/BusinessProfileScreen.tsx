@@ -494,7 +494,7 @@ export const BusinessProfileScreen: React.FC = () => {
   );
 
   const DangerZone = () => (
-    <Card style={{ marginHorizontal: H_PAD, marginTop: theme.spacing.xl, marginBottom: 40 }}>
+    <Card style={{ marginHorizontal: H_PAD, marginTop: theme.spacing.xl, marginBottom: theme.spacing.sm }}>
       <AppText variant="label" color="secondary" style={{ marginBottom: 12 }}>{t('business.profileLegal')}</AppText>
       <Pressable
         onPress={() => router.push('/legal?doc=privacy' as any)}
@@ -688,5 +688,5 @@ const styles = StyleSheet.create({
   themeChip:    { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 10, borderWidth: 1 },
   menuIconBox:  { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   dangerRow:    { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  deleteLink:   { paddingVertical: 8, marginTop: 24, marginBottom: 24 },
+  deleteLink:   { paddingVertical: 8 },
 });
