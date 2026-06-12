@@ -6,7 +6,7 @@
  * only the transport and the "me" side differ - so this keeps the logic in one
  * place (DRY) while letting each side stay strongly typed.
  */
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import {
   useMutation,
   useQuery,
@@ -98,12 +98,24 @@ export function createChatHooks<TConversation>(opts: {
   }
 
   function useThread(conversationId: string | undefined) {
-    return useQuery<ChatThread>({
+    const qc = useQueryClient();
+    const query = useQuery<ChatThread>({
       queryKey: threadKey(conversationId ?? 'none'),
       queryFn: () => client.get<ChatThread>(`${basePath}/conversations/${conversationId}/messages`),
       enabled: !!conversationId,
       refetchInterval: LIVE_REFETCH_MS,
     });
+
+    // Fetching a thread marks the other side's messages read on the server, so
+    // refresh the conversations list to clear its unread count/badge. Without
+    // this the badge lingers until the slow background poll.
+    useEffect(() => {
+      if (conversationId && query.isSuccess) {
+        qc.invalidateQueries({ queryKey: conversationsKey });
+      }
+    }, [conversationId, query.isSuccess, query.dataUpdatedAt, qc]);
+
+    return query;
   }
 
   function useSendMessage(conversationId: string) {

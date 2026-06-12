@@ -208,9 +208,7 @@ export const BusinessDashboardScreen: React.FC = () => {
         {/* ── Header ───────────────────────────────────────────────────────── */}
         <BusinessHeader
           paddingHorizontal={H_PAD}
-          onMessagesPress={() => router.push('/business-messages' as any)}
           onRightPress={() => router.push('/business-notifications' as any)}
-          hasUnread={unreadMessages > 0}
         />
 
         {/* ── Greeting ─────────────────────────────────────────────────────── */}
