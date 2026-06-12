@@ -16,7 +16,8 @@ import { useCurrentLocation } from '@/lib/maps/useCurrentLocation';
 import { ClinicsMap } from '@/lib/maps/ClinicsMap';
 import { useTheme } from '@/theme';
 import { useClinics } from './hooks/useClinics';
-import { filterAndSortClinics, CLINIC_SORTS, type ClinicSort } from './clinicFilter';
+import { filterAndSortClinics, CLINIC_SORTS, CLINIC_KIND_FILTERS, type ClinicSort } from './clinicFilter';
+import type { ClinicKind } from '@/types';
 
 /**
  * "Vets" tab: browse every clinic / store, search with a cute animated bar, and
@@ -43,6 +44,7 @@ export const VetsScreen: React.FC = () => {
   const [nearMe, setNearMe] = useState(false);
   const [view, setView] = useState<ViewMode>('list');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [kindFilter, setKindFilter] = useState<ClinicKind | 'all'>('all');
 
   const { coords, request: requestLocation, loading: locating } = useCurrentLocation();
   const near = nearMe && coords ? coords : null;
@@ -51,8 +53,8 @@ export const VetsScreen: React.FC = () => {
   // When "Near me" is on, distance wins; otherwise honour the chosen sort.
   const effectiveSort: ClinicSort = nearMe ? 'distance' : sort;
   const results = useMemo(
-    () => filterAndSortClinics(clinics, { query, sort: effectiveSort, requireDistance: nearMe }),
-    [clinics, query, effectiveSort, nearMe],
+    () => filterAndSortClinics(clinics, { query, sort: effectiveSort, requireDistance: nearMe, kind: kindFilter }),
+    [clinics, query, effectiveSort, nearMe, kindFilter],
   );
 
   const mappable = useMemo(
@@ -137,6 +139,34 @@ export const VetsScreen: React.FC = () => {
           placeholder={t('clinics.searchPlaceholder')}
           style={styles.search}
         />
+        {/* Store-type filter (vets / groomers / pet shops / pet walkers). */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chips}
+          style={styles.chipsScroll}
+        >
+          {CLINIC_KIND_FILTERS.map((opt) => {
+            const active = kindFilter === opt.value;
+            return (
+              <Pressable
+                key={opt.value}
+                onPress={() => setKindFilter(opt.value)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                style={[
+                  styles.chip,
+                  { backgroundColor: active ? theme.colors.primary : theme.colors.surface, borderColor: active ? theme.colors.primary : theme.colors.border },
+                ]}
+              >
+                <AppText variant="caption" style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
+                  {t(opt.labelKey)}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+        {/* Sort + Near me. */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -259,7 +289,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', gap: 8, paddingHorizontal: 20, alignItems: 'center' },
   chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, borderWidth: 1 },
   nearChip: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  content: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24, gap: 12 },
+  content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24, gap: 12 },
   cardWrap: {},
   mapArea: { flex: 1, marginTop: 8 },
   mapCard: { position: 'absolute', left: 16, right: 16, bottom: 16, gap: 8 },

@@ -482,7 +482,11 @@
     "bookingDetailConfirmDecline": "¿Rechazar esta solicitud?",
     "profileAutoConfirmTitle": "Confirmación automática",
     "profileAutoConfirmOnHint": "Las nuevas reservas se confirman al instante.",
-    "profileAutoConfirmOffHint": "Las nuevas reservas esperan tu aprobación."
+    "profileAutoConfirmOffHint": "Las nuevas reservas esperan tu aprobación.",
+    "kindPetshop": "Tienda de mascotas",
+    "kindWalker": "Paseador de perros",
+    "profileKindPetshop": "Tienda de mascotas",
+    "profileKindWalker": "Paseador de perros"
   },
   "chat": {
     "messagesTitle": "Mensajes",
@@ -617,7 +621,14 @@
     "mapEmptyDescription": "Ninguna de estas clínicas ha compartido su ubicación todavía.",
     "nearMe": "Cerca de mí",
     "sortDistance": "Más cercano",
-    "editReview": "Editar reseña"
+    "editReview": "Editar reseña",
+    "filterAll": "Todos",
+    "filterVets": "Veterinarios",
+    "filterGroomers": "Peluqueros",
+    "filterPetShops": "Tiendas",
+    "filterWalkers": "Paseadores",
+    "kindPetshop": "Tienda de mascotas",
+    "kindWalker": "Paseador de perros"
   },
   "pets": {
     "myPets": "Mis mascotas",

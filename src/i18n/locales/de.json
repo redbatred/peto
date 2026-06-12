@@ -482,7 +482,11 @@
     "bookingDetailConfirmDecline": "Diese Anfrage ablehnen?",
     "profileAutoConfirmTitle": "Automatische Bestätigung",
     "profileAutoConfirmOnHint": "Neue Buchungen werden sofort bestätigt.",
-    "profileAutoConfirmOffHint": "Neue Buchungen warten auf deine Freigabe."
+    "profileAutoConfirmOffHint": "Neue Buchungen warten auf deine Freigabe.",
+    "kindPetshop": "Tierhandlung",
+    "kindWalker": "Hundeausführer",
+    "profileKindPetshop": "Tierhandlung",
+    "profileKindWalker": "Hundeausführer"
   },
   "chat": {
     "messagesTitle": "Nachrichten",
@@ -617,7 +621,14 @@
     "mapEmptyDescription": "Keine dieser Kliniken hat bisher einen Standort geteilt.",
     "nearMe": "In der Nähe",
     "sortDistance": "Am nächsten",
-    "editReview": "Bewertung bearbeiten"
+    "editReview": "Bewertung bearbeiten",
+    "filterAll": "Alle",
+    "filterVets": "Tierärzte",
+    "filterGroomers": "Pfleger",
+    "filterPetShops": "Tierläden",
+    "filterWalkers": "Gassi-Service",
+    "kindPetshop": "Tierhandlung",
+    "kindWalker": "Hundeausführer"
   },
   "pets": {
     "myPets": "Meine Tiere",

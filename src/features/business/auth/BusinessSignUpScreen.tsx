@@ -27,6 +27,8 @@ const KIND_OPTIONS = [
   { labelKey: 'business.kindVet',      value: 'vet' as const },
   { labelKey: 'business.kindGrooming', value: 'grooming' as const },
   { labelKey: 'business.kindBoth',     value: 'both' as const },
+  { labelKey: 'business.kindPetshop',  value: 'petshop' as const },
+  { labelKey: 'business.kindWalker',   value: 'walker' as const },
 ];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -37,7 +39,7 @@ const STEPS: (Omit<StepConfig, 'label'> & { labelKey: string })[] = [
 
 interface Step1 {
   clinicName: string;
-  kind: 'vet' | 'grooming' | 'both' | '';
+  kind: 'vet' | 'grooming' | 'both' | 'petshop' | 'walker' | '';
   addressLine: string;
   city: string;
   phone: string;
@@ -108,7 +110,7 @@ export const BusinessSignUpScreen: React.FC = () => {
       signUp(
         {
           clinicName:  s1.clinicName.trim(),
-          kind:        s1.kind as 'vet' | 'grooming' | 'both',
+          kind:        s1.kind as 'vet' | 'grooming' | 'both' | 'petshop' | 'walker',
           addressLine: s1.addressLine.trim(),
           city:        s1.city.trim(),
           phone:       s1.phone.trim() || undefined,

@@ -20,8 +20,21 @@ export const CLINIC_SORTS: { value: ClinicSort; label: string }[] = [
   { value: 'name',    label: 'A to Z' },
 ];
 
-const matchesKind = (clinic: Clinic, kind: ClinicKind | 'all'): boolean =>
-  kind === 'all' || clinic.kind === kind || clinic.kind === 'both';
+/** Store-type filter chips for the Vets screen. */
+export const CLINIC_KIND_FILTERS: { value: ClinicKind | 'all'; labelKey: string }[] = [
+  { value: 'all',      labelKey: 'clinics.filterAll' },
+  { value: 'vet',      labelKey: 'clinics.filterVets' },
+  { value: 'grooming', labelKey: 'clinics.filterGroomers' },
+  { value: 'petshop',  labelKey: 'clinics.filterPetShops' },
+  { value: 'walker',   labelKey: 'clinics.filterWalkers' },
+];
+
+const matchesKind = (clinic: Clinic, kind: ClinicKind | 'all'): boolean => {
+  if (kind === 'all' || clinic.kind === kind) return true;
+  // A "both" business covers vet + grooming, so it matches either of those
+  // filters - but NOT pet shops / walkers, which are distinct business types.
+  return clinic.kind === 'both' && (kind === 'vet' || kind === 'grooming');
+};
 
 const matchesQuery = (clinic: Clinic, q: string): boolean =>
   !q ||

@@ -482,7 +482,11 @@
     "bookingDetailConfirmDecline": "Rifiutare questa richiesta?",
     "profileAutoConfirmTitle": "Conferma automatica",
     "profileAutoConfirmOnHint": "Le nuove prenotazioni sono confermate subito.",
-    "profileAutoConfirmOffHint": "Le nuove prenotazioni attendono la tua approvazione."
+    "profileAutoConfirmOffHint": "Le nuove prenotazioni attendono la tua approvazione.",
+    "kindPetshop": "Negozio per animali",
+    "kindWalker": "Dog walker",
+    "profileKindPetshop": "Negozio per animali",
+    "profileKindWalker": "Dog walker"
   },
   "chat": {
     "messagesTitle": "Messaggi",
@@ -617,7 +621,14 @@
     "mapEmptyDescription": "Nessuna di queste cliniche ha ancora condiviso una posizione.",
     "nearMe": "Vicino a me",
     "sortDistance": "Più vicini",
-    "editReview": "Modifica recensione"
+    "editReview": "Modifica recensione",
+    "filterAll": "Tutti",
+    "filterVets": "Veterinari",
+    "filterGroomers": "Toelettatori",
+    "filterPetShops": "Negozi",
+    "filterWalkers": "Dog sitter",
+    "kindPetshop": "Negozio per animali",
+    "kindWalker": "Dog walker"
   },
   "pets": {
     "myPets": "I miei animali",

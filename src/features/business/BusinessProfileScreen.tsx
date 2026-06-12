@@ -52,12 +52,16 @@ const KIND_OPTIONS = [
   { labelKey: 'business.profileKindVet',      value: 'vet'      },
   { labelKey: 'business.profileKindGrooming', value: 'grooming' },
   { labelKey: 'business.profileKindBoth',     value: 'both'     },
+  { labelKey: 'business.profileKindPetshop',  value: 'petshop'  },
+  { labelKey: 'business.profileKindWalker',   value: 'walker'   },
 ];
 
 const KIND_LABEL_KEY: Record<string, string> = {
   vet:      'business.profileKindVet',
   grooming: 'business.profileKindGrooming',
   both:     'business.profileKindBoth',
+  petshop:  'business.profileKindPetshop',
+  walker:   'business.profileKindWalker',
 };
 
 const THEME_OPTIONS: { value: ThemePreference; labelKey: string }[] = [
@@ -248,7 +252,7 @@ export const BusinessProfileScreen: React.FC = () => {
       longitude: typeof longitude === 'number' ? longitude : undefined,
       phone: phone.trim() || undefined, email: email.trim() || undefined,
       websiteUrl: site, description: description.trim() || undefined,
-      kind: kind as 'vet' | 'grooming' | 'both' | undefined,
+      kind: kind as 'vet' | 'grooming' | 'both' | 'petshop' | 'walker' | undefined,
       gallery,
     }, saveFeedback);
   };

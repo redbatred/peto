@@ -1,9 +1,10 @@
 import React from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
+import { BottomSheet } from '@/components/feedback/BottomSheet';
 import { DatePickerField } from '@/components/inputs/DatePickerField';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { SecondaryButton } from '@/components/buttons/SecondaryButton';
@@ -41,6 +42,11 @@ interface RescheduleModalProps {
   onConfirm: (startsAtIso: string) => void;
 }
 
+/**
+ * Reschedule picker. Renders inside the shared {@link BottomSheet} so it matches
+ * every other sheet in the app (content slides up, the dim backdrop just fades in
+ * place, drag-to-dismiss) instead of a one-off Modal.
+ */
 export const RescheduleModal: React.FC<RescheduleModalProps> = ({
   visible,
   durationMin,
@@ -58,7 +64,7 @@ export const RescheduleModal: React.FC<RescheduleModalProps> = ({
   const [date, setDate] = React.useState<Date | undefined>(undefined);
   const [slot, setSlot] = React.useState<string | null>(null);
 
-  // Reset selection each time the modal opens.
+  // Reset selection each time the sheet opens.
   React.useEffect(() => {
     if (visible) {
       setDate(undefined);
@@ -66,6 +72,8 @@ export const RescheduleModal: React.FC<RescheduleModalProps> = ({
       onDateChange(undefined);
     }
   }, [visible]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!visible) return null;
 
   const handleDate = (d: Date | undefined) => {
     setDate(d);
@@ -82,116 +90,94 @@ export const RescheduleModal: React.FC<RescheduleModalProps> = ({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View style={[styles.sheet, { backgroundColor: theme.colors.background }]}>
-          <View style={styles.handleWrap}>
-            <View style={[styles.handle, { backgroundColor: theme.colors.border }]} />
-          </View>
+    <BottomSheet onClose={onClose}>
+      <AppText variant="h3" style={{ marginBottom: 4 }}>
+        {t('visits.rescheduleTitle')}
+      </AppText>
+      <AppText variant="bodySm" color="secondary" style={{ marginBottom: 16 }}>
+        {t('visits.rescheduleSubtitle')}
+      </AppText>
 
-          <AppText variant="h3" style={{ marginBottom: 4 }}>
-            {t('visits.rescheduleTitle')}
-          </AppText>
-          <AppText variant="bodySm" color="secondary" style={{ marginBottom: 16 }}>
-            {t('visits.rescheduleSubtitle')}
-          </AppText>
+      <DatePickerField
+        label={t('booking.date')}
+        value={date}
+        onChange={handleDate}
+        minimumDate={new Date()}
+        isDateDisabled={(d) => isClinicClosedOn(openingHours, d)}
+        placeholder={t('booking.selectDate')}
+      />
 
-          <DatePickerField
-            label={t('booking.date')}
-            value={date}
-            onChange={handleDate}
-            minimumDate={new Date()}
-            isDateDisabled={(d) => isClinicClosedOn(openingHours, d)}
-            placeholder={t('booking.selectDate')}
-          />
+      <AppText variant="label" style={{ marginTop: 12, marginBottom: 8 }}>
+        {t('booking.time')}
+      </AppText>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.slotsRow}>
+        {TIME_SLOTS.map((s) => {
+          const active = slot === s;
+          const disabled = isSlotDisabled(s);
+          return (
+            <Pressable
+              key={s}
+              onPress={() => setSlot(s)}
+              disabled={disabled}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active, disabled }}
+              style={[
+                styles.slotChip,
+                {
+                  backgroundColor: active
+                    ? theme.colors.primary
+                    : disabled
+                      ? theme.colors.disabled
+                      : theme.colors.surface,
+                  borderColor: active
+                    ? theme.colors.primary
+                    : disabled
+                      ? theme.colors.disabled
+                      : theme.colors.border,
+                  borderRadius: theme.radii.pill,
+                },
+              ]}
+            >
+              <AppText
+                variant="bodySm"
+                style={{
+                  color: active
+                    ? theme.colors.textOnPrimary
+                    : disabled
+                      ? theme.colors.disabledText
+                      : theme.colors.textPrimary,
+                  fontWeight: '600',
+                  textDecorationLine: disabled ? 'line-through' : 'none',
+                }}
+              >
+                {s}
+              </AppText>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
 
-          <AppText variant="label" style={{ marginTop: 12, marginBottom: 8 }}>
-            {t('booking.time')}
-          </AppText>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.slotsRow}>
-            {TIME_SLOTS.map((s) => {
-              const active = slot === s;
-              const disabled = isSlotDisabled(s);
-              return (
-                <Pressable
-                  key={s}
-                  onPress={() => setSlot(s)}
-                  disabled={disabled}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active, disabled }}
-                  style={[
-                    styles.slotChip,
-                    {
-                      backgroundColor: active
-                        ? theme.colors.primary
-                        : disabled
-                          ? theme.colors.disabled
-                          : theme.colors.surface,
-                      borderColor: active
-                        ? theme.colors.primary
-                        : disabled
-                          ? theme.colors.disabled
-                          : theme.colors.border,
-                      borderRadius: theme.radii.pill,
-                    },
-                  ]}
-                >
-                  <AppText
-                    variant="bodySm"
-                    style={{
-                      color: active
-                        ? theme.colors.textOnPrimary
-                        : disabled
-                          ? theme.colors.disabledText
-                          : theme.colors.textPrimary,
-                      fontWeight: '600',
-                      textDecorationLine: disabled ? 'line-through' : 'none',
-                    }}
-                  >
-                    {s}
-                  </AppText>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+      {error ? (
+        <AppText variant="bodySm" style={{ color: theme.colors.danger, marginTop: 10 }}>
+          {error}
+        </AppText>
+      ) : null}
 
-          {error ? (
-            <AppText variant="bodySm" style={{ color: theme.colors.danger, marginTop: 10 }}>
-              {error}
-            </AppText>
-          ) : null}
-
-          <View style={styles.actions}>
-            <SecondaryButton label={t('common.cancel')} onPress={onClose} style={{ flex: 1 }} disabled={isSubmitting} />
-            <PrimaryButton
-              label={t('visits.confirmReschedule')}
-              onPress={handleConfirm}
-              loading={isSubmitting}
-              disabled={!date || !slot || isSubmitting}
-              style={{ flex: 2 }}
-            />
-          </View>
-        </View>
+      <View style={styles.actions}>
+        <SecondaryButton label={t('common.cancel')} onPress={onClose} style={{ flex: 1 }} disabled={isSubmitting} />
+        <PrimaryButton
+          label={t('visits.confirmReschedule')}
+          onPress={handleConfirm}
+          loading={isSubmitting}
+          disabled={!date || !slot || isSubmitting}
+          style={{ flex: 2 }}
+        />
       </View>
-    </Modal>
+    </BottomSheet>
   );
 };
 
 const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingHorizontal: 20,
-    paddingBottom: 32,
-    paddingTop: 8,
-  },
-  handleWrap: { alignItems: 'center', paddingVertical: 8 },
-  handle: { width: 36, height: 4, borderRadius: 2 },
   slotsRow: { gap: 8, paddingVertical: 4 },
   slotChip: { paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1.5 },
   actions: { flexDirection: 'row', gap: 10, marginTop: 20 },

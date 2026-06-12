@@ -53,6 +53,8 @@ const KIND_LABEL_KEYS: Record<string, string> = {
   vet: 'clinics.kindVet',
   grooming: 'clinics.kindGrooming',
   both: 'clinics.kindBoth',
+  petshop: 'clinics.kindPetshop',
+  walker: 'clinics.kindWalker',
 };
 
 function computeIsOpen(hours: OpeningHourSlot[]): boolean {

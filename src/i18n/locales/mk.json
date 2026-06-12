@@ -482,7 +482,11 @@
     "bookingDetailConfirmDecline": "Да се одбие ова барање?",
     "profileAutoConfirmTitle": "Автоматско потврдување",
     "profileAutoConfirmOnHint": "Новите резервации се потврдуваат веднаш.",
-    "profileAutoConfirmOffHint": "Новите резервации чекаат ваше одобрение."
+    "profileAutoConfirmOffHint": "Новите резервации чекаат ваше одобрение.",
+    "kindPetshop": "Продавница за миленици",
+    "kindWalker": "Шетач на кучиња",
+    "profileKindPetshop": "Продавница за миленици",
+    "profileKindWalker": "Шетач на кучиња"
   },
   "chat": {
     "messagesTitle": "Пораки",
@@ -617,7 +621,14 @@
     "mapEmptyDescription": "Ниту една од овие клиники сè уште нема споделено локација.",
     "nearMe": "Во близина",
     "sortDistance": "Најблиску",
-    "editReview": "Уреди рецензија"
+    "editReview": "Уреди рецензија",
+    "filterAll": "Сите",
+    "filterVets": "Ветеринари",
+    "filterGroomers": "Стилисти",
+    "filterPetShops": "Продавници",
+    "filterWalkers": "Шетачи",
+    "kindPetshop": "Продавница за миленици",
+    "kindWalker": "Шетач на кучиња"
   },
   "pets": {
     "myPets": "Мои миленици",

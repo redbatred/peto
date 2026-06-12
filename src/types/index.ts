@@ -55,7 +55,7 @@ export interface PetPassport {
 }
 
 // ---------- Clinic ----------
-export type ClinicKind = 'vet' | 'grooming' | 'both';
+export type ClinicKind = 'vet' | 'grooming' | 'both' | 'petshop' | 'walker';
 
 export interface OpeningHourSlot {
   day: 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0 = Sun, 1 = Mon … 6 = Sat

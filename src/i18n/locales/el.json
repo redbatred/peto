@@ -482,7 +482,11 @@
     "bookingDetailConfirmDecline": "Απόρριψη αυτού του αιτήματος;",
     "profileAutoConfirmTitle": "Αυτόματη επιβεβαίωση",
     "profileAutoConfirmOnHint": "Οι νέες κρατήσεις επιβεβαιώνονται αμέσως.",
-    "profileAutoConfirmOffHint": "Οι νέες κρατήσεις περιμένουν την έγκρισή σας."
+    "profileAutoConfirmOffHint": "Οι νέες κρατήσεις περιμένουν την έγκρισή σας.",
+    "kindPetshop": "Κατάστημα κατοικιδίων",
+    "kindWalker": "Περιπατητής σκύλων",
+    "profileKindPetshop": "Κατάστημα κατοικιδίων",
+    "profileKindWalker": "Περιπατητής σκύλων"
   },
   "chat": {
     "messagesTitle": "Μηνύματα",
@@ -617,7 +621,14 @@
     "mapEmptyDescription": "Καμία από αυτές τις κλινικές δεν έχει μοιραστεί τοποθεσία ακόμη.",
     "nearMe": "Κοντά μου",
     "sortDistance": "Πλησιέστερα",
-    "editReview": "Επεξεργασία κριτικής"
+    "editReview": "Επεξεργασία κριτικής",
+    "filterAll": "Όλα",
+    "filterVets": "Κτηνίατροι",
+    "filterGroomers": "Κομμωτές",
+    "filterPetShops": "Καταστήματα",
+    "filterWalkers": "Περιπατητές",
+    "kindPetshop": "Κατάστημα κατοικιδίων",
+    "kindWalker": "Περιπατητής σκύλων"
   },
   "pets": {
     "myPets": "Τα κατοικίδιά μου",

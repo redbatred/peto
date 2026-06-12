@@ -1,8 +1,10 @@
 import { z } from 'zod';
 
+export const CLINIC_KINDS = ['vet', 'grooming', 'both', 'petshop', 'walker'] as const;
+
 export const BusinessRegisterSchema = z.object({
   clinicName:  z.string().min(2),
-  kind:        z.enum(['vet', 'grooming', 'both']),
+  kind:        z.enum(CLINIC_KINDS),
   addressLine: z.string().min(3),
   city:        z.string().min(2),
   phone:       z.string().optional(),
@@ -32,6 +34,7 @@ export type BusinessResetPasswordInput = z.infer<typeof BusinessResetPasswordSch
 
 export const UpdateProfileSchema = z.object({
   name:         z.string().min(2).optional(),
+  kind:         z.enum(CLINIC_KINDS).optional(),
   description:  z.string().optional(),
   phone:        z.string().optional(),
   email:        z.string().email().optional(),

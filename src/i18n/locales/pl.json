@@ -482,7 +482,11 @@
     "bookingDetailConfirmDecline": "Odrzucić tę prośbę?",
     "profileAutoConfirmTitle": "Automatyczne potwierdzanie",
     "profileAutoConfirmOnHint": "Nowe rezerwacje są potwierdzane od razu.",
-    "profileAutoConfirmOffHint": "Nowe rezerwacje czekają na Twoją zgodę."
+    "profileAutoConfirmOffHint": "Nowe rezerwacje czekają na Twoją zgodę.",
+    "kindPetshop": "Sklep zoologiczny",
+    "kindWalker": "Wyprowadzacz psów",
+    "profileKindPetshop": "Sklep zoologiczny",
+    "profileKindWalker": "Wyprowadzacz psów"
   },
   "chat": {
     "messagesTitle": "Wiadomości",
@@ -617,7 +621,14 @@
     "mapEmptyDescription": "Żadna z tych klinik nie udostępniła jeszcze lokalizacji.",
     "nearMe": "W pobliżu",
     "sortDistance": "Najbliżej",
-    "editReview": "Edytuj opinię"
+    "editReview": "Edytuj opinię",
+    "filterAll": "Wszystkie",
+    "filterVets": "Weterynarze",
+    "filterGroomers": "Groomerzy",
+    "filterPetShops": "Sklepy",
+    "filterWalkers": "Wyprowadzacze",
+    "kindPetshop": "Sklep zoologiczny",
+    "kindWalker": "Wyprowadzacz psów"
   },
   "pets": {
     "myPets": "Moje zwierzaki",

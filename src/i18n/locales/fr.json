@@ -482,7 +482,11 @@
     "bookingDetailConfirmDecline": "Refuser cette demande ?",
     "profileAutoConfirmTitle": "Confirmation automatique",
     "profileAutoConfirmOnHint": "Les nouvelles réservations sont confirmées aussitôt.",
-    "profileAutoConfirmOffHint": "Les nouvelles réservations attendent votre accord."
+    "profileAutoConfirmOffHint": "Les nouvelles réservations attendent votre accord.",
+    "kindPetshop": "Animalerie",
+    "kindWalker": "Promeneur de chiens",
+    "profileKindPetshop": "Animalerie",
+    "profileKindWalker": "Promeneur de chiens"
   },
   "chat": {
     "messagesTitle": "Messages",
@@ -617,7 +621,14 @@
     "mapEmptyDescription": "Aucune de ces cliniques n'a encore partagé sa position.",
     "nearMe": "Près de moi",
     "sortDistance": "Au plus près",
-    "editReview": "Modifier l'avis"
+    "editReview": "Modifier l'avis",
+    "filterAll": "Tous",
+    "filterVets": "Vétérinaires",
+    "filterGroomers": "Toiletteurs",
+    "filterPetShops": "Animaleries",
+    "filterWalkers": "Promeneurs",
+    "kindPetshop": "Animalerie",
+    "kindWalker": "Promeneur de chiens"
   },
   "pets": {
     "myPets": "Mes animaux",

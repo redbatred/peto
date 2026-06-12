@@ -30,6 +30,16 @@ const KIND_LABEL: Record<Clinic['kind'], string> = {
   vet: 'Veterinary',
   grooming: 'Grooming',
   both: 'Vet & Grooming',
+  petshop: 'Pet Shop',
+  walker: 'Pet Walker',
+};
+
+const KIND_ICON: Record<Clinic['kind'], React.ComponentProps<typeof Feather>['name']> = {
+  vet: 'activity',
+  grooming: 'scissors',
+  both: 'activity',
+  petshop: 'shopping-bag',
+  walker: 'user',
 };
 
 export const ClinicCard: React.FC<ClinicCardProps> = ({ clinic, onPress, onViewProfile }) => {
@@ -47,7 +57,7 @@ export const ClinicCard: React.FC<ClinicCardProps> = ({ clinic, onPress, onViewP
           ]}
         >
           <Feather
-            name={clinic.kind === 'grooming' ? 'scissors' : 'activity'}
+            name={KIND_ICON[clinic.kind] ?? 'activity'}
             size={22}
             color={theme.colors.primary}
           />

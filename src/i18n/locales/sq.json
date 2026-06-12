@@ -482,7 +482,11 @@
     "bookingDetailConfirmDecline": "Ta refuzosh këtë kërkesë?",
     "profileAutoConfirmTitle": "Konfirmim automatik",
     "profileAutoConfirmOnHint": "Rezervimet e reja konfirmohen menjëherë.",
-    "profileAutoConfirmOffHint": "Rezervimet e reja presin miratimin tënd."
+    "profileAutoConfirmOffHint": "Rezervimet e reja presin miratimin tënd.",
+    "kindPetshop": "Dyqan kafshësh",
+    "kindWalker": "Shëtitës qensh",
+    "profileKindPetshop": "Dyqan kafshësh",
+    "profileKindWalker": "Shëtitës qensh"
   },
   "chat": {
     "messagesTitle": "Mesazhet",
@@ -617,7 +621,14 @@
     "mapEmptyDescription": "Asnjë nga këto klinika nuk ka ndarë vendndodhjen ende.",
     "nearMe": "Pranë meje",
     "sortDistance": "Më të afërt",
-    "editReview": "Ndrysho vlerësimin"
+    "editReview": "Ndrysho vlerësimin",
+    "filterAll": "Të gjitha",
+    "filterVets": "Veterinarë",
+    "filterGroomers": "Stilistë",
+    "filterPetShops": "Dyqane",
+    "filterWalkers": "Shëtitës",
+    "kindPetshop": "Dyqan kafshësh",
+    "kindWalker": "Shëtitës qensh"
   },
   "pets": {
     "myPets": "Kafshët e mia",

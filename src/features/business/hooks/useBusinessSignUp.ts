@@ -8,7 +8,7 @@ export function useBusinessSignUp() {
   const { mutate, isPending, error } = useMutation({
     mutationFn: (input: {
       clinicName: string;
-      kind: 'vet' | 'grooming' | 'both';
+      kind: 'vet' | 'grooming' | 'both' | 'petshop' | 'walker';
       addressLine: string;
       city: string;
       phone?: string;

@@ -492,7 +492,11 @@
     "bookingDetailConfirmDecline": "Decline this request?",
     "profileAutoConfirmTitle": "Auto-confirm bookings",
     "profileAutoConfirmOnHint": "New bookings are confirmed instantly.",
-    "profileAutoConfirmOffHint": "New bookings wait for your approval."
+    "profileAutoConfirmOffHint": "New bookings wait for your approval.",
+    "kindPetshop": "Pet Shop",
+    "kindWalker": "Pet Walker",
+    "profileKindPetshop": "Pet Shop",
+    "profileKindWalker": "Pet Walker"
   },
   "chat": {
     "messagesTitle": "Messages",
@@ -629,7 +633,14 @@
     "reportClinic": "Report this clinic",
     "mapEmptyTitle": "No clinics to map",
     "mapEmptyDescription": "None of these clinics have shared a location yet.",
-    "editReview": "Edit review"
+    "editReview": "Edit review",
+    "filterAll": "All",
+    "filterVets": "Vets",
+    "filterGroomers": "Groomers",
+    "filterPetShops": "Pet shops",
+    "filterWalkers": "Pet walkers",
+    "kindPetshop": "Pet Shop",
+    "kindWalker": "Pet Walker"
   },
   "pets": {
     "myPets": "My Pets",

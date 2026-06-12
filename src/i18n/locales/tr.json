@@ -482,7 +482,11 @@
     "bookingDetailConfirmDecline": "Bu talep reddedilsin mi?",
     "profileAutoConfirmTitle": "Otomatik onay",
     "profileAutoConfirmOnHint": "Yeni rezervasyonlar anında onaylanır.",
-    "profileAutoConfirmOffHint": "Yeni rezervasyonlar onayınızı bekler."
+    "profileAutoConfirmOffHint": "Yeni rezervasyonlar onayınızı bekler.",
+    "kindPetshop": "Evcil hayvan mağazası",
+    "kindWalker": "Köpek gezdirici",
+    "profileKindPetshop": "Evcil hayvan mağazası",
+    "profileKindWalker": "Köpek gezdirici"
   },
   "chat": {
     "messagesTitle": "Mesajlar",
@@ -617,7 +621,14 @@
     "mapEmptyDescription": "Bu kliniklerin hiçbiri henüz konum paylaşmadı.",
     "nearMe": "Yakınımda",
     "sortDistance": "En yakın",
-    "editReview": "Değerlendirmeyi düzenle"
+    "editReview": "Değerlendirmeyi düzenle",
+    "filterAll": "Tümü",
+    "filterVets": "Veterinerler",
+    "filterGroomers": "Kuaförler",
+    "filterPetShops": "Mağazalar",
+    "filterWalkers": "Gezdiriciler",
+    "kindPetshop": "Evcil hayvan mağazası",
+    "kindWalker": "Köpek gezdirici"
   },
   "pets": {
     "myPets": "Evcil Hayvanlarım",

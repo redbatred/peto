@@ -482,7 +482,11 @@
     "bookingDetailConfirmDecline": "Odbiti ovaj zahtjev?",
     "profileAutoConfirmTitle": "Automatska potvrda",
     "profileAutoConfirmOnHint": "Nove rezervacije potvrđuju se odmah.",
-    "profileAutoConfirmOffHint": "Nove rezervacije čekaju vaše odobrenje."
+    "profileAutoConfirmOffHint": "Nove rezervacije čekaju vaše odobrenje.",
+    "kindPetshop": "Prodavnica za ljubimce",
+    "kindWalker": "Šetač pasa",
+    "profileKindPetshop": "Prodavnica za ljubimce",
+    "profileKindWalker": "Šetač pasa"
   },
   "chat": {
     "messagesTitle": "Poruke",
@@ -617,7 +621,14 @@
     "mapEmptyDescription": "Nijedna od ovih klinika još nije podijelila lokaciju.",
     "nearMe": "U blizini",
     "sortDistance": "Najbliže",
-    "editReview": "Uredi recenziju"
+    "editReview": "Uredi recenziju",
+    "filterAll": "Sve",
+    "filterVets": "Veterinari",
+    "filterGroomers": "Frizeri",
+    "filterPetShops": "Prodavnice",
+    "filterWalkers": "Šetači",
+    "kindPetshop": "Prodavnica za ljubimce",
+    "kindWalker": "Šetač pasa"
   },
   "pets": {
     "myPets": "Moji ljubimci",
