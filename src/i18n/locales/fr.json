@@ -614,7 +614,10 @@
     "noReviews": "Pas encore d'avis. Soyez le premier !",
     "reportClinic": "Signaler cette clinique",
     "mapEmptyTitle": "Aucune clinique à afficher",
-    "mapEmptyDescription": "Aucune de ces cliniques n'a encore partagé sa position."
+    "mapEmptyDescription": "Aucune de ces cliniques n'a encore partagé sa position.",
+    "nearMe": "Près de moi",
+    "sortDistance": "Au plus près",
+    "editReview": "Modifier l'avis"
   },
   "pets": {
     "myPets": "Mes animaux",
@@ -1082,5 +1085,14 @@
   },
   "maps": {
     "pinHint": "Touchez la carte ou faites glisser le repère"
+  },
+  "reviews": {
+    "promptTitle": "Comment s'est passée votre visite ?",
+    "promptBody": "Évaluez {{clinic}}",
+    "submit": "Envoyer",
+    "later": "Peut-être plus tard",
+    "reminderTitle": "Laisser un avis ?",
+    "reminderBody": "Comment s'est passée votre visite chez {{clinic}} ? Touchez pour évaluer.",
+    "thisClinic": "cette clinique"
   }
 }

@@ -614,7 +614,10 @@
     "noReviews": "Aún no hay reseñas. ¡Sé el primero!",
     "reportClinic": "Reportar esta clínica",
     "mapEmptyTitle": "No hay clínicas para el mapa",
-    "mapEmptyDescription": "Ninguna de estas clínicas ha compartido su ubicación todavía."
+    "mapEmptyDescription": "Ninguna de estas clínicas ha compartido su ubicación todavía.",
+    "nearMe": "Cerca de mí",
+    "sortDistance": "Más cercano",
+    "editReview": "Editar reseña"
   },
   "pets": {
     "myPets": "Mis mascotas",
@@ -1082,5 +1085,14 @@
   },
   "maps": {
     "pinHint": "Toca el mapa o arrastra el pin"
+  },
+  "reviews": {
+    "promptTitle": "¿Qué tal tu visita?",
+    "promptBody": "Valora {{clinic}}",
+    "submit": "Enviar",
+    "later": "Quizás más tarde",
+    "reminderTitle": "¿Dejar una reseña?",
+    "reminderBody": "¿Qué tal tu visita a {{clinic}}? Toca para valorar.",
+    "thisClinic": "esta clínica"
   }
 }

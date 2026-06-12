@@ -614,7 +614,10 @@
     "noReviews": "Još nema recenzija. Budite prvi!",
     "reportClinic": "Prijavi ovu kliniku",
     "mapEmptyTitle": "Nema klinika za kartu",
-    "mapEmptyDescription": "Nijedna od ovih klinika još nije podijelila lokaciju."
+    "mapEmptyDescription": "Nijedna od ovih klinika još nije podijelila lokaciju.",
+    "nearMe": "U blizini",
+    "sortDistance": "Najbliže",
+    "editReview": "Uredi recenziju"
   },
   "pets": {
     "myPets": "Moji ljubimci",
@@ -1082,5 +1085,14 @@
   },
   "maps": {
     "pinHint": "Dodirni kartu ili povuci oznaku"
+  },
+  "reviews": {
+    "promptTitle": "Kako je prošla posjeta?",
+    "promptBody": "Ocijeni {{clinic}}",
+    "submit": "Pošalji",
+    "later": "Možda kasnije",
+    "reminderTitle": "Ostaviti recenziju?",
+    "reminderBody": "Kako je prošla posjeta u {{clinic}}? Dodirni za ocjenu.",
+    "thisClinic": "ova klinika"
   }
 }

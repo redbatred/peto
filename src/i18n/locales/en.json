@@ -628,7 +628,8 @@
     "noReviews": "No reviews yet. Be the first!",
     "reportClinic": "Report this clinic",
     "mapEmptyTitle": "No clinics to map",
-    "mapEmptyDescription": "None of these clinics have shared a location yet."
+    "mapEmptyDescription": "None of these clinics have shared a location yet.",
+    "editReview": "Edit review"
   },
   "pets": {
     "myPets": "My Pets",
@@ -1093,5 +1094,14 @@
     "googleSignInFailed": "Google sign-in failed.",
     "signOutConfirmTitle": "Sign out",
     "signOutConfirmMessage": "Are you sure you want to sign out?"
+  },
+  "reviews": {
+    "promptTitle": "How was your visit?",
+    "promptBody": "Rate {{clinic}}",
+    "submit": "Submit",
+    "later": "Maybe later",
+    "reminderTitle": "Leave a review?",
+    "reminderBody": "How was your visit to {{clinic}}? Tap to rate.",
+    "thisClinic": "this clinic"
   }
 }

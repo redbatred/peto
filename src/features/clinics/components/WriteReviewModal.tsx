@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Modal,
   Pressable,
@@ -21,19 +21,34 @@ interface WriteReviewModalProps {
   clinicId: string;
   visible: boolean;
   onClose: () => void;
+  /** Existing review to edit; prefills the stars + comment. */
+  initialRating?: number;
+  initialComment?: string;
 }
 
 export const WriteReviewModal: React.FC<WriteReviewModalProps> = ({
   clinicId,
   visible,
   onClose,
+  initialRating,
+  initialComment,
 }) => {
   const theme = useTheme();
   const { t } = useTranslation();
   const { submitReview, isPending, error } = useSubmitReview();
-  const [rating, setRating] = useState(0);
-  const [comment, setComment] = useState('');
+  const isEdit = (initialRating ?? 0) > 0;
+  const [rating, setRating] = useState(initialRating ?? 0);
+  const [comment, setComment] = useState(initialComment ?? '');
   const [ratingError, setRatingError] = useState('');
+
+  // Re-sync from the existing review each time the sheet opens.
+  useEffect(() => {
+    if (visible) {
+      setRating(initialRating ?? 0);
+      setComment(initialComment ?? '');
+      setRatingError('');
+    }
+  }, [visible, initialRating, initialComment]);
 
   const handleSubmit = () => {
     if (rating < 1) { setRatingError(t('clinics.ratingRequired')); return; }
@@ -59,7 +74,7 @@ export const WriteReviewModal: React.FC<WriteReviewModalProps> = ({
       <ScreenContainer padded={false} keyboardAvoiding>
         {/* Header */}
         <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
-          <AppText variant="h3">{t('clinics.writeReview')}</AppText>
+          <AppText variant="h3">{isEdit ? t('clinics.editReview') : t('clinics.writeReview')}</AppText>
           <Pressable onPress={onClose} hitSlop={8}>
             <Feather name="x" size={22} color={theme.colors.textPrimary} />
           </Pressable>

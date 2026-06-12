@@ -614,7 +614,10 @@
     "noReviews": "Ende nuk ka vlerësime. Bëhu i pari!",
     "reportClinic": "Raporto këtë klinikë",
     "mapEmptyTitle": "Asnjë klinikë për hartë",
-    "mapEmptyDescription": "Asnjë nga këto klinika nuk ka ndarë vendndodhjen ende."
+    "mapEmptyDescription": "Asnjë nga këto klinika nuk ka ndarë vendndodhjen ende.",
+    "nearMe": "Pranë meje",
+    "sortDistance": "Më të afërt",
+    "editReview": "Ndrysho vlerësimin"
   },
   "pets": {
     "myPets": "Kafshët e mia",
@@ -1082,5 +1085,14 @@
   },
   "maps": {
     "pinHint": "Trokit hartën ose tërhiq gjilpërën"
+  },
+  "reviews": {
+    "promptTitle": "Si ishte vizita?",
+    "promptBody": "Vlerëso {{clinic}}",
+    "submit": "Dërgo",
+    "later": "Ndoshta më vonë",
+    "reminderTitle": "Lër një vlerësim?",
+    "reminderBody": "Si ishte vizita te {{clinic}}? Trokit për të vlerësuar.",
+    "thisClinic": "kjo klinikë"
   }
 }

@@ -614,7 +614,10 @@
     "noReviews": "Henüz yorum yok. İlk siz olun!",
     "reportClinic": "Bu kliniği bildir",
     "mapEmptyTitle": "Haritalanacak klinik yok",
-    "mapEmptyDescription": "Bu kliniklerin hiçbiri henüz konum paylaşmadı."
+    "mapEmptyDescription": "Bu kliniklerin hiçbiri henüz konum paylaşmadı.",
+    "nearMe": "Yakınımda",
+    "sortDistance": "En yakın",
+    "editReview": "Değerlendirmeyi düzenle"
   },
   "pets": {
     "myPets": "Evcil Hayvanlarım",
@@ -1082,5 +1085,14 @@
   },
   "maps": {
     "pinHint": "Haritaya dokun veya iğneyi sürükle"
+  },
+  "reviews": {
+    "promptTitle": "Ziyaretiniz nasıldı?",
+    "promptBody": "{{clinic}} değerlendir",
+    "submit": "Gönder",
+    "later": "Belki sonra",
+    "reminderTitle": "Değerlendirme bırak?",
+    "reminderBody": "{{clinic}} ziyaretiniz nasıldı? Değerlendirmek için dokunun.",
+    "thisClinic": "bu klinik"
   }
 }

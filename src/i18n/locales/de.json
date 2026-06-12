@@ -614,7 +614,10 @@
     "noReviews": "Noch keine Bewertungen. Sei der Erste!",
     "reportClinic": "Diese Klinik melden",
     "mapEmptyTitle": "Keine Kliniken für die Karte",
-    "mapEmptyDescription": "Keine dieser Kliniken hat bisher einen Standort geteilt."
+    "mapEmptyDescription": "Keine dieser Kliniken hat bisher einen Standort geteilt.",
+    "nearMe": "In der Nähe",
+    "sortDistance": "Am nächsten",
+    "editReview": "Bewertung bearbeiten"
   },
   "pets": {
     "myPets": "Meine Tiere",
@@ -1082,5 +1085,14 @@
   },
   "maps": {
     "pinHint": "Tippe auf die Karte oder zieh die Nadel"
+  },
+  "reviews": {
+    "promptTitle": "Wie war dein Besuch?",
+    "promptBody": "Bewerte {{clinic}}",
+    "submit": "Senden",
+    "later": "Vielleicht später",
+    "reminderTitle": "Bewertung abgeben?",
+    "reminderBody": "Wie war dein Besuch bei {{clinic}}? Zum Bewerten tippen.",
+    "thisClinic": "diese Klinik"
   }
 }

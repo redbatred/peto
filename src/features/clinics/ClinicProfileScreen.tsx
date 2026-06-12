@@ -160,9 +160,15 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
   const [refreshing, setRefreshing] = React.useState(false);
   const [showReviewModal, setShowReviewModal] = React.useState(false);
 
-  const hasReviewed = React.useMemo(
-    () => reviews.some((r) => r.userId === user?.id),
+  // The user's own review (if any), and whether they're allowed to leave one:
+  // reviews are gated to customers who actually completed an appointment here.
+  const myReview = React.useMemo(
+    () => reviews.find((r) => r.userId === user?.id) ?? null,
     [reviews, user],
+  );
+  const canReview = React.useMemo(
+    () => appointments.some((a) => a.clinicId === clinicId && a.status === 'completed'),
+    [appointments, clinicId],
   );
 
   const onRefresh = React.useCallback(async () => {
@@ -225,13 +231,17 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
   };
 
   const handleDirections = () => {
-    const address = encodeURIComponent(
-      `${clinic.addressLine}, ${clinic.city}`,
-    );
+    // Route to exact coordinates when we have them (most accurate), else the
+    // address. Use the directions schemes (daddr / dir) so it opens a ROUTE from
+    // the user's current location, not just a place search.
+    const dest =
+      clinic.latitude != null && clinic.longitude != null
+        ? `${clinic.latitude},${clinic.longitude}`
+        : encodeURIComponent(`${clinic.addressLine}, ${clinic.city}`);
     const url =
       Platform.OS === 'ios'
-        ? `maps:?q=${address}`
-        : `https://maps.google.com/?q=${address}`;
+        ? `maps://?daddr=${dest}&dirflg=d`
+        : `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=driving`;
     Linking.openURL(url);
   };
 
@@ -555,7 +565,10 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
           </View>
         ) : null}
 
-        {/* ── Contact section (address always; phone/website after booking) ── */}
+        {/* ── Contact section (phone/email/website, unlocked after booking) ──
+            Location lives in the header + Directions action, so it isn't
+            repeated here as a confusing clickable row. */}
+        {hasBooking && (clinic.phone || clinic.email || clinic.websiteUrl) ? (
         <View
           style={{
             paddingHorizontal: theme.spacing.lg,
@@ -565,7 +578,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
         >
           <SectionHeader title={t('clinics.contact')} />
           <Card>
-            {hasBooking && clinic.phone ? (
+            {clinic.phone ? (
               <Pressable onPress={handleCall} style={styles.contactRow}>
                 <Feather name="phone" size={18} color={theme.colors.primary} />
                 <AppText variant="body" style={{ marginLeft: theme.spacing.md, color: theme.colors.primary }}>
@@ -573,13 +586,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
                 </AppText>
               </Pressable>
             ) : null}
-            <Pressable onPress={handleDirections} style={styles.contactRow}>
-              <Feather name="map-pin" size={18} color={theme.colors.textSecondary} />
-              <AppText variant="body" color="secondary" style={{ marginLeft: theme.spacing.md, flex: 1 }}>
-                {clinic.addressLine}, {clinic.city}
-              </AppText>
-            </Pressable>
-            {hasBooking && clinic.email ? (
+            {clinic.email ? (
               <Pressable
                 onPress={() => Linking.openURL(`mailto:${clinic.email}`)}
                 style={styles.contactRow}
@@ -590,7 +597,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
                 </AppText>
               </Pressable>
             ) : null}
-            {hasBooking && clinic.websiteUrl ? (
+            {clinic.websiteUrl ? (
               <Pressable onPress={handleWebsite} style={styles.contactRow}>
                 <Feather name="globe" size={18} color={theme.colors.primary} />
                 <AppText
@@ -604,6 +611,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
             ) : null}
           </Card>
         </View>
+        ) : null}
 
         {/* ── Reviews ── */}
         <View
@@ -615,10 +623,10 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: theme.spacing.sm }}>
             <AppText variant="h2" style={{ flex: 1 }}>{t('clinics.reviews')}</AppText>
-            {!hasReviewed ? (
+            {myReview || canReview ? (
               <Pressable onPress={() => setShowReviewModal(true)}>
                 <AppText variant="bodySm" style={{ color: theme.colors.primary, fontWeight: '600' }}>
-                  {t('clinics.writeReview')}
+                  {myReview ? t('clinics.editReview') : t('clinics.writeReview')}
                 </AppText>
               </Pressable>
             ) : null}
@@ -687,6 +695,8 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
         clinicId={clinic.id}
         visible={showReviewModal}
         onClose={() => setShowReviewModal(false)}
+        initialRating={myReview?.rating}
+        initialComment={myReview?.comment ?? undefined}
       />
     </ScreenContainer>
   );

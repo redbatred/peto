@@ -11,7 +11,7 @@ interface Props {
   userLocation?: Coords | null;
   selectedId?: string | null;
   mode: 'light' | 'dark';
-  onSelect: (id: string) => void;
+  onSelect: (id: string | null) => void;
 }
 
 /**

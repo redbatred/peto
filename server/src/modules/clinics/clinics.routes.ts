@@ -109,6 +109,15 @@ router.post('/:id/reviews', requireAuth, async (req: AuthedRequest, res, next) =
     const clinic = await prisma.clinic.findUnique({ where: { id: req.params.id } });
     if (!clinic) return res.status(404).json({ error: 'Clinic not found' });
 
+    // Only customers who actually visited (a completed appointment) may review.
+    const visited = await prisma.appointment.findFirst({
+      where:  { clinicId: req.params.id, status: 'completed', pet: { ownerId: req.userId! } },
+      select: { id: true },
+    });
+    if (!visited) {
+      return res.status(403).json({ error: 'You can review a clinic only after a completed appointment.' });
+    }
+
     const { rating, comment } = reviewSchema.parse(req.body);
 
     // Upsert so a user can update their review

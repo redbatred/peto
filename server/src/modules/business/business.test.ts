@@ -137,6 +137,37 @@ describe('business', () => {
     expect(row.longitude).toBeUndefined();
   });
 
+  it('lets a customer review only after a completed appointment (and allows editing)', async () => {
+    const { token: bizToken, clinic } = await registerBusiness('rev-biz@test.dev');
+    const svc = await api.post('/api/business/services').set(bearer(bizToken)).send({
+      name: 'Checkup', category: 'consultation', durationMin: 30, priceCents: 2000, currency: 'ALL',
+    });
+    const { token: userToken } = await registerUser('rev-user@test.dev');
+    const pet = await api.post('/api/pets').set(bearer(userToken)).send({ name: 'Rex', species: 'dog', gender: 'male' });
+
+    // No completed appointment yet -> review is rejected.
+    const early = await api.post(`/api/clinics/${clinic.id}/reviews`).set(bearer(userToken)).send({ rating: 5 });
+    expect(early.status).toBe(403);
+
+    // Book + complete the appointment.
+    const booking = await api.post('/api/business/bookings').set(bearer(bizToken)).send({
+      petId: pet.body.id, serviceId: svc.body.id, type: 'vet', startsAt: '2999-01-01T10:00:00.000Z',
+    });
+    await api.patch(`/api/business/bookings/${booking.body.id}/status`).set(bearer(bizToken)).send({ status: 'completed' });
+
+    // Now the review is allowed.
+    const ok = await api.post(`/api/clinics/${clinic.id}/reviews`).set(bearer(userToken)).send({ rating: 5, comment: 'Great' });
+    expect(ok.status).toBe(201);
+    expect(ok.body.rating).toBe(5);
+
+    // Editing (upsert) the same review still works and doesn't add a second one.
+    const edit = await api.post(`/api/clinics/${clinic.id}/reviews`).set(bearer(userToken)).send({ rating: 4, comment: 'Good' });
+    expect(edit.status).toBe(201);
+    expect(edit.body.rating).toBe(4);
+    const list = await api.get(`/api/clinics/${clinic.id}/reviews`);
+    expect(list.body).toHaveLength(1);
+  });
+
   describe('forgot/reset password', () => {
     it('issues a single-use code that resets the business password', async () => {
       await registerBusiness('biz-reset@test.dev');

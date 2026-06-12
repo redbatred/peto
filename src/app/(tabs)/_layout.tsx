@@ -19,6 +19,7 @@ import { useTheme } from '@/theme';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { useTabBarBackHandler } from '@/hooks/useTabBarBackHandler';
 import { useReminders } from '@/store/RemindersContext';
+import { ReviewPromptHost } from '@/features/reviews/ReviewPromptHost';
 
 export default function TabLayout() {
   const router       = useRouter();
@@ -117,6 +118,7 @@ export default function TabLayout() {
         activeKey={activeKey}
         onTabPress={navigate}
       />
+      <ReviewPromptHost />
     </SafeAreaView>
   );
 }

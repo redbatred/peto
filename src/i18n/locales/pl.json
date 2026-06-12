@@ -614,7 +614,10 @@
     "noReviews": "Brak opinii. Bądź pierwszy!",
     "reportClinic": "Zgłoś tę klinikę",
     "mapEmptyTitle": "Brak klinik na mapie",
-    "mapEmptyDescription": "Żadna z tych klinik nie udostępniła jeszcze lokalizacji."
+    "mapEmptyDescription": "Żadna z tych klinik nie udostępniła jeszcze lokalizacji.",
+    "nearMe": "W pobliżu",
+    "sortDistance": "Najbliżej",
+    "editReview": "Edytuj opinię"
   },
   "pets": {
     "myPets": "Moje zwierzaki",
@@ -1082,5 +1085,14 @@
   },
   "maps": {
     "pinHint": "Dotknij mapy lub przeciągnij pinezkę"
+  },
+  "reviews": {
+    "promptTitle": "Jak minęła wizyta?",
+    "promptBody": "Oceń {{clinic}}",
+    "submit": "Wyślij",
+    "later": "Może później",
+    "reminderTitle": "Zostawić opinię?",
+    "reminderBody": "Jak minęła wizyta w {{clinic}}? Dotknij, aby ocenić.",
+    "thisClinic": "ta klinika"
   }
 }

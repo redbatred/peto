@@ -32,7 +32,7 @@ export function usePushNotifications() {
       tapSubscription = Notifications.addNotificationResponseReceivedListener(
         (response) => {
           const data = response.notification.request.content.data as
-            | { screen?: string; id?: string; appointmentId?: string; conversationId?: string }
+            | { screen?: string; id?: string; appointmentId?: string; conversationId?: string; clinicId?: string }
             | undefined;
           if (!data?.screen) return;
 
@@ -44,6 +44,8 @@ export function usePushNotifications() {
             router.push(`/appointment/${id}` as any);
           } else if (data.screen === 'chat' && data.conversationId) {
             router.push(`/chat/${data.conversationId}` as any);
+          } else if (data.screen === 'clinic' && data.clinicId) {
+            router.push(`/clinic/${data.clinicId}` as any);
           }
         },
       );

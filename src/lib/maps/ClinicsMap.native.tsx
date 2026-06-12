@@ -28,7 +28,7 @@ interface Props {
   userLocation?: Coords | null;
   selectedId?: string | null;
   mode: 'light' | 'dark';
-  onSelect: (id: string) => void;
+  onSelect: (id: string | null) => void;
 }
 
 /**
@@ -39,6 +39,7 @@ interface Props {
 export const ClinicsMap: React.FC<Props> = ({ clinics, userLocation, selectedId, mode, onSelect }) => {
   const theme = useTheme();
   const cameraRef = useRef<CameraRef>(null);
+  const lastPinPress = useRef(0);
   const [style, setStyle] = useState<object | string | null>(null);
   const { request: requestLocation, loading: locating } = useCurrentLocation();
 
@@ -87,7 +88,17 @@ export const ClinicsMap: React.FC<Props> = ({ clinics, userLocation, selectedId,
 
   return (
     <View style={StyleSheet.absoluteFill}>
-      <Map style={StyleSheet.absoluteFill} mapStyle={style as MapProps['mapStyle']} attribution logo={false}>
+      <Map
+        style={StyleSheet.absoluteFill}
+        mapStyle={style as MapProps['mapStyle']}
+        attribution
+        logo={false}
+        onPress={() => {
+          // Tapping empty map dismisses the card; a pin tap fires its own onPress
+          // a beat earlier, so ignore the map tap right after one.
+          if (Date.now() - lastPinPress.current > 300) onSelect(null);
+        }}
+      >
         <Camera
           ref={cameraRef}
           initialViewState={{ center: [start.longitude, start.latitude], zoom: userLocation ? 13 : 12 }}
@@ -101,7 +112,10 @@ export const ClinicsMap: React.FC<Props> = ({ clinics, userLocation, selectedId,
               key={cl.id}
               lngLat={[cl.approxLng!, cl.approxLat!]}
               anchor="bottom"
-              onPress={() => onSelect(cl.id)}
+              onPress={() => {
+                lastPinPress.current = Date.now();
+                onSelect(cl.id);
+              }}
             >
               <View style={styles.markerWrap}>
                 <View
