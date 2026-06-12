@@ -486,7 +486,9 @@
     "kindPetshop": "Evcil hayvan mağazası",
     "kindWalker": "Köpek gezdirici",
     "profileKindPetshop": "Evcil hayvan mağazası",
-    "profileKindWalker": "Köpek gezdirici"
+    "profileKindWalker": "Köpek gezdirici",
+    "manageServices": "Hizmetler ve fiyatlar",
+    "manageServicesHint": "Sunduklarını ekle, düzenle ve fiyatlandır"
   },
   "chat": {
     "messagesTitle": "Mesajlar",

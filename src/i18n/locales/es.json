@@ -486,7 +486,9 @@
     "kindPetshop": "Tienda de mascotas",
     "kindWalker": "Paseador de perros",
     "profileKindPetshop": "Tienda de mascotas",
-    "profileKindWalker": "Paseador de perros"
+    "profileKindWalker": "Paseador de perros",
+    "manageServices": "Servicios y precios",
+    "manageServicesHint": "Añade, edita y pon precio a lo que ofreces"
   },
   "chat": {
     "messagesTitle": "Mensajes",

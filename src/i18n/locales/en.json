@@ -496,7 +496,9 @@
     "kindPetshop": "Pet Shop",
     "kindWalker": "Pet Walker",
     "profileKindPetshop": "Pet Shop",
-    "profileKindWalker": "Pet Walker"
+    "profileKindWalker": "Pet Walker",
+    "manageServices": "Services & pricing",
+    "manageServicesHint": "Add, edit and price what you offer"
   },
   "chat": {
     "messagesTitle": "Messages",

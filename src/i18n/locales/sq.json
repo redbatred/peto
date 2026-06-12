@@ -486,7 +486,9 @@
     "kindPetshop": "Dyqan kafshësh",
     "kindWalker": "Shëtitës qensh",
     "profileKindPetshop": "Dyqan kafshësh",
-    "profileKindWalker": "Shëtitës qensh"
+    "profileKindWalker": "Shëtitës qensh",
+    "manageServices": "Shërbimet & çmimet",
+    "manageServicesHint": "Shto, ndrysho dhe vendos çmimet e shërbimeve"
   },
   "chat": {
     "messagesTitle": "Mesazhet",

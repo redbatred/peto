@@ -633,6 +633,24 @@ export const BusinessProfileScreen: React.FC = () => {
           </ScrollView>
         </View>
 
+        {/* ── Manage services & pricing ─────────────────────────────────── */}
+        <Card style={{ marginHorizontal: H_PAD, marginBottom: theme.spacing.lg }}>
+          <Pressable
+            onPress={() => router.push('/(business)/services' as never)}
+            accessibilityRole="button"
+            style={styles.manageRow}
+          >
+            <View style={[styles.menuIconBox, { borderRadius: theme.radii.md }]}>
+              <Feather name="grid" size={18} color={theme.colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText variant="body" style={{ fontWeight: '600' }}>{t('business.manageServices')}</AppText>
+              <AppText variant="bodySm" color="secondary">{t('business.manageServicesHint')}</AppText>
+            </View>
+            <Feather name="chevron-right" size={18} color={theme.colors.textTertiary} />
+          </Pressable>
+        </Card>
+
         {/* ── Tab navigation ────────────────────────────────────────────── */}
         <TopTabs
           tabs={PROFILE_TABS.map((tab) => ({ key: tab.key, label: t(tab.labelKey) }))}
@@ -702,5 +720,6 @@ const styles = StyleSheet.create({
   themeChip:    { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 10, borderWidth: 1 },
   menuIconBox:  { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   dangerRow:    { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  manageRow:    { flexDirection: 'row', alignItems: 'center', gap: 12 },
   deleteLink:   { paddingVertical: 8 },
 });

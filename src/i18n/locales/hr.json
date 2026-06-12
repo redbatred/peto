@@ -486,7 +486,9 @@
     "kindPetshop": "Trgovina za ljubimce",
     "kindWalker": "Šetač pasa",
     "profileKindPetshop": "Trgovina za ljubimce",
-    "profileKindWalker": "Šetač pasa"
+    "profileKindWalker": "Šetač pasa",
+    "manageServices": "Usluge i cijene",
+    "manageServicesHint": "Dodaj, uredi i odredi cijene usluga"
   },
   "chat": {
     "messagesTitle": "Poruke",

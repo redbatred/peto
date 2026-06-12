@@ -486,7 +486,9 @@
     "kindPetshop": "Κατάστημα κατοικιδίων",
     "kindWalker": "Περιπατητής σκύλων",
     "profileKindPetshop": "Κατάστημα κατοικιδίων",
-    "profileKindWalker": "Περιπατητής σκύλων"
+    "profileKindWalker": "Περιπατητής σκύλων",
+    "manageServices": "Υπηρεσίες & τιμές",
+    "manageServicesHint": "Πρόσθεσε, επεξεργάσου και τιμολόγησε"
   },
   "chat": {
     "messagesTitle": "Μηνύματα",

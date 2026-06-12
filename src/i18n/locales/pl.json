@@ -486,7 +486,9 @@
     "kindPetshop": "Sklep zoologiczny",
     "kindWalker": "Wyprowadzacz psów",
     "profileKindPetshop": "Sklep zoologiczny",
-    "profileKindWalker": "Wyprowadzacz psów"
+    "profileKindWalker": "Wyprowadzacz psów",
+    "manageServices": "Usługi i ceny",
+    "manageServicesHint": "Dodawaj, edytuj i wyceniaj usługi"
   },
   "chat": {
     "messagesTitle": "Wiadomości",

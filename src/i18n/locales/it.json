@@ -486,7 +486,9 @@
     "kindPetshop": "Negozio per animali",
     "kindWalker": "Dog walker",
     "profileKindPetshop": "Negozio per animali",
-    "profileKindWalker": "Dog walker"
+    "profileKindWalker": "Dog walker",
+    "manageServices": "Servizi e prezzi",
+    "manageServicesHint": "Aggiungi, modifica e imposta i prezzi"
   },
   "chat": {
     "messagesTitle": "Messaggi",

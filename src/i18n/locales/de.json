@@ -486,7 +486,9 @@
     "kindPetshop": "Tierhandlung",
     "kindWalker": "Hundeausführer",
     "profileKindPetshop": "Tierhandlung",
-    "profileKindWalker": "Hundeausführer"
+    "profileKindWalker": "Hundeausführer",
+    "manageServices": "Leistungen & Preise",
+    "manageServicesHint": "Angebote hinzufügen, bearbeiten und bepreisen"
   },
   "chat": {
     "messagesTitle": "Nachrichten",

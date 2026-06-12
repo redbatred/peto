@@ -486,7 +486,9 @@
     "kindPetshop": "Продавница за миленици",
     "kindWalker": "Шетач на кучиња",
     "profileKindPetshop": "Продавница за миленици",
-    "profileKindWalker": "Шетач на кучиња"
+    "profileKindWalker": "Шетач на кучиња",
+    "manageServices": "Услуги и цени",
+    "manageServicesHint": "Додај, уреди и постави цени"
   },
   "chat": {
     "messagesTitle": "Пораки",
