@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import {
-  Image,
   Modal,
   Pressable,
   StyleSheet,
   View,
   useWindowDimensions,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { Feather } from '@expo/vector-icons';
 import Animated, {
   Extrapolation,
@@ -77,7 +77,7 @@ export const PhotoStack: React.FC<PhotoStackProps> = ({ media, size = 54 }) => {
             ]}
           >
             {m.type === 'image' ? (
-              <Image source={{ uri: m.url }} style={styles.fill} resizeMode="cover" />
+              <Image source={{ uri: m.url }} style={styles.fill} contentFit="cover" transition={150} cachePolicy="memory-disk" />
             ) : (
               <View style={styles.playSmall}>
                 <Feather name="play" size={13} color="#fff" style={{ marginLeft: 1 }} />
@@ -166,7 +166,7 @@ const DeckCard: React.FC<{
     <View style={{ width, alignItems: 'center', justifyContent: 'center' }}>
       <Animated.View style={[{ width: width * 0.82, height: height * 0.64 }, styles.deckCard, animStyle]}>
         {item.type === 'image' ? (
-          <Image source={{ uri: item.url }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          <Image source={{ uri: item.url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} cachePolicy="memory-disk" />
         ) : (
           <Pressable onPress={() => onPlay(item.url)} style={styles.deckVideo}>
             <View style={styles.playBig}>

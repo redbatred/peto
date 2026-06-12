@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { useTheme } from '@/theme';
 import { spacing } from '@/theme/spacing';
@@ -68,6 +69,9 @@ export const PetCard: React.FC<PetCardProps> = ({
                 styles.compactAvatar,
                 { backgroundColor: avatarBg },
               ]}
+              contentFit="cover"
+              transition={150}
+              cachePolicy="memory-disk"
             />
           ) : (
             <View
@@ -128,6 +132,9 @@ export const PetCard: React.FC<PetCardProps> = ({
           <Image
             source={{ uri: pet.photoUrl }}
             style={[styles.rowAvatar, { borderRadius: theme.radii.lg }]}
+            contentFit="cover"
+            transition={150}
+            cachePolicy="memory-disk"
           />
         ) : (
           <View

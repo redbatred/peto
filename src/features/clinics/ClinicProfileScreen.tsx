@@ -1,7 +1,6 @@
 import React from 'react';
 import { goBack } from '@/lib/goBack';
 import {
-  Image,
   Linking,
   Platform,
   Pressable,
@@ -10,6 +9,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
@@ -289,7 +289,9 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
             <Image
               source={{ uri: clinic.imageUrl }}
               style={styles.heroImage}
-              resizeMode="cover"
+              contentFit="cover"
+              transition={200}
+              cachePolicy="memory-disk"
             />
           ) : (
             <View

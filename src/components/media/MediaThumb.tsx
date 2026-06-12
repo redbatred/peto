@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '@/theme';
 import { VideoPlayerModal } from './VideoPlayerModal';
@@ -45,7 +46,7 @@ export const MediaThumb: React.FC<MediaThumbProps> = ({ item, size = 96, onRemov
             <Feather name="play" size={18} color="#fff" style={{ marginLeft: 2 }} />
           </View>
         ) : (
-          <Image source={{ uri: item.url }} style={[StyleSheet.absoluteFill, { borderRadius: 14 }]} resizeMode="cover" />
+          <Image source={{ uri: item.url }} style={[StyleSheet.absoluteFill, { borderRadius: 14 }]} contentFit="cover" transition={150} cachePolicy="memory-disk" />
         )}
       </Pressable>
 

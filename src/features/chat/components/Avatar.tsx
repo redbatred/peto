@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 
@@ -20,7 +21,15 @@ export const Avatar: React.FC<AvatarProps> = ({ name, uri, size = 48 }) => {
     .toUpperCase();
 
   if (uri) {
-    return <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2 }} />;
+    return (
+      <Image
+        source={{ uri }}
+        style={{ width: size, height: size, borderRadius: size / 2 }}
+        contentFit="cover"
+        transition={150}
+        cachePolicy="memory-disk"
+      />
+    );
   }
 
   return (
