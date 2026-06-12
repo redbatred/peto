@@ -112,7 +112,8 @@ export const LocationPickerMap = forwardRef<LocationPickerMapHandle, Props>(
 LocationPickerMap.displayName = 'LocationPickerMap';
 
 const styles = StyleSheet.create({
-  pinWrap: { alignItems: 'center' },
+  // Fixed box so the native annotation frame doesn't clip the pin to a square.
+  pinWrap: { width: 52, height: 60, alignItems: 'center', justifyContent: 'flex-end' },
   pinHead: {
     width: 38,
     height: 38,

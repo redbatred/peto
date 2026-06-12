@@ -50,8 +50,8 @@ export const VetsScreen: React.FC = () => {
   // When "Near me" is on, distance wins; otherwise honour the chosen sort.
   const effectiveSort: ClinicSort = nearMe ? 'distance' : sort;
   const results = useMemo(
-    () => filterAndSortClinics(clinics, { query, sort: effectiveSort }),
-    [clinics, query, effectiveSort],
+    () => filterAndSortClinics(clinics, { query, sort: effectiveSort, requireDistance: nearMe }),
+    [clinics, query, effectiveSort, nearMe],
   );
 
   const mappable = useMemo(

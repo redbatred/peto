@@ -16,6 +16,13 @@ import type { Clinic } from '@/types';
 
 const FALLBACK: Coords = { latitude: 41.3275, longitude: 19.8187 }; // Tirana
 
+/** A FontAwesome5 icon per clinic kind so vets / groomers read at a glance. */
+function kindIcon(kind?: string): React.ComponentProps<typeof FontAwesome5>['name'] {
+  if (kind === 'grooming') return 'cut';
+  if (kind === 'vet') return 'stethoscope';
+  return 'paw'; // 'both' or unknown
+}
+
 interface Props {
   clinics: Clinic[];
   userLocation?: Coords | null;
@@ -100,10 +107,11 @@ export const ClinicsMap: React.FC<Props> = ({ clinics, userLocation, selectedId,
                 <View
                   style={[
                     styles.markerHead,
-                    { backgroundColor: color, transform: [{ scale: selected ? 1.18 : 1 }] },
+                    selected && styles.markerHeadSelected,
+                    { backgroundColor: color },
                   ]}
                 >
-                  <FontAwesome5 name="paw" size={13} color="#fff" />
+                  <FontAwesome5 name={kindIcon(cl.kind)} size={selected ? 18 : 16} color="#fff" />
                 </View>
                 <View style={[styles.markerTail, { borderTopColor: color }]} />
               </View>
@@ -129,28 +137,31 @@ export const ClinicsMap: React.FC<Props> = ({ clinics, userLocation, selectedId,
 };
 
 const styles = StyleSheet.create({
-  markerWrap: { alignItems: 'center' },
+  // Fixed, generous box so the native annotation frame never clips the round
+  // marker into a square; the tail sits at the bottom edge (anchor="bottom").
+  markerWrap: { width: 56, height: 64, alignItems: 'center', justifyContent: 'flex-end' },
   markerHead: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 2.5,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 3,
     borderColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.25,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },
     elevation: 4,
   },
+  markerHeadSelected: { width: 46, height: 46, borderRadius: 23 },
   markerTail: {
-    marginTop: -2,
+    marginTop: -3,
     width: 0,
     height: 0,
-    borderLeftWidth: 5,
-    borderRightWidth: 5,
-    borderTopWidth: 8,
+    borderLeftWidth: 6,
+    borderRightWidth: 6,
+    borderTopWidth: 9,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
   },

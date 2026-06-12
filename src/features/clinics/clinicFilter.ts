@@ -9,6 +9,9 @@ export interface ClinicFilterOptions {
   /** Restrict to a care kind; 'both' clinics always match a specific kind. */
   kind?: ClinicKind | 'all';
   sort?: ClinicSort;
+  /** Drop clinics with no known distance, so "Near me" never lists clinics that
+   *  haven't shared a location. */
+  requireDistance?: boolean;
 }
 
 export const CLINIC_SORTS: { value: ClinicSort; label: string }[] = [
@@ -35,7 +38,12 @@ export function filterAndSortClinics(clinics: Clinic[], opts: ClinicFilterOption
   const kind = opts.kind ?? 'all';
   const sort = opts.sort ?? 'rating';
 
-  const filtered = clinics.filter((c) => matchesKind(c, kind) && matchesQuery(c, q));
+  const filtered = clinics.filter(
+    (c) =>
+      matchesKind(c, kind) &&
+      matchesQuery(c, q) &&
+      (!opts.requireDistance || c.distanceKm != null),
+  );
 
   return [...filtered].sort((a, b) => {
     if (sort === 'distance') {
