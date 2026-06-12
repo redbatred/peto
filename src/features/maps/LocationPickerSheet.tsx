@@ -8,14 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import Animated, {
-  FadeIn,
-  FadeInDown,
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -61,16 +54,6 @@ export const LocationPickerSheet: React.FC<Props> = ({ visible, initial, onClose
   const [results, setResults] = useState<GeoPlace[]>([]);
   const [searching, setSearching] = useState(false);
 
-  // Pin lift animation: 0 = dropped (settled), 1 = lifted (panning).
-  const lift = useSharedValue(0);
-  const pinStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: -lift.value * 10 }, { scale: 1 + lift.value * 0.05 }],
-  }));
-  const shadowStyle = useAnimatedStyle(() => ({
-    transform: [{ scaleX: 1 - lift.value * 0.35 }],
-    opacity: 0.35 - lift.value * 0.18,
-  }));
-
   const reverseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reverseAbort = useRef<AbortController | null>(null);
@@ -84,8 +67,7 @@ export const LocationPickerSheet: React.FC<Props> = ({ visible, initial, onClose
     setAddress(null);
     setQuery('');
     setResults([]);
-    lift.value = 0;
-  }, [visible, initial, lift]);
+  }, [visible, initial]);
 
   const resolveAddress = useCallback((c: Coords) => {
     if (reverseTimer.current) clearTimeout(reverseTimer.current);
@@ -105,18 +87,14 @@ export const LocationPickerSheet: React.FC<Props> = ({ visible, initial, onClose
     }, 450);
   }, []);
 
-  const handleCenterChange = useCallback(
+  // Pin moved (tapped or dragged on the map): update + reverse geocode.
+  const handlePinMove = useCallback(
     (c: Coords) => {
       setCenter(c);
-      lift.value = withSpring(0, { damping: 12, stiffness: 220 });
       resolveAddress(c);
     },
-    [lift, resolveAddress],
+    [resolveAddress],
   );
-
-  const handleInteractionStart = useCallback(() => {
-    lift.value = withTiming(1, { duration: 120 });
-  }, [lift]);
 
   // Debounced search-as-you-type.
   useEffect(() => {
@@ -180,23 +158,10 @@ export const LocationPickerSheet: React.FC<Props> = ({ visible, initial, onClose
         <LocationPickerMap
           ref={mapRef}
           initial={initial ?? FALLBACK}
+          value={center}
           mode={mode}
-          onCenterChange={handleCenterChange}
-          onInteractionStart={handleInteractionStart}
+          onChange={handlePinMove}
         />
-
-        {/* Fixed center pin (the map moves underneath it). */}
-        <View pointerEvents="none" style={styles.pinLayer}>
-          <View style={styles.pinStack}>
-            <Animated.View style={pinStyle}>
-              <View style={[styles.pinHead, { backgroundColor: c.primary, borderColor: c.background }]}>
-                <Feather name="home" size={15} color={c.textOnPrimary} />
-              </View>
-              <View style={[styles.pinTail, { borderTopColor: c.primary }]} />
-            </Animated.View>
-            <Animated.View style={[styles.pinShadow, shadowStyle]} />
-          </View>
-        </View>
 
         {/* Search bar + autocomplete. */}
         <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
@@ -251,6 +216,18 @@ export const LocationPickerSheet: React.FC<Props> = ({ visible, initial, onClose
                   </Pressable>
                 ))}
               </ScrollView>
+            </Animated.View>
+          )}
+
+          {results.length === 0 && (
+            <Animated.View
+              entering={FadeIn.duration(220)}
+              style={[styles.hint, { backgroundColor: c.card, borderColor: c.border }]}
+            >
+              <Feather name="info" size={12} color={c.textSecondary} />
+              <AppText variant="caption" style={{ color: c.textSecondary }}>
+                {t('maps.pinHint', 'Tap the map or drag the pin')}
+              </AppText>
             </Animated.View>
           )}
         </View>
@@ -319,33 +296,16 @@ export const LocationPickerSheet: React.FC<Props> = ({ visible, initial, onClose
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  pinLayer: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
-  pinStack: { alignItems: 'center', justifyContent: 'center', marginBottom: 34 },
-  pinHead: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    borderWidth: 3,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pinTail: {
+  hint: {
     alignSelf: 'center',
-    marginTop: -2,
-    width: 0,
-    height: 0,
-    borderLeftWidth: 6,
-    borderRightWidth: 6,
-    borderTopWidth: 10,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-  },
-  pinShadow: {
-    width: 16,
-    height: 5,
-    borderRadius: 4,
-    backgroundColor: '#000',
-    marginTop: 3,
+    marginTop: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
   },
   top: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: 14 },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },

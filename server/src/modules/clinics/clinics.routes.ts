@@ -35,12 +35,22 @@ router.get('/', async (req, res, next) => {
 
     const clinics = await prisma.clinic.findMany({ orderBy: { name: 'asc' } });
 
+    // Approximate (rounded ~110m) coords so the discovery map can show roughly
+    // where a clinic is, WITHOUT revealing the exact address the booking gate
+    // protects. Raw lat/lng are still never returned.
+    const approx = (v: number) => Math.round(v * 1000) / 1000;
     let result = clinics.map(({ latitude, longitude, ...rest }) => {
       const distanceKm =
         hasLoc && latitude != null && longitude != null
           ? Math.round(haversineKm(lat, lng, latitude, longitude) * 10) / 10
           : undefined;
-      return { ...rest, hasLocation: latitude != null && longitude != null, distanceKm };
+      return {
+        ...rest,
+        hasLocation: latitude != null && longitude != null,
+        approxLat: latitude != null ? approx(latitude) : undefined,
+        approxLng: longitude != null ? approx(longitude) : undefined,
+        distanceKm,
+      };
     });
 
     if (hasLoc && radiusKm != null) {

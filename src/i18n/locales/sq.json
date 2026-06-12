@@ -612,7 +612,9 @@
     "contact": "Kontakti",
     "reviews": "Vlerësimet",
     "noReviews": "Ende nuk ka vlerësime. Bëhu i pari!",
-    "reportClinic": "Raporto këtë klinikë"
+    "reportClinic": "Raporto këtë klinikë",
+    "mapEmptyTitle": "Asnjë klinikë për hartë",
+    "mapEmptyDescription": "Asnjë nga këto klinika nuk ka ndarë vendndodhjen ende."
   },
   "pets": {
     "myPets": "Kafshët e mia",
@@ -1077,5 +1079,8 @@
     "googleSignInFailed": "Hyrja me Google dështoi.",
     "signOutConfirmTitle": "Dil",
     "signOutConfirmMessage": "Je i sigurt që dëshiron të dalësh?"
+  },
+  "maps": {
+    "pinHint": "Trokit hartën ose tërhiq gjilpërën"
   }
 }

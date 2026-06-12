@@ -612,7 +612,9 @@
     "contact": "İletişim",
     "reviews": "Yorumlar",
     "noReviews": "Henüz yorum yok. İlk siz olun!",
-    "reportClinic": "Bu kliniği bildir"
+    "reportClinic": "Bu kliniği bildir",
+    "mapEmptyTitle": "Haritalanacak klinik yok",
+    "mapEmptyDescription": "Bu kliniklerin hiçbiri henüz konum paylaşmadı."
   },
   "pets": {
     "myPets": "Evcil Hayvanlarım",
@@ -1077,5 +1079,8 @@
     "googleSignInFailed": "Google ile giriş başarısız oldu.",
     "signOutConfirmTitle": "Çıkış yap",
     "signOutConfirmMessage": "Çıkmak istediğinize emin misiniz?"
+  },
+  "maps": {
+    "pinHint": "Haritaya dokun veya iğneyi sürükle"
   }
 }

@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { useDialog } from '@/components/feedback/DialogProvider';
 import { useCurrentLocation } from '@/lib/maps/useCurrentLocation';
+import { ClinicsMap } from '@/lib/maps/ClinicsMap';
 import { useTheme } from '@/theme';
 import { useClinics } from './hooks/useClinics';
 import { filterAndSortClinics, CLINIC_SORTS, type ClinicSort } from './clinicFilter';
@@ -19,7 +20,7 @@ import { filterAndSortClinics, CLINIC_SORTS, type ClinicSort } from './clinicFil
 /**
  * "Vets" tab: browse every clinic / store, search with a cute animated bar, and
  * sort. Reuses the shared clinic filter util + ClinicCard so behaviour matches
- * the booking flow. Tapping a clinic opens its profile.
+ * the booking flow. Customers can view results as a list or on a map.
  */
 const SORT_LABEL_KEYS: Record<ClinicSort, string> = {
   rating: 'clinics.sortRating',
@@ -27,6 +28,8 @@ const SORT_LABEL_KEYS: Record<ClinicSort, string> = {
   name: 'clinics.sortName',
   distance: 'clinics.sortDistance',
 };
+
+type ViewMode = 'list' | 'map';
 
 export const VetsScreen: React.FC = () => {
   const theme = useTheme();
@@ -37,6 +40,8 @@ export const VetsScreen: React.FC = () => {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<ClinicSort>('rating');
   const [nearMe, setNearMe] = useState(false);
+  const [view, setView] = useState<ViewMode>('list');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const { coords, request: requestLocation, loading: locating } = useCurrentLocation();
   const near = nearMe && coords ? coords : null;
@@ -48,6 +53,12 @@ export const VetsScreen: React.FC = () => {
     () => filterAndSortClinics(clinics, { query, sort: effectiveSort }),
     [clinics, query, effectiveSort],
   );
+
+  const mappable = useMemo(
+    () => results.filter((c) => c.approxLat != null && c.approxLng != null),
+    [results],
+  );
+  const selectedClinic = selectedId ? results.find((c) => c.id === selectedId) ?? null : null;
 
   const toggleNearMe = async () => {
     if (nearMe) { setNearMe(false); return; }
@@ -66,13 +77,41 @@ export const VetsScreen: React.FC = () => {
   const openClinic = (id: string) =>
     router.push({ pathname: '/clinic/[id]', params: { id } } as unknown as Href);
 
+  const renderSegment = () => (
+    <View style={[styles.segment, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+      {(['list', 'map'] as ViewMode[]).map((m) => {
+        const active = view === m;
+        return (
+          <Pressable
+            key={m}
+            onPress={() => setView(m)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            style={[styles.segBtn, active && { backgroundColor: theme.colors.primary }]}
+          >
+            <Feather
+              name={m === 'list' ? 'list' : 'map'}
+              size={16}
+              color={active ? theme.colors.textOnPrimary : theme.colors.textSecondary}
+            />
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+
   return (
     <ScreenContainer padded={false}>
       <View style={styles.header}>
-        <AppText variant="h1">{t('clinics.title')}</AppText>
-        <AppText variant="bodySm" color="secondary" style={{ marginTop: 2 }}>
-          {t('clinics.subtitle')}
-        </AppText>
+        <View style={styles.titleRow}>
+          <View style={{ flex: 1 }}>
+            <AppText variant="h1">{t('clinics.title')}</AppText>
+            <AppText variant="bodySm" color="secondary" style={{ marginTop: 2 }}>
+              {t('clinics.subtitle')}
+            </AppText>
+          </View>
+          {renderSegment()}
+        </View>
         <AnimatedSearchBar
           value={query}
           onChangeText={setQuery}
@@ -128,7 +167,7 @@ export const VetsScreen: React.FC = () => {
 
       {isLoading ? (
         <LoadingState />
-      ) : (
+      ) : view === 'list' ? (
         <FlatList
           data={results}
           keyExtractor={(c) => c.id}
@@ -148,6 +187,31 @@ export const VetsScreen: React.FC = () => {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         />
+      ) : mappable.length === 0 ? (
+        <EmptyState
+          icon={<Feather name="map-pin" size={28} color={theme.colors.primary} />}
+          title={t('clinics.mapEmptyTitle', 'No clinics to map')}
+          description={t('clinics.mapEmptyDescription', 'None of these clinics have shared a location yet.')}
+        />
+      ) : (
+        <View style={styles.mapArea}>
+          <ClinicsMap
+            clinics={mappable}
+            userLocation={coords}
+            selectedId={selectedId}
+            mode={theme.mode}
+            onSelect={setSelectedId}
+          />
+          {selectedClinic && (
+            <View style={styles.mapCard}>
+              <ClinicCard
+                clinic={selectedClinic}
+                onPress={() => openClinic(selectedClinic.id)}
+                onViewProfile={() => openClinic(selectedClinic.id)}
+              />
+            </View>
+          )}
+        </View>
       )}
     </ScreenContainer>
   );
@@ -155,6 +219,9 @@ export const VetsScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   header: { paddingHorizontal: 20, paddingTop: 8, gap: 12 },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  segment: { flexDirection: 'row', borderRadius: 999, borderWidth: 1, padding: 2, gap: 2 },
+  segBtn: { width: 38, height: 32, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   search: { marginTop: 6 },
   // horizontal scroller bleeds to full width; content padding keeps chips aligned
   chipsScroll: { flexGrow: 0, marginHorizontal: -20 },
@@ -163,4 +230,6 @@ const styles = StyleSheet.create({
   nearChip: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   content: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24, gap: 12 },
   cardWrap: {},
+  mapArea: { flex: 1, marginTop: 8 },
+  mapCard: { position: 'absolute', left: 16, right: 16, bottom: 16 },
 });

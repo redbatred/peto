@@ -6,7 +6,8 @@
     "droppedPin": "Dropped pin",
     "useThisLocation": "Use this location",
     "setOnMap": "Set location on map",
-    "locationSet": "Map location set"
+    "locationSet": "Map location set",
+    "pinHint": "Tap the map or drag the pin"
   },
   "common": {
     "save": "Save",
@@ -625,7 +626,9 @@
     "contact": "Contact",
     "reviews": "Reviews",
     "noReviews": "No reviews yet. Be the first!",
-    "reportClinic": "Report this clinic"
+    "reportClinic": "Report this clinic",
+    "mapEmptyTitle": "No clinics to map",
+    "mapEmptyDescription": "None of these clinics have shared a location yet."
   },
   "pets": {
     "myPets": "My Pets",

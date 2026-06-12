@@ -120,6 +120,23 @@ describe('business', () => {
     expect(res.status).toBe(401);
   });
 
+  it('exposes only APPROXIMATE clinic coords on the public list, never exact ones', async () => {
+    const { token: bizToken, clinic } = await registerBusiness('geo-biz@test.dev');
+    const lat = 41.327953;
+    const lng = 19.819321;
+    const upd = await api.patch('/api/business/profile').set(bearer(bizToken)).send({ latitude: lat, longitude: lng });
+    expect(upd.status).toBe(200);
+
+    const list = await api.get('/api/clinics');
+    const row = (list.body as Array<Record<string, unknown>>).find((c) => c.id === clinic.id)!;
+    expect(row.hasLocation).toBe(true);
+    expect(row.approxLat).toBe(Math.round(lat * 1000) / 1000); // 41.328
+    expect(row.approxLng).toBe(Math.round(lng * 1000) / 1000); // 19.819
+    // The exact coordinates must never leave the server (anti-disintermediation).
+    expect(row.latitude).toBeUndefined();
+    expect(row.longitude).toBeUndefined();
+  });
+
   describe('forgot/reset password', () => {
     it('issues a single-use code that resets the business password', async () => {
       await registerBusiness('biz-reset@test.dev');

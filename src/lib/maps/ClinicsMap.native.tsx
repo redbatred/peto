@@ -1,0 +1,173 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { FontAwesome5, Feather } from '@expo/vector-icons';
+import {
+  Map,
+  Camera,
+  UserLocation,
+  ViewAnnotation,
+  type CameraRef,
+  type MapProps,
+} from '@maplibre/maplibre-react-native';
+import { loadMapStyle, mapStyleUrl } from './mapStyle';
+import { useCurrentLocation, type Coords } from './useCurrentLocation';
+import { useTheme } from '@/theme';
+import type { Clinic } from '@/types';
+
+const FALLBACK: Coords = { latitude: 41.3275, longitude: 19.8187 }; // Tirana
+
+interface Props {
+  clinics: Clinic[];
+  userLocation?: Coords | null;
+  selectedId?: string | null;
+  mode: 'light' | 'dark';
+  onSelect: (id: string) => void;
+}
+
+/**
+ * Discovery map: plots clinics as cute paw pins (the selected one pops in the
+ * accent colour). Uses approximate coords (the exact address stays gated). Has a
+ * built-in locate button that flies to the user's position.
+ */
+export const ClinicsMap: React.FC<Props> = ({ clinics, userLocation, selectedId, mode, onSelect }) => {
+  const theme = useTheme();
+  const cameraRef = useRef<CameraRef>(null);
+  const [style, setStyle] = useState<object | string | null>(null);
+  const { request: requestLocation, loading: locating } = useCurrentLocation();
+
+  useEffect(() => {
+    let active = true;
+    setStyle(null);
+    loadMapStyle(mode)
+      .then((s) => active && setStyle(s))
+      .catch(() => active && setStyle(mapStyleUrl(mode)));
+    return () => {
+      active = false;
+    };
+  }, [mode]);
+
+  const points = useMemo(
+    () => clinics.filter((c) => c.approxLat != null && c.approxLng != null),
+    [clinics],
+  );
+
+  const start = userLocation
+    ?? (points[0] ? { latitude: points[0].approxLat!, longitude: points[0].approxLng! } : FALLBACK);
+
+  // Glide to the user's location once it's known.
+  useEffect(() => {
+    if (userLocation) {
+      cameraRef.current?.flyTo({
+        center: [userLocation.longitude, userLocation.latitude],
+        zoom: 13,
+        duration: 1200,
+      });
+    }
+  }, [userLocation?.latitude, userLocation?.longitude]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const locateMe = async () => {
+    const c = await requestLocation();
+    if (c) cameraRef.current?.flyTo({ center: [c.longitude, c.latitude], zoom: 14, duration: 1500 });
+  };
+
+  if (!style) {
+    return (
+      <View
+        style={[StyleSheet.absoluteFill, { backgroundColor: mode === 'dark' ? '#181C25' : '#F2F3F0' }]}
+      />
+    );
+  }
+
+  return (
+    <View style={StyleSheet.absoluteFill}>
+      <Map style={StyleSheet.absoluteFill} mapStyle={style as MapProps['mapStyle']} attribution logo={false}>
+        <Camera
+          ref={cameraRef}
+          initialViewState={{ center: [start.longitude, start.latitude], zoom: userLocation ? 13 : 12 }}
+        />
+        <UserLocation />
+        {points.map((cl) => {
+          const selected = cl.id === selectedId;
+          const color = selected ? theme.colors.accent : theme.colors.primary;
+          return (
+            <ViewAnnotation
+              key={cl.id}
+              lngLat={[cl.approxLng!, cl.approxLat!]}
+              anchor="bottom"
+              onPress={() => onSelect(cl.id)}
+            >
+              <View style={styles.markerWrap}>
+                <View
+                  style={[
+                    styles.markerHead,
+                    { backgroundColor: color, transform: [{ scale: selected ? 1.18 : 1 }] },
+                  ]}
+                >
+                  <FontAwesome5 name="paw" size={13} color="#fff" />
+                </View>
+                <View style={[styles.markerTail, { borderTopColor: color }]} />
+              </View>
+            </ViewAnnotation>
+          );
+        })}
+      </Map>
+
+      <Pressable
+        onPress={locateMe}
+        style={[styles.fab, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
+        hitSlop={8}
+        accessibilityRole="button"
+      >
+        {locating ? (
+          <ActivityIndicator size="small" color={theme.colors.primary} />
+        ) : (
+          <Feather name="navigation" size={20} color={theme.colors.primary} />
+        )}
+      </Pressable>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  markerWrap: { alignItems: 'center' },
+  markerHead: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 2.5,
+    borderColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 4,
+  },
+  markerTail: {
+    marginTop: -2,
+    width: 0,
+    height: 0,
+    borderLeftWidth: 5,
+    borderRightWidth: 5,
+    borderTopWidth: 8,
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+  },
+  fab: {
+    position: 'absolute',
+    right: 16,
+    bottom: 16,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.18,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
+});

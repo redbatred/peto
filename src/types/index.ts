@@ -85,6 +85,9 @@ export interface Clinic {
   distanceKm?: number;
   /** True when the clinic has set map coordinates (consumer list flag). */
   hasLocation?: boolean;
+  /** Coarse (~110m) coords for the discovery map; exact coords stay gated. */
+  approxLat?: number;
+  approxLng?: number;
   isOpenNow?: boolean;
   description?: string;
   email?: string;

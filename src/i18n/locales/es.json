@@ -612,7 +612,9 @@
     "contact": "Contacto",
     "reviews": "Reseñas",
     "noReviews": "Aún no hay reseñas. ¡Sé el primero!",
-    "reportClinic": "Reportar esta clínica"
+    "reportClinic": "Reportar esta clínica",
+    "mapEmptyTitle": "No hay clínicas para el mapa",
+    "mapEmptyDescription": "Ninguna de estas clínicas ha compartido su ubicación todavía."
   },
   "pets": {
     "myPets": "Mis mascotas",
@@ -1077,5 +1079,8 @@
     "googleSignInFailed": "Error al iniciar sesión con Google.",
     "signOutConfirmTitle": "Cerrar sesión",
     "signOutConfirmMessage": "¿Seguro que quieres cerrar sesión?"
+  },
+  "maps": {
+    "pinHint": "Toca el mapa o arrastra el pin"
   }
 }

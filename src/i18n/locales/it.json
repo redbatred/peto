@@ -612,7 +612,9 @@
     "contact": "Contatto",
     "reviews": "Recensioni",
     "noReviews": "Ancora nessuna recensione. Sii il primo!",
-    "reportClinic": "Segnala questa clinica"
+    "reportClinic": "Segnala questa clinica",
+    "mapEmptyTitle": "Nessuna clinica da mappare",
+    "mapEmptyDescription": "Nessuna di queste cliniche ha ancora condiviso una posizione."
   },
   "pets": {
     "myPets": "I miei animali",
@@ -1077,5 +1079,8 @@
     "googleSignInFailed": "Accesso con Google non riuscito.",
     "signOutConfirmTitle": "Esci",
     "signOutConfirmMessage": "Vuoi davvero uscire?"
+  },
+  "maps": {
+    "pinHint": "Tocca la mappa o trascina il segnaposto"
   }
 }

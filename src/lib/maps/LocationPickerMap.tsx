@@ -11,9 +11,9 @@ export interface LocationPickerMapHandle {
 
 interface Props {
   initial: Coords;
+  value: Coords;
   mode: 'light' | 'dark';
-  onCenterChange: (c: Coords) => void;
-  onInteractionStart?: () => void;
+  onChange: (c: Coords) => void;
 }
 
 /**

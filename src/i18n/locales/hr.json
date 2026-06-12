@@ -612,7 +612,9 @@
     "contact": "Kontakt",
     "reviews": "Recenzije",
     "noReviews": "Još nema recenzija. Budite prvi!",
-    "reportClinic": "Prijavi ovu kliniku"
+    "reportClinic": "Prijavi ovu kliniku",
+    "mapEmptyTitle": "Nema klinika za kartu",
+    "mapEmptyDescription": "Nijedna od ovih klinika još nije podijelila lokaciju."
   },
   "pets": {
     "myPets": "Moji ljubimci",
@@ -1077,5 +1079,8 @@
     "googleSignInFailed": "Prijava putem Googlea nije uspjela.",
     "signOutConfirmTitle": "Odjava",
     "signOutConfirmMessage": "Jeste li sigurni da se želite odjaviti?"
+  },
+  "maps": {
+    "pinHint": "Dodirni kartu ili povuci oznaku"
   }
 }

@@ -612,7 +612,9 @@
     "contact": "Contact",
     "reviews": "Avis",
     "noReviews": "Pas encore d'avis. Soyez le premier !",
-    "reportClinic": "Signaler cette clinique"
+    "reportClinic": "Signaler cette clinique",
+    "mapEmptyTitle": "Aucune clinique à afficher",
+    "mapEmptyDescription": "Aucune de ces cliniques n'a encore partagé sa position."
   },
   "pets": {
     "myPets": "Mes animaux",
@@ -1077,5 +1079,8 @@
     "googleSignInFailed": "Échec de la connexion Google.",
     "signOutConfirmTitle": "Se déconnecter",
     "signOutConfirmMessage": "Voulez-vous vraiment vous déconnecter ?"
+  },
+  "maps": {
+    "pinHint": "Touchez la carte ou faites glisser le repère"
   }
 }
