@@ -519,48 +519,55 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
                   {category.replace(/-/g, ' ')}
                 </AppText>
                 <Card>
-                  {svcs.map((svc, idx) => (
-                    <View key={svc.id}>
-                      <View style={styles.serviceRow}>
-                        <View style={{ flex: 1 }}>
-                          <AppText variant="body" style={{ fontWeight: '600' }}>
-                            {svc.name}
-                          </AppText>
-                          <AppText variant="bodySm" color="secondary">
-                            {t('clinics.durationMin', { count: svc.durationMin })}
+                  {svcs.map((svc, idx) => {
+                    const firstMedia = svc.media?.[0];
+                    const extraMedia = (svc.media?.length ?? 0) - 1;
+                    return (
+                      <View key={svc.id}>
+                        <View style={styles.serviceRow}>
+                          {/* Leading photo / video thumbnail */}
+                          {firstMedia ? (
+                            <View style={styles.serviceThumbWrap}>
+                              <MediaThumb item={firstMedia} size={56} />
+                              {extraMedia > 0 ? (
+                                <View style={[styles.mediaCount, { backgroundColor: theme.colors.overlay }]}>
+                                  <AppText variant="caption" style={{ color: '#fff', fontWeight: '700' }}>
+                                    +{extraMedia}
+                                  </AppText>
+                                </View>
+                              ) : null}
+                            </View>
+                          ) : null}
+
+                          {/* Name + description + duration */}
+                          <View style={{ flex: 1, gap: 2 }}>
+                            <AppText variant="body" style={{ fontWeight: '600' }} numberOfLines={1}>
+                              {svc.name}
+                            </AppText>
+                            {svc.description ? (
+                              <AppText variant="bodySm" color="secondary" numberOfLines={2}>
+                                {svc.description}
+                              </AppText>
+                            ) : null}
+                            <View style={styles.serviceMeta}>
+                              <Feather name="clock" size={12} color={theme.colors.textSecondary} />
+                              <AppText variant="caption" color="secondary" style={{ marginLeft: 4 }}>
+                                {t('clinics.durationMin', { count: svc.durationMin })}
+                              </AppText>
+                            </View>
+                          </View>
+
+                          {/* Price */}
+                          <AppText variant="body" style={{ fontWeight: '700', color: theme.colors.primary }}>
+                            {formatPrice(svc.priceCents, svc.currency)}
                           </AppText>
                         </View>
-                        <AppText
-                          variant="body"
-                          style={{
-                            fontWeight: '700',
-                            color: theme.colors.primary,
-                          }}
-                        >
-                          {formatPrice(svc.priceCents, svc.currency)}
-                        </AppText>
+                        {idx < svcs.length - 1 ? (
+                          <View style={[styles.divider, { backgroundColor: theme.colors.divider }]} />
+                        ) : null}
                       </View>
-                      {svc.media && svc.media.length > 0 ? (
-                        <ScrollView
-                          horizontal
-                          showsHorizontalScrollIndicator={false}
-                          contentContainerStyle={{ gap: 8, paddingBottom: 10 }}
-                        >
-                          {svc.media.map((m, i) => (
-                            <MediaThumb key={`${m.url}-${i}`} item={m} size={72} />
-                          ))}
-                        </ScrollView>
-                      ) : null}
-                      {idx < svcs.length - 1 ? (
-                        <View
-                          style={[
-                            styles.divider,
-                            { backgroundColor: theme.colors.divider },
-                          ]}
-                        />
-                      ) : null}
-                    </View>
-                  ))}
+                    );
+                  })}
                 </Card>
               </View>
             ))}
@@ -816,8 +823,25 @@ const styles = StyleSheet.create({
   serviceRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 12,
     paddingVertical: 12,
     paddingHorizontal: 16,
+  },
+  serviceThumbWrap: {
+    position: 'relative',
+  },
+  mediaCount: {
+    position: 'absolute',
+    bottom: 4,
+    right: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: 8,
+  },
+  serviceMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 1,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
