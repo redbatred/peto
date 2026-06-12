@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, FlatList, Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+import type { Clinic } from '@/types';
 
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { AppText } from '@/components/typography/AppText';
@@ -76,6 +77,24 @@ export const VetsScreen: React.FC = () => {
 
   const openClinic = (id: string) =>
     router.push({ pathname: '/clinic/[id]', params: { id } } as unknown as Href);
+
+  // Capture the customer's location when they open the map, so it centres on them
+  // and directions route from where they actually are.
+  useEffect(() => {
+    if (view === 'map' && !coords && !locating) void requestLocation();
+  }, [view, coords, locating, requestLocation]);
+
+  // Open the device maps app with a route to the clinic (approximate location;
+  // the exact address stays gated). Origin defaults to the customer's position.
+  const openDirections = (c: Clinic) => {
+    if (c.approxLat == null || c.approxLng == null) return;
+    const dest = `${c.approxLat},${c.approxLng}`;
+    const url =
+      Platform.OS === 'ios'
+        ? `maps://?daddr=${dest}${coords ? `&saddr=${coords.latitude},${coords.longitude}` : ''}&dirflg=d`
+        : `https://www.google.com/maps/dir/?api=1&destination=${dest}${coords ? `&origin=${coords.latitude},${coords.longitude}` : ''}&travelmode=driving`;
+    Linking.openURL(url).catch(() => undefined);
+  };
 
   const renderSegment = () => (
     <View style={[styles.segment, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
@@ -209,6 +228,18 @@ export const VetsScreen: React.FC = () => {
                 onPress={() => openClinic(selectedClinic.id)}
                 onViewProfile={() => openClinic(selectedClinic.id)}
               />
+              {selectedClinic.approxLat != null && (
+                <Pressable
+                  onPress={() => openDirections(selectedClinic)}
+                  accessibilityRole="button"
+                  style={[styles.dirBtn, { backgroundColor: theme.colors.primary }]}
+                >
+                  <Feather name="navigation" size={15} color={theme.colors.textOnPrimary} />
+                  <AppText variant="bodySm" style={{ color: theme.colors.textOnPrimary, fontWeight: '700' }}>
+                    {t('clinics.directions', 'Directions')}
+                  </AppText>
+                </Pressable>
+              )}
             </View>
           )}
         </View>
@@ -231,5 +262,13 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24, gap: 12 },
   cardWrap: {},
   mapArea: { flex: 1, marginTop: 8 },
-  mapCard: { position: 'absolute', left: 16, right: 16, bottom: 16 },
+  mapCard: { position: 'absolute', left: 16, right: 16, bottom: 16, gap: 8 },
+  dirBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    height: 44,
+    borderRadius: 14,
+  },
 });

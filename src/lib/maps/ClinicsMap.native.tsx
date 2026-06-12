@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { FontAwesome5, Feather } from '@expo/vector-icons';
+import { FontAwesome5, MaterialIcons } from '@expo/vector-icons';
 import {
   Map,
   Camera,
@@ -129,7 +129,7 @@ export const ClinicsMap: React.FC<Props> = ({ clinics, userLocation, selectedId,
         {locating ? (
           <ActivityIndicator size="small" color={theme.colors.primary} />
         ) : (
-          <Feather name="navigation" size={20} color={theme.colors.primary} />
+          <MaterialIcons name="my-location" size={22} color={theme.colors.primary} />
         )}
       </Pressable>
     </View>
