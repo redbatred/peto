@@ -488,7 +488,12 @@
     "profileKindPetshop": "Dyqan kafshësh",
     "profileKindWalker": "Shëtitës qensh",
     "manageServices": "Shërbimet & çmimet",
-    "manageServicesHint": "Shto, ndrysho dhe vendos çmimet e shërbimeve"
+    "manageServicesHint": "Shto, ndrysho dhe vendos çmimet e shërbimeve",
+    "servicesUncategorized": "Pa kategori",
+    "servicesNoCategory": "Pa kategori",
+    "servicesNewCategory": "Kategori e re",
+    "servicesNewCategoryPlaceholder": "Emri i kategorisë",
+    "servicesCategoryAdd": "Shto"
   },
   "chat": {
     "messagesTitle": "Mesazhet",

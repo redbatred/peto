@@ -488,7 +488,12 @@
     "profileKindPetshop": "Κατάστημα κατοικιδίων",
     "profileKindWalker": "Περιπατητής σκύλων",
     "manageServices": "Υπηρεσίες & τιμές",
-    "manageServicesHint": "Πρόσθεσε, επεξεργάσου και τιμολόγησε"
+    "manageServicesHint": "Πρόσθεσε, επεξεργάσου και τιμολόγησε",
+    "servicesUncategorized": "Χωρίς κατηγορία",
+    "servicesNoCategory": "Καμία κατηγορία",
+    "servicesNewCategory": "Νέα κατηγορία",
+    "servicesNewCategoryPlaceholder": "Όνομα κατηγορίας",
+    "servicesCategoryAdd": "Προσθήκη"
   },
   "chat": {
     "messagesTitle": "Μηνύματα",

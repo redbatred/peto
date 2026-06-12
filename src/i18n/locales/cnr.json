@@ -488,7 +488,12 @@
     "profileKindPetshop": "Prodavnica za ljubimce",
     "profileKindWalker": "Šetač pasa",
     "manageServices": "Usluge i cijene",
-    "manageServicesHint": "Dodaj, uredi i odredi cijene usluga"
+    "manageServicesHint": "Dodaj, uredi i odredi cijene usluga",
+    "servicesUncategorized": "Bez kategorije",
+    "servicesNoCategory": "Bez kategorije",
+    "servicesNewCategory": "Nova kategorija",
+    "servicesNewCategoryPlaceholder": "Naziv kategorije",
+    "servicesCategoryAdd": "Dodaj"
   },
   "chat": {
     "messagesTitle": "Poruke",

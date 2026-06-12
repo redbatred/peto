@@ -488,7 +488,12 @@
     "profileKindPetshop": "Evcil hayvan mağazası",
     "profileKindWalker": "Köpek gezdirici",
     "manageServices": "Hizmetler ve fiyatlar",
-    "manageServicesHint": "Sunduklarını ekle, düzenle ve fiyatlandır"
+    "manageServicesHint": "Sunduklarını ekle, düzenle ve fiyatlandır",
+    "servicesUncategorized": "Kategorisiz",
+    "servicesNoCategory": "Kategori yok",
+    "servicesNewCategory": "Yeni kategori",
+    "servicesNewCategoryPlaceholder": "Kategori adı",
+    "servicesCategoryAdd": "Ekle"
   },
   "chat": {
     "messagesTitle": "Mesajlar",

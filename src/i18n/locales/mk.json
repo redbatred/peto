@@ -488,7 +488,12 @@
     "profileKindPetshop": "Продавница за миленици",
     "profileKindWalker": "Шетач на кучиња",
     "manageServices": "Услуги и цени",
-    "manageServicesHint": "Додај, уреди и постави цени"
+    "manageServicesHint": "Додај, уреди и постави цени",
+    "servicesUncategorized": "Без категорија",
+    "servicesNoCategory": "Без категорија",
+    "servicesNewCategory": "Нова категорија",
+    "servicesNewCategoryPlaceholder": "Име на категорија",
+    "servicesCategoryAdd": "Додај"
   },
   "chat": {
     "messagesTitle": "Пораки",

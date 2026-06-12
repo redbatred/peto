@@ -100,21 +100,15 @@ export interface Clinic {
 }
 
 // ---------- Service ----------
-export type ServiceCategory =
-  | 'consultation'
-  | 'vaccination'
-  | 'surgery'
-  | 'dental'
-  | 'grooming-full'
-  | 'grooming-bath'
-  | 'nail-trim'
-  | 'other';
+// Categories are business-defined (free-form) and emerge from the services
+// themselves; a service may have no category (empty string).
+export type ServiceCategory = string;
 
 export interface Service {
   id: ID;
   clinicId: ID;
   name: string;
-  category: ServiceCategory;
+  category: string;
   durationMin: number;
   priceCents: number;
   currency: 'ALL' | 'EUR' | 'USD';

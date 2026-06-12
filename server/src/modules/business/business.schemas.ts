@@ -74,7 +74,8 @@ export type CreateBookingInput = z.infer<typeof CreateBookingSchema>;
 
 export const UpsertServiceSchema = z.object({
   name:        z.string().min(2),
-  category:    z.string().min(2),
+  // Free-form, business-defined category. Optional: a service can be uncategorized.
+  category:    z.string().max(40).optional(),
   durationMin: z.number().int().positive(),
   priceCents:  z.number().int().nonnegative(),
   currency:    z.enum(['ALL', 'EUR', 'USD']).default('ALL'),

@@ -498,7 +498,12 @@
     "profileKindPetshop": "Pet Shop",
     "profileKindWalker": "Pet Walker",
     "manageServices": "Services & pricing",
-    "manageServicesHint": "Add, edit and price what you offer"
+    "manageServicesHint": "Add, edit and price what you offer",
+    "servicesUncategorized": "Uncategorized",
+    "servicesNoCategory": "No category",
+    "servicesNewCategory": "New category",
+    "servicesNewCategoryPlaceholder": "Category name",
+    "servicesCategoryAdd": "Add"
   },
   "chat": {
     "messagesTitle": "Messages",

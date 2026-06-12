@@ -488,7 +488,12 @@
     "profileKindPetshop": "Tierhandlung",
     "profileKindWalker": "Hundeausführer",
     "manageServices": "Leistungen & Preise",
-    "manageServicesHint": "Angebote hinzufügen, bearbeiten und bepreisen"
+    "manageServicesHint": "Angebote hinzufügen, bearbeiten und bepreisen",
+    "servicesUncategorized": "Ohne Kategorie",
+    "servicesNoCategory": "Keine Kategorie",
+    "servicesNewCategory": "Neue Kategorie",
+    "servicesNewCategoryPlaceholder": "Kategoriename",
+    "servicesCategoryAdd": "Hinzufügen"
   },
   "chat": {
     "messagesTitle": "Nachrichten",

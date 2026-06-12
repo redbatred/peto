@@ -488,7 +488,12 @@
     "profileKindPetshop": "Animalerie",
     "profileKindWalker": "Promeneur de chiens",
     "manageServices": "Services et tarifs",
-    "manageServicesHint": "Ajoutez, modifiez et tarifez vos services"
+    "manageServicesHint": "Ajoutez, modifiez et tarifez vos services",
+    "servicesUncategorized": "Sans catégorie",
+    "servicesNoCategory": "Aucune catégorie",
+    "servicesNewCategory": "Nouvelle catégorie",
+    "servicesNewCategoryPlaceholder": "Nom de la catégorie",
+    "servicesCategoryAdd": "Ajouter"
   },
   "chat": {
     "messagesTitle": "Messages",

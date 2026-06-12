@@ -179,7 +179,10 @@ router.get('/services', requireBusinessAuth, async (req: BusinessAuthedRequest, 
 router.post('/services', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
   try {
     const data = UpsertServiceSchema.parse(req.body);
-    const service = await prisma.service.create({ data: { ...data, clinicId: req.clinicId! } });
+    // category is nullable in spirit; the column is non-null so store '' when absent.
+    const service = await prisma.service.create({
+      data: { ...data, category: (data.category ?? '').trim(), clinicId: req.clinicId! },
+    });
     res.status(201).json(service);
   } catch (err) { next(err); }
 });

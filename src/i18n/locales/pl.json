@@ -488,7 +488,12 @@
     "profileKindPetshop": "Sklep zoologiczny",
     "profileKindWalker": "Wyprowadzacz psów",
     "manageServices": "Usługi i ceny",
-    "manageServicesHint": "Dodawaj, edytuj i wyceniaj usługi"
+    "manageServicesHint": "Dodawaj, edytuj i wyceniaj usługi",
+    "servicesUncategorized": "Bez kategorii",
+    "servicesNoCategory": "Bez kategorii",
+    "servicesNewCategory": "Nowa kategoria",
+    "servicesNewCategoryPlaceholder": "Nazwa kategorii",
+    "servicesCategoryAdd": "Dodaj"
   },
   "chat": {
     "messagesTitle": "Wiadomości",
