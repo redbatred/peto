@@ -1074,6 +1074,8 @@
     "welcomeBackSub": "Mirë që u pamë sërish! Le të vazhdojmë të kujdesemi shkëlqyeshëm për kafshën tënde.",
     "wrongEmail": "Email i gabuar?",
     "yourPet": "kafsha juaj",
-    "googleSignInFailed": "Hyrja me Google dështoi."
+    "googleSignInFailed": "Hyrja me Google dështoi.",
+    "signOutConfirmTitle": "Dil",
+    "signOutConfirmMessage": "Je i sigurt që dëshiron të dalësh?"
   }
 }

@@ -1074,6 +1074,8 @@
     "welcomeBackSub": "Ravi de vous revoir ! Continuons à prendre grand soin de votre animal.",
     "wrongEmail": "Mauvais e-mail ?",
     "yourPet": "votre animal",
-    "googleSignInFailed": "Échec de la connexion Google."
+    "googleSignInFailed": "Échec de la connexion Google.",
+    "signOutConfirmTitle": "Se déconnecter",
+    "signOutConfirmMessage": "Voulez-vous vraiment vous déconnecter ?"
   }
 }

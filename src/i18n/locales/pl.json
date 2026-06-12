@@ -1074,6 +1074,8 @@
     "welcomeBackSub": "Miło Cię znów widzieć! Kontynuujmy świetną opiekę nad Twoim pupilem.",
     "wrongEmail": "Zły e-mail?",
     "yourPet": "twój pupil",
-    "googleSignInFailed": "Logowanie przez Google nie powiodło się."
+    "googleSignInFailed": "Logowanie przez Google nie powiodło się.",
+    "signOutConfirmTitle": "Wyloguj się",
+    "signOutConfirmMessage": "Czy na pewno chcesz się wylogować?"
   }
 }

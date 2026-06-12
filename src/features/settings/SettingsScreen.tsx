@@ -21,6 +21,7 @@ import { Header } from '@/components/layout/Header';
 import { ProfileFooterScene } from '@/components/decor/ProfileFooterScene';
 import { AppText } from '@/components/typography/AppText';
 import { Card } from '@/components/cards/Card';
+import { useDialog } from '@/components/feedback/DialogProvider';
 import { useTheme, useThemeController } from '@/theme';
 import type { ThemePreference } from '@/theme/ThemeProvider';
 import { useAuthStore } from '@/store/authStore';
@@ -119,10 +120,20 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
   const user       = useAuthStore((s) => s.user);
   const isGuest    = useAuthStore((s) => s.isGuest);
   const queryClient = useQueryClient();
+  const dialog = useDialog();
   const { deleteAccount, isPending: deleting, error: deleteError } = useDeleteAccount();
   const [confirmDelete, setConfirmDelete] = React.useState(false);
 
   const handleSignOut = async () => {
+    // Confirm first via the shared dialog (mirrors the business profile).
+    const ok = await dialog.confirm({
+      title: t('misc.signOutConfirmTitle'),
+      message: t('misc.signOutConfirmMessage'),
+      confirmLabel: t('misc.signOut'),
+      tone: 'danger',
+    });
+    if (!ok) return;
+
     const token = (await import('@/lib/pushTokenRef')).getPushTokenRef();
     if (token) {
       try { await (await import('@/lib/apiClient')).api.post('/push-tokens/unregister', { token }); }

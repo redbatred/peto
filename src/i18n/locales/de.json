@@ -1074,6 +1074,8 @@
     "welcomeBackSub": "Schön, dich wiederzusehen! Lass uns dein Haustier weiterhin gut versorgen.",
     "wrongEmail": "Falsche E-Mail?",
     "yourPet": "dein Haustier",
-    "googleSignInFailed": "Google-Anmeldung fehlgeschlagen."
+    "googleSignInFailed": "Google-Anmeldung fehlgeschlagen.",
+    "signOutConfirmTitle": "Abmelden",
+    "signOutConfirmMessage": "Möchtest du dich wirklich abmelden?"
   }
 }

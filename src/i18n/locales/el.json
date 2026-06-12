@@ -1074,6 +1074,8 @@
     "welcomeBackSub": "Χαρά μας που σας ξαναβλέπουμε! Ας συνεχίσουμε να φροντίζουμε υπέροχα το κατοικίδιό σας.",
     "wrongEmail": "Λάθος email;",
     "yourPet": "το κατοικίδιό σας",
-    "googleSignInFailed": "Η σύνδεση μέσω Google απέτυχε."
+    "googleSignInFailed": "Η σύνδεση μέσω Google απέτυχε.",
+    "signOutConfirmTitle": "Αποσύνδεση",
+    "signOutConfirmMessage": "Σίγουρα θέλετε να αποσυνδεθείτε;"
   }
 }

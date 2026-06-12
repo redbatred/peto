@@ -1087,6 +1087,8 @@
     "welcomeBackSub": "Good to see you again! Let's continue taking great care of your pet.",
     "wrongEmail": "Wrong email?",
     "yourPet": "your pet",
-    "googleSignInFailed": "Google sign-in failed."
+    "googleSignInFailed": "Google sign-in failed.",
+    "signOutConfirmTitle": "Sign out",
+    "signOutConfirmMessage": "Are you sure you want to sign out?"
   }
 }

@@ -1074,6 +1074,8 @@
     "welcomeBackSub": "Bello rivederti! Continuiamo a prenderci cura del tuo animale.",
     "wrongEmail": "Email sbagliata?",
     "yourPet": "il tuo animale",
-    "googleSignInFailed": "Accesso con Google non riuscito."
+    "googleSignInFailed": "Accesso con Google non riuscito.",
+    "signOutConfirmTitle": "Esci",
+    "signOutConfirmMessage": "Vuoi davvero uscire?"
   }
 }

@@ -1074,6 +1074,8 @@
     "welcomeBackSub": "Мило ни е што пак ве гледаме! Да продолжиме одлично да се грижиме за вашиот миленик.",
     "wrongEmail": "Погрешна е-пошта?",
     "yourPet": "вашиот миленик",
-    "googleSignInFailed": "Најавата со Google не успеа."
+    "googleSignInFailed": "Најавата со Google не успеа.",
+    "signOutConfirmTitle": "Одјава",
+    "signOutConfirmMessage": "Дали сте сигурни дека сакате да се одјавите?"
   }
 }

@@ -1074,6 +1074,8 @@
     "welcomeBackSub": "¡Qué bueno verte de nuevo! Sigamos cuidando muy bien de tu mascota.",
     "wrongEmail": "¿Correo incorrecto?",
     "yourPet": "tu mascota",
-    "googleSignInFailed": "Error al iniciar sesión con Google."
+    "googleSignInFailed": "Error al iniciar sesión con Google.",
+    "signOutConfirmTitle": "Cerrar sesión",
+    "signOutConfirmMessage": "¿Seguro que quieres cerrar sesión?"
   }
 }

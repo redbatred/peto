@@ -1074,6 +1074,8 @@
     "welcomeBackSub": "Sizi tekrar görmek güzel! Evcil hayvanınıza özenle bakmaya devam edelim.",
     "wrongEmail": "Yanlış e-posta mı?",
     "yourPet": "evcil hayvanınız",
-    "googleSignInFailed": "Google ile giriş başarısız oldu."
+    "googleSignInFailed": "Google ile giriş başarısız oldu.",
+    "signOutConfirmTitle": "Çıkış yap",
+    "signOutConfirmMessage": "Çıkmak istediğinize emin misiniz?"
   }
 }

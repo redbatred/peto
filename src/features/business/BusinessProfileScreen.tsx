@@ -688,5 +688,5 @@ const styles = StyleSheet.create({
   themeChip:    { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 10, borderWidth: 1 },
   menuIconBox:  { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   dangerRow:    { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  deleteLink:   { paddingVertical: 8, marginBottom: 8 },
+  deleteLink:   { paddingVertical: 8, marginTop: 24, marginBottom: 24 },
 });
