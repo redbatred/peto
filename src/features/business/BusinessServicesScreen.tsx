@@ -15,6 +15,7 @@ import { BusinessHeader } from './components/BusinessHeader';
 import { AppText } from '@/components/typography/AppText';
 import { Card } from '@/components/cards/Card';
 import { Badge } from '@/components/feedback/Badge';
+import { BusinessStatCard } from './components/BusinessStatCard';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { EmptyState } from '@/components/feedback/EmptyState';
@@ -242,13 +243,14 @@ export const BusinessServicesScreen: React.FC = () => {
             }}
           >
             {STATS.map((s) => (
-              <Card key={s.label} style={styles.statCard}>
-                <View style={styles.statIconBox}>
-                  <Feather name={s.icon} size={16} color={s.toneColor} />
-                </View>
-                <AppText variant="h3" style={{ color: s.toneColor, marginTop: 8 }}>{s.value}</AppText>
-                <AppText variant="caption" color="secondary">{s.label}</AppText>
-              </Card>
+              <BusinessStatCard
+                key={s.label}
+                icon={s.icon}
+                color={s.toneColor}
+                value={s.value}
+                label={s.label}
+                width={160}
+              />
             ))}
           </ScrollView>
 
@@ -404,9 +406,6 @@ export const BusinessServicesScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  // Stats row
-  statCard:    { width: 110, paddingVertical: 14, paddingHorizontal: 12 },
-  statIconBox: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   // Filter chips
   chip: {
     flexDirection: 'row', alignItems: 'center',
