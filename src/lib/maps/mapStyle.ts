@@ -1,24 +1,110 @@
 /**
  * MapLibre style for the in-app map, served by OpenFreeMap (free, no API key,
- * no usage limits, CC-licensed OpenStreetMap data).
+ * CC-licensed OpenStreetMap data).
  *
- * We use OpenFreeMap's complete, professionally designed styles rather than a
- * hand-rolled one: they include street names, neighbourhood + POI labels, place
- * icons (sprites) and glyphs, so the map is actually readable and informative.
- * `positron` (light) and `dark` are a matched pair, clean and modern, that sit
- * well behind the app's UI in either theme.
+ * We start from OpenFreeMap's complete `positron` (light) / `dark` styles -
+ * which already give street names, place labels, sprites and glyphs - then patch
+ * them at runtime:
+ *   1. add POI name labels (shops, cafes, clinics…) — the base styles don't draw
+ *      the `poi` source-layer, so without this you only see streets, not places;
+ *   2. lighten the very dark `dark` base so the night map isn't near-black.
  *
  * Docs: https://openfreemap.org
  */
 
-const STYLE_URL: Record<'light' | 'dark', string> = {
+const BASE_URL: Record<'light' | 'dark', string> = {
   light: 'https://tiles.openfreemap.org/styles/positron',
   dark: 'https://tiles.openfreemap.org/styles/dark',
 };
 
-/** The MapLibre style URL for the given theme mode. */
-export function mapStyle(mode: 'light' | 'dark'): string {
-  return STYLE_URL[mode];
+// Patched styles are cached so each map open after the first is instant.
+const cache: Record<string, object | string> = {};
+
+interface AnyStyle {
+  sources?: Record<string, { type?: string }>;
+  layers?: Array<Record<string, unknown>>;
 }
 
-export type PetoMapStyle = string;
+/** The id of the style's vector source (e.g. "openmaptiles"). */
+function vectorSourceId(style: AnyStyle): string | undefined {
+  const sources = style.sources ?? {};
+  return Object.keys(sources).find((k) => sources[k]?.type === 'vector');
+}
+
+/** A text-font the style's glyphs already serve, so labels render reliably. */
+function styleFont(style: AnyStyle): string[] {
+  const sym = (style.layers ?? []).find(
+    (l) => l.type === 'symbol' && (l.layout as Record<string, unknown> | undefined)?.['text-font'],
+  );
+  const font = sym && (sym.layout as Record<string, unknown>)['text-font'];
+  return Array.isArray(font) ? (font as string[]) : ['Noto Sans Regular'];
+}
+
+/** Append a POI label layer (shop/cafe/amenity names) to the style. */
+function addPoiLabels(style: AnyStyle, mode: 'light' | 'dark') {
+  const src = vectorSourceId(style);
+  if (!src || !style.layers) return;
+  const textColor = mode === 'dark' ? '#D7DEEC' : '#5B6B82';
+  const halo = mode === 'dark' ? '#10141C' : '#FFFFFF';
+  style.layers.push({
+    id: 'peto-poi-label',
+    type: 'symbol',
+    source: src,
+    'source-layer': 'poi',
+    minzoom: 14,
+    filter: ['has', 'name'],
+    layout: {
+      'text-field': ['coalesce', ['get', 'name:latin'], ['get', 'name']],
+      'text-font': styleFont(style),
+      'text-size': ['interpolate', ['linear'], ['zoom'], 14, 10, 18, 13],
+      'text-anchor': 'top',
+      'text-offset': [0, 0.4],
+      'text-max-width': 9,
+      'text-optional': true,
+    },
+    paint: {
+      'text-color': textColor,
+      'text-halo-color': halo,
+      'text-halo-width': 1.2,
+    },
+  });
+}
+
+/** Lift the near-black `dark` base to a softer slate so it's not too dark. */
+function lightenDark(style: AnyStyle) {
+  const set = (id: string, key: string, color: string) => {
+    const l = (style.layers ?? []).find((x) => x.id === id);
+    if (l) {
+      l.paint = { ...(l.paint as object), [key]: color };
+    }
+  };
+  set('background', 'background-color', '#181C25');
+  set('water', 'fill-color', '#28303C');
+  set('building', 'fill-color', '#222A35');
+  set('landuse_residential', 'fill-color', '#161A22');
+  set('landcover_wood', 'fill-color', '#1D2620');
+  set('landuse_park', 'fill-color', '#1D2620');
+}
+
+/**
+ * Fetch the base OpenFreeMap style and apply our patches. Resolves to a full
+ * style object. Falls back to the plain style URL (handled by the caller) if the
+ * fetch fails, so the map still renders.
+ */
+export async function loadMapStyle(mode: 'light' | 'dark'): Promise<object | string> {
+  if (cache[mode]) return cache[mode];
+  const res = await fetch(BASE_URL[mode]);
+  if (!res.ok) throw new Error(`map style ${res.status}`);
+  const style = (await res.json()) as AnyStyle;
+  if (mode === 'dark') lightenDark(style);
+  addPoiLabels(style, mode);
+  cache[mode] = style as object;
+  return cache[mode];
+}
+
+/** The plain (unpatched) style URL, used as a fallback if the fetch fails. */
+export function mapStyleUrl(mode: 'light' | 'dark'): string {
+  return BASE_URL[mode];
+}
+
+export type PetoMapStyle = object | string;

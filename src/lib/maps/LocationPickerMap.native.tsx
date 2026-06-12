@@ -1,5 +1,5 @@
-import React, { forwardRef, useImperativeHandle, useRef } from 'react';
-import { StyleSheet } from 'react-native';
+import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import {
   Map,
   Camera,
@@ -7,7 +7,7 @@ import {
   type CameraRef,
   type MapProps,
 } from '@maplibre/maplibre-react-native';
-import { mapStyle } from './mapStyle';
+import { loadMapStyle, mapStyleUrl } from './mapStyle';
 import type { Coords } from './useCurrentLocation';
 
 export interface LocationPickerMapHandle {
@@ -28,19 +28,43 @@ interface Props {
  * Center-pin map: the pin is a fixed overlay drawn by the parent; the map moves
  * underneath it, and we report the center coordinate on settle. Much easier to
  * aim on a phone than dragging a tiny marker.
+ *
+ * The style is fetched + patched (POI labels, lightened dark) before the map
+ * mounts; until then we show a themed placeholder, then fall back to the plain
+ * style URL if the patch fetch fails.
  */
 export const LocationPickerMap = forwardRef<LocationPickerMapHandle, Props>(
   ({ initial, mode, onCenterChange, onInteractionStart }, ref) => {
     const cameraRef = useRef<CameraRef>(null);
+    const [style, setStyle] = useState<object | string | null>(null);
+
+    useEffect(() => {
+      let active = true;
+      setStyle(null);
+      loadMapStyle(mode)
+        .then((s) => active && setStyle(s))
+        .catch(() => active && setStyle(mapStyleUrl(mode)));
+      return () => {
+        active = false;
+      };
+    }, [mode]);
 
     useImperativeHandle(ref, () => ({
       flyTo: (c) => cameraRef.current?.flyTo({ center: [c.longitude, c.latitude], duration: 650 }),
     }));
 
+    if (!style) {
+      return (
+        <View
+          style={[StyleSheet.absoluteFill, { backgroundColor: mode === 'dark' ? '#181C25' : '#F2F3F0' }]}
+        />
+      );
+    }
+
     return (
       <Map
         style={StyleSheet.absoluteFill}
-        mapStyle={mapStyle(mode) as MapProps['mapStyle']}
+        mapStyle={style as MapProps['mapStyle']}
         attribution
         logo={false}
         onRegionWillChange={() => onInteractionStart?.()}
