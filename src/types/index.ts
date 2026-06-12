@@ -92,6 +92,8 @@ export interface Clinic {
   openingHours?: OpeningHourSlot[];
   gallery?: ClinicMedia[];
   services?: Service[];
+  /** When true, customer bookings are confirmed instantly; otherwise pending. */
+  autoConfirm?: boolean;
 }
 
 // ---------- Service ----------
@@ -118,11 +120,17 @@ export interface Service {
 }
 
 // ---------- Appointment ----------
+// Lifecycle (see server/src/modules/appointments/lifecycle.ts):
+//   pending -> confirmed -> awaiting_outcome -> completed | no_show
+//   pending|confirmed -> canceled ; pending -> expired
 export type AppointmentStatus =
-  | 'upcoming'
+  | 'pending'
+  | 'confirmed'
+  | 'awaiting_outcome'
   | 'completed'
+  | 'no_show'
   | 'canceled'
-  | 'no_show';
+  | 'expired';
 
 export type AppointmentType = 'vet' | 'grooming';
 
@@ -136,6 +144,29 @@ export interface Appointment {
   startsAt: ISODateString;
   endsAt: ISODateString;
   notes?: string;
+  cancelledBy?: 'customer' | 'clinic' | null;
+  cancelReason?: string | null;
+  cancelledAt?: ISODateString | null;
+  confirmedAt?: ISODateString | null;
+  completedAt?: ISODateString | null;
+}
+
+export type AppointmentEventType =
+  | 'created'
+  | 'confirmed'
+  | 'rescheduled'
+  | 'completed'
+  | 'no_show'
+  | 'canceled'
+  | 'expired';
+
+export interface AppointmentEvent {
+  id: ID;
+  appointmentId: ID;
+  type: AppointmentEventType;
+  actor: 'customer' | 'clinic' | 'system';
+  meta?: Record<string, unknown> | null;
+  createdAt: ISODateString;
 }
 
 // ---------- Medical Record ----------

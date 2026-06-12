@@ -22,7 +22,8 @@ import { AppText } from '@/components/typography/AppText';
 import { Card } from '@/components/cards/Card';
 import { CardIconBox } from '@/components/cards/CardIconBox';
 import { BusinessStatCard } from './components/BusinessStatCard';
-import { Badge, type BadgeTone } from '@/components/feedback/Badge';
+import { Badge } from '@/components/feedback/Badge';
+import { STATUS_META, isUpcomingStatus } from '@/features/appointments/status';
 import { QuickActionCard } from '@/components/cards/QuickActionCard';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { PetChatBubble } from '@/components/buttons/PetChatBubble';
@@ -37,14 +38,6 @@ import { DonutChart, type DonutSlice } from './components/DonutChart';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const H_PAD = 20;
-
-const STATUS_BADGE: Record<string, { labelKey: string; tone: BadgeTone }> = {
-  upcoming:     { labelKey: 'business.statusConfirmed',   tone: 'primary' },
-  completed:    { labelKey: 'business.statusCompleted',   tone: 'success' },
-  canceled:     { labelKey: 'business.statusCancelled',   tone: 'danger'  },
-  no_show:      { labelKey: 'business.statusNoShow',      tone: 'warning' },
-  check_in_due: { labelKey: 'business.statusCheckInDue',  tone: 'warning' },
-};
 
 const SERVICE_ICON: Record<string, React.ComponentProps<typeof Feather>['name']> = {
   consultation:    'activity',
@@ -129,8 +122,8 @@ export const BusinessDashboardScreen: React.FC = () => {
     .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
 
   const todayCount    = todayBookings.length;
-  const upcomingToday = todayBookings.filter((b) => b.status === 'upcoming').length;
-  const pendingCount  = bookings.filter((b) => b.status === 'upcoming').length;
+  const upcomingToday = todayBookings.filter((b) => isUpcomingStatus(b.status)).length;
+  const pendingCount  = bookings.filter((b) => b.status === 'pending').length;
 
   // ── Weekly chart data (Mon=0 … Sun=6) ────────────────────────────────────
   const weeklyData: number[] = [0, 0, 0, 0, 0, 0, 0];
@@ -459,11 +452,9 @@ function ScheduleRow({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const badge = STATUS_BADGE[booking.status] ?? {
-    labelKey: '',
-    tone: 'primary' as BadgeTone,
-  };
-  const badgeLabel = badge.labelKey ? t(badge.labelKey) : booking.status;
+  const statusMeta = STATUS_META[booking.status];
+  const badgeLabel = statusMeta ? t(statusMeta.businessKey) : booking.status;
+  const badgeTone  = statusMeta?.tone ?? 'primary';
   const serviceIconName = SERVICE_ICON[booking.service.category] ?? 'list';
   const age = petAge((booking.pet as any).birthDate);
 
@@ -538,7 +529,7 @@ function ScheduleRow({
         </View>
       </View>
 
-      <Badge label={badgeLabel} tone={badge.tone} />
+      <Badge label={badgeLabel} tone={badgeTone} />
     </Pressable>
   );
 }

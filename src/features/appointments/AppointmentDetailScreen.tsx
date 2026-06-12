@@ -23,16 +23,19 @@ import { useClinics } from '@/features/clinics/hooks/useClinics';
 import { useStartConversation } from '@/features/chat/hooks';
 import { useUpdateAppointment } from './hooks/useUpdateAppointment';
 import { useCancelAppointment } from './hooks/useCancelAppointment';
+import { useRescheduleAppointment } from './hooks/useRescheduleAppointment';
 import { CancelAppointmentModal } from './components/CancelAppointmentModal';
+import { RescheduleModal } from './components/RescheduleModal';
+import { useClinicAvailability } from '@/features/bookAppointment/hooks/useClinicAvailability';
+import { STATUS_META, isReschedulable } from './status';
 import { AppText } from '@/components/typography/AppText';
 import { Card } from '@/components/cards/Card';
-import { Badge, type BadgeTone } from '@/components/feedback/Badge';
+import { Badge } from '@/components/feedback/Badge';
 import { TextAreaField } from '@/components/inputs/TextAreaField';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
-import { SecondaryButton } from '@/components/buttons/SecondaryButton';
 import { DangerButton } from '@/components/buttons/DangerButton';
 import { AppointmentsIcon } from '@/components/icons';
-import type { Appointment, AppointmentStatus } from '@/types';
+import type { Appointment } from '@/types';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -41,15 +44,6 @@ type TFn = (key: string) => string;
 const buildAppointmentTypeLabel = (t: TFn): Record<Appointment['type'], string> => ({
   vet:      t('visits.typeVet'),
   grooming: t('visits.typeGrooming'),
-});
-
-const buildStatusBadge = (
-  t: TFn,
-): Record<AppointmentStatus, { label: string; tone: BadgeTone }> => ({
-  upcoming:  { label: t('visits.statusUpcoming'),  tone: 'primary'  },
-  completed: { label: t('visits.statusCompleted'), tone: 'success'  },
-  canceled:  { label: t('visits.statusCancelled'), tone: 'danger'   },
-  no_show:   { label: t('visits.statusNoShow'),    tone: 'warning'  },
 });
 
 // ── Props ─────────────────────────────────────────────────────────────────────
@@ -66,13 +60,13 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
   const { t }  = useTranslation();
 
   const appointmentTypeLabel = React.useMemo(() => buildAppointmentTypeLabel(t), [t]);
-  const statusBadge = React.useMemo(() => buildStatusBadge(t), [t]);
 
   const { appointments }          = useAppointments();
   const { pets }                  = usePets();
   const { clinics }                  = useClinics();
   const { updateAppointment, isPending: saving }  = useUpdateAppointment();
   const { cancelAppointment, isPending: cancelling } = useCancelAppointment();
+  const { reschedule, isPending: rescheduling, error: rescheduleError } = useRescheduleAppointment();
   const { mutate: startConversation } = useStartConversation();
 
   const appointment = appointments.find((a) => a.id === id);
@@ -87,12 +81,18 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
   const [notes, setNotes]             = useState(appointment?.notes ?? '');
   const [notesEdited, setNotesEdited]   = useState(false);
   const [showCancel, setShowCancel]     = useState(false);
-  const [pendingStatus, setPendingStatus] = useState<'completed' | 'no_show' | null>(null);
+  const [showReschedule, setShowReschedule] = useState(false);
+  const [rescheduleDate, setRescheduleDate] = useState<Date | undefined>(undefined);
+
+  // Availability for the day picked in the reschedule modal (disables taken slots).
+  const { busy } = useClinicAvailability(appointment?.clinicId, rescheduleDate);
 
   if (!appointment) return null;
 
-  const isUpcoming = appointment.status === 'upcoming';
-  const { label: statusLabel, tone: statusTone } = statusBadge[appointment.status];
+  const isUpcoming = isReschedulable(appointment.status);
+  const statusMeta = STATUS_META[appointment.status];
+  const statusLabel = t(statusMeta.consumerKey);
+  const statusTone = statusMeta.tone;
 
   const heroColor = isUpcoming || appointment.status === 'completed'
     ? theme.colors.primary
@@ -110,22 +110,6 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
     );
   };
 
-  const handleMarkCompleted = () => {
-    setPendingStatus('completed');
-    updateAppointment(
-      { id, status: 'completed' },
-      { onSettled: () => setPendingStatus(null) },
-    );
-  };
-
-  const handleMarkNoShow = () => {
-    setPendingStatus('no_show');
-    updateAppointment(
-      { id, status: 'no_show' },
-      { onSettled: () => setPendingStatus(null) },
-    );
-  };
-
   const handleConfirmCancel = () => {
     cancelAppointment(id, {
       onSuccess: () => {
@@ -133,6 +117,13 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
         goBack(router);
       },
     });
+  };
+
+  const handleConfirmReschedule = (startsAtIso: string) => {
+    reschedule(
+      { id, startsAt: startsAtIso },
+      { onSuccess: () => setShowReschedule(false) },
+    );
   };
 
   return (
@@ -333,17 +324,9 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
         {isUpcoming && (
           <View style={styles.cancelSection}>
             <PrimaryButton
-              label={t('visits.markCompleted')}
+              label={t('visits.reschedule')}
               fullWidth
-              loading={saving && pendingStatus === 'completed'}
-              onPress={handleMarkCompleted}
-              style={{ marginBottom: theme.spacing.sm }}
-            />
-            <SecondaryButton
-              label={t('visits.markNoShow')}
-              fullWidth
-              loading={saving && pendingStatus === 'no_show'}
-              onPress={handleMarkNoShow}
+              onPress={() => setShowReschedule(true)}
               style={{ marginBottom: theme.spacing.sm }}
             />
             <DangerButton
@@ -364,6 +347,21 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
         onKeep={() => setShowCancel(false)}
         onConfirmCancel={handleConfirmCancel}
         isSubmitting={cancelling}
+      />
+
+      <RescheduleModal
+        visible={showReschedule}
+        durationMin={Math.max(
+          15,
+          Math.round((new Date(appointment.endsAt).getTime() - new Date(appointment.startsAt).getTime()) / 60_000),
+        )}
+        openingHours={clinic?.openingHours}
+        busy={busy}
+        isSubmitting={rescheduling}
+        error={rescheduleError}
+        onDateChange={setRescheduleDate}
+        onClose={() => setShowReschedule(false)}
+        onConfirm={handleConfirmReschedule}
       />
     </SafeAreaView>
   );

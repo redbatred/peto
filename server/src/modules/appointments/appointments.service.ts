@@ -4,7 +4,15 @@ import { notifyClinic } from '@/utils/notify';
 import { notifyAdmins } from '@/modules/admin/admin.push';
 import { emitToClinic } from '@/realtime/io';
 import { RT } from '@/realtime/events';
-import type { CreateAppointmentInput, UpdateAppointmentInput } from './appointments.schemas';
+import {
+  BLOCKING_STATUSES,
+  assertTransition,
+  type AppointmentStatus,
+} from './lifecycle';
+import type {
+  CreateAppointmentInput,
+  UpdateNotesInput,
+} from './appointments.schemas';
 
 export const appointmentsService = {
   /** Reject bookings in the past (small grace for clock skew). */
@@ -16,14 +24,15 @@ export const appointmentsService = {
 
   /**
    * Ensure a pet isn't already booked during [startsAt, endsAt). A pet can only
-   * be in one place at a time, so any overlapping non-cancelled appointment is a
-   * conflict. Reusable across the consumer and business booking paths.
+   * be in one place at a time, so any overlapping appointment in a slot-blocking
+   * state is a conflict. Canceled / no-show / expired slots are free again.
+   * Reusable across the consumer and business booking paths.
    */
   async assertPetAvailable(petId: string, startsAt: Date, endsAt: Date, excludeId?: string) {
     const conflict = await prisma.appointment.findFirst({
       where: {
         petId,
-        status:   { not: 'canceled' },
+        status:   { in: BLOCKING_STATUSES },
         startsAt: { lt: endsAt },
         endsAt:   { gt: startsAt },
         ...(excludeId ? { NOT: { id: excludeId } } : {}),
@@ -57,22 +66,33 @@ export const appointmentsService = {
     const service = await prisma.service.findUnique({ where: { id: input.serviceId } });
     if (!service) throw new HttpError(404, 'Service not found');
 
+    const clinic = await prisma.clinic.findUnique({
+      where: { id: input.clinicId }, select: { autoConfirm: true },
+    });
+    if (!clinic) throw new HttpError(404, 'Clinic not found');
+
     const startsAt = new Date(input.startsAt);
     const endsAt   = new Date(startsAt.getTime() + service.durationMin * 60_000);
 
     this.assertFutureBooking(startsAt);
     await this.assertPetAvailable(input.petId, startsAt, endsAt);
 
+    const status: AppointmentStatus = clinic.autoConfirm ? 'confirmed' : 'pending';
+
     const appointment = await prisma.appointment.create({
       data: {
-        petId:     input.petId,
-        clinicId:  input.clinicId,
-        serviceId: input.serviceId,
-        type:      input.type,
-        status:    'upcoming',
+        petId:       input.petId,
+        clinicId:    input.clinicId,
+        serviceId:   input.serviceId,
+        type:        input.type,
+        status,
         startsAt,
         endsAt,
-        notes:     input.notes,
+        notes:       input.notes,
+        confirmedAt: status === 'confirmed' ? new Date() : null,
+        events: {
+          create: { type: 'created', actor: 'customer', meta: { status } },
+        },
       },
     });
 
@@ -80,7 +100,7 @@ export const appointmentsService = {
     const user = await prisma.user.findUnique({ where: { id: userId }, select: { fullName: true } });
     void notifyClinic(
       input.clinicId,
-      'New Booking 🐾',
+      status === 'pending' ? 'Booking request 🐾' : 'New Booking 🐾',
       `${user?.fullName ?? 'A customer'} booked "${service.name}" for ${pet.name}.`,
       { screen: 'booking', appointmentId: appointment.id },
     );
@@ -99,31 +119,78 @@ export const appointmentsService = {
     return appointment;
   },
 
-  async updateAppointment(id: string, userId: string, input: UpdateAppointmentInput) {
+  /** Consumers can edit only their own notes. */
+  async updateNotes(id: string, userId: string, input: UpdateNotesInput) {
     const existing = await prisma.appointment.findFirst({
       where: { id, pet: { ownerId: userId } },
+      select: { id: true },
     });
     if (!existing) throw new HttpError(404, 'Appointment not found');
-    return prisma.appointment.update({ where: { id }, data: input });
+    return prisma.appointment.update({ where: { id }, data: { notes: input.notes } });
   },
 
-  async deleteAppointment(id: string, userId: string) {
+  /** Move an upcoming (pending/confirmed) appointment to a new time. */
+  async rescheduleAppointment(id: string, userId: string, startsAtIso: string) {
     const existing = await prisma.appointment.findFirst({
-      where: { id, pet: { ownerId: userId } },
+      where:   { id, pet: { ownerId: userId } },
+      include: { service: { select: { durationMin: true, name: true } }, pet: { select: { name: true } } },
     });
     if (!existing) throw new HttpError(404, 'Appointment not found');
-    await prisma.appointment.delete({ where: { id } });
+    if (!['pending', 'confirmed'].includes(existing.status)) {
+      throw new HttpError(409, 'Only upcoming appointments can be rescheduled.');
+    }
+
+    const startsAt = new Date(startsAtIso);
+    const endsAt   = new Date(startsAt.getTime() + existing.service.durationMin * 60_000);
+    this.assertFutureBooking(startsAt);
+    await this.assertPetAvailable(existing.petId, startsAt, endsAt, id);
+
+    const updated = await prisma.appointment.update({
+      where: { id },
+      data:  {
+        startsAt,
+        endsAt,
+        events: {
+          create: {
+            type:  'rescheduled',
+            actor: 'customer',
+            meta:  { oldStartsAt: existing.startsAt.toISOString(), newStartsAt: startsAt.toISOString() },
+          },
+        },
+      },
+    });
+
+    void notifyClinic(
+      existing.clinicId,
+      'Booking rescheduled',
+      `A customer moved "${existing.service.name}" for ${existing.pet.name}.`,
+      { screen: 'booking', appointmentId: id },
+    );
+    emitToClinic(existing.clinicId, RT.bookingUpdated, { appointmentId: id });
+
+    return updated;
   },
 
-  async cancelAppointment(id: string, userId: string) {
+  async cancelAppointment(id: string, userId: string, reason?: string) {
     const existing = await prisma.appointment.findFirst({
       where:   { id, pet: { ownerId: userId } },
       include: { pet: { select: { name: true } }, service: { select: { name: true } } },
     });
     if (!existing) throw new HttpError(404, 'Appointment not found');
-    if (existing.status === 'canceled') throw new HttpError(409, 'Appointment is already cancelled');
+    assertTransition(existing.status as AppointmentStatus, 'canceled');
 
-    const updated = await prisma.appointment.update({ where: { id }, data: { status: 'canceled' } });
+    const updated = await prisma.appointment.update({
+      where: { id },
+      data:  {
+        status:       'canceled',
+        cancelledBy:  'customer',
+        cancelReason: reason,
+        cancelledAt:  new Date(),
+        events: {
+          create: { type: 'canceled', actor: 'customer', meta: reason ? { reason } : undefined },
+        },
+      },
+    });
 
     // Notify the clinic that the customer cancelled (best-effort).
     void notifyClinic(

@@ -14,6 +14,7 @@ import { EmptyState } from '@/components/feedback/EmptyState';
 import { AppText } from '@/components/typography/AppText';
 import { useTheme } from '@/theme';
 import { useBusinessBookings } from './hooks/useBusinessBookings';
+import { isUpcomingStatus } from '@/features/appointments/status';
 import { useBusinessConversations } from '@/features/chat/hooks';
 
 type Tone = 'danger' | 'primary' | 'secondary';
@@ -67,7 +68,7 @@ export const BusinessNotificationsScreen: React.FC = () => {
   const upcoming: (NotifItem & { ts: number })[] = bookings
     .filter((b) => {
       const t = new Date(b.startsAt).getTime();
-      return b.status === 'upcoming' && t >= now && t <= horizon;
+      return isUpcomingStatus(b.status) && t >= now && t <= horizon;
     })
     .map((b): NotifItem & { ts: number } => ({
       id: `apt-${b.id}`,

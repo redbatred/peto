@@ -6,6 +6,12 @@ import { requireBusinessAuth, type BusinessAuthedRequest } from '@/middleware/bu
 import { imageUpload, mediaUpload, mediaUploadResponse, fileUpload, fileUploadResponse } from '@/modules/uploads/uploads.routes';
 import { businessService } from './business.service';
 import { appointmentsService } from '@/modules/appointments/appointments.service';
+import {
+  appointmentStatusSchema,
+  assertTransition,
+  type AppointmentStatus,
+  type AppointmentEventType,
+} from '@/modules/appointments/lifecycle';
 import { passwordResetLimiter } from '@/middleware/rateLimiters';
 import { hashPassword } from '@/utils/password';
 import { audit } from '@/utils/audit';
@@ -18,6 +24,7 @@ import {
   BusinessForgotPasswordSchema,
   BusinessResetPasswordSchema,
   CreateBookingSchema,
+  RescheduleBookingSchema,
   UpdateProfileSchema,
   UpsertServiceSchema,
 } from './business.schemas';
@@ -254,16 +261,22 @@ router.post('/bookings', requireBusinessAuth, async (req: BusinessAuthedRequest,
     appointmentsService.assertFutureBooking(startsAt);
     await appointmentsService.assertPetAvailable(input.petId, startsAt, endsAt);
 
+    // A clinic creating a booking itself (walk-in / phone) confirms it directly,
+    // regardless of the autoConfirm setting (which only gates customer requests).
     const booking = await prisma.appointment.create({
       data: {
-        petId:     input.petId,
-        clinicId:  req.clinicId!,
-        serviceId: input.serviceId,
-        type:      input.type,
-        status:    'upcoming',
+        petId:       input.petId,
+        clinicId:    req.clinicId!,
+        serviceId:   input.serviceId,
+        type:        input.type,
+        status:      'confirmed',
+        confirmedAt: new Date(),
         startsAt,
         endsAt,
-        notes:     input.notes,
+        notes:       input.notes,
+        events: {
+          create: { type: 'created', actor: 'clinic', meta: { status: 'confirmed' } },
+        },
       },
       include: {
         service: true,
@@ -291,18 +304,73 @@ router.post('/bookings', requireBusinessAuth, async (req: BusinessAuthedRequest,
   } catch (err) { next(err); }
 });
 
+// Map a target status to its timeline event type + owner notification phrase.
+const STATUS_EVENT: Record<AppointmentStatus, AppointmentEventType | null> = {
+  pending:          null,
+  confirmed:        'confirmed',
+  awaiting_outcome: null,
+  completed:        'completed',
+  no_show:          'no_show',
+  canceled:         'canceled',
+  expired:          'expired',
+};
+const STATUS_PHRASE: Record<AppointmentStatus, string> = {
+  pending:          'is awaiting confirmation',
+  confirmed:        'is confirmed',
+  awaiting_outcome: 'needs an outcome',
+  completed:        'was completed',
+  no_show:          'was marked as a no-show',
+  canceled:         'was cancelled',
+  expired:          'expired',
+};
+
 router.patch('/bookings/:id/status', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
   try {
-    const { status } = req.body as { status: string };
-    const VALID = ['upcoming', 'completed', 'canceled', 'no_show'];
-    if (!VALID.includes(status)) return res.status(400).json({ error: 'Invalid status' });
+    const parsed = appointmentStatusSchema.safeParse((req.body as { status?: unknown }).status);
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid status' });
+    const status = parsed.data;
+    const reason = typeof (req.body as { reason?: unknown }).reason === 'string'
+      ? (req.body as { reason: string }).reason
+      : undefined;
+
     const existing = await prisma.appointment.findFirst({
       where: { id: req.params.id, clinicId: req.clinicId! },
     });
     if (!existing) return res.status(404).json({ error: 'Booking not found' });
+
+    // Enforce the lifecycle. A no-op (same status) short-circuits to a 200.
+    if (status === existing.status) {
+      const same = await prisma.appointment.findUnique({
+        where: { id: req.params.id },
+        include: {
+          service: true,
+          pet: {
+            select: {
+              id: true, name: true, species: true, breed: true, birthDate: true, photoUrl: true,
+              owner: { select: { id: true, fullName: true, email: true, phone: true } },
+            },
+          },
+        },
+      });
+      return res.json(same);
+    }
+    assertTransition(existing.status as AppointmentStatus, status);
+
+    const now = new Date();
+    const eventType = STATUS_EVENT[status];
     const updated = await prisma.appointment.update({
       where: { id: req.params.id },
-      data:  { status },
+      data:  {
+        status,
+        ...(status === 'confirmed' ? { confirmedAt: now } : {}),
+        ...(status === 'completed' ? { completedAt: now } : {}),
+        ...(status === 'canceled'
+          ? { cancelledBy: 'clinic', cancelReason: reason, cancelledAt: now }
+          : {}),
+        ...(eventType
+          ? { events: { create: { type: eventType, actor: 'clinic' as const, meta: reason ? { reason } : undefined } } }
+          : {}),
+      },
       include: {
         service: true,
         pet: {
@@ -315,25 +383,86 @@ router.patch('/bookings/:id/status', requireBusinessAuth, async (req: BusinessAu
     });
 
     // Notify the pet owner of the status change (best-effort).
-    if (status !== existing.status) {
-      const labels: Record<string, string> = {
-        upcoming:  'is confirmed',
-        completed: 'was completed',
-        canceled:  'was cancelled',
-        no_show:   'was marked as a no-show',
-      };
-      void notifyUser(
-        updated.pet.owner.id,
-        'Appointment update',
-        `Your "${updated.service.name}" appointment for ${updated.pet.name} ${labels[status] ?? 'was updated'}.`,
-        { screen: 'appointment', appointmentId: updated.id },
-      );
+    void notifyUser(
+      updated.pet.owner.id,
+      'Appointment update',
+      `Your "${updated.service.name}" appointment for ${updated.pet.name} ${STATUS_PHRASE[status]}.`,
+      { screen: 'appointment', appointmentId: updated.id },
+    );
 
-      // Live-refresh the owner's appointments.
-      emitToUser(updated.pet.owner.id, RT.bookingUpdated, { appointmentId: updated.id });
-    }
+    // Live-refresh the owner's appointments.
+    emitToUser(updated.pet.owner.id, RT.bookingUpdated, { appointmentId: updated.id });
 
     res.json(updated);
+  } catch (err) { next(err); }
+});
+
+// Reschedule a booking to a new time (re-checks the pet's availability).
+router.patch('/bookings/:id/reschedule', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const { startsAt: startsAtIso } = RescheduleBookingSchema.parse(req.body);
+    const existing = await prisma.appointment.findFirst({
+      where:   { id: req.params.id, clinicId: req.clinicId! },
+      include: { service: { select: { durationMin: true } } },
+    });
+    if (!existing) return res.status(404).json({ error: 'Booking not found' });
+    if (!['pending', 'confirmed'].includes(existing.status)) {
+      return res.status(409).json({ error: 'Only upcoming bookings can be rescheduled.' });
+    }
+
+    const startsAt = new Date(startsAtIso);
+    const endsAt   = new Date(startsAt.getTime() + existing.service.durationMin * 60_000);
+    appointmentsService.assertFutureBooking(startsAt);
+    await appointmentsService.assertPetAvailable(existing.petId, startsAt, endsAt, existing.id);
+
+    const updated = await prisma.appointment.update({
+      where: { id: req.params.id },
+      data:  {
+        startsAt,
+        endsAt,
+        events: {
+          create: {
+            type:  'rescheduled',
+            actor: 'clinic',
+            meta:  { oldStartsAt: existing.startsAt.toISOString(), newStartsAt: startsAt.toISOString() },
+          },
+        },
+      },
+      include: {
+        service: true,
+        pet: {
+          select: {
+            id: true, name: true, species: true, breed: true, birthDate: true, photoUrl: true,
+            owner: { select: { id: true, fullName: true, email: true, phone: true } },
+          },
+        },
+      },
+    });
+
+    void notifyUser(
+      updated.pet.owner.id,
+      'Appointment rescheduled',
+      `Your "${updated.service.name}" appointment for ${updated.pet.name} was moved to a new time.`,
+      { screen: 'appointment', appointmentId: updated.id },
+    );
+    emitToUser(updated.pet.owner.id, RT.bookingUpdated, { appointmentId: updated.id });
+
+    res.json(updated);
+  } catch (err) { next(err); }
+});
+
+// Timeline events for a booking (for the detail screen's status history).
+router.get('/bookings/:id/events', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const booking = await prisma.appointment.findFirst({
+      where: { id: req.params.id, clinicId: req.clinicId! }, select: { id: true },
+    });
+    if (!booking) return res.status(404).json({ error: 'Booking not found' });
+    const events = await prisma.appointmentEvent.findMany({
+      where: { appointmentId: req.params.id },
+      orderBy: { createdAt: 'asc' },
+    });
+    res.json(events);
   } catch (err) { next(err); }
 });
 
@@ -382,7 +511,7 @@ router.get('/pets', requireBusinessAuth, async (req: BusinessAuthedRequest, res,
 
     for (const appt of appts) {
       const entry = petMap.get(appt.pet.id);
-      const isUpcoming = appt.status === 'upcoming' && appt.startsAt > now;
+      const isUpcoming = (appt.status === 'pending' || appt.status === 'confirmed') && appt.startsAt > now;
       if (!entry) {
         petMap.set(appt.pet.id, {
           pet: appt.pet,

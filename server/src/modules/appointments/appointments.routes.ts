@@ -1,7 +1,12 @@
 import { Router } from 'express';
 import { requireAuth, type AuthedRequest } from '@/middleware/auth';
 import { appointmentsService } from './appointments.service';
-import { createAppointmentSchema, updateAppointmentSchema } from './appointments.schemas';
+import {
+  createAppointmentSchema,
+  updateNotesSchema,
+  cancelAppointmentSchema,
+  rescheduleAppointmentSchema,
+} from './appointments.schemas';
 
 const router = Router();
 router.use(requireAuth);
@@ -22,24 +27,27 @@ router.post('/', async (req: AuthedRequest, res, next) => {
   } catch (err) { next(err); }
 });
 
-router.patch('/:id', async (req: AuthedRequest, res, next) => {
+// Notes only. Status outcomes are clinic-only; cancel / reschedule are below.
+router.patch('/:id/notes', async (req: AuthedRequest, res, next) => {
   try {
-    const data = updateAppointmentSchema.parse(req.body);
-    const appointment = await appointmentsService.updateAppointment(req.params.id, req.userId!, data);
+    const data = updateNotesSchema.parse(req.body);
+    const appointment = await appointmentsService.updateNotes(req.params.id, req.userId!, data);
     res.json(appointment);
   } catch (err) { next(err); }
 });
 
-router.delete('/:id', async (req: AuthedRequest, res, next) => {
+router.patch('/:id/reschedule', async (req: AuthedRequest, res, next) => {
   try {
-    await appointmentsService.deleteAppointment(req.params.id, req.userId!);
-    res.status(204).send();
+    const { startsAt } = rescheduleAppointmentSchema.parse(req.body);
+    const appointment = await appointmentsService.rescheduleAppointment(req.params.id, req.userId!, startsAt);
+    res.json(appointment);
   } catch (err) { next(err); }
 });
 
 router.patch('/:id/cancel', async (req: AuthedRequest, res, next) => {
   try {
-    const appointment = await appointmentsService.cancelAppointment(req.params.id, req.userId!);
+    const { reason } = cancelAppointmentSchema.parse(req.body ?? {});
+    const appointment = await appointmentsService.cancelAppointment(req.params.id, req.userId!, reason);
     res.json(appointment);
   } catch (err) { next(err); }
 });

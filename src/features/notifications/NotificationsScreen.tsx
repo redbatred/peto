@@ -16,6 +16,7 @@ import { useTheme } from '@/theme';
 import { usePets } from '@/store/PetsContext';
 import { useReminders } from '@/store/RemindersContext';
 import { useAppointments } from '@/store/AppointmentsContext';
+import { isUpcomingStatus } from '@/features/appointments/status';
 import { useConversations } from '@/features/chat/hooks';
 
 type Tone = 'danger' | 'primary' | 'secondary';
@@ -82,7 +83,7 @@ export const NotificationsScreen: React.FC = () => {
   appointments
     .filter((a) => {
       const t = new Date(a.startsAt).getTime();
-      return a.status === 'upcoming' && t >= now && t <= horizon;
+      return isUpcomingStatus(a.status) && t >= now && t <= horizon;
     })
     .forEach((a) =>
       upcoming.push({

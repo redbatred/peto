@@ -128,6 +128,9 @@ model Clinic {
   websiteUrl   String?
   openingHours Json?    // OpeningHourSlot[]
   gallery      Json?    // ClinicMedia[]: { url, type: 'image' | 'video' }
+  // When true, a new booking is locked in as `confirmed` immediately. When false
+  // it starts `pending` and the clinic must accept it before it's confirmed.
+  autoConfirm  Boolean  @default(true)
 
   services     Service[]
   appointments Appointment[]
@@ -210,13 +213,39 @@ model Appointment {
   serviceId String
   service   Service  @relation(fields: [serviceId], references: [id])
   type      String   // vet | grooming
-  status    String   // upcoming | completed | canceled | no_show
+  // Lifecycle: pending | confirmed | awaiting_outcome | completed | no_show | canceled | expired
+  status    String
   startsAt  DateTime
   endsAt    DateTime
   notes     String?
+  // Attribution for cancellations / clinic declines.
+  cancelledBy  String?   // customer | clinic
+  cancelReason String?
+  cancelledAt  DateTime?
+  confirmedAt  DateTime?
+  completedAt  DateTime?
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  events    AppointmentEvent[]
 
   @@index([petId, startsAt])
+  @@index([clinicId, status])
+  @@index([status, startsAt])
+}
+
+/// Immutable per-appointment history powering the status timeline. One row per
+/// lifecycle transition (creation, confirmation, reschedule, outcome, cancel).
+model AppointmentEvent {
+  id            String      @id @default(cuid())
+  appointmentId String
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  type          String      // created | confirmed | rescheduled | completed | no_show | canceled | expired
+  actor         String      // customer | clinic | system
+  meta          Json?       // e.g. { from, to } for status; { oldStartsAt, newStartsAt } for reschedule
+  createdAt     DateTime    @default(now())
+
+  @@index([appointmentId, createdAt])
 }
 
 model MedicalRecord {

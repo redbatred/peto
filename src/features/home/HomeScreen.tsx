@@ -33,6 +33,7 @@ import { usePets } from '@/store/PetsContext';
 import { useVaccines } from '@/store/VaccinesContext';
 import { useReminders } from '@/store/RemindersContext';
 import { useAppointments } from '@/store/AppointmentsContext';
+import { isUpcomingStatus } from '@/features/appointments/status';
 import { useClinics }      from '@/features/clinics/hooks/useClinics';
 import { usePassports }    from '@/store/PassportContext';
 import { useAuthStore }    from '@/store/authStore';
@@ -106,7 +107,7 @@ export const HomeScreen: React.FC = () => {
     [passports],
   );
 
-  const upcomingAppt   = appointments.find((a) => a.status === 'upcoming');
+  const upcomingAppt   = appointments.find((a) => isUpcomingStatus(a.status));
   const upcomingClinic = upcomingAppt
     ? clinics.find((c) => c.id === upcomingAppt.clinicId)
     : undefined;
@@ -134,7 +135,7 @@ export const HomeScreen: React.FC = () => {
   );
 
   const subtitle = `${t(pets.length === 1 ? 'misc.petCount_one' : 'misc.petCount_other', { count: pets.length })} · ${t('misc.upcomingCount', {
-    count: appointments.filter((a) => a.status === 'upcoming').length,
+    count: appointments.filter((a) => isUpcomingStatus(a.status)).length,
   })}`;
 
   const onRefresh = React.useCallback(async () => {

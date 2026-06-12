@@ -7,13 +7,25 @@ export const createAppointmentSchema = z.object({
   type:      z.enum(['vet', 'grooming']),
   startsAt:  z.string().datetime({ offset: true }),
   notes:     z.string().max(500).optional(),
-  // status defaults to 'upcoming'; endsAt computed server-side from service.durationMin
+  // Initial status (pending/confirmed) is derived server-side from the clinic's
+  // autoConfirm setting; endsAt is computed from service.durationMin.
 });
 
-export const updateAppointmentSchema = z.object({
-  status: z.enum(['upcoming', 'completed', 'canceled', 'no_show']),
-  notes:  z.string().max(500).optional(),
-}).partial();
+// Consumers may only edit their own notes. Status outcomes (completed/no_show)
+// are clinic-only; cancellation and reschedule have their own endpoints.
+export const updateNotesSchema = z.object({
+  notes: z.string().max(500).optional(),
+});
 
-export type CreateAppointmentInput = z.infer<typeof createAppointmentSchema>;
-export type UpdateAppointmentInput = z.infer<typeof updateAppointmentSchema>;
+export const cancelAppointmentSchema = z.object({
+  reason: z.string().max(300).optional(),
+});
+
+export const rescheduleAppointmentSchema = z.object({
+  startsAt: z.string().datetime({ offset: true }),
+});
+
+export type CreateAppointmentInput     = z.infer<typeof createAppointmentSchema>;
+export type UpdateNotesInput           = z.infer<typeof updateNotesSchema>;
+export type CancelAppointmentInput     = z.infer<typeof cancelAppointmentSchema>;
+export type RescheduleAppointmentInput = z.infer<typeof rescheduleAppointmentSchema>;

@@ -187,6 +187,13 @@ export const BusinessProfileScreen: React.FC = () => {
 
   const [gallery, setGallery] = useState<ClinicMedia[]>(clinic?.gallery ?? []);
 
+  // ── Booking preferences ──────────────────────────────────────────────────────
+  const [autoConfirm, setAutoConfirm] = useState(clinic?.autoConfirm ?? true);
+  const handleToggleAutoConfirm = (v: boolean) => {
+    setAutoConfirm(v);
+    updateProfile({ autoConfirm: v });
+  };
+
   // ── Hours form ─────────────────────────────────────────────────────────────
   const [hours, setHours] = useState<OpeningHourSlot[]>(
     clinic?.openingHours && clinic.openingHours.length === 7
@@ -368,6 +375,29 @@ export const BusinessProfileScreen: React.FC = () => {
           style={styles.field}
         />
       </Card>
+
+      {/* Booking confirmation preference */}
+      <Card style={{ marginBottom: 12 }}>
+        <View style={styles.autoConfirmRow}>
+          <View style={{ flex: 1, paddingRight: 12 }}>
+            <AppText variant="body" style={{ fontWeight: '600' }}>
+              {t('business.profileAutoConfirmTitle')}
+            </AppText>
+            <AppText variant="bodySm" color="secondary" style={{ marginTop: 2 }}>
+              {autoConfirm
+                ? t('business.profileAutoConfirmOnHint')
+                : t('business.profileAutoConfirmOffHint')}
+            </AppText>
+          </View>
+          <Switch
+            value={autoConfirm}
+            onValueChange={handleToggleAutoConfirm}
+            trackColor={{ true: theme.colors.primary, false: theme.colors.border }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+      </Card>
+
       <PrimaryButton
         label={t('business.profileSaveChanges')}
         fullWidth
@@ -649,6 +679,7 @@ const styles = StyleSheet.create({
   statIconBox:  { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   field:        { marginBottom: 12 },
   hourRow:      { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  autoConfirmRow: { flexDirection: 'row', alignItems: 'center' },
   dayLabel:     { width: 88, fontWeight: '600' },
   closedLabel:  { flex: 1, textAlign: 'right' },
   timeRow:      { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
