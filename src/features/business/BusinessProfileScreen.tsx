@@ -233,11 +233,21 @@ export const BusinessProfileScreen: React.FC = () => {
 
   const handleSaveInfo = () => {
     if (!name.trim()) { void dialog.alert({ title: t('business.profileValidationTitle'), message: t('business.profileNameRequired'), tone: 'danger' }); return; }
+    // Normalize the website so a bare "example.com" doesn't fail the server's URL
+    // validation; prepend https:// when no scheme is present.
+    const rawSite = websiteUrl.trim();
+    const site = rawSite
+      ? (/^https?:\/\//i.test(rawSite) ? rawSite : `https://${rawSite}`)
+      : undefined;
+    if (site && site !== websiteUrl) setWebsiteUrl(site);
     updateProfile({
       name: name.trim(), addressLine: addressLine.trim(), city: city.trim(),
-      latitude, longitude,
+      // Only send coordinates when actually set; a clinic without a pinned
+      // location holds null, which the server's numeric schema would reject.
+      latitude:  typeof latitude  === 'number' ? latitude  : undefined,
+      longitude: typeof longitude === 'number' ? longitude : undefined,
       phone: phone.trim() || undefined, email: email.trim() || undefined,
-      websiteUrl: websiteUrl.trim() || undefined, description: description.trim() || undefined,
+      websiteUrl: site, description: description.trim() || undefined,
       kind: kind as 'vet' | 'grooming' | 'both' | undefined,
       gallery,
     }, saveFeedback);

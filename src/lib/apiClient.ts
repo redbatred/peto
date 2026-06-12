@@ -26,9 +26,31 @@ const serverErrorSchema = z.union([
   z.object({ message: z.string() }),
 ]);
 
+// Shape returned by the server's Zod validation handler.
+const validationErrorSchema = z.object({
+  error: z.literal('ValidationError'),
+  issues: z.object({
+    formErrors: z.array(z.string()).optional(),
+    fieldErrors: z.record(z.array(z.string())).optional(),
+  }),
+});
+
 async function parseErrorMessage(res: Response): Promise<string> {
   try {
     const json: unknown = await res.json();
+
+    // Validation errors carry per-field detail; surface the first concrete issue
+    // (e.g. "Website: Invalid url") instead of the opaque "ValidationError".
+    const validation = validationErrorSchema.safeParse(json);
+    if (validation.success) {
+      const { fieldErrors = {}, formErrors = [] } = validation.data.issues;
+      const fieldMsg = Object.entries(fieldErrors)
+        .map(([field, msgs]) => `${field}: ${msgs[0]}`)
+        .join('\n');
+      const msg = [fieldMsg, ...formErrors].filter(Boolean).join('\n');
+      if (msg) return msg;
+    }
+
     const parsed = serverErrorSchema.safeParse(json);
     if (parsed.success) {
       return 'error' in parsed.data ? parsed.data.error : parsed.data.message;
