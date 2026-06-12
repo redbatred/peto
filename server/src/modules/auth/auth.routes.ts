@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { passwordResetLimiter } from '@/middleware/rateLimiters';
+import { loginLimiter, passwordResetLimiter } from '@/middleware/rateLimiters';
 import { authService } from './auth.service';
 import { businessService } from '@/modules/business/business.service';
 import { HttpError } from '@/middleware/error';
@@ -21,7 +21,7 @@ const router = Router();
  * login, returning a `type` discriminator so the app can route to the right
  * home. Account emails are unique within each table, so at most one matches.
  */
-router.post('/signin', async (req, res, next) => {
+router.post('/signin', loginLimiter, async (req, res, next) => {
   try {
     const data = loginSchema.parse(req.body);
     try {
@@ -54,7 +54,7 @@ router.post('/register', async (req, res, next) => {
   }
 });
 
-router.post('/login', async (req, res, next) => {
+router.post('/login', loginLimiter, async (req, res, next) => {
   try {
     const data = loginSchema.parse(req.body);
     const result = await authService.login(data);

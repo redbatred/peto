@@ -1,3 +1,6 @@
+// Side-effect import: initialises Sentry before anything else loads. Must stay
+// at the very top so its instrumentation can wrap the modules imported below.
+import '@/instrument';
 import http from 'http';
 import { env } from '@/config/env';
 import { app } from '@/app';

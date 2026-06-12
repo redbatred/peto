@@ -20,7 +20,8 @@ import { DatePickerField } from '@/components/inputs/DatePickerField';
 import { TextAreaField } from '@/components/inputs/TextAreaField';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { EmptyState } from '@/components/feedback/EmptyState';
-import type { AppointmentType, ServiceCategory } from '@/types';
+import type { AppointmentType } from '@/types';
+import { inferAppointmentType } from './bookingType';
 
 import { useBusinessCustomers } from './hooks/useBusinessCustomers';
 import { useBusinessServices } from './hooks/useBusinessServices';
@@ -29,8 +30,6 @@ import { AddCustomerModal } from './components/AddCustomerModal';
 import { useBusinessAuthStore } from '@/store/businessAuthStore';
 import { useClinicAvailability } from '@/features/bookAppointment/hooks/useClinicAvailability';
 import { slotStatus, isClinicClosedOn } from '@/features/bookAppointment/availability';
-
-const GROOMING_CATEGORIES: ServiceCategory[] = ['grooming-full', 'grooming-bath', 'nail-trim'];
 
 function buildTimeSlots(): string[] {
   const slots: string[] = [];
@@ -123,8 +122,7 @@ export const BusinessNewBookingScreen: React.FC = () => {
       return;
     }
     const service = services.find((s) => s.id === serviceId);
-    const type: AppointmentType =
-      service && GROOMING_CATEGORIES.includes(service.category) ? 'grooming' : 'vet';
+    const type: AppointmentType = inferAppointmentType(clinic?.kind, service);
 
     const [h, m] = time.split(':').map(Number);
     const startsAt = new Date(date);

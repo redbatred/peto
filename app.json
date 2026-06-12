@@ -86,7 +86,8 @@
         {
           "locationWhenInUsePermission": "Allow Peto to use your location to find clinics near you and set your business address on the map."
         }
-      ]
+      ],
+      "@sentry/react-native"
     ],
     "experiments": {
       "typedRoutes": true,

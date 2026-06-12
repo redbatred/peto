@@ -88,6 +88,13 @@ export interface Clinic {
   /** Coarse (~110m) coords for the discovery map; exact coords stay gated. */
   approxLat?: number;
   approxLng?: number;
+  /**
+   * Gating flags from the detail endpoint: the clinic HAS a phone/website, but
+   * the actual value is withheld until the user has a booking. Used to show
+   * "unlocks after booking" hints without leaking the contact details.
+   */
+  hasPhone?: boolean;
+  hasWebsite?: boolean;
   isOpenNow?: boolean;
   description?: string;
   email?: string;

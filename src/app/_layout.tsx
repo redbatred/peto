@@ -1,6 +1,10 @@
 import React from 'react';
 import '@/i18n';               // initialise i18next (side-effect)
 import '@/i18n/languageStore'; // start language-preference hydration at boot
+import { initSentry, withSentry } from '@/lib/monitoring/sentry';
+
+// Initialise crash reporting as early as possible (no-op without a DSN).
+initSentry();
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -205,7 +209,7 @@ function RouterStack() {
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
@@ -241,3 +245,6 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
+// Wrapped so navigation + render errors reach Sentry (no-op without a DSN).
+export default withSentry(RootLayout);

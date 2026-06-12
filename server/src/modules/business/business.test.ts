@@ -137,6 +137,49 @@ describe('business', () => {
     expect(row.longitude).toBeUndefined();
   });
 
+  it('gates exact coords + contacts on the clinic detail endpoint until the user has a booking', async () => {
+    const { token: bizToken, clinic } = await registerBusiness('detail-biz@test.dev');
+    const lat = 41.327953;
+    const lng = 19.819321;
+    await api
+      .patch('/api/business/profile')
+      .set(bearer(bizToken))
+      .send({ latitude: lat, longitude: lng, phone: '+355690000000', websiteUrl: 'https://vet.example' });
+
+    // Anonymous: only approximate coords + boolean flags, never the exact values.
+    const anon = await api.get(`/api/clinics/${clinic.id}`);
+    expect(anon.status).toBe(200);
+    expect(anon.body.latitude).toBeUndefined();
+    expect(anon.body.longitude).toBeUndefined();
+    expect(anon.body.phone).toBeNull();
+    expect(anon.body.websiteUrl).toBeNull();
+    expect(anon.body.hasLocation).toBe(true);
+    expect(anon.body.hasPhone).toBe(true);
+    expect(anon.body.hasWebsite).toBe(true);
+    expect(anon.body.approxLat).toBe(Math.round(lat * 1000) / 1000);
+    expect(anon.body.approxLng).toBe(Math.round(lng * 1000) / 1000);
+
+    // Signed-in but WITHOUT a booking here: still gated.
+    const { token: userToken } = await registerUser('detail-user@test.dev');
+    const noBooking = await api.get(`/api/clinics/${clinic.id}`).set(bearer(userToken));
+    expect(noBooking.body.latitude).toBeUndefined();
+    expect(noBooking.body.phone).toBeNull();
+
+    // Once the user has a (non-canceled) booking, exact coords + contacts unlock.
+    const pet = await api.post('/api/pets').set(bearer(userToken)).send({ name: 'Rex', species: 'dog', gender: 'male' });
+    const svc = await api.post('/api/business/services').set(bearer(bizToken)).send({
+      name: 'Checkup', category: 'consultation', durationMin: 30, priceCents: 2000, currency: 'ALL',
+    });
+    await api.post('/api/business/bookings').set(bearer(bizToken)).send({
+      petId: pet.body.id, serviceId: svc.body.id, type: 'vet', startsAt: '2999-01-01T10:00:00.000Z',
+    });
+    const booked = await api.get(`/api/clinics/${clinic.id}`).set(bearer(userToken));
+    expect(booked.body.latitude).toBe(lat);
+    expect(booked.body.longitude).toBe(lng);
+    expect(booked.body.phone).toBe('+355690000000');
+    expect(booked.body.websiteUrl).toBe('https://vet.example');
+  });
+
   it('lets a customer review only after a completed appointment (and allows editing)', async () => {
     const { token: bizToken, clinic } = await registerBusiness('rev-biz@test.dev');
     const svc = await api.post('/api/business/services').set(bearer(bizToken)).send({

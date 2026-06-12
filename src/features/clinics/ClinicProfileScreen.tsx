@@ -237,9 +237,13 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
     // Route to exact coordinates when we have them (most accurate), else the
     // address. Use the directions schemes (daddr / dir) so it opens a ROUTE from
     // the user's current location, not just a place search.
+    // Exact coords once unlocked (post-booking); otherwise the approximate area
+    // coords, falling back to the address. All open a route, not just a pin.
+    const lat = clinic.latitude ?? clinic.approxLat;
+    const lng = clinic.longitude ?? clinic.approxLng;
     const dest =
-      clinic.latitude != null && clinic.longitude != null
-        ? `${clinic.latitude},${clinic.longitude}`
+      lat != null && lng != null
+        ? `${lat},${lng}`
         : encodeURIComponent(`${clinic.addressLine}, ${clinic.city}`);
     const url =
       Platform.OS === 'ios'
@@ -381,7 +385,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
           ) : null}
         </View>
 
-        {!hasBooking && clinic.phone ? (
+        {!hasBooking && clinic.hasPhone ? (
           <AppText
             variant="caption"
             color="tertiary"

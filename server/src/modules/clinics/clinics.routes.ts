@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '@/prisma/client';
-import { requireAuth, type AuthedRequest } from '@/middleware/auth';
+import { requireAuth, optionalAuth, type AuthedRequest } from '@/middleware/auth';
 import { BLOCKING_STATUSES } from '@/modules/appointments/lifecycle';
 
 const router = Router();
@@ -73,14 +73,52 @@ router.get('/', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-router.get('/:id', async (req, res, next) => {
+// GET /clinics/:id
+// Public, but applies the same anti-disintermediation gating as the list:
+// exact location and contact details (phone/email/website)
+// are returned ONLY to a signed-in customer who has a (non-canceled) booking
+// here. Everyone else gets approximate (~110m) coords + booleans so the UI can
+// still render the area on a map and show "unlocks after booking" hints, without
+// the raw values ever leaving the server.
+router.get('/:id', optionalAuth, async (req: AuthedRequest, res, next) => {
   try {
     const clinic = await prisma.clinic.findUnique({
       where: { id: req.params.id },
       include: { services: { orderBy: { name: 'asc' } } },
     });
     if (!clinic) return res.status(404).json({ error: 'Clinic not found' });
-    res.json(clinic);
+
+    const hasBooking = req.userId
+      ? (await prisma.appointment.findFirst({
+          where: {
+            clinicId: clinic.id,
+            status: { not: 'canceled' },
+            pet: { ownerId: req.userId },
+          },
+          select: { id: true },
+        })) != null
+      : false;
+
+    const { latitude, longitude, phone, email, websiteUrl, ...rest } = clinic;
+    const approx = (v: number) => Math.round(v * 1000) / 1000;
+
+    if (hasBooking) {
+      res.json({ ...clinic, hasLocation: latitude != null && longitude != null, hasPhone: phone != null });
+      return;
+    }
+
+    res.json({
+      ...rest,
+      phone: null,
+      email: null,
+      websiteUrl: null,
+      // Booleans so the UI can show "call/website unlocks after booking" hints.
+      hasPhone: phone != null,
+      hasWebsite: websiteUrl != null,
+      hasLocation: latitude != null && longitude != null,
+      approxLat: latitude != null ? approx(latitude) : undefined,
+      approxLng: longitude != null ? approx(longitude) : undefined,
+    });
   } catch (err) { next(err); }
 });
 

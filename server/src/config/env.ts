@@ -28,6 +28,12 @@ const schema = z.object({
   VAPID_PUBLIC_KEY: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),
   VAPID_SUBJECT: z.string().default('mailto:admin@peto.app'),
+
+  // Sentry error monitoring - optional. Leave unset to disable reporting (the
+  // app still runs; it just won't phone home). Set to your project DSN in prod.
+  SENTRY_DSN: z.string().optional(),
+  // Fraction of transactions traced for performance (0 disables tracing).
+  SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().min(0).max(1).default(0),
 });
 
 const parsed = schema.safeParse(process.env);

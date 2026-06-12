@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
+import { reportError } from '@/lib/monitoring/sentry';
 
 interface Props {
   children: React.ReactNode;
@@ -34,6 +35,7 @@ export class AppErrorBoundary extends React.Component<Props, State> {
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     // eslint-disable-next-line no-console
     console.error('[AppErrorBoundary]', error, info.componentStack);
+    reportError(error, { componentStack: info.componentStack });
   }
 
   private reset = () => this.setState({ error: null });

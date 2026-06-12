@@ -62,11 +62,15 @@ JWT_ACCESS_SECRET=$PETO_JWT_ACCESS_SECRET
 JWT_REFRESH_SECRET=$PETO_JWT_REFRESH_SECRET
 JWT_ACCESS_TTL=15m
 JWT_REFRESH_TTL=30d
-CORS_ORIGIN=*
+# Same-origin web clients (admin /admin, landing /). Comma-separate to add more.
+CORS_ORIGIN=https://petoo.duckdns.org
 # Google Sign-In
 GOOGLE_WEB_CLIENT_ID=$PETO_GOOGLE_WEB_CLIENT_ID
 GOOGLE_IOS_CLIENT_ID=$PETO_GOOGLE_IOS_CLIENT_ID
 GOOGLE_ANDROID_CLIENT_ID=$PETO_GOOGLE_ANDROID_CLIENT_ID
+# Sentry error monitoring (optional; leave empty to disable)
+SENTRY_DSN=${PETO_SENTRY_DSN:-}
+SENTRY_TRACES_SAMPLE_RATE=${PETO_SENTRY_TRACES_SAMPLE_RATE:-0}
 ENVEOF
 $SSH "$SERVER" "test -f $REMOTE_DIR/.env" \
   && echo "  .env already present — leaving it untouched" \

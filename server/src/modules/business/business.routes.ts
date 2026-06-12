@@ -12,7 +12,7 @@ import {
   type AppointmentStatus,
   type AppointmentEventType,
 } from '@/modules/appointments/lifecycle';
-import { passwordResetLimiter } from '@/middleware/rateLimiters';
+import { loginLimiter, passwordResetLimiter } from '@/middleware/rateLimiters';
 import { hashPassword } from '@/utils/password';
 import { audit } from '@/utils/audit';
 import { notifyUser } from '@/utils/notify';
@@ -58,7 +58,7 @@ router.post('/auth/signup', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-router.post('/auth/login', async (req, res, next) => {
+router.post('/auth/login', loginLimiter, async (req, res, next) => {
   try {
     const input = BusinessLoginSchema.parse(req.body);
     const result = await businessService.login(input);
