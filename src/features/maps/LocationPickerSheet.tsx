@@ -11,7 +11,6 @@ import {
 import Animated, {
   FadeIn,
   FadeInDown,
-  SlideInDown,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -65,7 +64,7 @@ export const LocationPickerSheet: React.FC<Props> = ({ visible, initial, onClose
   // Pin lift animation: 0 = dropped (settled), 1 = lifted (panning).
   const lift = useSharedValue(0);
   const pinStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: -lift.value * 14 }, { scale: 1 + lift.value * 0.06 }],
+    transform: [{ translateY: -lift.value * 10 }, { scale: 1 + lift.value * 0.05 }],
   }));
   const shadowStyle = useAnimatedStyle(() => ({
     transform: [{ scaleX: 1 - lift.value * 0.35 }],
@@ -258,7 +257,7 @@ export const LocationPickerSheet: React.FC<Props> = ({ visible, initial, onClose
 
         {/* Locate-me FAB. */}
         <AnimatedPressable
-          entering={FadeIn.delay(150)}
+          entering={FadeIn.duration(200)}
           onPress={locateMe}
           style={[
             styles.fab,
@@ -274,7 +273,7 @@ export const LocationPickerSheet: React.FC<Props> = ({ visible, initial, onClose
 
         {/* Bottom confirm card. */}
         <Animated.View
-          entering={SlideInDown.springify().damping(16)}
+          entering={FadeInDown.duration(220)}
           style={[
             styles.bottom,
             { backgroundColor: c.card, borderColor: c.border, paddingBottom: insets.bottom + 16 },
