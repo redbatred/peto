@@ -36,6 +36,7 @@ import { LoadingState } from '@/components/feedback/LoadingState';
 import { ErrorState } from '@/components/feedback/ErrorState';
 import { SectionHeader } from '@/components/layout/SectionHeader';
 import { MediaThumb } from '@/components/media/MediaThumb';
+import { PhotoStack } from '@/components/media/PhotoStack';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -521,26 +522,14 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
                 <Card>
                   {svcs.map((svc, idx) => {
                     const firstMedia = svc.media?.[0];
-                    const extraMedia = (svc.media?.length ?? 0) - 1;
                     return (
                       <View key={svc.id}>
                         <View style={styles.serviceRow}>
-                          {/* Leading photo / video thumbnail */}
-                          {firstMedia ? (
-                            <View style={styles.serviceThumbWrap}>
-                              <MediaThumb item={firstMedia} size={56} />
-                              {extraMedia > 0 ? (
-                                <View style={[styles.mediaCount, { backgroundColor: theme.colors.overlay }]}>
-                                  <AppText variant="caption" style={{ color: '#fff', fontWeight: '700' }}>
-                                    +{extraMedia}
-                                  </AppText>
-                                </View>
-                              ) : null}
-                            </View>
-                          ) : null}
+                          {/* Leading photo stack (fanned cards; opens a deck) */}
+                          {firstMedia ? <PhotoStack media={svc.media!} size={54} /> : null}
 
                           {/* Name + description + duration */}
-                          <View style={{ flex: 1, gap: 2 }}>
+                          <View style={styles.serviceInfo}>
                             <AppText variant="body" style={{ fontWeight: '600' }} numberOfLines={1}>
                               {svc.name}
                             </AppText>
@@ -827,16 +816,11 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
   },
-  serviceThumbWrap: {
-    position: 'relative',
-  },
-  mediaCount: {
-    position: 'absolute',
-    bottom: 4,
-    right: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    borderRadius: 8,
+  // minWidth:0 lets the text wrap normally instead of collapsing to one word per line.
+  serviceInfo: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
   },
   serviceMeta: {
     flexDirection: 'row',
