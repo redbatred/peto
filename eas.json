@@ -20,7 +20,9 @@
         "EXPO_PUBLIC_API_URL": "https://petoo.duckdns.org",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "157940652569-4nm68473rpclfi5ddlbmjh8c6abcirmn.apps.googleusercontent.com",
         "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "157940652569-28naqlf0mlaeero20a5s218f19g196ls.apps.googleusercontent.com",
-        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "157940652569-r36855blec88bpf19207qp1s62dvi2kc.apps.googleusercontent.com"
+        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "157940652569-r36855blec88bpf19207qp1s62dvi2kc.apps.googleusercontent.com",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
+        "SENTRY_DISABLE_NATIVE_DEBUG_UPLOAD": "true"
       }
     },
     "production": {
@@ -31,7 +33,9 @@
         "EXPO_PUBLIC_API_URL": "https://petoo.duckdns.org",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "157940652569-4nm68473rpclfi5ddlbmjh8c6abcirmn.apps.googleusercontent.com",
         "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "157940652569-28naqlf0mlaeero20a5s218f19g196ls.apps.googleusercontent.com",
-        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "157940652569-r36855blec88bpf19207qp1s62dvi2kc.apps.googleusercontent.com"
+        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "157940652569-r36855blec88bpf19207qp1s62dvi2kc.apps.googleusercontent.com",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
+        "SENTRY_DISABLE_NATIVE_DEBUG_UPLOAD": "true"
       }
     }
   },
