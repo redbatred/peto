@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import notifee from '@notifee/react-native';
 import { useRouter } from 'expo-router';
 import { api } from '@/lib/apiClient';
 import { setPushTokenRef } from '@/lib/pushTokenRef';
 import { registerPushNotifications } from '@/lib/registerPushNotifications';
+import { setChatNotificationNavigator } from '@/lib/notifications/messageActions';
 
 // Show banners + sound while the app is foregrounded
 Notifications.setNotificationHandler({
@@ -22,12 +24,28 @@ export function usePushNotifications() {
   useEffect(() => {
     let tapSubscription: Notifications.Subscription | undefined;
 
+    // Tapping the body of an Android (Notifee) chat notification routes here.
+    setChatNotificationNavigator((data) => {
+      if (data.conversationId) router.push(`/chat/${data.conversationId}` as any);
+    });
+
+    // Cold start from tapping a Notifee chat notification (Android, killed app).
+    notifee
+      .getInitialNotification()
+      .then((initial) => {
+        const data = initial?.notification?.data as { screen?: string; conversationId?: string } | undefined;
+        if (data?.screen === 'chat' && data.conversationId) {
+          router.push(`/chat/${data.conversationId}` as any);
+        }
+      })
+      .catch(() => undefined);
+
     async function init() {
       const token = await registerPushNotifications();
       if (token) {
         setPushTokenRef(token);
-        // platform lets the server tailor chat pushes (Android needs data-only +
-        // locally-presented notifications for inline reply / mark-as-read).
+        // platform lets the server tailor chat pushes (Android = silent push +
+        // Notifee-presented notification for inline reply / mark-as-read).
         await api.post('/push-tokens', { token, platform: Platform.OS });
       }
 
@@ -63,6 +81,7 @@ export function usePushNotifications() {
 
     return () => {
       tapSubscription?.remove();
+      setChatNotificationNavigator(null);
     };
   }, []);
 }

@@ -2,29 +2,32 @@
  * WhatsApp-style chat notification actions: reply inline or mark as read straight
  * from the notification, WITHOUT opening the app.
  *
- * How it works across platforms (per Expo docs):
- *  - The push carries `categoryId: 'message'` (set by the server) and we register
- *    that category with two actions (`reply` = text input, `mark_read` = button),
- *    both `opensAppToForeground: false` so acting on them never launches the UI.
- *  - Android: when the app is backgrounded/terminated, the action is delivered to
- *    a background task (`registerTaskAsync`) that runs our JS headlessly.
- *  - iOS (and any foreground case): the action is delivered to a
- *    `addNotificationResponseReceivedListener`.
- *  Both paths funnel into `handleMessageResponse`.
+ * Platform split (expo-notifications can't render actions for remote pushes in the
+ * Android background - a known limitation - so Android goes through Notifee):
  *
- * Headless constraint: in the background task the React tree (and the zustand auth
- * stores) are NOT mounted, so we read the persisted tokens directly from
- * SecureStore and talk to the API with a tiny self-contained fetch that refreshes
- * on 401. `audience` (sent in the push data) tells us which account + chat
- * endpoint the notification belongs to.
+ *  iOS: the server sends a normal push carrying the 'message' category. iOS
+ *  renders the actions natively in every state; taps arrive at
+ *  `addNotificationResponseReceivedListener` -> handleMessageResponse.
  *
- * This module is imported for its side effects (it defines + registers the task
- * and the listener at module scope) from app/_layout.tsx, which loads early.
+ *  Android: the server sends a SILENT data-only push. The expo background task
+ *  (`registerTaskAsync`) receives it - even when terminated - and presents the
+ *  notification via NOTIFEE, which DOES render action buttons in every state.
+ *  Action taps arrive at notifee's background/foreground event handlers ->
+ *  handleNotifeeAction.
+ *
+ * Headless constraint: in the background neither the React tree nor the zustand
+ * auth stores are mounted, so we read tokens straight from SecureStore and use a
+ * tiny self-contained fetch that refreshes on 401. `audience` (in the push data)
+ * says which account + chat endpoint the notification belongs to.
+ *
+ * Imported for side effects (registers the task + listeners at module scope) from
+ * app/_layout.tsx, which loads early - required for headless/background delivery.
  */
 import { AppState, Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import * as TaskManager from 'expo-task-manager';
 import * as SecureStore from 'expo-secure-store';
+import notifee, { AndroidImportance, EventType, type Event as NotifeeEvent } from '@notifee/react-native';
 import i18n from 'i18next';
 import { API_BASE_URL } from '@/lib/config';
 
@@ -32,9 +35,7 @@ export const MESSAGE_CATEGORY = 'message';
 const ACTION_REPLY = 'reply';
 const ACTION_MARK_READ = 'mark_read';
 const BACKGROUND_TASK = 'peto-message-action';
-// Must match ANDROID_CHANNEL_ID in registerPushNotifications.ts (kept local to
-// avoid an import cycle: registerPushNotifications imports ensureMessageCategory).
-const ANDROID_CHANNEL = 'peto-default';
+const NOTIFEE_CHANNEL = 'peto-messages';
 
 type Audience = 'user' | 'business';
 
@@ -44,20 +45,44 @@ const STORE_KEY: Record<Audience, string> = { user: 'peto-auth', business: 'peto
 const REFRESH_PATH: Record<Audience, string> = { user: '/auth/refresh', business: '/business/auth/refresh' };
 const CHAT_BASE: Record<Audience, string> = { user: '/chat', business: '/business/chat' };
 
+interface ChatPushData {
+  type?: string;
+  title?: string;
+  body?: string;
+  screen?: string;
+  conversationId?: string;
+  audience?: Audience;
+}
+
+// ── Channel + category registration ──────────────────────────────────────────
+
+/** Notifee channel for chat messages (Android). Mirrors the peto-default config. */
+async function ensureNotifeeChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  try {
+    await notifee.createChannel({
+      id: NOTIFEE_CHANNEL,
+      name: 'Messages',
+      importance: AndroidImportance.HIGH,
+      sound: 'default',
+      vibration: true,
+    });
+  } catch {
+    /* best-effort */
+  }
+}
+
 /**
- * Registers the interactive `message` category. Safe to call repeatedly; called
- * at startup once notifications are set up. Localised with the app's locale.
+ * Sets up chat notification actions for this platform. Called at startup.
+ * Android: create the Notifee channel (Notifee provides the action buttons).
+ * iOS: register the native interactive category. Localised with the app locale.
  */
 export async function ensureMessageCategory(): Promise<void> {
+  if (Platform.OS === 'android') {
+    await ensureNotifeeChannel();
+    return;
+  }
   try {
-    // On Android the inline actions are serviced by the background task, so only
-    // advertise them when expo-task-manager is actually available in this build.
-    // (Guards an OTA landing on an older build without the native module: it
-    // simply keeps plain notifications instead of showing dead action buttons.)
-    // iOS services the actions via the JS response listener, no task needed.
-    if (Platform.OS === 'android' && !(await TaskManager.isAvailableAsync().catch(() => false))) {
-      return;
-    }
     await Notifications.setNotificationCategoryAsync(MESSAGE_CATEGORY, [
       {
         identifier: ACTION_REPLY,
@@ -75,7 +100,7 @@ export async function ensureMessageCategory(): Promise<void> {
       },
     ]);
   } catch {
-    // Categories are best-effort; a failure just means no inline actions.
+    /* best-effort */
   }
 }
 
@@ -108,7 +133,7 @@ async function persistAccess(aud: Audience, raw: Persisted['raw'], accessToken: 
     const next = { ...(raw ?? {}), state: { ...((raw?.state as object) ?? {}), accessToken } };
     await SecureStore.setItemAsync(STORE_KEY[aud], JSON.stringify(next));
   } catch {
-    // Non-fatal: the in-memory request still used the fresh token.
+    /* non-fatal: the request still used the fresh token */
   }
 }
 
@@ -149,26 +174,122 @@ async function authedFetch(aud: Audience, path: string, init: RequestInit): Prom
   return res.ok;
 }
 
-// ── Action handling ──────────────────────────────────────────────────────────
-
-interface ChatPushData {
-  type?: string;
-  title?: string;
-  body?: string;
-  screen?: string;
-  conversationId?: string;
-  audience?: Audience;
+/** Performs the reply / mark-read API call for a chat conversation. */
+async function runChatAction(
+  action: typeof ACTION_REPLY | typeof ACTION_MARK_READ,
+  data: ChatPushData,
+  replyText: string,
+): Promise<void> {
+  if (!data.conversationId) return;
+  const aud: Audience = data.audience === 'business' ? 'business' : 'user';
+  const base = `${CHAT_BASE[aud]}/conversations/${data.conversationId}/messages`;
+  if (action === ACTION_REPLY) {
+    const text = replyText.trim();
+    if (!text) return;
+    await authedFetch(aud, base, { method: 'POST', body: JSON.stringify({ body: text }) });
+  } else {
+    // GETting the thread marks the other side's messages read (server-side).
+    await authedFetch(aud, base, { method: 'GET' });
+  }
 }
 
+// ── Android: present via Notifee + handle its action events ───────────────────
+
 /**
- * Pulls our push data out of a background-task payload. A received notification
- * exposes it as `data.dataString` (JSON) per Expo; some shapes nest it under
- * `data.body`. An action response carries it at notification.request.content.data.
+ * Presents the chat notification via Notifee so the inline actions render in
+ * every state. Called from the expo background task when a silent chat push
+ * arrives. Skipped while the app is foregrounded - the realtime UI handles it.
  */
-function extractPushData(payload: unknown): ChatPushData {
+async function presentNotifeeChat(data: ChatPushData): Promise<void> {
+  if (!data.conversationId) return;
+  if (AppState.currentState === 'active') return;
+  await ensureNotifeeChannel();
+  try {
+    await notifee.displayNotification({
+      title: data.title ?? 'New message',
+      body: data.body ?? '',
+      data: {
+        screen: 'chat',
+        conversationId: data.conversationId,
+        audience: data.audience ?? 'user',
+      },
+      android: {
+        channelId: NOTIFEE_CHANNEL,
+        importance: AndroidImportance.HIGH,
+        pressAction: { id: 'default' }, // tapping the body opens the app
+        actions: [
+          {
+            title: i18n.t('chat.notifReply'),
+            pressAction: { id: ACTION_REPLY },
+            input: {
+              allowFreeFormInput: true,
+              placeholder: i18n.t('chat.notifReplyPlaceholder'),
+            },
+          },
+          {
+            title: i18n.t('chat.notifMarkRead'),
+            pressAction: { id: ACTION_MARK_READ },
+          },
+        ],
+      },
+    });
+  } catch {
+    /* best-effort */
+  }
+}
+
+/** Lets a React layer wire up navigation for a notification body tap (Android). */
+let pressNavigate: ((data: ChatPushData) => void) | null = null;
+export function setChatNotificationNavigator(fn: ((data: ChatPushData) => void) | null): void {
+  pressNavigate = fn;
+}
+
+/** Handles Notifee events (Android): action presses + body presses. */
+async function handleNotifeeEvent(event: NotifeeEvent): Promise<void> {
+  const { type, detail } = event;
+  const data = (detail.notification?.data ?? {}) as ChatPushData;
+
+  if (type === EventType.PRESS) {
+    if (data.screen === 'chat' && data.conversationId) pressNavigate?.(data);
+    return;
+  }
+  if (type !== EventType.ACTION_PRESS) return;
+
+  const actionId = detail.pressAction?.id;
+  if (actionId !== ACTION_REPLY && actionId !== ACTION_MARK_READ) return;
+
+  try {
+    await runChatAction(actionId, data, detail.input ?? '');
+  } finally {
+    const id = detail.notification?.id;
+    if (id) await notifee.cancelNotification(id).catch(() => undefined);
+  }
+}
+
+// ── iOS: handle native category action responses ─────────────────────────────
+
+function extractResponseData(response: Notifications.NotificationResponse): ChatPushData {
+  return (response.notification?.request?.content?.data ?? {}) as ChatPushData;
+}
+
+async function handleExpoResponse(response: Notifications.NotificationResponse): Promise<void> {
+  const action = response.actionIdentifier;
+  if (action !== ACTION_REPLY && action !== ACTION_MARK_READ) return;
+  const data = extractResponseData(response);
+  if (data.screen !== 'chat' || !data.conversationId) return;
+  try {
+    await runChatAction(action, data, response.userText ?? '');
+  } finally {
+    const id = response.notification?.request?.identifier;
+    if (id) await Notifications.dismissNotificationAsync(id).catch(() => undefined);
+  }
+}
+
+// ── Receiving the silent push (Android background task) ───────────────────────
+
+/** Pulls our push data out of the background-task payload (Expo exposes it as JSON). */
+function extractTaskData(payload: unknown): ChatPushData {
   const p = payload as Record<string, any>;
-  const fromResponse = p?.notification?.request?.content?.data;
-  if (fromResponse && typeof fromResponse === 'object') return fromResponse as ChatPushData;
   const d = (p?.data ?? {}) as Record<string, unknown>;
   for (const key of ['dataString', 'body']) {
     const raw = d[key];
@@ -184,94 +305,35 @@ function extractPushData(payload: unknown): ChatPushData {
   return d as ChatPushData;
 }
 
-/**
- * Presents a LOCAL notification carrying the interactive category. This is how
- * Android shows inline reply / mark-as-read in the background: a data-only push
- * arrives, the background task runs this, and the locally-presented notification
- * renders the actions (which remote pushes can't do on Android in the background).
- * Skipped while the app is foregrounded - the in-app realtime UI handles it.
- */
-async function presentLocalChatNotification(data: ChatPushData): Promise<void> {
-  if (!data.conversationId) return;
-  if (AppState.currentState === 'active') return;
-  try {
-    await Notifications.scheduleNotificationAsync({
-      content: {
-        title: data.title ?? 'New message',
-        body: data.body ?? '',
-        data: { screen: 'chat', conversationId: data.conversationId, audience: data.audience ?? 'user' },
-        categoryIdentifier: MESSAGE_CATEGORY,
-        sound: 'default',
-      },
-      trigger: { channelId: ANDROID_CHANNEL },
-    });
-  } catch {
-    /* best-effort */
-  }
-}
-
-// On Android-backgrounded the same response can reach both the task and the JS
-// listener in one runtime; dedupe so we never send a reply twice. Bounded set.
-const handled = new Set<string>();
-
-/** Shared handler for both the background task and the foreground/iOS listener. */
-async function handleMessageResponse(response: Notifications.NotificationResponse): Promise<void> {
-  const action = response.actionIdentifier;
-  if (action !== ACTION_REPLY && action !== ACTION_MARK_READ) return;
-
-  const content = response.notification?.request?.content;
-  const data = (content?.data ?? {}) as ChatPushData;
-  if (data.screen !== 'chat' || !data.conversationId) return;
-
-  const dedupeKey = `${response.notification?.request?.identifier ?? data.conversationId}:${action}:${response.userText ?? ''}`;
-  if (handled.has(dedupeKey)) return;
-  handled.add(dedupeKey);
-  if (handled.size > 50) handled.delete(handled.values().next().value as string);
-
-  const aud: Audience = data.audience === 'business' ? 'business' : 'user';
-  const base = `${CHAT_BASE[aud]}/conversations/${data.conversationId}/messages`;
-
-  try {
-    if (action === ACTION_REPLY) {
-      const text = (response.userText ?? '').trim();
-      if (!text) return;
-      await authedFetch(aud, base, { method: 'POST', body: JSON.stringify({ body: text }) });
-    } else {
-      // GETting the thread marks the other side's messages read (server-side).
-      await authedFetch(aud, base, { method: 'GET' });
-    }
-  } finally {
-    // Clear the notification once acted on, like WhatsApp does.
-    const id = response.notification?.request?.identifier;
-    if (id) await Notifications.dismissNotificationAsync(id).catch(() => undefined);
-  }
-}
-
 // ── Registration (module scope, runs on early import) ─────────────────────────
 
-// Android delivers background/terminated action taps to this task.
+// Android: the expo task receives the silent chat push (even when terminated)
+// and re-presents it via Notifee with the action buttons.
 try {
   TaskManager.defineTask(BACKGROUND_TASK, async ({ data, error }) => {
     if (error || !data) return;
-    if (typeof data === 'object' && 'actionIdentifier' in data) {
-      // The user tapped an inline action (reply / mark as read).
-      await handleMessageResponse(data as Notifications.NotificationResponse);
-      return;
-    }
-    // A received data-only chat push: present a local notification that DOES
-    // render the inline actions (the whole point of the data-only round-trip).
-    const payload = extractPushData(data);
-    if (payload.type === 'chat_message') {
-      await presentLocalChatNotification(payload);
-    }
+    const payload = extractTaskData(data);
+    if (payload.type === 'chat_message') await presentNotifeeChat(payload);
   });
   void Notifications.registerTaskAsync(BACKGROUND_TASK).catch(() => undefined);
 } catch {
-  // expo-task-manager native module absent (e.g. an OTA to an older build):
-  // inline reply just won't fire until a build that includes it.
+  /* expo-task-manager native module absent (e.g. OTA to an older build) */
 }
 
-// iOS background + every foreground case comes through the JS listener.
+// Notifee action handling (Android) - background handler MUST be set at module
+// scope so it runs in the headless/terminated case. Guarded so that if this JS
+// ever lands (via OTA) on a build without the Notifee native module, it can't
+// crash startup - the feature simply won't work until a build that includes it.
+try {
+  notifee.onBackgroundEvent(handleNotifeeEvent);
+  notifee.onForegroundEvent((event) => {
+    void handleNotifeeEvent(event);
+  });
+} catch {
+  /* @notifee/react-native native module absent */
+}
+
+// iOS native category responses (background + foreground).
 Notifications.addNotificationResponseReceivedListener((response) => {
-  void handleMessageResponse(response);
+  void handleExpoResponse(response);
 });

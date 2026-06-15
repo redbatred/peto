@@ -8,7 +8,7 @@
  */
 import { prisma } from '@/prisma/client';
 import { env } from '@/config/env';
-import { sendExpoPush } from './push';
+import { sendExpoPush, sendExpoPushDataOnly } from './push';
 import { sendPushNotifications } from './pushNotifications';
 
 // In tests these run fire-and-forget after the request resolves; skip them so
@@ -32,16 +32,13 @@ export async function notifyUser(
 }
 
 /**
- * Chat-message push. Normal (visible) push carrying the 'message' category.
- * iOS renders the inline reply / mark-as-read actions natively in every state;
- * Android shows them in the foreground and a plain notification (tap to open the
- * chat) in the background - that's a known expo-notifications limitation for
- * remote pushes. `data` carries screen/conversationId/audience.
- *
- * NOTE: the data-only + locally-presented-notification workaround for Android
- * background actions was tried and reverted - it surfaced as empty notifications
- * on-device and couldn't be verified remotely. Reliable delivery wins. Full
- * Android-background actions would need Notifee in a custom build (see push notes).
+ * Chat-message push, platform-aware.
+ * - iOS (and unknown platform): normal push carrying the 'message' category,
+ *   which iOS renders inline (reply / mark as read) natively in every state.
+ * - Android: a truly-silent DATA-ONLY push. The app's background task receives
+ *   it and presents the notification via Notifee, which renders the action
+ *   buttons reliably in every state (expo-notifications can't for remote pushes
+ *   in the Android background). `data` carries screen/conversationId/audience.
  */
 async function sendChatPushes(
   devices: { token: string; platform: string | null }[],
@@ -49,7 +46,13 @@ async function sendChatPushes(
   body: string,
   data: Record<string, string>,
 ): Promise<void> {
-  await Promise.all(devices.map((d) => sendExpoPush(d.token, title, body, data, 'message')));
+  await Promise.all(
+    devices.map((d) =>
+      d.platform === 'android'
+        ? sendExpoPushDataOnly(d.token, { type: 'chat_message', title, body, ...data })
+        : sendExpoPush(d.token, title, body, data, 'message'),
+    ),
+  );
 }
 
 /** Chat-message push to a pet owner across all their devices (platform-aware). */

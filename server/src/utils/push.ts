@@ -5,11 +5,15 @@ function isExpoToken(token: string): boolean {
 }
 
 /**
- * Sends a DATA-ONLY (silent) push: no title/body, so the OS does not display
- * anything itself. Used for chat on Android, where the app's background task
- * receives this and presents a LOCAL notification carrying the interactive
- * actions (inline reply / mark as read) - remote pushes can't render those
- * actions in the background on Android. High priority so it's delivered promptly.
+ * Sends a DATA-ONLY (silent) push: no title/body AND no channelId, so neither
+ * Android nor iOS displays anything itself. Used for chat on Android: the app's
+ * background task receives this and presents the notification via Notifee, which
+ * renders the inline reply / mark-as-read actions reliably in every app state
+ * (expo-notifications can't render actions for remote pushes in the Android
+ * background). `_contentAvailable` + high priority wake the app promptly.
+ *
+ * NB: including `channelId` here makes Android display an (empty) notification
+ * itself - keep it omitted so the push stays truly silent.
  */
 export async function sendExpoPushDataOnly(
   token: string,
@@ -23,9 +27,8 @@ export async function sendExpoPushDataOnly(
       body: JSON.stringify({
         to: token,
         data,
-        _contentAvailable: true, // iOS background wake; harmless on Android
+        _contentAvailable: true,
         priority: 'high',
-        channelId: 'peto-default',
       }),
     });
   } catch (err) {
