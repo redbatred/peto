@@ -12,13 +12,16 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import type { ChatMessage, ChatThread } from '@/types';
+import type { ChatMessage, ChatThread, ChatOlderPage } from '@/types';
 
 interface ChatClient {
   get: <T>(endpoint: string) => Promise<T>;
   post: <T>(endpoint: string, body?: unknown) => Promise<T>;
+  patch: <T>(endpoint: string, body?: unknown) => Promise<T>;
   delete: <T>(endpoint: string) => Promise<T>;
 }
+
+export type DeleteScope = 'everyone' | 'me';
 
 /** Uploads a local media file, reporting progress, resolving to the remote URL. */
 type UploadMediaFn = (
@@ -101,9 +104,13 @@ export function createChatHooks<TConversation>(opts: {
     const qc = useQueryClient();
     const query = useQuery<ChatThread>({
       queryKey: threadKey(conversationId ?? 'none'),
-      queryFn: () => client.get<ChatThread>(`${basePath}/conversations/${conversationId}/messages`),
+      // paginate=1: load just the newest page; older pages stream in on scroll-up.
+      queryFn: () => client.get<ChatThread>(`${basePath}/conversations/${conversationId}/messages?paginate=1`),
       enabled: !!conversationId,
-      refetchInterval: LIVE_REFETCH_MS,
+      // No interval poll: a refetch only returns the newest page and would drop
+      // older pages the user scrolled to. Realtime (socket) is the live channel;
+      // the thread also refetches on mount/foreground.
+      refetchInterval: false,
     });
 
     // Fetching a thread marks the other side's messages read on the server, so
@@ -311,6 +318,85 @@ export function createChatHooks<TConversation>(opts: {
     return { sendMedia, sendFile, retryMedia };
   }
 
+  /** Loads the next older page (infinite scroll up) and prepends it to the thread. */
+  function useLoadOlder(conversationId: string) {
+    const qc = useQueryClient();
+    return useCallback(async () => {
+      const cur = qc.getQueryData<ChatThread>(threadKey(conversationId));
+      if (!cur?.hasMore || !cur.nextCursor) return;
+      const page = await client.get<ChatOlderPage>(
+        `${basePath}/conversations/${conversationId}/messages?before=${cur.nextCursor}`,
+      );
+      qc.setQueryData<ChatThread>(threadKey(conversationId), (prev) =>
+        prev
+          ? { ...prev, messages: [...page.messages, ...prev.messages], hasMore: page.hasMore, nextCursor: page.nextCursor }
+          : prev,
+      );
+    }, [conversationId, qc]);
+  }
+
+  /** Per-message actions: react (toggle), edit, delete, star, forward. Optimistic. */
+  function useMessageActions(conversationId: string) {
+    const qc = useQueryClient();
+    const base = `${basePath}/conversations/${conversationId}/messages`;
+    const patch = (msgId: string, fn: (m: ChatMessage) => ChatMessage) =>
+      qc.setQueryData<ChatThread>(threadKey(conversationId), (prev) =>
+        prev ? { ...prev, messages: prev.messages.map((m) => (m.id === msgId ? fn(m) : m)) } : prev,
+      );
+    const refresh = () => qc.invalidateQueries({ queryKey: threadKey(conversationId) });
+
+    const react = useCallback(async (msgId: string, emoji: string) => {
+      patch(msgId, (m) => {
+        const others = (m.reactions ?? []).filter((r) => r.senderType !== meSide);
+        const mine = (m.reactions ?? []).find((r) => r.senderType === meSide);
+        const next = !emoji || mine?.emoji === emoji ? others : [...others, { senderType: meSide, emoji }];
+        return { ...m, reactions: next };
+      });
+      try { await client.post(`${base}/${msgId}/react`, { emoji }); } catch { refresh(); }
+    }, [conversationId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const edit = useCallback(async (msgId: string, body: string) => {
+      patch(msgId, (m) => ({ ...m, body: body.trim(), editedAt: new Date().toISOString() }));
+      try { await client.patch(`${base}/${msgId}`, { body }); } catch { refresh(); }
+    }, [conversationId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const remove = useCallback(async (msgId: string, scope: DeleteScope) => {
+      if (scope === 'everyone') {
+        patch(msgId, (m) => ({ ...m, deleted: true, body: '', mediaUrl: null, mediaType: null, fileName: null, fileSize: null, replyTo: null, reactions: [] }));
+      } else {
+        qc.setQueryData<ChatThread>(threadKey(conversationId), (prev) =>
+          prev ? { ...prev, messages: prev.messages.filter((m) => m.id !== msgId) } : prev,
+        );
+      }
+      try { await client.delete(`${base}/${msgId}?scope=${scope}`); } catch { refresh(); }
+      qc.invalidateQueries({ queryKey: conversationsKey });
+    }, [conversationId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const star = useCallback(async (msgId: string, starred: boolean) => {
+      patch(msgId, (m) => ({ ...m, starred }));
+      try { await client.post(`${base}/${msgId}/star`, { starred }); } catch { refresh(); }
+    }, [conversationId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const forward = useCallback(async (msgId: string, targetConversationId: string) => {
+      await client.post(`${base}/${msgId}/forward`, { targetConversationId });
+      qc.invalidateQueries({ queryKey: threadKey(targetConversationId) });
+      qc.invalidateQueries({ queryKey: conversationsKey });
+    }, [conversationId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    return { react, edit, remove, star, forward };
+  }
+
+  /** Server-side body search within a thread; returns matching messages (newest first). */
+  function useSearchMessages(conversationId: string) {
+    return useCallback(async (q: string) => {
+      if (!q.trim()) return [] as ChatMessage[];
+      const res = await client.get<{ messages: ChatMessage[] }>(
+        `${basePath}/conversations/${conversationId}/search?q=${encodeURIComponent(q)}`,
+      );
+      return res.messages;
+    }, [conversationId]);
+  }
+
   return {
     conversationsKey,
     threadKey,
@@ -319,5 +405,8 @@ export function createChatHooks<TConversation>(opts: {
     useSendMessage,
     useSendMediaMessage,
     useSetBlock,
+    useLoadOlder,
+    useMessageActions,
+    useSearchMessages,
   };
 }

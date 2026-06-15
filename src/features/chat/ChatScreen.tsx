@@ -4,8 +4,12 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { goBack } from '@/lib/goBack';
 
 import { useDialog } from '@/components/feedback/DialogProvider';
-import { useChatThread, useSendMessage, useSendMediaMessage, useSetBlock, useReport } from './hooks';
+import {
+  useChatThread, useSendMessage, useSendMediaMessage, useSetBlock, useReport,
+  useConversations, useLoadOlder, useMessageActions,
+} from './hooks';
 import { ChatThreadView } from './components/ChatThreadView';
+import type { ForwardTarget } from './components/ForwardSheet';
 import { useRealtimeStore, presenceKey } from '@/lib/realtime/realtimeStore';
 import type { ReportReason } from '@/types';
 
@@ -25,7 +29,15 @@ export const ChatScreen: React.FC = () => {
   const { sendMedia, sendFile, retryMedia } = useSendMediaMessage(conversationId);
   const { mutate: setBlock } = useSetBlock(conversationId);
   const { mutate: report } = useReport();
+  const messageActions = useMessageActions(conversationId);
+  const loadOlder = useLoadOlder(conversationId);
+  const { data: conversations } = useConversations();
   const dialog = useDialog();
+
+  // Forward targets: the user's other conversations (clinic name + avatar).
+  const forwardTargets: ForwardTarget[] = (conversations ?? [])
+    .filter((c) => c.id !== conversationId)
+    .map((c) => ({ id: c.id, title: c.clinic.name, avatarUrl: c.clinic.imageUrl }));
 
   const clinic = data?.clinic;
   const clinicOnline = useRealtimeStore((s) =>
@@ -81,6 +93,10 @@ export const ChatScreen: React.FC = () => {
       onReport={handleReport}
       onBlock={handleBlock}
       onUnblock={() => setBlock(false)}
+      actions={messageActions}
+      onLoadOlder={loadOlder}
+      hasMore={data?.hasMore}
+      forwardTargets={forwardTargets}
     />
   );
 };

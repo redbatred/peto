@@ -6,6 +6,7 @@ import type { ChatMessage } from '@/types';
 
 export const RT = {
   messageNew: 'message:new',
+  messageUpdated: 'message:updated',
   messageDelivered: 'message:delivered',
   deliverAck: 'chat:delivered',
   messageRead: 'message:read',

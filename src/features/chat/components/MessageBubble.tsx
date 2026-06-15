@@ -30,6 +30,8 @@ interface MessageBubbleProps {
   onReply?: (message: ChatMessage) => void;
   /** Tap a quoted reply to jump to the original message. */
   onJumpTo?: (messageId: string) => void;
+  /** Long-press a message to open the actions sheet (copy/react/forward/delete…). */
+  onLongPress?: (message: ChatMessage) => void;
   /** Briefly highlighted because it was jumped to. */
   highlighted?: boolean;
 }
@@ -48,11 +50,13 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   onOpenImage,
   onReply,
   onJumpTo,
+  onLongPress,
   highlighted,
 }) => {
   const { t } = useTranslation();
   const theme = useTheme();
   const [playing, setPlaying] = useState(false);
+  const deleted = !!message.deleted;
 
   const time = (() => {
     try { return format(new Date(message.createdAt), 'HH:mm'); }
@@ -196,22 +200,50 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
     );
   };
 
+  const bubbleStyle = [
+    styles.bubble,
+    !deleted && hasMedia ? styles.bubbleMedia : null,
+    message.replyTo && !hasMedia ? { minWidth: message.replyTo.mediaType ? 200 : 150 } : null,
+    { borderWidth: 1.5 },
+    isMine
+      ? { backgroundColor: theme.colors.primary, borderBottomRightRadius: 4, borderColor: highlighted ? HIGHLIGHT : 'transparent' }
+      : { backgroundColor: theme.colors.card, borderBottomLeftRadius: 4, borderColor: highlighted ? HIGHLIGHT : theme.colors.border },
+  ];
+
+  // Deleted-for-everyone tombstone (no media/text/actions).
+  if (deleted) {
+    return (
+      <View style={[styles.row, isMine ? styles.rowMine : styles.rowTheirs]}>
+        <View style={bubbleStyle}>
+          <View style={styles.deletedRow}>
+            <Feather name="slash" size={13} color={metaColor} />
+            <AppText variant="body" style={{ color: isMine ? 'rgba(255,255,255,0.85)' : theme.colors.textSecondary, fontStyle: 'italic', marginLeft: 6 }}>
+              {t('chat.deletedMessage')}
+            </AppText>
+          </View>
+          <View style={styles.meta}>
+            <AppText variant="caption" style={{ color: metaColor }}>{time}</AppText>
+          </View>
+        </View>
+      </View>
+    );
+  }
+
   const bubble = (
     <View style={[styles.row, isMine ? styles.rowMine : styles.rowTheirs]}>
-      <View
-        style={[
-          styles.bubble,
-          hasMedia ? styles.bubbleMedia : null,
-          // A quoted reply reads better with a fuller bubble (WhatsApp-style).
-          message.replyTo && !hasMedia ? { minWidth: message.replyTo.mediaType ? 200 : 150 } : null,
-          // Constant 1.5px border so the jump-to highlight only swaps colour,
-          // never changes layout (which would yank the list to the bottom).
-          { borderWidth: 1.5 },
-          isMine
-            ? { backgroundColor: theme.colors.primary, borderBottomRightRadius: 4, borderColor: highlighted ? HIGHLIGHT : 'transparent' }
-            : { backgroundColor: theme.colors.card, borderBottomLeftRadius: 4, borderColor: highlighted ? HIGHLIGHT : theme.colors.border },
-        ]}
+      <Pressable
+        onLongPress={onLongPress && !pending && !failed ? () => onLongPress(message) : undefined}
+        delayLongPress={280}
+        style={bubbleStyle}
       >
+        {message.forwarded ? (
+          <View style={styles.forwardedRow}>
+            <Feather name="corner-up-right" size={11} color={metaColor} />
+            <AppText variant="caption" style={{ color: metaColor, fontStyle: 'italic', marginLeft: 4 }}>
+              {t('chat.forwarded')}
+            </AppText>
+          </View>
+        ) : null}
         {renderQuote()}
         {renderMedia()}
 
@@ -251,10 +283,24 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         ) : null}
 
         <View style={[styles.meta, hasMedia && !hasBody ? styles.metaOnMedia : null]}>
+          {message.starred ? (
+            <Ionicons name="star" size={11} color={hasMedia && !hasBody ? '#fff' : metaColor} style={{ marginRight: 1 }} />
+          ) : null}
           <AppText variant="caption" style={{ color: hasMedia && !hasBody ? '#fff' : metaColor }}>{time}</AppText>
+          {message.editedAt ? (
+            <AppText variant="caption" style={{ color: hasMedia && !hasBody ? '#fff' : metaColor }}>{t('chat.edited')}</AppText>
+          ) : null}
           {renderTicks()}
         </View>
-      </View>
+      </Pressable>
+
+      {message.reactions && message.reactions.length > 0 ? (
+        <View style={[styles.reactionChip, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
+          <AppText variant="caption" style={styles.reactionText}>
+            {message.reactions.map((r) => r.emoji).join(' ')}
+          </AppText>
+        </View>
+      ) : null}
 
       {playing && message.mediaUrl ? (
         <VideoPlayerModal uri={message.mediaUrl} onClose={() => setPlaying(false)} />
@@ -363,4 +409,16 @@ const styles = StyleSheet.create({
   },
   check: { marginBottom: -1 },
   audioFailed: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, width: 200 },
+  deletedRow: { flexDirection: 'row', alignItems: 'center' },
+  forwardedRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 2 },
+  reactionChip: {
+    marginTop: -10,
+    paddingHorizontal: 7,
+    paddingVertical: 1,
+    borderRadius: 999,
+    borderWidth: 1,
+    alignSelf: 'flex-end',
+    elevation: 1,
+  },
+  reactionText: { fontSize: 12, lineHeight: 16 },
 });

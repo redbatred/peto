@@ -10,8 +10,12 @@ import {
   useSendBusinessMediaMessage,
   useSetBusinessBlock,
   useBusinessReport,
+  useBusinessConversations,
+  useBusinessLoadOlder,
+  useBusinessMessageActions,
 } from '@/features/chat/hooks';
 import { ChatThreadView } from '@/features/chat/components/ChatThreadView';
+import type { ForwardTarget } from '@/features/chat/components/ForwardSheet';
 import { useRealtimeStore, presenceKey } from '@/lib/realtime/realtimeStore';
 import type { ReportReason } from '@/types';
 
@@ -26,7 +30,14 @@ export const BusinessChatScreen: React.FC = () => {
   const { sendMedia, sendFile, retryMedia } = useSendBusinessMediaMessage(conversationId);
   const { mutate: setBlock } = useSetBusinessBlock(conversationId);
   const { mutate: report } = useBusinessReport();
+  const messageActions = useBusinessMessageActions(conversationId);
+  const loadOlder = useBusinessLoadOlder(conversationId);
+  const { data: conversations } = useBusinessConversations();
   const dialog = useDialog();
+
+  const forwardTargets: ForwardTarget[] = (conversations ?? [])
+    .filter((c) => c.id !== conversationId)
+    .map((c) => ({ id: c.id, title: c.customer?.fullName ?? t('business.chatCustomer'), avatarUrl: c.customer?.avatarUrl }));
 
   const customer = data?.customer;
   const customerOnline = useRealtimeStore((s) =>
@@ -82,6 +93,10 @@ export const BusinessChatScreen: React.FC = () => {
       onReport={handleReport}
       onBlock={handleBlock}
       onUnblock={() => setBlock(false)}
+      actions={messageActions}
+      onLoadOlder={loadOlder}
+      hasMore={data?.hasMore}
+      forwardTargets={forwardTargets}
     />
   );
 };

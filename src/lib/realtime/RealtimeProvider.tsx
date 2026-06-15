@@ -82,6 +82,16 @@ function connect(token: string, role: Role, qc: QueryClient): () => void {
     }
   });
 
+  // A message changed (reaction / edit / delete): replace it in the thread cache.
+  socket.on(RT.messageUpdated, ({ conversationId, message }: MessageNewPayload) => {
+    qc.setQueryData<ChatThread>(threadKey(conversationId), (prev) =>
+      prev
+        ? { ...prev, messages: prev.messages.map((m) => (m.id === message.id ? { ...m, ...message } : m)) }
+        : prev,
+    );
+    qc.invalidateQueries({ queryKey: conversationsKey });
+  });
+
   // The recipient's device received my messages: stamp delivered (double tick).
   socket.on(RT.messageDelivered, ({ conversationId, deliveredAt }: MessageDeliveredPayload) => {
     qc.setQueryData<ChatThread>(threadKey(conversationId), (prev) => {

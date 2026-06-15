@@ -341,6 +341,16 @@ export interface ChatMessage {
   createdAt: ISODateString;
   /** Quoted message this one replies to (preview only). */
   replyTo?: ChatReplyPreview | null;
+  /** Set when the sender edited the text. */
+  editedAt?: ISODateString | null;
+  /** True for a "deleted for everyone" message (content cleared -> tombstone). */
+  deleted?: boolean;
+  /** True when this message was forwarded from another chat. */
+  forwarded?: boolean;
+  /** True when the current viewer has starred this message. */
+  starred?: boolean;
+  /** Emoji reactions, at most one per side in a 1:1 chat. */
+  reactions?: { senderType: ChatSender; emoji: string }[];
   /**
    * Client-only transient state for an outgoing media message that is still
    * uploading (or failed). Never set by the server; used to render the
@@ -391,6 +401,17 @@ export interface ChatThread {
   blocked: boolean;
   blockedByMe: boolean;
   messages: ChatMessage[];
+  /** True when older messages can still be loaded (infinite scroll up). */
+  hasMore?: boolean;
+  /** Cursor (oldest loaded message id) to pass as `before` for the next page. */
+  nextCursor?: string | null;
+}
+
+/** One older page of messages (infinite scroll up). */
+export interface ChatOlderPage {
+  messages: ChatMessage[];
+  hasMore: boolean;
+  nextCursor: string | null;
 }
 
 export type ReportReason = 'spam' | 'harassment' | 'inappropriate' | 'other';

@@ -40,6 +40,12 @@ interface ChatComposerProps {
   disabled?: boolean;
   /** Fired true while typing, false after a short idle or on send. */
   onTyping?: (typing: boolean) => void;
+  /** When set, the composer is editing this text (prefilled + "Editing" banner). */
+  editing?: { body: string } | null;
+  /** Save the edited text. */
+  onSubmitEdit?: (body: string) => void;
+  /** Cancel editing. */
+  onCancelEdit?: () => void;
 }
 
 export const ChatComposer: React.FC<ChatComposerProps> = ({
@@ -53,6 +59,9 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   meSide,
   disabled,
   onTyping,
+  editing,
+  onSubmitEdit,
+  onCancelEdit,
 }) => {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -68,6 +77,13 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const canSend = text.trim().length > 0 && !disabled;
+  const isEditing = !!editing;
+
+  // Prefill (and focus) the input when entering edit mode; clear when it ends.
+  useEffect(() => {
+    if (editing) setText(editing.body);
+    else setText('');
+  }, [editing]);
 
   const handlePhoto = async () => {
     if (!onSendMedia) return;
@@ -147,7 +163,11 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
 
   const submit = () => {
     if (!canSend) return;
-    onSend(text.trim());
+    if (isEditing) {
+      onSubmitEdit?.(text.trim());
+    } else {
+      onSend(text.trim());
+    }
     setText('');
     stopTyping();
   };
@@ -167,7 +187,21 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
 
   return (
     <View>
-      {replyTo ? (
+      {isEditing ? (
+        <View style={[styles.replyBar, { backgroundColor: theme.colors.surface, marginHorizontal: 8, borderRadius: 12, marginTop: 4 }]}>
+          <View style={[styles.replyAccent, { backgroundColor: theme.colors.primary }]} />
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}>
+            <Feather name="edit-2" size={13} color={theme.colors.primary} style={{ marginRight: 6 }} />
+            <AppText variant="caption" style={{ color: theme.colors.primary, fontWeight: '700' }}>
+              {t('chat.editingMessage')}
+            </AppText>
+          </View>
+          <Pressable onPress={onCancelEdit} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('chat.cancelEdit')} style={styles.replyClose}>
+            <Feather name="x" size={18} color={theme.colors.textSecondary} />
+          </Pressable>
+        </View>
+      ) : null}
+      {replyTo && !isEditing ? (
         <View style={[styles.replyBar, { backgroundColor: theme.colors.surface, marginHorizontal: 8, borderRadius: 12, marginTop: 4 }]}>
           <View style={[styles.replyAccent, { backgroundColor: theme.colors.primary }]} />
           <View style={{ flex: 1 }}>
@@ -218,13 +252,14 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             returnKeyType="send"
             blurOnSubmit={false}
           />
-          {/* In-bubble actions, WhatsApp-style: document + camera. */}
-          {onSendFile ? (
+          {/* In-bubble actions, WhatsApp-style: document + camera. Hidden while
+              editing (you can only change the text of an existing message). */}
+          {onSendFile && !isEditing ? (
             <Pressable onPress={handleDocument} disabled={disabled} hitSlop={6} accessibilityRole="button" accessibilityLabel={t('chat.attachDocument')} style={styles.inlineBtn}>
               <Feather name="paperclip" size={21} color={theme.colors.textSecondary} />
             </Pressable>
           ) : null}
-          {onSendMedia ? (
+          {onSendMedia && !isEditing ? (
             <Pressable onPress={handlePhoto} disabled={disabled} hitSlop={6} accessibilityRole="button" accessibilityLabel={t('chat.sendPhotoOrVideo')} style={styles.inlineBtn}>
               <Feather name="camera" size={21} color={theme.colors.textSecondary} />
             </Pressable>
@@ -242,7 +277,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
         >
           <Feather name="send" size={18} color={theme.colors.textOnPrimary} />
         </Pressable>
-      ) : onSendVoice ? (
+      ) : onSendVoice && !isEditing ? (
         <Pressable
           onPress={startRecording}
           disabled={disabled}

@@ -33,6 +33,20 @@ import { ChatBackground } from './ChatBackground';
 import { WallpaperPickerSheet } from './WallpaperPickerSheet';
 import { ChatComposer } from './ChatComposer';
 import { ChatModerationMenu } from './ChatModerationMenu';
+import { MessageActionsSheet } from './MessageActionsSheet';
+import { ForwardSheet, type ForwardTarget } from './ForwardSheet';
+import type { DeleteScope } from '@/features/chat/createChatHooks';
+
+/** Copy text to the clipboard (guarded: the native module ships in a fresh build). */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    const Clipboard = require('expo-clipboard');
+    await Clipboard.setStringAsync(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** A rendered row is either one message or an album of photos sent together. */
 type ChatRow =
@@ -133,6 +147,22 @@ interface ChatThreadViewProps {
   onReport?: (reason: ReportReason) => void;
   onBlock?: () => void;
   onUnblock?: () => void;
+  // WhatsApp-parity actions (wired from the side-specific hooks).
+  actions?: {
+    react: (messageId: string, emoji: string) => void;
+    edit: (messageId: string, body: string) => void;
+    remove: (messageId: string, scope: DeleteScope) => void;
+    star: (messageId: string, starred: boolean) => void;
+    forward: (messageId: string, targetConversationId: string) => void;
+  };
+  /** Load the next older page (infinite scroll up). */
+  onLoadOlder?: () => void;
+  /** Whether older messages remain. */
+  hasMore?: boolean;
+  /** Conversations this message can be forwarded into. */
+  forwardTargets?: ForwardTarget[];
+  /** Search the thread server-side. */
+  onSearch?: (q: string) => Promise<ChatMessage[]>;
 }
 
 export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
@@ -156,6 +186,11 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   onReport,
   onBlock,
   onUnblock,
+  actions,
+  onLoadOlder,
+  hasMore = false,
+  forwardTargets = [],
+  onSearch,
 }) => {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -179,6 +214,11 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   };
 
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
+  const [actionMsg, setActionMsg] = useState<ChatMessage | null>(null);
+  const [forwardMsg, setForwardMsg] = useState<ChatMessage | null>(null);
+  const [editMsg, setEditMsg] = useState<ChatMessage | null>(null);
+  const [showJump, setShowJump] = useState(false);
+  const loadingOlder = useRef(false);
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const highlightTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // While jumping to a quoted message, suppress the keep-pinned-to-bottom scroll
@@ -238,6 +278,39 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
       setHighlightId(null);
       suppressEndScroll.current = false;
     }, 1800);
+  };
+
+  // ── Long-press actions ──────────────────────────────────────────────────────
+  const handleCopy = (m: ChatMessage) => { void copyText(m.body); };
+
+  const handleDelete = async (m: ChatMessage) => {
+    const mine = m.senderType === meSide;
+    if (mine && !m.deleted) {
+      const choice = await dialog.choose({
+        title: t('chat.deleteTitle'),
+        options: [
+          { label: t('chat.deleteForEveryone'), value: 'everyone' },
+          { label: t('chat.deleteForMe'), value: 'me' },
+        ],
+      });
+      if (choice === 'everyone' || choice === 'me') actions?.remove(m.id, choice);
+    } else if (
+      await dialog.confirm({ title: t('chat.deleteTitle'), message: t('chat.deleteForMeDesc'), confirmLabel: t('chat.delete'), tone: 'danger' })
+    ) {
+      actions?.remove(m.id, 'me');
+    }
+  };
+
+  const submitEdit = (body: string) => {
+    if (editMsg) actions?.edit(editMsg.id, body);
+    setEditMsg(null);
+  };
+
+  // ── Pagination (infinite scroll up) ─────────────────────────────────────────
+  const loadOlder = async () => {
+    if (!hasMore || !onLoadOlder || loadingOlder.current) return;
+    loadingOlder.current = true;
+    try { await onLoadOlder(); } finally { loadingOlder.current = false; }
   };
 
   // Send helpers that fold in the active reply target, then clear it.
@@ -348,6 +421,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
                         onOpenImage={openImage}
                         onReply={blocked ? undefined : setReplyTo}
                         onJumpTo={jumpToMessage}
+                        onLongPress={actions && !blocked ? setActionMsg : undefined}
                         highlighted={item.message.id === highlightId}
                       />
                     )}
@@ -355,11 +429,17 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
                 );
               }}
               contentContainerStyle={styles.listContent}
+              // Prepending older pages must not jump the viewport.
+              maintainVisibleContentPosition={{ minIndexForVisible: 1 }}
+              onStartReached={loadOlder}
+              onStartReachedThreshold={0.3}
+              ListHeaderComponent={hasMore ? <ActivityIndicator color={theme.colors.primary} style={styles.olderSpinner} /> : null}
               onScrollBeginDrag={() => { userScrolledRef.current = true; }}
               onScroll={(e) => {
                 const { contentOffset, layoutMeasurement, contentSize } = e.nativeEvent;
-                atBottomRef.current =
-                  contentOffset.y + layoutMeasurement.height >= contentSize.height - 90;
+                const fromBottom = contentSize.height - (contentOffset.y + layoutMeasurement.height);
+                atBottomRef.current = fromBottom <= 90;
+                setShowJump(fromBottom > 400);
               }}
               scrollEventThrottle={64}
               onContentSizeChange={scrollToEnd}
@@ -373,6 +453,18 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
             />
           </GestureDetector>
         )}
+
+        {/* Jump-to-latest FAB (shown when scrolled up). */}
+        {showJump && messages.length > 0 ? (
+          <Pressable
+            onPress={() => { atBottomRef.current = true; listRef.current?.scrollToEnd({ animated: true }); }}
+            accessibilityRole="button"
+            accessibilityLabel={t('chat.jumpToLatest')}
+            style={[styles.jumpFab, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
+          >
+            <Feather name="chevron-down" size={22} color={theme.colors.primary} />
+          </Pressable>
+        ) : null}
 
         {blocked ? (
           <View style={[styles.blockedBanner, { backgroundColor: theme.colors.surface, borderTopColor: theme.colors.divider, paddingBottom: insets.bottom + 16 }]}>
@@ -397,6 +489,9 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
             onSendVoice={onSendMedia ? (uri) => sendMedia(uri, 'audio') : undefined}
             replyTo={replyTo}
             onCancelReply={() => setReplyTo(null)}
+            editing={editMsg ? { body: editMsg.body } : null}
+            onSubmitEdit={submitEdit}
+            onCancelEdit={() => setEditMsg(null)}
             peerName={title}
             meSide={meSide}
             disabled={isSending}
@@ -416,6 +511,32 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
       {wallpaperOpen ? (
         <WallpaperPickerSheet onClose={() => setWallpaperOpen(false)} onPickPhoto={pickWallpaperPhoto} />
       ) : null}
+
+      {/* Long-press actions */}
+      {actionMsg && actions ? (
+        <MessageActionsSheet
+          message={actionMsg}
+          isMine={actionMsg.senderType === meSide}
+          meSide={meSide}
+          onClose={() => setActionMsg(null)}
+          onReact={(emoji) => actions.react(actionMsg.id, emoji)}
+          onReply={() => setReplyTo(actionMsg)}
+          onCopy={() => handleCopy(actionMsg)}
+          onStar={(starred) => actions.star(actionMsg.id, starred)}
+          onForward={() => setForwardMsg(actionMsg)}
+          onEdit={() => setEditMsg(actionMsg)}
+          onDelete={() => handleDelete(actionMsg)}
+        />
+      ) : null}
+
+      {/* Forward picker */}
+      {forwardMsg && actions ? (
+        <ForwardSheet
+          targets={forwardTargets}
+          onClose={() => setForwardMsg(null)}
+          onPick={(targetId) => actions.forward(forwardMsg.id, targetId)}
+        />
+      ) : null}
     </SafeAreaView>
   );
 };
@@ -424,6 +545,23 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  olderSpinner: { paddingVertical: 12 },
+  jumpFab: {
+    position: 'absolute',
+    right: 14,
+    bottom: 14,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 4,
+  },
   blockedBanner: {
     alignItems: 'center',
     paddingVertical: 16,
