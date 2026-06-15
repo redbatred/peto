@@ -2,7 +2,6 @@ import React from 'react';
 import { View } from 'react-native';
 import { Redirect, Slot, useSegments, useRouter } from 'expo-router';
 import {
-  SafeAreaView,
   SafeAreaInsetsContext,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
@@ -101,10 +100,9 @@ export default function BusinessLayout() {
   }
 
   return (
-    <SafeAreaView
-      style={{ flex: 1, backgroundColor: theme.colors.background }}
-      edges={['bottom']}
-    >
+    // BottomTabBar adds the bottom inset itself so its background reaches the
+    // screen edge; no bottom safe-area padding on the container.
+    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <SafeAreaInsetsContext.Provider value={{ ...insets, bottom: 0 }}>
         <View style={{ flex: 1 }}>
           <Slot />
@@ -115,6 +113,6 @@ export default function BusinessLayout() {
         activeKey={activeKey}
         onTabPress={navigate}
       />
-    </SafeAreaView>
+    </View>
   );
 }

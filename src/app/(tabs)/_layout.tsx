@@ -2,7 +2,6 @@ import React from 'react';
 import { View } from 'react-native';
 import { Slot, useSegments, useRouter } from 'expo-router';
 import {
-  SafeAreaView,
   SafeAreaInsetsContext,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
@@ -106,10 +105,10 @@ export default function TabLayout() {
   });
 
   return (
-    <SafeAreaView
-      style={{ flex: 1, backgroundColor: theme.colors.background }}
-      edges={['bottom']}
-    >
+    // No bottom safe-area padding here: the BottomTabBar adds the home-indicator
+    // inset itself so its background reaches the screen's bottom edge (instead of
+    // floating above it with a gap). Screens still get bottom:0 via the provider.
+    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <SafeAreaInsetsContext.Provider value={{ ...insets, bottom: 0 }}>
         <View style={{ flex: 1 }}>
           <Slot />
@@ -121,6 +120,6 @@ export default function TabLayout() {
         onTabPress={navigate}
       />
       <ReviewPromptHost />
-    </SafeAreaView>
+    </View>
   );
 }

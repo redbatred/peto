@@ -1,7 +1,6 @@
 import React from 'react';
 import { Platform, View, ViewStyle } from 'react-native';
 import { SafeAreaView, Edge, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
 import { StatusBar } from 'expo-status-bar';
 import { useTheme } from '@/theme';
 import { KeyboardAvoider } from './KeyboardAvoider';
@@ -56,11 +55,6 @@ export const ScreenContainer: React.FC<ScreenContainerProps> = ({
 }) => {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  // Non-null only when rendered inside a bottom-tab navigator, in which case the
-  // tab bar already reserves the bottom inset - so we must NOT add it again here
-  // (doing so left content floating with a gap above the tab bar on iOS).
-  const tabBarHeight = React.useContext(BottomTabBarHeightContext);
-  const inTabs = tabBarHeight != null;
 
   const containerStyle: ViewStyle = {
     flex: 1,
@@ -70,9 +64,9 @@ export const ScreenContainer: React.FC<ScreenContainerProps> = ({
   const innerStyle: ViewStyle = {
     flex: 1,
     paddingHorizontal: padded ? theme.spacing.lg : 0,
-    // Keep content above the home indicator on standalone screens; inside tabs
-    // the tab bar handles it, so don't double-pad.
-    paddingBottom: bottomSafe && !inTabs ? insets.bottom : 0,
+    // Keep content above the home indicator. Inside tab navigators the layout
+    // provides bottom:0 via SafeAreaInsetsContext, so this is already 0 there.
+    paddingBottom: bottomSafe ? insets.bottom : 0,
   };
 
   const body = <View style={[innerStyle, style]}>{children}</View>;
