@@ -233,8 +233,6 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   const [highlightId, setHighlightId] = useState<string | null>(null);
   // Floating "sticky" date pill (WhatsApp-style): the day of the topmost visible row.
   const [stickyIso, setStickyIso] = useState<string | null>(null);
-  // Forces the next content/layout change to snap to the bottom (e.g. after I send).
-  const forceScrollRef = useRef(false);
 
   // Snapshot the unread boundary once (server returns null after marking read).
   const [unreadAnchor, setUnreadAnchor] = useState<string | null | undefined>(undefined);
@@ -252,30 +250,25 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   }, [messages, searchQuery]);
   const [matchIdx, setMatchIdx] = useState(0);
   const highlightTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // While jumping to a quoted message, suppress the keep-pinned-to-bottom scroll
-  // so the view doesn't snap back down.
-  const suppressEndScroll = useRef(false);
-  // Only auto-scroll to the newest message when the user is already near the
-  // bottom, so picking a reply (which grows the composer) or scrolling up to read
-  // history doesn't yank the view down.
-  const atBottomRef = useRef(true);
-  // Until the user manually scrolls, every layout/content change snaps to the
-  // very bottom, so opening a conversation always lands at the newest message
-  // (even as images measure and the list window fills in).
+  // Whether the user has scrolled up from the newest message (drives unread-clear).
   const userScrolledRef = useRef(false);
 
   // The list's own scroll gesture, handed to each bubble's swipe-to-reply pan so
   // a vertical drag scrolls the list instead of being eaten by the pan.
   const scrollGesture = useRef(Gesture.Native()).current;
 
-  // Group consecutive photos into albums for rendering.
+  // The list is INVERTED (newest at offset 0): opening a chat lands on the latest
+  // message with no scroll, and new/sent messages appear at the bottom for free.
+  // Data is therefore newest-first.
   const rows = useMemo(() => buildRows(messages), [messages]);
+  const data = useMemo(() => rows.slice().reverse(), [rows]);
   const listRef = useRef<FlatList<ChatRow>>(null);
 
-  // Track the topmost visible row's day for the floating sticky-date pill.
+  // Track the topmost visible row's day for the floating sticky-date pill. In an
+  // inverted list the topmost item on screen is the highest visible index.
   const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: { item: ChatRow }[] }) => {
-    const first = viewableItems?.[0]?.item;
-    if (first) setStickyIso(rowDate(first));
+    const top = viewableItems?.[viewableItems.length - 1]?.item;
+    if (top) setStickyIso(rowDate(top));
   }).current;
   const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 10 }).current;
 
@@ -293,38 +286,30 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
     if (idx >= 0) setGalleryIndex(idx);
   };
 
-  const scrollToEnd = () => {
-    if (suppressEndScroll.current) return;
-    // Before the first manual scroll, always pin to the bottom (instant); after
-    // that, only when forced (I just sent) or already near the bottom.
-    const initial = !userScrolledRef.current;
-    const force = forceScrollRef.current;
-    if (!force && !initial && !atBottomRef.current) return;
-    forceScrollRef.current = false;
-    requestAnimationFrame(() => listRef.current?.scrollToEnd({ animated: !initial }));
+  // Inverted list: the newest message is at offset 0, so "scroll to bottom" is
+  // just scrolling to the top of the inverted content. Smooth + fast on send.
+  const scrollToBottom = (animated = true) => {
+    requestAnimationFrame(() => listRef.current?.scrollToOffset({ offset: 0, animated }));
   };
 
-  // After I send, always jump to the newest message and dismiss the unread divider.
+  // After I send, jump to the newest message and dismiss the unread divider.
   const pinAfterSend = () => {
-    forceScrollRef.current = true;
-    atBottomRef.current = true;
     if (unreadAnchor) setUnreadAnchor(null);
+    scrollToBottom(true);
+    // Retry once the optimistic bubble has been laid out.
+    setTimeout(() => scrollToBottom(true), 80);
   };
 
   // Scroll to a quoted message and flash it.
   const jumpToMessage = (id: string) => {
-    const index = rows.findIndex((r) =>
+    const index = data.findIndex((r) =>
       r.type === 'single' ? r.message.id === id : r.messages.some((m) => m.id === id),
     );
     if (index < 0) return;
-    suppressEndScroll.current = true;
     listRef.current?.scrollToIndex({ index, animated: true, viewPosition: 0.5 });
     setHighlightId(id);
     if (highlightTimer.current) clearTimeout(highlightTimer.current);
-    highlightTimer.current = setTimeout(() => {
-      setHighlightId(null);
-      suppressEndScroll.current = false;
-    }, 1800);
+    highlightTimer.current = setTimeout(() => setHighlightId(null), 1800);
   };
 
   // ── Long-press actions ──────────────────────────────────────────────────────
@@ -385,24 +370,24 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   // Send helpers that fold in the active reply target, then clear it. Each one
   // pins the view to the newest message (so sending while scrolled up jumps down).
   const sendText = (body: string) => {
-    pinAfterSend();
     onSend(body, replyTo);
     setReplyTo(null);
+    pinAfterSend();
   };
   const sendMedia = (localUri: string, mediaType: 'image' | 'video' | 'audio', caption?: string) => {
-    pinAfterSend();
     onSendMedia?.(localUri, mediaType, replyTo, caption);
     setReplyTo(null);
+    pinAfterSend();
   };
   const sendFile = (file: PickedFile) => {
-    pinAfterSend();
     onSendFile?.(file, replyTo);
     setReplyTo(null);
+    pinAfterSend();
   };
   const sendLocation = (latitude: number, longitude: number) => {
-    pinAfterSend();
     onSendLocation?.(latitude, longitude, replyTo);
     setReplyTo(null);
+    pinAfterSend();
   };
 
   return (
@@ -503,12 +488,14 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
           <GestureDetector gesture={scrollGesture}>
             <FlatList
               ref={listRef}
-              data={rows}
+              inverted
+              data={data}
               keyExtractor={(r) => r.key}
               renderItem={({ item, index }) => {
-                const prev = index > 0 ? rows[index - 1] : undefined;
+                // Data is newest-first; the visually-older neighbour is index + 1.
+                const older = index < data.length - 1 ? data[index + 1] : undefined;
                 const showDay =
-                  !prev || !isSameDay(new Date(rowDate(prev)), new Date(rowDate(item)));
+                  !older || !isSameDay(new Date(rowDate(older)), new Date(rowDate(item)));
                 const showUnread =
                   !!unreadAnchor &&
                   (item.type === 'single'
@@ -550,26 +537,21 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
                 );
               }}
               contentContainerStyle={styles.listContent}
-              // Prepending older pages must not jump the viewport.
-              maintainVisibleContentPosition={{ minIndexForVisible: 1 }}
-              onStartReached={loadOlder}
-              onStartReachedThreshold={0.3}
-              ListHeaderComponent={hasMore ? <ActivityIndicator color={theme.colors.primary} style={styles.olderSpinner} /> : null}
+              // Older messages live at the END of the inverted list (visually the top).
+              onEndReached={loadOlder}
+              onEndReachedThreshold={0.3}
+              ListFooterComponent={hasMore ? <ActivityIndicator color={theme.colors.primary} style={styles.olderSpinner} /> : null}
               onScrollBeginDrag={() => { userScrolledRef.current = true; }}
               onScroll={(e) => {
-                const { contentOffset, layoutMeasurement, contentSize } = e.nativeEvent;
-                const fromBottom = contentSize.height - (contentOffset.y + layoutMeasurement.height);
-                atBottomRef.current = fromBottom <= 90;
+                // Inverted: contentOffset.y is the distance from the newest message.
+                const fromBottom = e.nativeEvent.contentOffset.y;
                 setShowJump(fromBottom > 220);
-                // Once the reader has scrolled back to the newest message, they've
-                // caught up: dismiss the unread divider.
+                // Back at the newest message: the reader has caught up on unread.
                 if (fromBottom <= 90 && userScrolledRef.current && unreadAnchor) setUnreadAnchor(null);
               }}
               onViewableItemsChanged={onViewableItemsChanged}
               viewabilityConfig={viewabilityConfig}
               scrollEventThrottle={64}
-              onContentSizeChange={scrollToEnd}
-              onLayout={scrollToEnd}
               onScrollToIndexFailed={({ index }) => {
                 // Items not yet measured: nudge then retry.
                 setTimeout(() => listRef.current?.scrollToIndex({ index, animated: true, viewPosition: 0.5 }), 250);
@@ -592,7 +574,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
         {/* Jump-to-latest FAB (shown when scrolled up). */}
         {showJump && messages.length > 0 ? (
           <Pressable
-            onPress={() => { atBottomRef.current = true; listRef.current?.scrollToEnd({ animated: true }); }}
+            onPress={() => scrollToBottom(true)}
             accessibilityRole="button"
             accessibilityLabel={t('chat.jumpToLatest')}
             style={[styles.jumpFab, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}

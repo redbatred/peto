@@ -11,6 +11,7 @@ import { VideoThumb } from '@/components/media/VideoThumb';
 import { VoiceMessage } from './VoiceMessage';
 import { FileMessage } from './FileMessage';
 import { SwipeToReply } from './SwipeToReply';
+import { LocationPreviewMap } from '@/lib/maps/LocationPreviewMap';
 import type { GestureType } from 'react-native-gesture-handler';
 import type { ChatMessage, ChatSender } from '@/types';
 
@@ -200,8 +201,8 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         accessibilityLabel={t('chat.openInMaps')}
         style={[styles.locationCard, { borderColor: isMine ? 'rgba(255,255,255,0.25)' : theme.colors.border }]}
       >
-        <View style={[styles.locationMap, { backgroundColor: isMine ? 'rgba(255,255,255,0.18)' : theme.colors.primarySoft }]}>
-          <Feather name="map-pin" size={30} color={isMine ? '#fff' : theme.colors.primary} />
+        <View style={styles.locationMap}>
+          <LocationPreviewMap latitude={message.latitude as number} longitude={message.longitude as number} mode={theme.mode} />
         </View>
         <View style={styles.locationFooter}>
           <Feather name="navigation" size={13} color={isMine ? theme.colors.textOnPrimary : theme.colors.primary} />
@@ -273,8 +274,10 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   }
 
   const canLongPress = !!onLongPress && !pending && !failed;
+  const hasReactions = !!message.reactions && message.reactions.length > 0;
   const bubble = (
     <View style={[styles.row, isMine ? styles.rowMine : styles.rowTheirs]}>
+      <View style={[styles.bubbleWrap, hasReactions ? styles.bubbleWrapReacted : null]}>
       <Animated.View style={pressStyle}>
       <Pressable
         onLongPress={canLongPress ? () => onLongPress!(message) : undefined}
@@ -361,13 +364,20 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
       </Pressable>
       </Animated.View>
 
-      {message.reactions && message.reactions.length > 0 ? (
-        <View style={[styles.reactionChip, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
+      {hasReactions ? (
+        <View
+          style={[
+            styles.reactionChip,
+            isMine ? styles.reactionChipMine : styles.reactionChipTheirs,
+            { backgroundColor: theme.colors.card, borderColor: theme.colors.border },
+          ]}
+        >
           <AppText variant="caption" style={styles.reactionText}>
-            {message.reactions.map((r) => r.emoji).join(' ')}
+            {message.reactions!.map((r) => r.emoji).join(' ')}
           </AppText>
         </View>
       ) : null}
+      </View>
 
       {playing && message.mediaUrl ? (
         <VideoPlayerModal uri={message.mediaUrl} onClose={() => setPlaying(false)} />
@@ -390,8 +400,14 @@ const styles = StyleSheet.create({
   row: { width: '100%', paddingHorizontal: 16, marginBottom: 8 },
   rowMine: { alignItems: 'flex-end' },
   rowTheirs: { alignItems: 'flex-start' },
-  bubble: {
+  bubbleWrap: {
+    position: 'relative',
     maxWidth: '80%',
+  },
+  // Extra bottom room so the overlapping reaction pill isn't clipped by the next row.
+  bubbleWrapReacted: { marginBottom: 12 },
+  bubble: {
+    maxWidth: '100%',
     borderRadius: 18,
     paddingHorizontal: 14,
     paddingVertical: 9,
@@ -482,9 +498,10 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   locationMap: {
-    height: 110,
-    alignItems: 'center',
-    justifyContent: 'center',
+    height: 120,
+    position: 'relative',
+    overflow: 'hidden',
+    backgroundColor: 'rgba(0,0,0,0.05)',
   },
   locationFooter: {
     flexDirection: 'row',
@@ -496,14 +513,22 @@ const styles = StyleSheet.create({
   audioFailed: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, width: 200 },
   deletedRow: { flexDirection: 'row', alignItems: 'center' },
   forwardedRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 2 },
+  // Reaction pill overlaps the bottom edge of the bubble, on the inner side
+  // (bottom-left of my bubble, bottom-right of theirs), WhatsApp-style.
   reactionChip: {
-    marginTop: -10,
-    paddingHorizontal: 7,
+    position: 'absolute',
+    bottom: -12,
+    paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: 999,
     borderWidth: 1,
-    alignSelf: 'flex-end',
-    elevation: 1,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOpacity: 0.12,
+    shadowRadius: 2,
+    shadowOffset: { width: 0, height: 1 },
   },
+  reactionChipMine: { left: 6 },
+  reactionChipTheirs: { right: 6 },
   reactionText: { fontSize: 12, lineHeight: 16 },
 });

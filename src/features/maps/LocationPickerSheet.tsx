@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
-import { Feather } from '@expo/vector-icons';
+import { Feather, MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme';
@@ -244,7 +244,7 @@ export const LocationPickerSheet: React.FC<Props> = ({ visible, initial, onClose
           {locating ? (
             <ActivityIndicator size="small" color={c.primary} />
           ) : (
-            <Feather name="navigation" size={20} color={c.primary} />
+            <MaterialIcons name="my-location" size={22} color={c.primary} />
           )}
         </AnimatedPressable>
 
