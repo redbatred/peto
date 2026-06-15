@@ -479,7 +479,9 @@ export const AddReminderScreen: React.FC = () => {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1 }}
+      // Android shows this modal full-screen, so pad the status bar; on iOS the
+      // modal is a sheet that already sits below it.
+      style={{ flex: 1, paddingTop: Platform.OS === 'android' ? insets.top : 0 }}
       behavior="padding"
     >
       {/* Drag handle */}
