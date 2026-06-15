@@ -562,7 +562,11 @@
     "wallpaperTitle": "Ταπετσαρία συνομιλίας",
     "wallpaperSubtitle": "Επιλέξτε φόντο για τις συνομιλίες σας.",
     "choosePhotoWallpaper": "Επιλογή φωτογραφίας ταπετσαρίας",
-    "wallpaperOption": "Ταπετσαρία {{name}}"
+    "wallpaperOption": "Ταπετσαρία {{name}}",
+    "notifReply": "Απάντηση",
+    "notifSend": "Αποστολή",
+    "notifReplyPlaceholder": "Μήνυμα",
+    "notifMarkRead": "Σήμανση ως αναγνωσμένου"
   },
   "clinics": {
     "title": "Κτηνίατροι & καταστήματα",

@@ -562,7 +562,11 @@
     "wallpaperTitle": "Pozadina razgovora",
     "wallpaperSubtitle": "Odaberite pozadinu za svoje razgovore.",
     "choosePhotoWallpaper": "Odaberi fotografiju za pozadinu",
-    "wallpaperOption": "Pozadina {{name}}"
+    "wallpaperOption": "Pozadina {{name}}",
+    "notifReply": "Odgovori",
+    "notifSend": "Pošalji",
+    "notifReplyPlaceholder": "Poruka",
+    "notifMarkRead": "Označi kao pročitano"
   },
   "clinics": {
     "title": "Veterinari i prodavnice",

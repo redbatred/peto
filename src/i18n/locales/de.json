@@ -562,7 +562,11 @@
     "wallpaperTitle": "Chat-Hintergrund",
     "wallpaperSubtitle": "Wähle einen Hintergrund für deine Chats.",
     "choosePhotoWallpaper": "Foto-Hintergrund wählen",
-    "wallpaperOption": "Hintergrund {{name}}"
+    "wallpaperOption": "Hintergrund {{name}}",
+    "notifReply": "Antworten",
+    "notifSend": "Senden",
+    "notifReplyPlaceholder": "Nachricht",
+    "notifMarkRead": "Als gelesen markieren"
   },
   "clinics": {
     "title": "Tierärzte & Shops",

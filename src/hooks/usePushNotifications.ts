@@ -31,6 +31,11 @@ export function usePushNotifications() {
       // Handle notification tap (foreground or background → foreground)
       tapSubscription = Notifications.addNotificationResponseReceivedListener(
         (response) => {
+          // Only the default tap (on the notification body) navigates. The
+          // inline "reply" / "mark as read" actions are handled headlessly by
+          // messageActions.ts and must NOT open the app.
+          if (response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+
           const data = response.notification.request.content.data as
             | { screen?: string; id?: string; appointmentId?: string; conversationId?: string; clinicId?: string }
             | undefined;

@@ -562,7 +562,11 @@
     "wallpaperTitle": "Sfondi i bisedës",
     "wallpaperSubtitle": "Zgjidh një sfond për bisedat e tua.",
     "choosePhotoWallpaper": "Zgjidh foto sfondi",
-    "wallpaperOption": "Sfondi {{name}}"
+    "wallpaperOption": "Sfondi {{name}}",
+    "notifReply": "Përgjigju",
+    "notifSend": "Dërgo",
+    "notifReplyPlaceholder": "Mesazh",
+    "notifMarkRead": "Shëno si të lexuar"
   },
   "clinics": {
     "title": "Veterinerë dhe dyqane",

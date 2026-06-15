@@ -7,6 +7,12 @@ export async function sendExpoPush(
   title: string,
   body: string,
   data?: Record<string, unknown>,
+  /**
+   * Notification category id, e.g. 'message'. The app registers categories with
+   * interactive actions (inline reply / mark as read); the OS only renders those
+   * actions when the push carries the matching categoryId.
+   */
+  categoryId?: string,
 ): Promise<void> {
   if (!token.startsWith('ExponentPushToken[') && !token.startsWith('ExpoPushToken[')) {
     return; // not a valid Expo push token - skip silently
@@ -25,6 +31,7 @@ export async function sendExpoPush(
         data: data ?? {},
         sound: 'default',
         priority: 'high',
+        ...(categoryId ? { categoryId } : {}),
         // Must match ANDROID_CHANNEL_ID in the app for sound/vibration/badge.
         channelId: 'peto-default',
       }),

@@ -562,7 +562,11 @@
     "wallpaperTitle": "Sohbet duvar kağıdı",
     "wallpaperSubtitle": "Sohbetleriniz için bir arka plan seçin.",
     "choosePhotoWallpaper": "Fotoğraf duvar kağıdı seç",
-    "wallpaperOption": "{{name}} duvar kağıdı"
+    "wallpaperOption": "{{name}} duvar kağıdı",
+    "notifReply": "Yanıtla",
+    "notifSend": "Gönder",
+    "notifReplyPlaceholder": "Mesaj",
+    "notifMarkRead": "Okundu olarak işaretle"
   },
   "clinics": {
     "title": "Veterinerler ve Mağazalar",

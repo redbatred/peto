@@ -1,6 +1,7 @@
 import React from 'react';
 import '@/i18n';               // initialise i18next (side-effect)
 import '@/i18n/languageStore'; // start language-preference hydration at boot
+import '@/lib/notifications/messageActions'; // defines + registers the chat notification-action task (side-effect)
 import { initSentry, withSentry } from '@/lib/monitoring/sentry';
 
 // Initialise crash reporting as early as possible (no-op without a DSN).

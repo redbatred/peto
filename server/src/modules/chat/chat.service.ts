@@ -225,11 +225,14 @@ export const chatService = {
     const preview = trimmed || (media?.mediaType === 'video' ? 'Sent a video' : media?.mediaType === 'audio' ? 'Voice message' : media?.mediaType === 'file' ? (media?.fileName ?? 'Document') : media?.mediaUrl ? 'Sent a photo' : 'New message');
     if (senderType === 'user') {
       const sender = await prisma.user.findUnique({ where: { id: convo.userId }, select: { fullName: true } });
+      // `audience: 'business'` tells the app which credentials + chat endpoint to
+      // use when the recipient replies straight from the notification.
       void notifyClinic(
         convo.clinicId,
         sender?.fullName ?? 'New message',
         preview,
-        { screen: 'chat', conversationId },
+        { screen: 'chat', conversationId, audience: 'business' },
+        'message',
       );
     } else {
       const clinic = await prisma.clinic.findUnique({ where: { id: convo.clinicId }, select: { name: true } });
@@ -237,7 +240,8 @@ export const chatService = {
         convo.userId,
         clinic?.name ?? 'New message',
         preview,
-        { screen: 'chat', conversationId },
+        { screen: 'chat', conversationId, audience: 'user' },
+        'message',
       );
     }
 

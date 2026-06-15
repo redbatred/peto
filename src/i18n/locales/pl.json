@@ -562,7 +562,11 @@
     "wallpaperTitle": "Tapeta czatu",
     "wallpaperSubtitle": "Wybierz tło dla swoich czatów.",
     "choosePhotoWallpaper": "Wybierz zdjęcie jako tło",
-    "wallpaperOption": "Tapeta {{name}}"
+    "wallpaperOption": "Tapeta {{name}}",
+    "notifReply": "Odpowiedz",
+    "notifSend": "Wyślij",
+    "notifReplyPlaceholder": "Wiadomość",
+    "notifMarkRead": "Oznacz jako przeczytane"
   },
   "clinics": {
     "title": "Weterynarze i sklepy",

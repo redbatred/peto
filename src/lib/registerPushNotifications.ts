@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
+import { ensureMessageCategory } from '@/lib/notifications/messageActions';
 
 /**
  * Android notification channel id. Pushes MUST send this as `channelId` so the
@@ -43,6 +44,9 @@ export async function registerPushNotifications(): Promise<string | null> {
   if (!Device.isDevice) return null;
 
   await ensureAndroidChannel();
+  // Register the interactive "message" category so chat pushes show inline
+  // reply + mark-as-read actions (the push carries categoryId: 'message').
+  await ensureMessageCategory();
 
   const { status: existing } = await Notifications.getPermissionsAsync();
   let finalStatus = existing;

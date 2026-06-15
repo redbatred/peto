@@ -8,6 +8,8 @@ export interface NotificationPayload {
   title:  string;
   body:   string;
   data?:  Record<string, string>;
+  /** Category id with interactive actions (e.g. 'message' for inline reply). */
+  categoryId?: string;
 }
 
 export async function sendPushNotifications(
@@ -37,6 +39,7 @@ export async function sendPushNotifications(
         data:     notif.data ?? {},
         sound:    'default',
         priority: 'high',
+        ...(notif.categoryId ? { categoryId: notif.categoryId } : {}),
         // Routes to the app's fully-configured Android channel (sound/vibration/
         // lock screen/badge). Must match ANDROID_CHANNEL_ID in the app.
         channelId: 'peto-default',

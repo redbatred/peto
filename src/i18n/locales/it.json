@@ -562,7 +562,11 @@
     "wallpaperTitle": "Sfondo della chat",
     "wallpaperSubtitle": "Scegli uno sfondo per le tue chat.",
     "choosePhotoWallpaper": "Scegli foto di sfondo",
-    "wallpaperOption": "Sfondo {{name}}"
+    "wallpaperOption": "Sfondo {{name}}",
+    "notifReply": "Rispondi",
+    "notifSend": "Invia",
+    "notifReplyPlaceholder": "Messaggio",
+    "notifMarkRead": "Segna come letto"
   },
   "clinics": {
     "title": "Veterinari e negozi",

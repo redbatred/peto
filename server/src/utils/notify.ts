@@ -21,10 +21,11 @@ export async function notifyUser(
   title: string,
   body: string,
   data?: Record<string, string>,
+  categoryId?: string,
 ): Promise<void> {
   if (skip) return;
   try {
-    await sendPushNotifications([{ userId, title, body, data }]);
+    await sendPushNotifications([{ userId, title, body, data, categoryId }]);
   } catch (err) {
     console.error('[notify] notifyUser failed:', err);
   }
@@ -36,6 +37,7 @@ export async function notifyClinic(
   title: string,
   body: string,
   data?: Record<string, string>,
+  categoryId?: string,
 ): Promise<void> {
   if (skip) return;
   try {
@@ -44,7 +46,7 @@ export async function notifyClinic(
       select: { pushToken: true },
     });
     if (businessUser?.pushToken) {
-      await sendExpoPush(businessUser.pushToken, title, body, data);
+      await sendExpoPush(businessUser.pushToken, title, body, data, categoryId);
     }
   } catch (err) {
     console.error('[notify] notifyClinic failed:', err);

@@ -562,7 +562,11 @@
     "wallpaperTitle": "Fond de la discussion",
     "wallpaperSubtitle": "Choisissez un fond pour vos discussions.",
     "choosePhotoWallpaper": "Choisir une photo de fond",
-    "wallpaperOption": "Fond {{name}}"
+    "wallpaperOption": "Fond {{name}}",
+    "notifReply": "Répondre",
+    "notifSend": "Envoyer",
+    "notifReplyPlaceholder": "Message",
+    "notifMarkRead": "Marquer comme lu"
   },
   "clinics": {
     "title": "Vétérinaires et boutiques",

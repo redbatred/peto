@@ -572,7 +572,11 @@
     "wallpaperTitle": "Chat wallpaper",
     "wallpaperSubtitle": "Pick a background for your chats.",
     "choosePhotoWallpaper": "Choose photo wallpaper",
-    "wallpaperOption": "{{name}} wallpaper"
+    "wallpaperOption": "{{name}} wallpaper",
+    "notifReply": "Reply",
+    "notifSend": "Send",
+    "notifReplyPlaceholder": "Message",
+    "notifMarkRead": "Mark as read"
   },
   "clinics": {
     "title": "Vets & Stores",

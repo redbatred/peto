@@ -562,7 +562,11 @@
     "wallpaperTitle": "Тапет на разговорот",
     "wallpaperSubtitle": "Изберете позадина за вашите разговори.",
     "choosePhotoWallpaper": "Изберете фотографија за тапет",
-    "wallpaperOption": "Тапет {{name}}"
+    "wallpaperOption": "Тапет {{name}}",
+    "notifReply": "Одговори",
+    "notifSend": "Испрати",
+    "notifReplyPlaceholder": "Порака",
+    "notifMarkRead": "Означи како прочитано"
   },
   "clinics": {
     "title": "Ветеринари и продавници",
