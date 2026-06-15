@@ -5,6 +5,8 @@
 export const RT = {
   /** A new chat message was created. Payload: { conversationId, message } */
   messageNew: 'message:new',
+  /** A message changed (reaction / edit / delete). Payload: { conversationId, message } */
+  messageUpdated: 'message:updated',
   /** The recipient's device received messages in a thread. Payload: { conversationId, deliveredAt } */
   messageDelivered: 'message:delivered',
   /** A recipient acks receipt of a thread's messages (client -> server). Payload: { conversationId? } */

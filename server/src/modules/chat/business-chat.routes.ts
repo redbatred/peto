@@ -17,7 +17,11 @@ const sendSchema  = z
   .refine((d) => (d.body && d.body.trim().length > 0) || d.mediaUrl, {
     message: 'Message or media is required',
   });
-const startSchema = z.object({ userId: z.string().min(1) });
+const startSchema   = z.object({ userId: z.string().min(1) });
+const reactSchema   = z.object({ emoji: z.string().max(16) });
+const editSchema    = z.object({ body: z.string().min(1).max(4000) });
+const forwardSchema = z.object({ targetConversationId: z.string().min(1) });
+const starSchema    = z.object({ starred: z.boolean() });
 
 // Get-or-create a conversation with one of the clinic's customers.
 router.post('/conversations', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
@@ -35,10 +39,22 @@ router.get('/conversations', requireBusinessAuth, async (req: BusinessAuthedRequ
   } catch (err) { next(err); }
 });
 
-// Messages in a conversation (marks the customer's messages read).
+// Messages in a conversation. `?before=<id>` returns the older page; otherwise
+// the newest page + marks the customer's messages read.
 router.get('/conversations/:id/messages', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
   try {
-    res.json(await chatService.getMessages(req.params.id, { clinicId: req.clinicId! }));
+    const before = typeof req.query.before === 'string' ? req.query.before : undefined;
+    const viewer = { clinicId: req.clinicId! };
+    res.json(before
+      ? await chatService.getOlderMessages(req.params.id, viewer, before)
+      : await chatService.getMessages(req.params.id, viewer, { paginate: req.query.paginate === '1' }));
+  } catch (err) { next(err); }
+});
+
+router.get('/conversations/:id/search', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const q = typeof req.query.q === 'string' ? req.query.q : '';
+    res.json(await chatService.searchMessages(req.params.id, { clinicId: req.clinicId! }, q));
   } catch (err) { next(err); }
 });
 
@@ -50,6 +66,43 @@ router.post('/conversations/:id/messages', requireBusinessAuth, async (req: Busi
       req.params.id, 'business', body ?? '', { clinicId: req.clinicId! }, { mediaUrl, mediaType, fileName, fileSize, replyToId },
     );
     res.status(201).json(message);
+  } catch (err) { next(err); }
+});
+
+const bizViewer = (req: BusinessAuthedRequest) => ({ clinicId: req.clinicId! });
+
+router.post('/conversations/:id/messages/:msgId/react', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const { emoji } = reactSchema.parse(req.body);
+    res.json(await chatService.reactToMessage(req.params.id, req.params.msgId, 'business', emoji, bizViewer(req)));
+  } catch (err) { next(err); }
+});
+
+router.patch('/conversations/:id/messages/:msgId', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const { body } = editSchema.parse(req.body);
+    res.json(await chatService.editMessage(req.params.id, req.params.msgId, 'business', body, bizViewer(req)));
+  } catch (err) { next(err); }
+});
+
+router.delete('/conversations/:id/messages/:msgId', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const scope = req.query.scope === 'everyone' ? 'everyone' : 'me';
+    res.json(await chatService.deleteMessage(req.params.id, req.params.msgId, 'business', scope, bizViewer(req)));
+  } catch (err) { next(err); }
+});
+
+router.post('/conversations/:id/messages/:msgId/forward', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const { targetConversationId } = forwardSchema.parse(req.body);
+    res.status(201).json(await chatService.forwardMessage(req.params.msgId, targetConversationId, 'business', bizViewer(req)));
+  } catch (err) { next(err); }
+});
+
+router.post('/conversations/:id/messages/:msgId/star', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const { starred } = starSchema.parse(req.body);
+    res.json(await chatService.setStar(req.params.id, req.params.msgId, 'business', starred, bizViewer(req)));
   } catch (err) { next(err); }
 });
 

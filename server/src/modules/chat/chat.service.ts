@@ -14,8 +14,9 @@ type ReplyPreviewSource = {
   mediaType?: string | null;
 } | null;
 
-/** Shape returned to clients for a single message. */
-function serializeMessage(m: {
+type ReactionRow = { senderType: string; emoji: string };
+
+interface MessageRow {
   id: string;
   conversationId: string;
   senderType: string;
@@ -27,36 +28,55 @@ function serializeMessage(m: {
   deliveredAt?: Date | null;
   readAt: Date | null;
   createdAt: Date;
+  editedAt?: Date | null;
+  deletedAt?: Date | null;
+  forwarded?: boolean;
+  starredByUser?: boolean;
+  starredByClinic?: boolean;
+  reactions?: ReactionRow[];
   replyTo?: ReplyPreviewSource;
-}) {
+}
+
+/** Shape returned to clients for a single message (viewer-aware for `starred`). */
+function serializeMessage(m: MessageRow, viewerSide?: SenderType) {
+  const deleted = !!m.deletedAt;
   return {
     id:             m.id,
     conversationId: m.conversationId,
     senderType:     m.senderType as SenderType,
-    body:           m.body,
-    mediaUrl:       m.mediaUrl ?? null,
-    mediaType:      (m.mediaType as 'image' | 'video' | 'audio' | 'file' | null) ?? null,
-    fileName:       m.fileName ?? null,
-    fileSize:       m.fileSize ?? null,
+    // A "deleted for everyone" message is returned as an empty tombstone.
+    body:           deleted ? '' : m.body,
+    mediaUrl:       deleted ? null : (m.mediaUrl ?? null),
+    mediaType:      deleted ? null : ((m.mediaType as 'image' | 'video' | 'audio' | 'file' | null) ?? null),
+    fileName:       deleted ? null : (m.fileName ?? null),
+    fileSize:       deleted ? null : (m.fileSize ?? null),
     deliveredAt:    m.deliveredAt?.toISOString() ?? null,
     readAt:         m.readAt?.toISOString() ?? null,
     createdAt:      m.createdAt.toISOString(),
-    replyTo:        m.replyTo
-      ? {
+    editedAt:       m.editedAt?.toISOString() ?? null,
+    deleted,
+    forwarded:      !!m.forwarded,
+    starred:        viewerSide === 'user' ? !!m.starredByUser : viewerSide === 'business' ? !!m.starredByClinic : false,
+    reactions:      deleted ? [] : (m.reactions ?? []).map((r) => ({ senderType: r.senderType as SenderType, emoji: r.emoji })),
+    replyTo:        deleted || !m.replyTo
+      ? null
+      : {
           id:         m.replyTo.id,
           senderType: m.replyTo.senderType as SenderType,
           body:       m.replyTo.body,
           mediaUrl:   m.replyTo.mediaUrl ?? null,
           mediaType:  (m.replyTo.mediaType as 'image' | 'video' | 'audio' | null) ?? null,
-        }
-      : null,
+        },
   };
 }
 
-/** Include clause that pulls the quoted reply preview alongside a message. */
-const REPLY_INCLUDE = {
+/** Include clause that pulls the quoted reply preview + reactions alongside a message. */
+const MESSAGE_INCLUDE = {
   replyTo: { select: { id: true, senderType: true, body: true, mediaUrl: true, mediaType: true } },
+  reactions: { select: { senderType: true, emoji: true } },
 } as const;
+// Back-compat alias (sendMessage etc. include the reply preview + reactions).
+const REPLY_INCLUDE = MESSAGE_INCLUDE;
 
 export const chatService = {
   /** Get-or-create the thread between a user and a clinic. */
@@ -131,7 +151,11 @@ export const chatService = {
    * Load a conversation a viewer is allowed to see, then return its messages.
    * Marks the *other* side's messages as read for this viewer.
    */
-  async getMessages(conversationId: string, viewer: { userId?: string; clinicId?: string }) {
+  async getMessages(
+    conversationId: string,
+    viewer: { userId?: string; clinicId?: string },
+    opts?: { paginate?: boolean },
+  ) {
     const convo = await this.assertAccess(conversationId, viewer);
 
     // Mark incoming (other party's) messages as read.
@@ -149,14 +173,22 @@ export const chatService = {
       else emitToUser(convo.userId, RT.messageRead, { conversationId, readerSide });
     }
 
-    const messages = await prisma.message.findMany({
-      where:   { conversationId },
-      orderBy: { createdAt: 'asc' },
-      include: REPLY_INCLUDE,
-    });
-
-    const block = await this.getBlock(convo.userId, convo.clinicId);
     const mySide: SenderType = viewer.userId ? 'user' : 'business';
+    // Pagination is opt-in (`?paginate=1`) so older app builds that expect the
+    // FULL message list keep working; the updated client opts in for infinite scroll.
+    let messages, hasMore = false, nextCursor: string | null = null;
+    if (opts?.paginate) {
+      ({ messages, hasMore, nextCursor } = await this.loadPage(conversationId, mySide));
+    } else {
+      const hiddenFilter = mySide === 'user' ? { hiddenForUser: false } : { hiddenForClinic: false };
+      const rows = await prisma.message.findMany({
+        where:   { conversationId, ...hiddenFilter },
+        orderBy: { createdAt: 'asc' },
+        include: MESSAGE_INCLUDE,
+      });
+      messages = rows.map((m) => serializeMessage(m, mySide));
+    }
+    const block = await this.getBlock(convo.userId, convo.clinicId);
 
     return {
       conversationId,
@@ -170,7 +202,44 @@ export const chatService = {
       }),
       blocked:     !!block,
       blockedByMe: block?.blockedBy === mySide,
-      messages:    messages.map(serializeMessage),
+      messages,
+      hasMore,
+      nextCursor,
+    };
+  },
+
+  /** Older page of a thread (infinite scroll up). `before` = oldest loaded id. */
+  async getOlderMessages(
+    conversationId: string,
+    viewer: { userId?: string; clinicId?: string },
+    before: string,
+  ) {
+    await this.assertAccess(conversationId, viewer);
+    const mySide: SenderType = viewer.userId ? 'user' : 'business';
+    return this.loadPage(conversationId, mySide, before);
+  },
+
+  /**
+   * Cursor-paginated page of a thread, newest-last (ascending). Hides messages
+   * the viewer deleted "for me". Uses Prisma's negative-take cursor pagination:
+   * without a cursor it returns the newest page; with one, the page just older.
+   */
+  async loadPage(conversationId: string, mySide: SenderType, before?: string) {
+    const PAGE = 30;
+    const hiddenFilter = mySide === 'user' ? { hiddenForUser: false } : { hiddenForClinic: false };
+    const rows = await prisma.message.findMany({
+      where:   { conversationId, ...hiddenFilter },
+      orderBy: { createdAt: 'asc' },
+      ...(before ? { cursor: { id: before }, skip: 1 } : {}),
+      take:    -(PAGE + 1), // one extra (the oldest) signals there's more before it
+      include: MESSAGE_INCLUDE,
+    });
+    const hasMore = rows.length > PAGE;
+    const page = hasMore ? rows.slice(1) : rows;
+    return {
+      messages:   page.map((m) => serializeMessage(m, mySide)),
+      hasMore,
+      nextCursor: page.length > 0 ? page[0].id : null,
     };
   },
 
@@ -180,7 +249,7 @@ export const chatService = {
     senderType: SenderType,
     body: string,
     viewer: { userId?: string; clinicId?: string },
-    media?: { mediaUrl?: string; mediaType?: 'image' | 'video' | 'audio' | 'file'; fileName?: string; fileSize?: number; replyToId?: string },
+    media?: { mediaUrl?: string; mediaType?: 'image' | 'video' | 'audio' | 'file'; fileName?: string; fileSize?: number; replyToId?: string; forwarded?: boolean },
   ) {
     const trimmed = body.trim();
     if (!trimmed && !media?.mediaUrl) throw new HttpError(400, 'Message cannot be empty');
@@ -211,6 +280,7 @@ export const chatService = {
           mediaType: media?.mediaType ?? null,
           fileName:  media?.fileName ?? null,
           fileSize:  media?.fileSize ?? null,
+          forwarded: media?.forwarded ?? false,
           replyToId,
         },
         include: REPLY_INCLUDE,
@@ -255,6 +325,142 @@ export const chatService = {
     emitToClinic(convo.clinicId, RT.messageNew, { conversationId, message: serialized });
 
     return serialized;
+  },
+
+  /** Re-serialize a message and push it to both sides so edits/reactions/deletes update live. */
+  async emitMessageUpdate(conversationId: string, messageId: string) {
+    const convo = await prisma.conversation.findUnique({
+      where: { id: conversationId }, select: { userId: true, clinicId: true },
+    });
+    if (!convo) return;
+    const m = await prisma.message.findUnique({ where: { id: messageId }, include: MESSAGE_INCLUDE });
+    if (!m) return;
+    emitToUser(convo.userId, RT.messageUpdated, { conversationId, message: serializeMessage(m, 'user') });
+    emitToClinic(convo.clinicId, RT.messageUpdated, { conversationId, message: serializeMessage(m, 'business') });
+  },
+
+  /** Toggle this side's emoji reaction (one per side; re-tapping the same emoji clears it). */
+  async reactToMessage(
+    conversationId: string, messageId: string, senderType: SenderType, emoji: string,
+    viewer: { userId?: string; clinicId?: string },
+  ) {
+    await this.assertAccess(conversationId, viewer);
+    const msg = await prisma.message.findFirst({ where: { id: messageId, conversationId }, select: { id: true } });
+    if (!msg) throw new HttpError(404, 'Message not found');
+    const existing = await prisma.messageReaction.findUnique({
+      where: { messageId_senderType: { messageId, senderType } },
+    });
+    if (!emoji || existing?.emoji === emoji) {
+      await prisma.messageReaction.deleteMany({ where: { messageId, senderType } });
+    } else {
+      await prisma.messageReaction.upsert({
+        where:  { messageId_senderType: { messageId, senderType } },
+        create: { messageId, senderType, emoji },
+        update: { emoji },
+      });
+    }
+    await this.emitMessageUpdate(conversationId, messageId);
+    return { ok: true };
+  },
+
+  /** Edit own text message (no media); stamps editedAt. */
+  async editMessage(
+    conversationId: string, messageId: string, senderType: SenderType, body: string,
+    viewer: { userId?: string; clinicId?: string },
+  ) {
+    await this.assertAccess(conversationId, viewer);
+    const trimmed = body.trim();
+    if (!trimmed) throw new HttpError(400, 'Message cannot be empty');
+    const msg = await prisma.message.findFirst({ where: { id: messageId, conversationId } });
+    if (!msg) throw new HttpError(404, 'Message not found');
+    if (msg.senderType !== senderType) throw new HttpError(403, 'You can only edit your own messages');
+    if (msg.deletedAt) throw new HttpError(400, 'Message was deleted');
+    if (msg.mediaUrl) throw new HttpError(400, 'Only text messages can be edited');
+    await prisma.message.update({ where: { id: messageId }, data: { body: trimmed, editedAt: new Date() } });
+    await this.emitMessageUpdate(conversationId, messageId);
+    return { ok: true };
+  },
+
+  /** Delete: 'everyone' clears content (own only); 'me' hides it for this side only. */
+  async deleteMessage(
+    conversationId: string, messageId: string, senderType: SenderType, scope: 'everyone' | 'me',
+    viewer: { userId?: string; clinicId?: string },
+  ) {
+    await this.assertAccess(conversationId, viewer);
+    const msg = await prisma.message.findFirst({ where: { id: messageId, conversationId } });
+    if (!msg) throw new HttpError(404, 'Message not found');
+    if (scope === 'everyone') {
+      if (msg.senderType !== senderType) throw new HttpError(403, 'You can only delete your own messages for everyone');
+      await prisma.message.update({
+        where: { id: messageId },
+        data:  { deletedAt: new Date(), body: '', mediaUrl: null, mediaType: null, fileName: null, fileSize: null, replyToId: null },
+      });
+      await prisma.messageReaction.deleteMany({ where: { messageId } });
+      await this.emitMessageUpdate(conversationId, messageId);
+    } else if (senderType === 'user') {
+      await prisma.message.update({ where: { id: messageId }, data: { hiddenForUser: true } });
+    } else {
+      await prisma.message.update({ where: { id: messageId }, data: { hiddenForClinic: true } });
+    }
+    return { ok: true };
+  },
+
+  /** Forward a message into another of the viewer's conversations (with a "Forwarded" tag). */
+  async forwardMessage(
+    messageId: string, targetConversationId: string, senderType: SenderType,
+    viewer: { userId?: string; clinicId?: string },
+  ) {
+    await this.assertAccess(targetConversationId, viewer);
+    const src = await prisma.message.findUnique({ where: { id: messageId } });
+    if (!src || src.deletedAt) throw new HttpError(404, 'Message not found');
+    const srcConvo = await prisma.conversation.findUnique({
+      where: { id: src.conversationId }, select: { userId: true, clinicId: true },
+    });
+    if (!srcConvo) throw new HttpError(404, 'Message not found');
+    if (viewer.userId && srcConvo.userId !== viewer.userId) throw new HttpError(403, 'Forbidden');
+    if (viewer.clinicId && srcConvo.clinicId !== viewer.clinicId) throw new HttpError(403, 'Forbidden');
+    // Reuse sendMessage so the thread bump + notification + sockets all fire.
+    return this.sendMessage(targetConversationId, senderType, src.body, viewer, {
+      mediaUrl:  src.mediaUrl ?? undefined,
+      mediaType: (src.mediaType as 'image' | 'video' | 'audio' | 'file' | undefined) ?? undefined,
+      fileName:  src.fileName ?? undefined,
+      fileSize:  src.fileSize ?? undefined,
+      forwarded: true,
+    });
+  },
+
+  /** Star / unstar a message for this side. */
+  async setStar(
+    conversationId: string, messageId: string, senderType: SenderType, starred: boolean,
+    viewer: { userId?: string; clinicId?: string },
+  ) {
+    await this.assertAccess(conversationId, viewer);
+    const msg = await prisma.message.findFirst({ where: { id: messageId, conversationId }, select: { id: true } });
+    if (!msg) throw new HttpError(404, 'Message not found');
+    if (senderType === 'user') {
+      await prisma.message.update({ where: { id: messageId }, data: { starredByUser: starred } });
+    } else {
+      await prisma.message.update({ where: { id: messageId }, data: { starredByClinic: starred } });
+    }
+    return { ok: true };
+  },
+
+  /** Case-insensitive body search within a conversation (newest first). */
+  async searchMessages(
+    conversationId: string, viewer: { userId?: string; clinicId?: string }, q: string,
+  ) {
+    await this.assertAccess(conversationId, viewer);
+    const mySide: SenderType = viewer.userId ? 'user' : 'business';
+    const hiddenFilter = mySide === 'user' ? { hiddenForUser: false } : { hiddenForClinic: false };
+    const term = q.trim();
+    if (!term) return { messages: [] };
+    const rows = await prisma.message.findMany({
+      where:   { conversationId, ...hiddenFilter, deletedAt: null, body: { contains: term, mode: 'insensitive' } },
+      orderBy: { createdAt: 'desc' },
+      take:    50,
+      include: MESSAGE_INCLUDE,
+    });
+    return { messages: rows.map((m) => serializeMessage(m, mySide)) };
   },
 
   /** Total unread messages for a pet owner (drives their app-icon badge). */

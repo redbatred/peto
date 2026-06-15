@@ -121,4 +121,110 @@ describe('chat', () => {
       expect(res.status).toBe(400);
     });
   });
+
+  describe('WhatsApp-parity features', () => {
+    async function setup(prefix: string) {
+      const { token: biz, clinic } = await registerBusiness(`${prefix}biz@test.dev`);
+      const { token: user } = await registerUser(`${prefix}user@test.dev`);
+      const convo = await api.post('/api/chat/conversations').set(bearer(user)).send({ clinicId: clinic.id });
+      return { biz, user, clinic, id: convo.body.id as string };
+    }
+
+    it('reacts to a message (toggle), edits and deletes for everyone', async () => {
+      const { user, id } = await setup('wa1');
+      const msg = (await api.post(`/api/chat/conversations/${id}/messages`).set(bearer(user)).send({ body: 'hello' })).body;
+
+      // React, then re-tap the same emoji to clear it.
+      let r = await api.post(`/api/chat/conversations/${id}/messages/${msg.id}/react`).set(bearer(user)).send({ emoji: '❤️' });
+      expect(r.status).toBe(200);
+      let thread = await api.get(`/api/chat/conversations/${id}/messages`).set(bearer(user));
+      expect(thread.body.messages[0].reactions).toEqual([{ senderType: 'user', emoji: '❤️' }]);
+      await api.post(`/api/chat/conversations/${id}/messages/${msg.id}/react`).set(bearer(user)).send({ emoji: '❤️' });
+      thread = await api.get(`/api/chat/conversations/${id}/messages`).set(bearer(user));
+      expect(thread.body.messages[0].reactions).toEqual([]);
+
+      // Edit the text.
+      const edit = await api.patch(`/api/chat/conversations/${id}/messages/${msg.id}`).set(bearer(user)).send({ body: 'hello (edited)' });
+      expect(edit.status).toBe(200);
+      thread = await api.get(`/api/chat/conversations/${id}/messages`).set(bearer(user));
+      expect(thread.body.messages[0].body).toBe('hello (edited)');
+      expect(thread.body.messages[0].editedAt).toBeTruthy();
+
+      // Delete for everyone -> tombstone.
+      const del = await api.delete(`/api/chat/conversations/${id}/messages/${msg.id}?scope=everyone`).set(bearer(user));
+      expect(del.status).toBe(200);
+      thread = await api.get(`/api/chat/conversations/${id}/messages`).set(bearer(user));
+      expect(thread.body.messages[0]).toMatchObject({ deleted: true, body: '' });
+    });
+
+    it('only the author can edit / delete-for-everyone', async () => {
+      const { user, biz, id } = await setup('wa2');
+      const msg = (await api.post(`/api/chat/conversations/${id}/messages`).set(bearer(user)).send({ body: 'mine' })).body;
+      const edit = await api.patch(`/api/business/chat/conversations/${id}/messages/${msg.id}`).set(bearer(biz)).send({ body: 'hijack' });
+      expect(edit.status).toBe(403);
+      const del = await api.delete(`/api/business/chat/conversations/${id}/messages/${msg.id}?scope=everyone`).set(bearer(biz));
+      expect(del.status).toBe(403);
+    });
+
+    it('delete-for-me hides the message only for that side', async () => {
+      const { user, biz, id } = await setup('wa3');
+      const msg = (await api.post(`/api/business/chat/conversations/${id}/messages`).set(bearer(biz)).send({ body: 'visible?' })).body;
+      const del = await api.delete(`/api/chat/conversations/${id}/messages/${msg.id}?scope=me`).set(bearer(user));
+      expect(del.status).toBe(200);
+      // Hidden for the user...
+      const uThread = await api.get(`/api/chat/conversations/${id}/messages`).set(bearer(user));
+      expect(uThread.body.messages.find((m: { id: string }) => m.id === msg.id)).toBeUndefined();
+      // ...still visible for the business.
+      const bThread = await api.get(`/api/business/chat/conversations/${id}/messages`).set(bearer(biz));
+      expect(bThread.body.messages.find((m: { id: string }) => m.id === msg.id)).toBeTruthy();
+    });
+
+    it('stars (per side) and searches', async () => {
+      const { user, id } = await setup('wa4');
+      await api.post(`/api/chat/conversations/${id}/messages`).set(bearer(user)).send({ body: 'find the needle here' });
+      const msg = (await api.post(`/api/chat/conversations/${id}/messages`).set(bearer(user)).send({ body: 'unrelated' })).body;
+
+      const star = await api.post(`/api/chat/conversations/${id}/messages/${msg.id}/star`).set(bearer(user)).send({ starred: true });
+      expect(star.status).toBe(200);
+      const thread = await api.get(`/api/chat/conversations/${id}/messages`).set(bearer(user));
+      expect(thread.body.messages.find((m: { id: string }) => m.id === msg.id).starred).toBe(true);
+
+      const search = await api.get(`/api/chat/conversations/${id}/search?q=needle`).set(bearer(user));
+      expect(search.status).toBe(200);
+      expect(search.body.messages).toHaveLength(1);
+      expect(search.body.messages[0].body).toContain('needle');
+    });
+
+    it('forwards a message into another conversation with a Forwarded tag', async () => {
+      const { user, id } = await setup('wa5');
+      const { clinic: clinic2 } = await registerBusiness('wa5biz2@test.dev');
+      const convo2 = await api.post('/api/chat/conversations').set(bearer(user)).send({ clinicId: clinic2.id });
+      const msg = (await api.post(`/api/chat/conversations/${id}/messages`).set(bearer(user)).send({ body: 'forward me' })).body;
+
+      const fwd = await api
+        .post(`/api/chat/conversations/${id}/messages/${msg.id}/forward`)
+        .set(bearer(user))
+        .send({ targetConversationId: convo2.body.id });
+      expect(fwd.status).toBe(201);
+      expect(fwd.body).toMatchObject({ body: 'forward me', forwarded: true });
+
+      const thread2 = await api.get(`/api/chat/conversations/${convo2.body.id}/messages`).set(bearer(user));
+      expect(thread2.body.messages.some((m: { forwarded: boolean }) => m.forwarded)).toBe(true);
+    });
+
+    it('paginates older messages with a cursor', async () => {
+      const { user, id } = await setup('wa6');
+      for (let i = 0; i < 35; i++) {
+        await api.post(`/api/chat/conversations/${id}/messages`).set(bearer(user)).send({ body: `m${i}` });
+      }
+      const first = await api.get(`/api/chat/conversations/${id}/messages?paginate=1`).set(bearer(user));
+      expect(first.body.messages).toHaveLength(30);          // newest page
+      expect(first.body.hasMore).toBe(true);
+      expect(first.body.messages[29].body).toBe('m34');       // last = newest
+      const older = await api.get(`/api/chat/conversations/${id}/messages?before=${first.body.nextCursor}`).set(bearer(user));
+      expect(older.body.messages.length).toBe(5);             // remaining older
+      expect(older.body.hasMore).toBe(false);
+      expect(older.body.messages[0].body).toBe('m0');         // oldest
+    });
+  });
 });

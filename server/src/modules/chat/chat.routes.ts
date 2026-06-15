@@ -18,6 +18,10 @@ const sendSchema  = z
   .refine((d) => (d.body && d.body.trim().length > 0) || d.mediaUrl, {
     message: 'Message or media is required',
   });
+const reactSchema   = z.object({ emoji: z.string().max(16) });        // '' clears the reaction
+const editSchema    = z.object({ body: z.string().min(1).max(4000) });
+const forwardSchema = z.object({ targetConversationId: z.string().min(1) });
+const starSchema    = z.object({ starred: z.boolean() });
 
 // List the signed-in user's conversations.
 router.get('/conversations', requireAuth, async (req: AuthedRequest, res, next) => {
@@ -35,10 +39,23 @@ router.post('/conversations', requireAuth, async (req: AuthedRequest, res, next)
   } catch (err) { next(err); }
 });
 
-// Messages in a conversation (marks the clinic's messages read).
+// Messages in a conversation. `?before=<id>` returns the older page (infinite
+// scroll up); without it, the newest page + marks the clinic's messages read.
 router.get('/conversations/:id/messages', requireAuth, async (req: AuthedRequest, res, next) => {
   try {
-    res.json(await chatService.getMessages(req.params.id, { userId: req.userId! }));
+    const before = typeof req.query.before === 'string' ? req.query.before : undefined;
+    const viewer = { userId: req.userId! };
+    res.json(before
+      ? await chatService.getOlderMessages(req.params.id, viewer, before)
+      : await chatService.getMessages(req.params.id, viewer, { paginate: req.query.paginate === '1' }));
+  } catch (err) { next(err); }
+});
+
+// Search a thread's messages.
+router.get('/conversations/:id/search', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    const q = typeof req.query.q === 'string' ? req.query.q : '';
+    res.json(await chatService.searchMessages(req.params.id, { userId: req.userId! }, q));
   } catch (err) { next(err); }
 });
 
@@ -50,6 +67,42 @@ router.post('/conversations/:id/messages', requireAuth, async (req: AuthedReques
       req.params.id, 'user', body ?? '', { userId: req.userId! }, { mediaUrl, mediaType, fileName, fileSize, replyToId },
     );
     res.status(201).json(message);
+  } catch (err) { next(err); }
+});
+
+// React (toggle), edit, delete, forward, star — all as the user.
+router.post('/conversations/:id/messages/:msgId/react', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    const { emoji } = reactSchema.parse(req.body);
+    res.json(await chatService.reactToMessage(req.params.id, req.params.msgId, 'user', emoji, { userId: req.userId! }));
+  } catch (err) { next(err); }
+});
+
+router.patch('/conversations/:id/messages/:msgId', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    const { body } = editSchema.parse(req.body);
+    res.json(await chatService.editMessage(req.params.id, req.params.msgId, 'user', body, { userId: req.userId! }));
+  } catch (err) { next(err); }
+});
+
+router.delete('/conversations/:id/messages/:msgId', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    const scope = req.query.scope === 'everyone' ? 'everyone' : 'me';
+    res.json(await chatService.deleteMessage(req.params.id, req.params.msgId, 'user', scope, { userId: req.userId! }));
+  } catch (err) { next(err); }
+});
+
+router.post('/conversations/:id/messages/:msgId/forward', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    const { targetConversationId } = forwardSchema.parse(req.body);
+    res.status(201).json(await chatService.forwardMessage(req.params.msgId, targetConversationId, 'user', { userId: req.userId! }));
+  } catch (err) { next(err); }
+});
+
+router.post('/conversations/:id/messages/:msgId/star', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    const { starred } = starSchema.parse(req.body);
+    res.json(await chatService.setStar(req.params.id, req.params.msgId, 'user', starred, { userId: req.userId! }));
   } catch (err) { next(err); }
 });
 

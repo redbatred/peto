@@ -355,12 +355,35 @@ model Message {
   readAt         DateTime?    // set when the OTHER party has read it
   createdAt      DateTime     @default(now())
 
+  editedAt       DateTime?    // set when the sender edits the text
+  deletedAt      DateTime?    // "delete for everyone": content cleared, shows a tombstone
+  hiddenForUser   Boolean     @default(false) // "delete for me" on the owner side
+  hiddenForClinic Boolean     @default(false) // "delete for me" on the clinic side
+  forwarded      Boolean      @default(false) // shows a "Forwarded" label
+  starredByUser   Boolean     @default(false)
+  starredByClinic Boolean     @default(false)
+
   // Optional quoted reply to an earlier message in the same thread.
   replyToId      String?
   replyTo        Message?     @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
   replies        Message[]    @relation("MessageReplies")
 
+  reactions      MessageReaction[]
+
   @@index([conversationId, createdAt])
+}
+
+// One emoji reaction per side per message (1:1 chat = at most user + clinic).
+model MessageReaction {
+  id         String   @id @default(cuid())
+  messageId  String
+  message    Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  senderType String   // 'user' | 'business'
+  emoji      String
+  createdAt  DateTime @default(now())
+
+  @@unique([messageId, senderType])
+  @@index([messageId])
 }
 
 // ── Moderation (App Store / Play UGC requirements) ──────────────────────────────
