@@ -585,7 +585,14 @@
     "forwardTo": "Weiterleiten an",
     "jumpToLatest": "Zum Neuesten",
     "editingMessage": "Nachricht bearbeiten",
-    "cancelEdit": "Bearbeitung abbrechen"
+    "cancelEdit": "Bearbeitung abbrechen",
+    "addCaption": "Beschriftung hinzufügen…",
+    "draftLabel": "Entwurf:",
+    "unreadMessages": "Ungelesene Nachrichten",
+    "searchInChat": "Im Chat suchen",
+    "searchPlaceholder": "Nachrichten suchen…",
+    "searchPrev": "Vorheriger Treffer",
+    "searchNext": "Nächster Treffer"
   },
   "clinics": {
     "title": "Tierärzte & Shops",

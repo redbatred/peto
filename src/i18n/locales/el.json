@@ -585,7 +585,14 @@
     "forwardTo": "Προώθηση σε",
     "jumpToLatest": "Μετάβαση στο πιο πρόσφατο",
     "editingMessage": "Επεξεργασία μηνύματος",
-    "cancelEdit": "Ακύρωση επεξεργασίας"
+    "cancelEdit": "Ακύρωση επεξεργασίας",
+    "addCaption": "Προσθήκη λεζάντας…",
+    "draftLabel": "Πρόχειρο:",
+    "unreadMessages": "Μη αναγνωσμένα μηνύματα",
+    "searchInChat": "Αναζήτηση στη συνομιλία",
+    "searchPlaceholder": "Αναζήτηση μηνυμάτων…",
+    "searchPrev": "Προηγούμενο αποτέλεσμα",
+    "searchNext": "Επόμενο αποτέλεσμα"
   },
   "clinics": {
     "title": "Κτηνίατροι & καταστήματα",

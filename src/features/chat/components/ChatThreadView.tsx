@@ -1,10 +1,11 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
   Platform,
   Pressable,
   StyleSheet,
+  TextInput,
   View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -134,8 +135,8 @@ interface ChatThreadViewProps {
   isLoading: boolean;
   isSending: boolean;
   onSend: (body: string, replyTo?: ChatMessage | null) => void;
-  /** Optimistically send a picked photo/video (fire-and-forget; progress shows on the bubble). */
-  onSendMedia?: (localUri: string, mediaType: 'image' | 'video' | 'audio', replyTo?: ChatMessage | null) => void;
+  /** Optimistically send a picked photo/video, with an optional caption. */
+  onSendMedia?: (localUri: string, mediaType: 'image' | 'video' | 'audio', replyTo?: ChatMessage | null, caption?: string) => void;
   /** Optimistically send a picked document/file. */
   onSendFile?: (file: PickedFile, replyTo?: ChatMessage | null) => void;
   /** Retry a failed media upload bubble. */
@@ -163,6 +164,8 @@ interface ChatThreadViewProps {
   forwardTargets?: ForwardTarget[];
   /** Search the thread server-side. */
   onSearch?: (q: string) => Promise<ChatMessage[]>;
+  /** First unread incoming message id on open (renders the "unread" divider). */
+  firstUnreadId?: string | null;
 }
 
 export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
@@ -191,6 +194,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   hasMore = false,
   forwardTargets = [],
   onSearch,
+  firstUnreadId,
 }) => {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -220,6 +224,22 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   const [showJump, setShowJump] = useState(false);
   const loadingOlder = useRef(false);
   const [highlightId, setHighlightId] = useState<string | null>(null);
+
+  // Snapshot the unread boundary once (server returns null after marking read).
+  const [unreadAnchor, setUnreadAnchor] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (unreadAnchor === undefined && firstUnreadId !== undefined) setUnreadAnchor(firstUnreadId);
+  }, [firstUnreadId, unreadAnchor]);
+
+  // In-thread search (client-side over loaded messages).
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const matchIds = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [] as string[];
+    return messages.filter((m) => !m.deleted && m.body.toLowerCase().includes(q)).map((m) => m.id);
+  }, [messages, searchQuery]);
+  const [matchIdx, setMatchIdx] = useState(0);
   const highlightTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // While jumping to a quoted message, suppress the keep-pinned-to-bottom scroll
   // so the view doesn't snap back down.
@@ -306,6 +326,15 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
     setEditMsg(null);
   };
 
+  // Step through search matches (oldest..newest), jumping + flashing each.
+  const gotoMatch = (idx: number) => {
+    if (matchIds.length === 0) return;
+    const i = ((idx % matchIds.length) + matchIds.length) % matchIds.length;
+    setMatchIdx(i);
+    jumpToMessage(matchIds[i]);
+  };
+  const closeSearch = () => { setSearchOpen(false); setSearchQuery(''); setMatchIdx(0); };
+
   // ── Pagination (infinite scroll up) ─────────────────────────────────────────
   const loadOlder = async () => {
     if (!hasMore || !onLoadOlder || loadingOlder.current) return;
@@ -318,8 +347,8 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
     onSend(body, replyTo);
     setReplyTo(null);
   };
-  const sendMedia = (localUri: string, mediaType: 'image' | 'video' | 'audio') => {
-    onSendMedia?.(localUri, mediaType, replyTo);
+  const sendMedia = (localUri: string, mediaType: 'image' | 'video' | 'audio', caption?: string) => {
+    onSendMedia?.(localUri, mediaType, replyTo, caption);
     setReplyTo(null);
   };
   const sendFile = (file: PickedFile) => {
@@ -329,48 +358,78 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
 
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: theme.colors.background }]} edges={['top']}>
-      {/* Header */}
-      <View style={[styles.header, { borderBottomColor: theme.colors.divider }]}>
-        <Pressable onPress={onBack} hitSlop={8} style={styles.backBtn} accessibilityRole="button" accessibilityLabel={t('chat.goBack')}>
-          <Feather name="arrow-left" size={22} color={theme.colors.textPrimary} />
-        </Pressable>
-        <View>
-          <Avatar name={avatarName} uri={avatarUri} size={40} />
-          {online ? (
-            <View
-              style={[
-                styles.presenceDot,
-                { backgroundColor: theme.colors.success, borderColor: theme.colors.background },
-              ]}
+      {/* Header (or in-thread search bar) */}
+      {searchOpen ? (
+        <View style={[styles.header, { borderBottomColor: theme.colors.divider }]}>
+          <Pressable onPress={closeSearch} hitSlop={8} style={styles.backBtn} accessibilityRole="button" accessibilityLabel={t('common.close')}>
+            <Feather name="arrow-left" size={22} color={theme.colors.textPrimary} />
+          </Pressable>
+          <TextInput
+            value={searchQuery}
+            onChangeText={(v) => { setSearchQuery(v); setMatchIdx(0); }}
+            placeholder={t('chat.searchPlaceholder')}
+            placeholderTextColor={theme.colors.textTertiary}
+            autoFocus
+            style={[styles.searchInput, { color: theme.colors.textPrimary }]}
+          />
+          {searchQuery.trim() ? (
+            <AppText variant="caption" color="secondary" style={{ minWidth: 38, textAlign: 'right' }}>
+              {matchIds.length ? `${matchIdx + 1}/${matchIds.length}` : '0/0'}
+            </AppText>
+          ) : null}
+          <Pressable onPress={() => gotoMatch(matchIdx - 1)} disabled={!matchIds.length} hitSlop={6} style={styles.wallpaperBtn} accessibilityRole="button" accessibilityLabel={t('chat.searchPrev')}>
+            <Feather name="chevron-up" size={20} color={matchIds.length ? theme.colors.textSecondary : theme.colors.textTertiary} />
+          </Pressable>
+          <Pressable onPress={() => gotoMatch(matchIdx + 1)} disabled={!matchIds.length} hitSlop={6} style={styles.wallpaperBtn} accessibilityRole="button" accessibilityLabel={t('chat.searchNext')}>
+            <Feather name="chevron-down" size={20} color={matchIds.length ? theme.colors.textSecondary : theme.colors.textTertiary} />
+          </Pressable>
+        </View>
+      ) : (
+        <View style={[styles.header, { borderBottomColor: theme.colors.divider }]}>
+          <Pressable onPress={onBack} hitSlop={8} style={styles.backBtn} accessibilityRole="button" accessibilityLabel={t('chat.goBack')}>
+            <Feather name="arrow-left" size={22} color={theme.colors.textPrimary} />
+          </Pressable>
+          <View>
+            <Avatar name={avatarName} uri={avatarUri} size={40} />
+            {online ? (
+              <View
+                style={[
+                  styles.presenceDot,
+                  { backgroundColor: theme.colors.success, borderColor: theme.colors.background },
+                ]}
+              />
+            ) : null}
+          </View>
+          <View style={styles.headerText}>
+            <AppText variant="h4" numberOfLines={1}>{title}</AppText>
+            {otherTyping ? (
+              <AppText variant="caption" numberOfLines={1} style={{ color: theme.colors.primary }}>
+                {t('chat.typing')}
+              </AppText>
+            ) : subtitle ? (
+              <AppText variant="caption" color="secondary" numberOfLines={1}>{subtitle}</AppText>
+            ) : online ? (
+              <AppText variant="caption" numberOfLines={1} style={{ color: theme.colors.success }}>
+                {t('chat.online')}
+              </AppText>
+            ) : null}
+          </View>
+          <Pressable onPress={() => setSearchOpen(true)} hitSlop={8} style={styles.wallpaperBtn} accessibilityRole="button" accessibilityLabel={t('chat.searchInChat')}>
+            <Feather name="search" size={20} color={theme.colors.textSecondary} />
+          </Pressable>
+          <Pressable onPress={() => setWallpaperOpen(true)} hitSlop={8} style={styles.wallpaperBtn} accessibilityRole="button" accessibilityLabel={t('chat.changeWallpaper')}>
+            <Feather name="image" size={20} color={theme.colors.textSecondary} />
+          </Pressable>
+          {onReport && onBlock && onUnblock ? (
+            <ChatModerationMenu
+              blockedByMe={blockedByMe}
+              onReport={onReport}
+              onBlock={onBlock}
+              onUnblock={onUnblock}
             />
           ) : null}
         </View>
-        <View style={styles.headerText}>
-          <AppText variant="h4" numberOfLines={1}>{title}</AppText>
-          {otherTyping ? (
-            <AppText variant="caption" numberOfLines={1} style={{ color: theme.colors.primary }}>
-              {t('chat.typing')}
-            </AppText>
-          ) : subtitle ? (
-            <AppText variant="caption" color="secondary" numberOfLines={1}>{subtitle}</AppText>
-          ) : online ? (
-            <AppText variant="caption" numberOfLines={1} style={{ color: theme.colors.success }}>
-              {t('chat.online')}
-            </AppText>
-          ) : null}
-        </View>
-        <Pressable onPress={() => setWallpaperOpen(true)} hitSlop={8} style={styles.wallpaperBtn} accessibilityRole="button" accessibilityLabel={t('chat.changeWallpaper')}>
-          <Feather name="image" size={20} color={theme.colors.textSecondary} />
-        </Pressable>
-        {onReport && onBlock && onUnblock ? (
-          <ChatModerationMenu
-            blockedByMe={blockedByMe}
-            onReport={onReport}
-            onBlock={onBlock}
-            onUnblock={onUnblock}
-          />
-        ) : null}
-      </View>
+      )}
 
       <KeyboardAvoidingView
         style={styles.flex}
@@ -400,9 +459,21 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
                 const prev = index > 0 ? rows[index - 1] : undefined;
                 const showDay =
                   !prev || !isSameDay(new Date(rowDate(prev)), new Date(rowDate(item)));
+                const showUnread =
+                  !!unreadAnchor &&
+                  (item.type === 'single'
+                    ? item.message.id === unreadAnchor
+                    : item.messages.some((m) => m.id === unreadAnchor));
                 return (
                   <>
                     {showDay ? <DaySeparator label={dayLabel(rowDate(item), t)} /> : null}
+                    {showUnread ? (
+                      <View style={[styles.unreadDivider, { backgroundColor: theme.colors.primarySoft }]}>
+                        <AppText variant="caption" style={{ color: theme.colors.primary, fontWeight: '700' }}>
+                          {t('chat.unreadMessages')}
+                        </AppText>
+                      </View>
+                    ) : null}
                     {item.type === 'album' ? (
                       <AlbumBubble
                         messages={item.messages}
@@ -489,6 +560,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
             onSendVoice={onSendMedia ? (uri) => sendMedia(uri, 'audio') : undefined}
             replyTo={replyTo}
             onCancelReply={() => setReplyTo(null)}
+            conversationId={conversationId}
             editing={editMsg ? { body: editMsg.body } : null}
             onSubmitEdit={submitEdit}
             onCancelEdit={() => setEditMsg(null)}
@@ -579,6 +651,8 @@ const styles = StyleSheet.create({
   backBtn: { padding: 2 },
   wallpaperBtn: { padding: 4 },
   headerText: { flex: 1 },
+  searchInput: { flex: 1, fontSize: 16, paddingVertical: 4 },
+  unreadDivider: { alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 3, borderRadius: 999, marginVertical: 6 },
   presenceDot: {
     position: 'absolute',
     right: -1,

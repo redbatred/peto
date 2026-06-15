@@ -585,7 +585,14 @@
     "forwardTo": "Proslijedi",
     "jumpToLatest": "Skoči na najnovije",
     "editingMessage": "Uređivanje poruke",
-    "cancelEdit": "Odustani od uređivanja"
+    "cancelEdit": "Odustani od uređivanja",
+    "addCaption": "Dodaj opis…",
+    "draftLabel": "Skica:",
+    "unreadMessages": "Nepročitane poruke",
+    "searchInChat": "Pretraži razgovor",
+    "searchPlaceholder": "Pretraži poruke…",
+    "searchPrev": "Prethodni rezultat",
+    "searchNext": "Sljedeći rezultat"
   },
   "clinics": {
     "title": "Veterinari i trgovine",

@@ -595,7 +595,14 @@
     "forwardTo": "Forward to",
     "jumpToLatest": "Jump to latest",
     "editingMessage": "Editing message",
-    "cancelEdit": "Cancel edit"
+    "cancelEdit": "Cancel edit",
+    "addCaption": "Add a caption…",
+    "draftLabel": "Draft:",
+    "unreadMessages": "Unread messages",
+    "searchInChat": "Search in chat",
+    "searchPlaceholder": "Search messages…",
+    "searchPrev": "Previous match",
+    "searchNext": "Next match"
   },
   "clinics": {
     "title": "Vets & Stores",

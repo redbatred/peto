@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { formatDistanceToNowStrict } from 'date-fns';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
+import { useDraft } from '@/store/chatDraftStore';
 import { Avatar } from './Avatar';
 
 interface ConversationRowProps {
+  conversationId: string;
   title: string;
   avatarName: string;
   avatarUri?: string | null;
@@ -17,6 +19,7 @@ interface ConversationRowProps {
 }
 
 export const ConversationRow: React.FC<ConversationRowProps> = ({
+  conversationId,
   title,
   avatarName,
   avatarUri,
@@ -28,6 +31,7 @@ export const ConversationRow: React.FC<ConversationRowProps> = ({
   const { t } = useTranslation();
   const theme = useTheme();
   const hasUnread = unreadCount > 0;
+  const draft = useDraft(conversationId);
 
   const when = (() => {
     try { return formatDistanceToNowStrict(new Date(lastMessageAt), { addSuffix: false }); }
@@ -47,14 +51,21 @@ export const ConversationRow: React.FC<ConversationRowProps> = ({
       <Avatar name={avatarName} uri={avatarUri} size={52} />
       <View style={styles.middle}>
         <AppText variant="body" weight="600" numberOfLines={1}>{title}</AppText>
-        <AppText
-          variant="bodySm"
-          color={hasUnread ? 'primary' : 'secondary'}
-          numberOfLines={1}
-          style={{ marginTop: 2, fontWeight: hasUnread ? '600' : '400' }}
-        >
-          {lastMessage ?? t('chat.noMessagesYet')}
-        </AppText>
+        {draft ? (
+          <AppText variant="bodySm" numberOfLines={1} style={{ marginTop: 2 }}>
+            <AppText variant="bodySm" style={{ color: theme.colors.danger, fontWeight: '600' }}>{t('chat.draftLabel')} </AppText>
+            <AppText variant="bodySm" color="secondary">{draft}</AppText>
+          </AppText>
+        ) : (
+          <AppText
+            variant="bodySm"
+            color={hasUnread ? 'primary' : 'secondary'}
+            numberOfLines={1}
+            style={{ marginTop: 2, fontWeight: hasUnread ? '600' : '400' }}
+          >
+            {lastMessage ?? t('chat.noMessagesYet')}
+          </AppText>
+        )}
       </View>
       <View style={styles.right}>
         <AppText variant="caption" color="tertiary">{when}</AppText>

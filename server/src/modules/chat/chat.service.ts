@@ -160,6 +160,12 @@ export const chatService = {
 
     // Mark incoming (other party's) messages as read.
     const incomingSender: SenderType = viewer.userId ? 'business' : 'user';
+    // Capture the unread boundary BEFORE marking read, for the "unread" divider.
+    const firstUnread = await prisma.message.findFirst({
+      where:   { conversationId, senderType: incomingSender, readAt: null },
+      orderBy: { createdAt: 'asc' },
+      select:  { id: true },
+    });
     const read = await prisma.message.updateMany({
       where: { conversationId, senderType: incomingSender, readAt: null },
       data:  { readAt: new Date() },
@@ -205,6 +211,7 @@ export const chatService = {
       messages,
       hasMore,
       nextCursor,
+      firstUnreadId: firstUnread?.id ?? null,
     };
   },
 

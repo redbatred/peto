@@ -195,8 +195,9 @@ export function createChatHooks<TConversation>(opts: {
     const key = threadKey(conversationId);
 
     const sendMedia = useCallback(
-      (localUri: string, mediaType: 'image' | 'video' | 'audio', replyTo?: ChatMessage | null) => {
+      (localUri: string, mediaType: 'image' | 'video' | 'audio', replyTo?: ChatMessage | null, caption?: string) => {
         const tempId = `uploading-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        const captionText = caption?.trim() ?? '';
 
         const patch = (updates: Partial<ChatMessage>) =>
           qc.setQueryData<ChatThread>(key, (prev) =>
@@ -209,7 +210,7 @@ export function createChatHooks<TConversation>(opts: {
           id: tempId,
           conversationId,
           senderType: meSide,
-          body: '',
+          body: captionText,
           mediaUrl: localUri,
           mediaType,
           readAt: null,
@@ -233,7 +234,7 @@ export function createChatHooks<TConversation>(opts: {
           .then(async (remoteUrl) => {
             const sent = await client.post<ChatMessage>(
               `${basePath}/conversations/${conversationId}/messages`,
-              { mediaUrl: remoteUrl, mediaType, replyToId: replyTo?.id },
+              { mediaUrl: remoteUrl, mediaType, body: captionText, replyToId: replyTo?.id },
             );
             // Swap temp → server message, deduping against a realtime echo that
             // may already have inserted the same id.

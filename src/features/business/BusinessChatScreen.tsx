@@ -97,6 +97,7 @@ export const BusinessChatScreen: React.FC = () => {
       onLoadOlder={loadOlder}
       hasMore={data?.hasMore}
       forwardTargets={forwardTargets}
+      firstUnreadId={data?.firstUnreadId}
     />
   );
 };

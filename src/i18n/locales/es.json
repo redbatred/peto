@@ -585,7 +585,14 @@
     "forwardTo": "Reenviar a",
     "jumpToLatest": "Ir al último",
     "editingMessage": "Editando mensaje",
-    "cancelEdit": "Cancelar edición"
+    "cancelEdit": "Cancelar edición",
+    "addCaption": "Añade un pie de foto…",
+    "draftLabel": "Borrador:",
+    "unreadMessages": "Mensajes no leídos",
+    "searchInChat": "Buscar en el chat",
+    "searchPlaceholder": "Buscar mensajes…",
+    "searchPrev": "Coincidencia anterior",
+    "searchNext": "Coincidencia siguiente"
   },
   "clinics": {
     "title": "Veterinarios y tiendas",

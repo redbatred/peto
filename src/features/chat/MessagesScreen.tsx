@@ -37,6 +37,7 @@ export const MessagesScreen: React.FC = () => {
           keyExtractor={(c) => c.id}
           renderItem={({ item }) => (
             <ConversationRow
+              conversationId={item.id}
               title={item.clinic.name}
               avatarName={item.clinic.name}
               avatarUri={item.clinic.imageUrl}

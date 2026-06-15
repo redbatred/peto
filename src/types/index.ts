@@ -405,6 +405,8 @@ export interface ChatThread {
   hasMore?: boolean;
   /** Cursor (oldest loaded message id) to pass as `before` for the next page. */
   nextCursor?: string | null;
+  /** First unread incoming message id when the thread opened (for the divider). */
+  firstUnreadId?: string | null;
 }
 
 /** One older page of messages (infinite scroll up). */

@@ -585,7 +585,14 @@
     "forwardTo": "Przekaż do",
     "jumpToLatest": "Przejdź do najnowszej",
     "editingMessage": "Edytowanie wiadomości",
-    "cancelEdit": "Anuluj edycję"
+    "cancelEdit": "Anuluj edycję",
+    "addCaption": "Dodaj podpis…",
+    "draftLabel": "Wersja robocza:",
+    "unreadMessages": "Nieprzeczytane wiadomości",
+    "searchInChat": "Szukaj w czacie",
+    "searchPlaceholder": "Szukaj wiadomości…",
+    "searchPrev": "Poprzedni wynik",
+    "searchNext": "Następny wynik"
   },
   "clinics": {
     "title": "Weterynarze i sklepy",

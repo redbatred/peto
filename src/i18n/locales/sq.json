@@ -585,7 +585,14 @@
     "forwardTo": "Përcille te",
     "jumpToLatest": "Shko te i fundit",
     "editingMessage": "Po redakton mesazhin",
-    "cancelEdit": "Anulo redaktimin"
+    "cancelEdit": "Anulo redaktimin",
+    "addCaption": "Shto një përshkrim…",
+    "draftLabel": "Skicë:",
+    "unreadMessages": "Mesazhe të palexuara",
+    "searchInChat": "Kërko në bisedë",
+    "searchPlaceholder": "Kërko mesazhe…",
+    "searchPrev": "Përputhja e mëparshme",
+    "searchNext": "Përputhja tjetër"
   },
   "clinics": {
     "title": "Veterinerë dhe dyqane",

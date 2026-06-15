@@ -585,7 +585,14 @@
     "forwardTo": "Şuna ilet",
     "jumpToLatest": "En sona git",
     "editingMessage": "Mesaj düzenleniyor",
-    "cancelEdit": "Düzenlemeyi iptal et"
+    "cancelEdit": "Düzenlemeyi iptal et",
+    "addCaption": "Açıklama ekle…",
+    "draftLabel": "Taslak:",
+    "unreadMessages": "Okunmamış mesajlar",
+    "searchInChat": "Sohbette ara",
+    "searchPlaceholder": "Mesajlarda ara…",
+    "searchPrev": "Önceki sonuç",
+    "searchNext": "Sonraki sonuç"
   },
   "clinics": {
     "title": "Veterinerler ve Mağazalar",

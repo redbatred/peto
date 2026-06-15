@@ -585,7 +585,14 @@
     "forwardTo": "Inoltra a",
     "jumpToLatest": "Vai all’ultimo",
     "editingMessage": "Modifica messaggio",
-    "cancelEdit": "Annulla modifica"
+    "cancelEdit": "Annulla modifica",
+    "addCaption": "Aggiungi una didascalia…",
+    "draftLabel": "Bozza:",
+    "unreadMessages": "Messaggi non letti",
+    "searchInChat": "Cerca nella chat",
+    "searchPlaceholder": "Cerca messaggi…",
+    "searchPrev": "Risultato precedente",
+    "searchNext": "Risultato successivo"
   },
   "clinics": {
     "title": "Veterinari e negozi",

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +10,7 @@ import { usePickMedia } from '@/hooks/usePickMedia';
 import { usePickDocument } from '@/hooks/usePickDocument';
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder';
 import { useDialog } from '@/components/feedback/DialogProvider';
+import { useChatDraftStore } from '@/store/chatDraftStore';
 import { MAX_DOCUMENT_BYTES, formatBytes } from '@/lib/uploadLimits';
 import type { PickedFile } from '@/features/chat/createChatHooks';
 import type { ChatMessage, ChatSender } from '@/types';
@@ -22,10 +23,10 @@ function fmtClock(ms: number): string {
 interface ChatComposerProps {
   onSend: (body: string) => void;
   /**
-   * Optimistically send a picked photo/video. Fire-and-forget: the upload runs
-   * in the background and its progress is shown on the chat bubble itself.
+   * Optimistically send a picked photo/video with an optional caption. Fire-and-
+   * forget: the upload runs in the background and its progress shows on the bubble.
    */
-  onSendMedia?: (localUri: string, mediaType: 'image' | 'video') => void;
+  onSendMedia?: (localUri: string, mediaType: 'image' | 'video', caption?: string) => void;
   /** Send a picked document/file. */
   onSendFile?: (file: PickedFile) => void;
   /** Send a recorded voice message (local audio uri). */
@@ -40,6 +41,8 @@ interface ChatComposerProps {
   disabled?: boolean;
   /** Fired true while typing, false after a short idle or on send. */
   onTyping?: (typing: boolean) => void;
+  /** Conversation id, used to persist/restore the unsent draft. */
+  conversationId?: string;
   /** When set, the composer is editing this text (prefilled + "Editing" banner). */
   editing?: { body: string } | null;
   /** Save the edited text. */
@@ -59,6 +62,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   meSide,
   disabled,
   onTyping,
+  conversationId,
   editing,
   onSubmitEdit,
   onCancelEdit,
@@ -71,24 +75,26 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const dialog = useDialog();
   const voice = useVoiceRecorder();
   const [text, setText] = useState('');
+  const [pendingMedia, setPendingMedia] = useState<{ uri: string; mediaType: 'image' | 'video' } | null>(null);
   const [recording, setRecording] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const recTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const canSend = text.trim().length > 0 && !disabled;
+  const canSend = (text.trim().length > 0 || !!pendingMedia) && !disabled;
   const isEditing = !!editing;
 
-  // Prefill (and focus) the input when entering edit mode; clear when it ends.
+  // Edit mode prefills the message; otherwise restore the saved draft on open.
   useEffect(() => {
-    if (editing) setText(editing.body);
-    else setText('');
-  }, [editing]);
+    if (editing) { setText(editing.body); return; }
+    setText(conversationId ? useChatDraftStore.getState().drafts[conversationId] ?? '' : '');
+  }, [editing, conversationId]);
 
   const handlePhoto = async () => {
     if (!onSendMedia) return;
     const picked = await pickMedia();
-    if (picked) onSendMedia(picked.uri, picked.mediaType);
+    // Stage the media so the user can add a caption before sending (WhatsApp-style).
+    if (picked) setPendingMedia({ uri: picked.uri, mediaType: picked.mediaType });
   };
 
   const handleDocument = async () => {
@@ -152,6 +158,10 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
 
   const handleChange = (v: string) => {
     setText(v);
+    // Persist the draft (not while editing an existing message or captioning).
+    if (conversationId && !editing && !pendingMedia) {
+      useChatDraftStore.getState().setDraft(conversationId, v);
+    }
     if (!onTyping) return;
     onTyping(v.trim().length > 0);
     if (idleTimer.current) clearTimeout(idleTimer.current);
@@ -163,12 +173,16 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
 
   const submit = () => {
     if (!canSend) return;
-    if (isEditing) {
+    if (pendingMedia) {
+      onSendMedia?.(pendingMedia.uri, pendingMedia.mediaType, text.trim() || undefined);
+      setPendingMedia(null);
+    } else if (isEditing) {
       onSubmitEdit?.(text.trim());
     } else {
       onSend(text.trim());
     }
     setText('');
+    if (conversationId) useChatDraftStore.getState().clearDraft(conversationId);
     stopTyping();
   };
 
@@ -228,6 +242,24 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
         </View>
       ) : null}
 
+      {pendingMedia ? (
+        <View style={[styles.replyBar, { backgroundColor: theme.colors.surface, marginHorizontal: 8, borderRadius: 12, marginTop: 4 }]}>
+          {pendingMedia.mediaType === 'image' ? (
+            <Image source={{ uri: pendingMedia.uri }} style={styles.pendingThumb} />
+          ) : (
+            <View style={[styles.pendingThumb, styles.pendingVideo]}>
+              <Feather name="video" size={18} color="#fff" />
+            </View>
+          )}
+          <AppText variant="caption" color="secondary" style={{ flex: 1, marginLeft: 10 }}>
+            {pendingMedia.mediaType === 'image' ? t('chat.photo') : t('chat.video')}
+          </AppText>
+          <Pressable onPress={() => setPendingMedia(null)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.cancel')} style={styles.replyClose}>
+            <Feather name="x" size={18} color={theme.colors.textSecondary} />
+          </Pressable>
+        </View>
+      ) : null}
+
       <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, 8) }]}>
       {recording ? (
         <View style={[styles.recBar, { backgroundColor: theme.colors.inputBackground, borderColor: theme.colors.inputBorder }]}>
@@ -244,7 +276,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             value={text}
             onChangeText={handleChange}
             onBlur={stopTyping}
-            placeholder={t('chat.inputPlaceholder')}
+            placeholder={pendingMedia ? t('chat.addCaption') : t('chat.inputPlaceholder')}
             placeholderTextColor={theme.colors.textTertiary}
             style={[styles.input, { color: theme.colors.textPrimary }]}
             multiline
@@ -254,12 +286,12 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           />
           {/* In-bubble actions, WhatsApp-style: document + camera. Hidden while
               editing (you can only change the text of an existing message). */}
-          {onSendFile && !isEditing ? (
+          {onSendFile && !isEditing && !pendingMedia ? (
             <Pressable onPress={handleDocument} disabled={disabled} hitSlop={6} accessibilityRole="button" accessibilityLabel={t('chat.attachDocument')} style={styles.inlineBtn}>
               <Feather name="paperclip" size={21} color={theme.colors.textSecondary} />
             </Pressable>
           ) : null}
-          {onSendMedia && !isEditing ? (
+          {onSendMedia && !isEditing && !pendingMedia ? (
             <Pressable onPress={handlePhoto} disabled={disabled} hitSlop={6} accessibilityRole="button" accessibilityLabel={t('chat.sendPhotoOrVideo')} style={styles.inlineBtn}>
               <Feather name="camera" size={21} color={theme.colors.textSecondary} />
             </Pressable>
@@ -325,6 +357,8 @@ const styles = StyleSheet.create({
   },
   replySnippetRow: { flexDirection: 'row', alignItems: 'center', marginTop: 1 },
   replyClose: { padding: 4 },
+  pendingThumb: { width: 38, height: 38, borderRadius: 8, backgroundColor: 'rgba(0,0,0,0.06)' },
+  pendingVideo: { backgroundColor: '#0D1B2A', alignItems: 'center', justifyContent: 'center' },
   recBar: {
     flex: 1,
     flexDirection: 'row',

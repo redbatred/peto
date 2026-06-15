@@ -585,7 +585,14 @@
     "forwardTo": "Препрати до",
     "jumpToLatest": "Кон последно",
     "editingMessage": "Изменување порака",
-    "cancelEdit": "Откажи измена"
+    "cancelEdit": "Откажи измена",
+    "addCaption": "Додај опис…",
+    "draftLabel": "Нацрт:",
+    "unreadMessages": "Непрочитани пораки",
+    "searchInChat": "Пребарувај во разговорот",
+    "searchPlaceholder": "Пребарувај пораки…",
+    "searchPrev": "Претходен резултат",
+    "searchNext": "Следен резултат"
   },
   "clinics": {
     "title": "Ветеринари и продавници",

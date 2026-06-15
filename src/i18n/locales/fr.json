@@ -585,7 +585,14 @@
     "forwardTo": "Transférer à",
     "jumpToLatest": "Aller au dernier",
     "editingMessage": "Modification du message",
-    "cancelEdit": "Annuler la modification"
+    "cancelEdit": "Annuler la modification",
+    "addCaption": "Ajouter une légende…",
+    "draftLabel": "Brouillon :",
+    "unreadMessages": "Messages non lus",
+    "searchInChat": "Rechercher dans la discussion",
+    "searchPlaceholder": "Rechercher des messages…",
+    "searchPrev": "Résultat précédent",
+    "searchNext": "Résultat suivant"
   },
   "clinics": {
     "title": "Vétérinaires et boutiques",
