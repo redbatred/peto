@@ -226,20 +226,25 @@ export const chatService = {
     if (senderType === 'user') {
       const sender = await prisma.user.findUnique({ where: { id: convo.userId }, select: { fullName: true } });
       // `audience: 'business'` tells the app which credentials + chat endpoint to
-      // use when the recipient replies straight from the notification.
+      // use when the recipient replies straight from the notification. The
+      // unread total drives the app-icon badge.
+      const unread = await this.unreadCountForClinic(convo.clinicId);
       void notifyMessageClinic(
         convo.clinicId,
         sender?.fullName ?? 'New message',
         preview,
         { screen: 'chat', conversationId, audience: 'business' },
+        unread,
       );
     } else {
       const clinic = await prisma.clinic.findUnique({ where: { id: convo.clinicId }, select: { name: true } });
+      const unread = await this.unreadCountForUser(convo.userId);
       void notifyMessageUser(
         convo.userId,
         clinic?.name ?? 'New message',
         preview,
         { screen: 'chat', conversationId, audience: 'user' },
+        unread,
       );
     }
 
@@ -250,6 +255,20 @@ export const chatService = {
     emitToClinic(convo.clinicId, RT.messageNew, { conversationId, message: serialized });
 
     return serialized;
+  },
+
+  /** Total unread messages for a pet owner (drives their app-icon badge). */
+  unreadCountForUser(userId: string): Promise<number> {
+    return prisma.message.count({
+      where: { conversation: { userId }, senderType: 'business', readAt: null },
+    });
+  },
+
+  /** Total unread messages for a clinic (drives the business app-icon badge). */
+  unreadCountForClinic(clinicId: string): Promise<number> {
+    return prisma.message.count({
+      where: { conversation: { clinicId }, senderType: 'user', readAt: null },
+    });
   },
 
   /** Throws 403/404 unless the viewer (user or clinic) owns the conversation. */

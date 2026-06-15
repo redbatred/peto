@@ -20,6 +20,7 @@ import { useTheme } from '@/theme';
 import { useBusinessAuthStore } from '@/store/businessAuthStore';
 import { useBusinessPushToken } from '@/features/business/hooks/useBusinessPushToken';
 import { useBusinessNotifications } from '@/features/business/hooks/useBusinessNotifications';
+import { useBusinessUnreadBadge } from '@/features/chat/useUnreadBadge';
 import { useBusinessProfile } from '@/features/business/hooks/useBusinessProfile';
 import { BottomTabBar, type TabItem } from '@/components/navigation/BottomTabBar';
 import { useTabBarBackHandler } from '@/hooks/useTabBarBackHandler';
@@ -36,6 +37,8 @@ export default function BusinessLayout() {
   useBusinessPushToken();
   // Foreground handler + tap routing for booking/chat notifications
   useBusinessNotifications();
+  // Keep the app-icon unread badge in sync with the clinic's conversations
+  useBusinessUnreadBadge();
   // Fetch + sync clinic data into the auth store (avoids SecureStore size limit)
   useBusinessProfile();
 

@@ -20,6 +20,7 @@ import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { useTabBarBackHandler } from '@/hooks/useTabBarBackHandler';
 import { useReminders } from '@/store/RemindersContext';
 import { ReviewPromptHost } from '@/features/reviews/ReviewPromptHost';
+import { useConsumerUnreadBadge } from '@/features/chat/useUnreadBadge';
 
 export default function TabLayout() {
   const router       = useRouter();
@@ -30,6 +31,7 @@ export default function TabLayout() {
   const { t }        = useTranslation();
 
   usePushNotifications();
+  useConsumerUnreadBadge();
 
   const overdueCount = reminders.filter((r) => r.status === 'overdue').length;
 

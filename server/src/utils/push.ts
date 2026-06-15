@@ -51,6 +51,8 @@ export async function sendExpoPush(
    * actions when the push carries the matching categoryId.
    */
   categoryId?: string,
+  /** iOS app-icon badge count. iOS sets it natively from this field. */
+  badge?: number,
 ): Promise<void> {
   if (!token.startsWith('ExponentPushToken[') && !token.startsWith('ExpoPushToken[')) {
     return; // not a valid Expo push token - skip silently
@@ -70,6 +72,7 @@ export async function sendExpoPush(
         sound: 'default',
         priority: 'high',
         ...(categoryId ? { categoryId } : {}),
+        ...(typeof badge === 'number' ? { badge } : {}),
         // Must match ANDROID_CHANNEL_ID in the app for sound/vibration/badge.
         channelId: 'peto-default',
       }),

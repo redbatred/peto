@@ -36,6 +36,7 @@ import notifee, {
 } from '@notifee/react-native';
 import i18n from 'i18next';
 import { API_BASE_URL } from '@/lib/config';
+import { setAppBadge } from '@/lib/notifications/badge';
 
 export const MESSAGE_CATEGORY = 'message';
 const ACTION_REPLY = 'reply';
@@ -60,6 +61,8 @@ interface ChatPushData {
   screen?: string;
   conversationId?: string;
   audience?: Audience;
+  /** Recipient's total unread count, for the app-icon badge (string in transit). */
+  unreadTotal?: string;
 }
 
 // ── Channel + category registration ──────────────────────────────────────────
@@ -217,8 +220,13 @@ async function presentNotifeeChat(data: ChatPushData): Promise<void> {
   if (!data.conversationId) return;
   if (AppState.currentState === 'active') return;
   await ensureNotifeeChannel();
+  const unread = Number(data.unreadTotal ?? '0') || 0;
+  if (unread > 0) await setAppBadge(unread);
   try {
     await notifee.displayNotification({
+      // One notification per conversation: a new message replaces the previous
+      // one instead of stacking (standard chat behaviour).
+      id: data.conversationId,
       title: data.title ?? 'New message',
       body: data.body ?? '',
       data: {
@@ -230,6 +238,7 @@ async function presentNotifeeChat(data: ChatPushData): Promise<void> {
         channelId: NOTIFEE_CHANNEL,
         importance: AndroidImportance.HIGH,
         visibility: AndroidVisibility.PUBLIC,
+        badgeCount: unread > 0 ? unread : undefined,
         pressAction: { id: 'default' }, // tapping the body opens the app
         // WhatsApp-style messaging layout: phones render this expanded with the
         // action buttons visible on the heads-up, without needing to expand.

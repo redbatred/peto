@@ -45,12 +45,15 @@ async function sendChatPushes(
   title: string,
   body: string,
   data: Record<string, string>,
+  unreadTotal: number,
 ): Promise<void> {
   await Promise.all(
     devices.map((d) =>
       d.platform === 'android'
-        ? sendExpoPushDataOnly(d.token, { type: 'chat_message', title, body, ...data })
-        : sendExpoPush(d.token, title, body, data, 'message'),
+        ? // Android: the count rides in the data so Notifee can set the badge.
+          sendExpoPushDataOnly(d.token, { type: 'chat_message', title, body, ...data, unreadTotal: String(unreadTotal) })
+        : // iOS: the `badge` field sets the app-icon count natively.
+          sendExpoPush(d.token, title, body, data, 'message', unreadTotal),
     ),
   );
 }
@@ -61,6 +64,7 @@ export async function notifyMessageUser(
   title: string,
   body: string,
   data: Record<string, string>,
+  unreadTotal = 0,
 ): Promise<void> {
   if (skip) return;
   try {
@@ -68,7 +72,7 @@ export async function notifyMessageUser(
       where: { userId },
       select: { token: true, platform: true },
     });
-    await sendChatPushes(devices, title, body, data);
+    await sendChatPushes(devices, title, body, data, unreadTotal);
   } catch (err) {
     console.error('[notify] notifyMessageUser failed:', err);
   }
@@ -80,6 +84,7 @@ export async function notifyMessageClinic(
   title: string,
   body: string,
   data: Record<string, string>,
+  unreadTotal = 0,
 ): Promise<void> {
   if (skip) return;
   try {
@@ -88,7 +93,7 @@ export async function notifyMessageClinic(
       select: { pushToken: true, pushPlatform: true },
     });
     if (bu?.pushToken) {
-      await sendChatPushes([{ token: bu.pushToken, platform: bu.pushPlatform }], title, body, data);
+      await sendChatPushes([{ token: bu.pushToken, platform: bu.pushPlatform }], title, body, data, unreadTotal);
     }
   } catch (err) {
     console.error('[notify] notifyMessageClinic failed:', err);
