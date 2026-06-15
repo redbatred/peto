@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  FlatList,
   Image,
   Linking,
   Pressable,
@@ -301,7 +302,19 @@ export const BusinessCustomersScreen: React.FC = () => {
       <BusinessHeader title={t('business.customersTitle')} />
 
       <View style={{ flex: 1 }}>
-        <ScrollView
+        <FlatList
+          data={isLoading || isError ? [] : filtered}
+          keyExtractor={(c) => c.id}
+          renderItem={({ item }) => (
+            <View style={{ paddingHorizontal: H_PAD, marginBottom: 10 }}>
+              <CustomerCard
+                customer={item}
+                onPress={() => router.push(`/(business)/customer/${item.id}` as any)}
+                theme={theme}
+                t={t}
+              />
+            </View>
+          )}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
@@ -311,150 +324,105 @@ export const BusinessCustomersScreen: React.FC = () => {
             />
           }
           contentContainerStyle={{ paddingBottom: 100 }}
-        >
-          {/* ── Hero Banner ──────────────────────────────────────────────── */}
-          <Card
-            padded={false}
-            style={{
-              marginHorizontal: H_PAD,
-              marginBottom: theme.spacing.lg,
-              backgroundColor: theme.colors.primarySoft,
-              overflow: 'hidden',
-            }}
-          >
-            <View style={styles.heroBanner}>
-              {/* Illustration behind the text (absolute, so growing it never
-                  squeezes the copy). */}
-              <Image
-                source={CUSTOMERS_ILLUSTRATION}
-                style={styles.heroIllustration}
-                resizeMode="contain"
-                accessibilityIgnoresInvertColors
+          ListEmptyComponent={
+            isLoading ? (
+              <LoadingState />
+            ) : isError ? (
+              <ErrorState onRetry={refetch} />
+            ) : (
+              <EmptyState
+                title={t('business.customersEmptyTitle')}
+                description={
+                  query
+                    ? t('business.customersNoResults', { query })
+                    : t('business.customersEmptyDescription')
+                }
               />
-              <View style={styles.heroText}>
-                <AppText variant="h2" color="brand">
-                  {t('business.customersHeroTitle')}
-                </AppText>
-                <AppText variant="bodySm" color="secondary" style={{ marginTop: 6 }}>
-                  {t('business.customersHeroSubtitle')}
-                </AppText>
-              </View>
-            </View>
-          </Card>
+            )
+          }
+          ListHeaderComponent={
+            <>
+              {/* ── Hero Banner ──────────────────────────────────────────── */}
+              <Card
+                padded={false}
+                style={{
+                  marginHorizontal: H_PAD,
+                  marginBottom: theme.spacing.lg,
+                  backgroundColor: theme.colors.primarySoft,
+                  overflow: 'hidden',
+                }}
+              >
+                <View style={styles.heroBanner}>
+                  <Image
+                    source={CUSTOMERS_ILLUSTRATION}
+                    style={styles.heroIllustration}
+                    resizeMode="contain"
+                    accessibilityIgnoresInvertColors
+                  />
+                  <View style={styles.heroText}>
+                    <AppText variant="h2" color="brand">{t('business.customersHeroTitle')}</AppText>
+                    <AppText variant="bodySm" color="secondary" style={{ marginTop: 6 }}>{t('business.customersHeroSubtitle')}</AppText>
+                  </View>
+                </View>
+              </Card>
 
-          {/* ── Stats Row ────────────────────────────────────────────────── */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{
-              paddingHorizontal: H_PAD,
-              gap: 10,
-              paddingBottom: 4,
-              marginBottom: theme.spacing.lg,
-              alignItems: 'flex-start',
-            }}
-          >
-            {STATS.map((s) => (
-              <BusinessStatCard
-                key={s.label}
-                icon={s.icon}
-                color={s.toneColor}
-                value={s.value}
-                label={s.label}
-                width={160}
-              />
-            ))}
-          </ScrollView>
+              {/* ── Stats Row ──────────────────────────────────────────────── */}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ paddingHorizontal: H_PAD, gap: 10, paddingBottom: 4, marginBottom: theme.spacing.lg, alignItems: 'flex-start' }}
+              >
+                {STATS.map((s) => (
+                  <BusinessStatCard key={s.label} icon={s.icon} color={s.toneColor} value={s.value} label={s.label} width={160} />
+                ))}
+              </ScrollView>
 
-          {/* ── Search ────────────────────────────────────────────────────── */}
-          <View style={styles.searchRow}>
-            <SearchInput
-              placeholder={t('business.customersSearchPlaceholder')}
-              value={query}
-              onChangeText={setQuery}
-              style={{ flex: 1 }}
-            />
-          </View>
-
-          {/* ── Filter chips ─────────────────────────────────────────────── */}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{
-              paddingHorizontal: H_PAD,
-              gap: 8,
-              marginBottom: theme.spacing.lg,
-            }}
-          >
-            {FILTER_CHIPS.map((chip) => {
-              const isActive = activeFilter === chip.key;
-              return (
-                <Pressable
-                  key={chip.key}
-                  onPress={() => setActiveFilter(chip.key)}
-                  style={[
-                    styles.chip,
-                    isActive
-                      ? { backgroundColor: theme.colors.primary }
-                      : { borderWidth: 1, borderColor: theme.colors.border },
-                  ]}
-                >
-                  {chip.fa5Icon && (
-                    <FontAwesome5
-                      name={chip.fa5Icon}
-                      size={11}
-                      color={isActive ? 'white' : theme.colors.textSecondary}
-                    />
-                  )}
-                  {chip.featherIcon && (
-                    <Feather
-                      name={chip.featherIcon}
-                      size={12}
-                      color={isActive ? 'white' : theme.colors.textSecondary}
-                    />
-                  )}
-                  <AppText
-                    variant="caption"
-                    style={{
-                      color: isActive ? 'white' : theme.colors.textSecondary,
-                      marginLeft: (chip.fa5Icon || chip.featherIcon) ? 5 : 0,
-                    }}
-                  >
-                    {t(chip.labelKey)}
-                  </AppText>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-
-          {/* ── Customer list ─────────────────────────────────────────────── */}
-          {isLoading ? (
-            <LoadingState />
-          ) : isError ? (
-            <ErrorState onRetry={refetch} />
-          ) : filtered.length === 0 ? (
-            <EmptyState
-              title={t('business.customersEmptyTitle')}
-              description={
-                query
-                  ? t('business.customersNoResults', { query })
-                  : t('business.customersEmptyDescription')
-              }
-            />
-          ) : (
-            <View style={{ paddingHorizontal: H_PAD, gap: 10 }}>
-              {filtered.map((c) => (
-                <CustomerCard
-                  key={c.id}
-                  customer={c}
-                  onPress={() => router.push(`/(business)/customer/${c.id}` as any)}
-                  theme={theme}
-                  t={t}
+              {/* ── Search ─────────────────────────────────────────────────── */}
+              <View style={styles.searchRow}>
+                <SearchInput
+                  placeholder={t('business.customersSearchPlaceholder')}
+                  value={query}
+                  onChangeText={setQuery}
+                  style={{ flex: 1 }}
                 />
-              ))}
-            </View>
-          )}
-        </ScrollView>
+              </View>
+
+              {/* ── Filter chips ───────────────────────────────────────────── */}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ paddingHorizontal: H_PAD, gap: 8, marginBottom: theme.spacing.lg }}
+              >
+                {FILTER_CHIPS.map((chip) => {
+                  const isActive = activeFilter === chip.key;
+                  return (
+                    <Pressable
+                      key={chip.key}
+                      onPress={() => setActiveFilter(chip.key)}
+                      style={[
+                        styles.chip,
+                        isActive ? { backgroundColor: theme.colors.primary } : { borderWidth: 1, borderColor: theme.colors.border },
+                      ]}
+                    >
+                      {chip.fa5Icon && (
+                        <FontAwesome5 name={chip.fa5Icon} size={11} color={isActive ? 'white' : theme.colors.textSecondary} />
+                      )}
+                      {chip.featherIcon && (
+                        <Feather name={chip.featherIcon} size={12} color={isActive ? 'white' : theme.colors.textSecondary} />
+                      )}
+                      <AppText
+                        variant="caption"
+                        style={{ color: isActive ? 'white' : theme.colors.textSecondary, marginLeft: (chip.fa5Icon || chip.featherIcon) ? 5 : 0 }}
+                      >
+                        {t(chip.labelKey)}
+                      </AppText>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </>
+          }
+        />
 
         {/* ── Add Customer pill FAB ────────────────────────────────────────── */}
         <View pointerEvents="box-none" style={styles.fabWrapper}>

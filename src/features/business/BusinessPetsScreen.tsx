@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  FlatList,
   Image,
   Pressable,
   RefreshControl,
@@ -129,7 +130,14 @@ export const BusinessPetsScreen: React.FC = () => {
     <ScreenContainer padded={false}>
       <BusinessHeader title={t('business.petsTitle')} />
 
-      <ScrollView
+      <FlatList
+        data={isError || isLoading ? [] : filtered}
+        keyExtractor={(p) => p.id}
+        renderItem={({ item }) => (
+          <View style={{ paddingHorizontal: H_PAD, marginBottom: 12 }}>
+            <PetCard pet={item} />
+          </View>
+        )}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -139,96 +147,78 @@ export const BusinessPetsScreen: React.FC = () => {
           />
         }
         contentContainerStyle={{ paddingBottom: 100 }}
-      >
-        {/* ── Banner ───────────────────────────────────────────────────────── */}
-        <View style={{ paddingHorizontal: H_PAD, marginBottom: theme.spacing.lg }}>
-          <Card
-            style={[
-              styles.banner,
-              { backgroundColor: theme.colors.primarySoft },
-            ]}
-            padded={false}
-          >
-            <View style={styles.bannerContent}>
-              {/* Decorative illustration sits behind the text (absolute, so it can
-                  grow without ever squeezing the copy). */}
-              <Image
-                source={BUSINESS_PETS_ILLUSTRATION}
-                style={styles.bannerIllustration}
-                resizeMode="contain"
-                accessibilityIgnoresInvertColors
-              />
-              <View style={styles.bannerText}>
-                <AppText variant="h1" style={{ lineHeight: 28 }}>
-                  {t('business.petsBannerLine1')}
-                </AppText>
-                <AppText variant="h1" color="brand" style={{ lineHeight: 28 }}>
-                  {t('business.petsBannerLine2')}
-                </AppText>
-                <AppText variant="body" color="secondary" style={{ marginTop: 6 }}>
-                  {t('business.petsBannerSubtitle')}
-                </AppText>
-              </View>
-            </View>
-          </Card>
-        </View>
-
-        {/* ── Stats ────────────────────────────────────────────────────────── */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{
-            paddingHorizontal: H_PAD,
-            gap: 12,
-            alignItems: 'flex-start',
-          }}
-          style={{ marginBottom: theme.spacing.md }}
-        >
-          {STATS.map((s) => (
-            <BusinessStatCard
-              key={s.label}
-              icon={s.icon as any}
-              color={theme.colors[s.tone]}
-              value={s.value}
-              label={s.label}
-              width={160}
+        ListEmptyComponent={
+          isError ? (
+            <ErrorState onRetry={refetch} />
+          ) : isLoading ? null : (
+            <EmptyState
+              title={t('business.petsEmptyTitle')}
+              description={search ? t('business.petsNoMatch', { query: search }) : t('business.petsEmptyDescription')}
             />
-          ))}
-        </ScrollView>
+          )
+        }
+        ListHeaderComponent={
+          <>
+            {/* ── Banner ───────────────────────────────────────────────────── */}
+            <View style={{ paddingHorizontal: H_PAD, marginBottom: theme.spacing.lg }}>
+              <Card
+                style={[styles.banner, { backgroundColor: theme.colors.primarySoft }]}
+                padded={false}
+              >
+                <View style={styles.bannerContent}>
+                  <Image
+                    source={BUSINESS_PETS_ILLUSTRATION}
+                    style={styles.bannerIllustration}
+                    resizeMode="contain"
+                    accessibilityIgnoresInvertColors
+                  />
+                  <View style={styles.bannerText}>
+                    <AppText variant="h1" style={{ lineHeight: 28 }}>{t('business.petsBannerLine1')}</AppText>
+                    <AppText variant="h1" color="brand" style={{ lineHeight: 28 }}>{t('business.petsBannerLine2')}</AppText>
+                    <AppText variant="body" color="secondary" style={{ marginTop: 6 }}>{t('business.petsBannerSubtitle')}</AppText>
+                  </View>
+                </View>
+              </Card>
+            </View>
 
-        {/* ── Species filter ───────────────────────────────────────────────── */}
-        <TopTabs
-          tabs={TABS}
-          activeKey={activeSpecies}
-          onTabPress={setActiveSpecies}
-          style={{ paddingHorizontal: H_PAD, marginBottom: theme.spacing.md }}
-        />
+            {/* ── Stats ────────────────────────────────────────────────────── */}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingHorizontal: H_PAD, gap: 12, alignItems: 'flex-start' }}
+              style={{ marginBottom: theme.spacing.md }}
+            >
+              {STATS.map((s) => (
+                <BusinessStatCard
+                  key={s.label}
+                  icon={s.icon as any}
+                  color={theme.colors[s.tone]}
+                  value={s.value}
+                  label={s.label}
+                  width={160}
+                />
+              ))}
+            </ScrollView>
 
-        {/* ── Search ───────────────────────────────────────────────────────── */}
-        <View style={{ paddingHorizontal: H_PAD, marginBottom: theme.spacing.lg }}>
-          <SearchInput
-            placeholder={t('business.petsSearchPlaceholder')}
-            value={search}
-            onChangeText={setSearch}
-          />
-        </View>
+            {/* ── Species filter ───────────────────────────────────────────── */}
+            <TopTabs
+              tabs={TABS}
+              activeKey={activeSpecies}
+              onTabPress={setActiveSpecies}
+              style={{ paddingHorizontal: H_PAD, marginBottom: theme.spacing.md }}
+            />
 
-        {/* ── Pet list ─────────────────────────────────────────────────────── */}
-        {isError ? (
-          <ErrorState onRetry={refetch} />
-        ) : isLoading ? null : filtered.length === 0 ? (
-          <EmptyState
-            title={t('business.petsEmptyTitle')}
-            description={search ? t('business.petsNoMatch', { query: search }) : t('business.petsEmptyDescription')}
-          />
-        ) : (
-          <View style={{ paddingHorizontal: H_PAD, gap: 12 }}>
-            {filtered.map((pet) => (
-              <PetCard key={pet.id} pet={pet} />
-            ))}
-          </View>
-        )}
-      </ScrollView>
+            {/* ── Search ───────────────────────────────────────────────────── */}
+            <View style={{ paddingHorizontal: H_PAD, marginBottom: theme.spacing.lg }}>
+              <SearchInput
+                placeholder={t('business.petsSearchPlaceholder')}
+                value={search}
+                onChangeText={setSearch}
+              />
+            </View>
+          </>
+        }
+      />
     </ScreenContainer>
   );
 };
