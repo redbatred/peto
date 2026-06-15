@@ -139,11 +139,19 @@ async function doFetch<T>(options: RequestOptions): Promise<T> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
-  const res = await fetch(`${API_BASE_URL}${endpoint}`, {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}${endpoint}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    // Network unreachable / DNS / timeout: surface a friendly, retryable error
+    // (status 0) instead of a raw "Network request failed". Lets screens show a
+    // proper error state rather than masking an outage as an empty result.
+    throw new ApiError('No connection. Check your internet and try again.', 0);
+  }
 
   if (res.ok) {
     if (res.status === 204) return undefined as T;

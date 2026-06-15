@@ -25,6 +25,7 @@ import { Badge, type BadgeTone } from '@/components/feedback/Badge';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { SearchInput } from '@/components/inputs/SearchInput';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { ErrorState } from '@/components/feedback/ErrorState';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import type { BusinessCustomer, CustomerStatus } from '@/types';
 
@@ -254,7 +255,7 @@ export const BusinessCustomersScreen: React.FC = () => {
   const [refreshing,   setRefreshing]   = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
 
-  const { customers, isLoading, refetch } = useBusinessCustomers();
+  const { customers, isLoading, isError, refetch } = useBusinessCustomers();
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -429,6 +430,8 @@ export const BusinessCustomersScreen: React.FC = () => {
           {/* ── Customer list ─────────────────────────────────────────────── */}
           {isLoading ? (
             <LoadingState />
+          ) : isError ? (
+            <ErrorState onRetry={refetch} />
           ) : filtered.length === 0 ? (
             <EmptyState
               title={t('business.customersEmptyTitle')}

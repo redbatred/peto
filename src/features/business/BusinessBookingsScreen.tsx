@@ -27,6 +27,7 @@ import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { TopTabs } from '@/components/navigation/TopTabs';
 import { SectionHeader } from '@/components/layout/SectionHeader';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { ErrorState } from '@/components/feedback/ErrorState';
 import { FloatingActionButton } from '@/components/buttons/FloatingActionButton';
 import { BusinessHeader } from './components/BusinessHeader';
 import { STATUS_META } from '@/features/appointments/status';
@@ -74,7 +75,7 @@ export const BusinessBookingsScreen: React.FC = () => {
 
   // Fetch all bookings and filter client-side: tabs like "Upcoming" span more
   // than one DB status, which the server's exact-match ?status= can't express.
-  const { bookings, isLoading, refetch } = useBusinessBookings();
+  const { bookings, isLoading, isError, refetch } = useBusinessBookings();
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -155,7 +156,9 @@ export const BusinessBookingsScreen: React.FC = () => {
             flexGrow: 1,
           }}
         >
-          {isLoading ? null : activeTab === 'all' ? (
+          {isError ? (
+            <ErrorState onRetry={refetch} />
+          ) : isLoading ? null : activeTab === 'all' ? (
             // ── Grouped view (selected day) ────────────────────────────────
             <>
               {daySections.length === 0 ? (

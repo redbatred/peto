@@ -28,6 +28,7 @@ import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { TopTabs } from '@/components/navigation/TopTabs';
 import { SearchInput } from '@/components/inputs/SearchInput';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { ErrorState } from '@/components/feedback/ErrorState';
 import type { BusinessPet } from '@/types';
 
 const BUSINESS_PETS_ILLUSTRATION = require('../../../public/assets/business-pets.png');
@@ -76,7 +77,7 @@ export const BusinessPetsScreen: React.FC = () => {
   const [search, setSearch] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
-  const { pets, isLoading, refetch } = useBusinessPets();
+  const { pets, isLoading, isError, refetch } = useBusinessPets();
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -213,7 +214,9 @@ export const BusinessPetsScreen: React.FC = () => {
         </View>
 
         {/* ── Pet list ─────────────────────────────────────────────────────── */}
-        {isLoading ? null : filtered.length === 0 ? (
+        {isError ? (
+          <ErrorState onRetry={refetch} />
+        ) : isLoading ? null : filtered.length === 0 ? (
           <EmptyState
             title={t('business.petsEmptyTitle')}
             description={search ? t('business.petsNoMatch', { query: search }) : t('business.petsEmptyDescription')}

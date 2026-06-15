@@ -1,7 +1,9 @@
+import { randomInt } from 'node:crypto';
 import { prisma } from '@/prisma/client';
 import { env } from '@/config/env';
 import { HttpError } from '@/middleware/error';
 import { hashPassword, verifyPassword } from '@/utils/password';
+import { sendPasswordResetEmail } from '@/utils/mailer';
 import {
   signBusinessAccessToken,
   signBusinessRefreshToken,
@@ -101,7 +103,7 @@ export const businessService = {
     });
 
     if (user) {
-      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const code = String(randomInt(100000, 1000000)); // CSPRNG 6-digit code
       const codeHash = await hashPassword(code);
 
       await prisma.businessPasswordReset.deleteMany({
@@ -115,8 +117,7 @@ export const businessService = {
         },
       });
 
-      // eslint-disable-next-line no-console
-      console.log(`[business-auth] Password reset code for ${user.email}: ${code} (valid 15m)`);
+      await sendPasswordResetEmail(user.email, code);
       if (env.NODE_ENV !== 'production') return { devCode: code };
     }
 

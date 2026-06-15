@@ -1,7 +1,9 @@
+import { randomInt } from 'node:crypto';
 import { prisma } from '@/prisma/client';
 import { env } from '@/config/env';
 import { HttpError } from '@/middleware/error';
 import { hashPassword, verifyPassword } from '@/utils/password';
+import { sendPasswordResetEmail } from '@/utils/mailer';
 import {
   signAccessToken,
   signRefreshToken,
@@ -177,7 +179,7 @@ export const authService = {
 
     // Only password accounts can reset; SSO-only accounts have no password.
     if (user?.passwordHash) {
-      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const code = String(randomInt(100000, 1000000)); // CSPRNG 6-digit code
       const codeHash = await hashPassword(code);
 
       // Invalidate any prior outstanding codes, then store the new one.
@@ -186,8 +188,9 @@ export const authService = {
         data: { userId: user.id, codeHash, expiresAt: new Date(Date.now() + 15 * 60_000) },
       });
 
-      // eslint-disable-next-line no-console
-      console.log(`[auth] Password reset code for ${user.email}: ${code} (valid 15m)`);
+      // Email the code. The mailer logs the body in dev and warns (never logging
+      // the code) in prod when SMTP is unconfigured.
+      await sendPasswordResetEmail(user.email, code);
       // Surface the code outside production so it's usable without an email provider.
       if (env.NODE_ENV !== 'production') return { devCode: code };
     }

@@ -11,6 +11,7 @@ import { AnimatedSearchBar } from '@/components/inputs/AnimatedSearchBar';
 import { ClinicCard } from '@/components/cards/ClinicCard';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LoadingState } from '@/components/feedback/LoadingState';
+import { ErrorState } from '@/components/feedback/ErrorState';
 import { useDialog } from '@/components/feedback/DialogProvider';
 import { useCurrentLocation } from '@/lib/maps/useCurrentLocation';
 import { ClinicsMap } from '@/lib/maps/ClinicsMap';
@@ -48,7 +49,7 @@ export const VetsScreen: React.FC = () => {
 
   const { coords, request: requestLocation, loading: locating } = useCurrentLocation();
   const near = nearMe && coords ? coords : null;
-  const { clinics, isLoading } = useClinics(near);
+  const { clinics, isLoading, isError, refetch } = useClinics(near);
 
   // When "Near me" is on, distance wins; otherwise honour the chosen sort.
   const effectiveSort: ClinicSort = nearMe ? 'distance' : sort;
@@ -216,6 +217,8 @@ export const VetsScreen: React.FC = () => {
 
       {isLoading ? (
         <LoadingState />
+      ) : isError ? (
+        <ErrorState onRetry={refetch} />
       ) : view === 'list' ? (
         <FlatList
           data={results}

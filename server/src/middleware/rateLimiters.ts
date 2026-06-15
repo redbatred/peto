@@ -33,3 +33,20 @@ export const loginLimiter = rateLimit({
   keyGenerator: (req) => `${String(req.body?.email ?? 'anon').toLowerCase()}|${req.ip ?? 'anon'}`,
   message: { error: 'Too many attempts. Please try again in a little while.' },
 });
+
+/**
+ * Throttles abuse reports so an authenticated user can't spam the moderation
+ * queue. Keyed per account (falling back to IP). Disabled under test.
+ */
+export const reportLimiter = rateLimit({
+  windowMs: 60 * 60_000, // 1 hour
+  limit: 20,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === 'test',
+  keyGenerator: (req) => {
+    const r = req as { userId?: string; clinicId?: string };
+    return String(r.userId ?? r.clinicId ?? req.ip ?? 'anon');
+  },
+  message: { error: 'Too many reports. Please try again later.' },
+});

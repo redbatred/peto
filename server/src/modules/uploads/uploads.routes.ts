@@ -228,12 +228,37 @@ const documentUpload = multer({
   },
 });
 
-// Chat document/file attachments: any file type, up to 32 MB (keep in sync with
-// the app's MAX_DOCUMENT_BYTES in src/lib/uploadLimits.ts). Exported so the
-// business module can reuse it behind business auth.
+// Types/extensions a browser would render or execute inline if served from our
+// origin (stored-XSS / drive-by risk). Everything else is allowed.
+const BLOCKED_FILE_MIME = new Set([
+  'text/html',
+  'application/xhtml+xml',
+  'image/svg+xml',
+  'application/javascript',
+  'text/javascript',
+  'application/x-msdownload',
+  'application/x-sh',
+  'application/x-httpd-php',
+]);
+const BLOCKED_FILE_EXT = new Set([
+  '.html', '.htm', '.xhtml', '.svg', '.js', '.mjs', '.exe', '.sh', '.bat', '.cmd', '.php', '.htaccess',
+]);
+
+// Chat document/file attachments: documents up to 32 MB (keep in sync with the
+// app's MAX_DOCUMENT_BYTES in src/lib/uploadLimits.ts). Blocks file types a
+// browser would render/execute inline. Exported so the business module can reuse
+// it behind business auth.
 export const fileUpload = multer({
   storage,
   limits: { fileSize: 32 * 1024 * 1024 },
+  fileFilter: (_req: Request, file, cb: FileFilterCallback) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (BLOCKED_FILE_MIME.has(file.mimetype) || BLOCKED_FILE_EXT.has(ext)) {
+      cb(new Error('This file type is not allowed'));
+    } else {
+      cb(null, true);
+    }
+  },
 });
 
 /** JSON for a chat file/document upload (keeps the original name + size). */

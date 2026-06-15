@@ -13,7 +13,7 @@ export interface NearLocation {
  * gated clinic address stays hidden; only the distance comes back.
  */
 export function useClinics(near?: NearLocation | null) {
-  const { data, isLoading } = useQuery<Clinic[]>({
+  const { data, isLoading, isError, refetch, isRefetching } = useQuery<Clinic[]>({
     queryKey: ['clinics', near?.latitude ?? null, near?.longitude ?? null],
     queryFn: () => {
       if (!near) return api.get<Clinic[]>('/clinics');
@@ -26,5 +26,7 @@ export function useClinics(near?: NearLocation | null) {
     },
     staleTime: 5 * 60_000, // clinics rarely change - cache 5 min
   });
-  return { clinics: data ?? [], isLoading };
+  // `isError` lets the screen distinguish a failed fetch from a genuinely empty
+  // result (otherwise a network error reads as "no clinics found").
+  return { clinics: data ?? [], isLoading, isError, refetch, isRefetching };
 }

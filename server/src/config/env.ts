@@ -34,6 +34,15 @@ const schema = z.object({
   SENTRY_DSN: z.string().optional(),
   // Fraction of transactions traced for performance (0 disables tracing).
   SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().min(0).max(1).default(0),
+
+  // Transactional email (SMTP) - optional. Used for password-reset codes. When
+  // SMTP_HOST is unset, emails are not sent (dev logs the body; prod logs only a
+  // warning, never the code). Set these in prod to enable real password reset.
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().default(587),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  SMTP_FROM: z.string().default('Peto <no-reply@peto.app>'),
 });
 
 const parsed = schema.safeParse(process.env);
