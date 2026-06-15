@@ -41,7 +41,9 @@ export const MESSAGE_CATEGORY = 'message';
 const ACTION_REPLY = 'reply';
 const ACTION_MARK_READ = 'mark_read';
 const BACKGROUND_TASK = 'peto-message-action';
-const NOTIFEE_CHANNEL = 'peto-messages';
+// Bump the id to escape an older channel locked with weaker settings (Android
+// channels are immutable after creation) so sound + heads-up are guaranteed.
+const NOTIFEE_CHANNEL = 'peto-messages-v2';
 
 type Audience = 'user' | 'business';
 
