@@ -6,6 +6,8 @@ export const updateProfileSchema = z.object({
   phone:     z.string().max(30).optional().nullable(),
   avatarUrl: z.string().url().max(2048).optional().nullable(),
   locale:    z.enum(['en', 'sq']).optional(),
+  notifyMessages: z.boolean().optional(),
+  notifyBookings: z.boolean().optional(),
 });
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;

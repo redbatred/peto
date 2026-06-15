@@ -15,7 +15,7 @@ import {
 import { loginLimiter, passwordResetLimiter } from '@/middleware/rateLimiters';
 import { hashPassword } from '@/utils/password';
 import { audit } from '@/utils/audit';
-import { notifyUser } from '@/utils/notify';
+import { notifyUserBooking } from '@/utils/notify';
 import { emitToUser } from '@/realtime/io';
 import { RT } from '@/realtime/events';
 import {
@@ -293,7 +293,7 @@ router.post('/bookings', requireBusinessAuth, async (req: BusinessAuthedRequest,
     });
 
     // Notify the pet owner that the clinic booked an appointment for them.
-    void notifyUser(
+    void notifyUserBooking(
       pet.ownerId,
       'New appointment',
       `Your "${service.name}" appointment for ${pet.name} has been scheduled.`,
@@ -386,7 +386,7 @@ router.patch('/bookings/:id/status', requireBusinessAuth, async (req: BusinessAu
     });
 
     // Notify the pet owner of the status change (best-effort).
-    void notifyUser(
+    void notifyUserBooking(
       updated.pet.owner.id,
       'Appointment update',
       `Your "${updated.service.name}" appointment for ${updated.pet.name} ${STATUS_PHRASE[status]}.`,
@@ -442,7 +442,7 @@ router.patch('/bookings/:id/reschedule', requireBusinessAuth, async (req: Busine
       },
     });
 
-    void notifyUser(
+    void notifyUserBooking(
       updated.pet.owner.id,
       'Appointment rescheduled',
       `Your "${updated.service.name}" appointment for ${updated.pet.name} was moved to a new time.`,

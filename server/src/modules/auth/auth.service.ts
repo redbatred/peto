@@ -22,6 +22,8 @@ const publicUserSelect = {
   phone:     true,
   avatarUrl: true,
   locale:    true,
+  notifyMessages: true,
+  notifyBookings: true,
   createdAt: true,
 } as const;
 

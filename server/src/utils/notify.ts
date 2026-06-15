@@ -31,6 +31,23 @@ export async function notifyUser(
   }
 }
 
+/** Booking/appointment push to a pet owner, gated by their notifyBookings pref. */
+export async function notifyUserBooking(
+  userId: string,
+  title: string,
+  body: string,
+  data?: Record<string, string>,
+): Promise<void> {
+  if (skip) return;
+  try {
+    const u = await prisma.user.findUnique({ where: { id: userId }, select: { notifyBookings: true } });
+    if (!u?.notifyBookings) return;
+    await sendPushNotifications([{ userId, title, body, data }]);
+  } catch (err) {
+    console.error('[notify] notifyUserBooking failed:', err);
+  }
+}
+
 /**
  * Chat-message push, platform-aware.
  * - iOS (and unknown platform): normal push carrying the 'message' category,
@@ -68,6 +85,8 @@ export async function notifyMessageUser(
 ): Promise<void> {
   if (skip) return;
   try {
+    const u = await prisma.user.findUnique({ where: { id: userId }, select: { notifyMessages: true } });
+    if (!u?.notifyMessages) return;
     const devices = await prisma.pushToken.findMany({
       where: { userId },
       select: { token: true, platform: true },

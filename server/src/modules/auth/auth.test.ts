@@ -58,6 +58,20 @@ describe('auth', () => {
     expect(res.body).toMatchObject({ fullName: 'Renamed', avatarUrl: 'https://example.com/a.png', locale: 'sq' });
   });
 
+  it('saves notification preferences and returns them on the profile', async () => {
+    const { token } = await registerUser('prefs@test.dev');
+    // Default true on a fresh account.
+    const me = await api.get('/api/users/me').set(bearer(token));
+    expect(me.body).toMatchObject({ notifyMessages: true, notifyBookings: true });
+
+    const upd = await api.patch('/api/users/me').set(bearer(token)).send({ notifyMessages: false });
+    expect(upd.status).toBe(200);
+    expect(upd.body).toMatchObject({ notifyMessages: false, notifyBookings: true });
+
+    const after = await api.get('/api/users/me').set(bearer(token));
+    expect(after.body.notifyMessages).toBe(false);
+  });
+
   it('changes the password (verifies the current one) and lets you sign in with the new one', async () => {
     const { token } = await registerUser('changepw@test.dev', 'password123');
 

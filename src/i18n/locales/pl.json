@@ -66,7 +66,9 @@
     "confirmNewPassword": "Potwierdź nowe hasło",
     "passwordsDoNotMatch": "Hasła nie są zgodne",
     "newPasswordSameAsOld": "Nowe hasło musi być inne",
-    "passwordChanged": "Hasło zmienione"
+    "passwordChanged": "Hasło zmienione",
+    "notifyMessages": "Powiadomienia o wiadomościach",
+    "notifyBookings": "Aktualizacje rezerwacji"
   },
   "auth": {
     "petOwner": "Właściciel",

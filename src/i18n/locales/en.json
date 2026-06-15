@@ -76,7 +76,9 @@
     "confirmNewPassword": "Confirm new password",
     "passwordsDoNotMatch": "Passwords do not match",
     "newPasswordSameAsOld": "New password must be different",
-    "passwordChanged": "Password changed"
+    "passwordChanged": "Password changed",
+    "notifyMessages": "Message notifications",
+    "notifyBookings": "Booking updates"
   },
   "auth": {
     "petOwner": "Pet Owner",

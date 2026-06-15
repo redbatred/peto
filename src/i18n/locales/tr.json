@@ -66,7 +66,9 @@
     "confirmNewPassword": "Yeni şifreyi onayla",
     "passwordsDoNotMatch": "Şifreler eşleşmiyor",
     "newPasswordSameAsOld": "Yeni şifre farklı olmalı",
-    "passwordChanged": "Şifre değiştirildi"
+    "passwordChanged": "Şifre değiştirildi",
+    "notifyMessages": "Mesaj bildirimleri",
+    "notifyBookings": "Randevu güncellemeleri"
   },
   "auth": {
     "petOwner": "Evcil hayvan sahibi",

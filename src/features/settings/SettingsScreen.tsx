@@ -12,6 +12,8 @@ import {
   InfoIcon,
   SignOutIcon,
   LockKeyIcon,
+  ChatCircleIcon,
+  CalendarCheckIcon,
 } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelector } from '@/components/flags/LanguageSelector';
@@ -26,6 +28,7 @@ import { useDialog } from '@/components/feedback/DialogProvider';
 import { useTheme, useThemeController } from '@/theme';
 import type { ThemePreference } from '@/theme/ThemeProvider';
 import { useAuthStore } from '@/store/authStore';
+import { useUpdateProfile } from '@/features/profile/hooks/useUpdateProfile';
 import { useDeleteAccount } from '@/features/profile/hooks/useDeleteAccount';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { DangerButton } from '@/components/buttons/DangerButton';
@@ -120,6 +123,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
   const clearAuth = useAuthStore((s) => s.clearAuth);
   const user       = useAuthStore((s) => s.user);
   const isGuest    = useAuthStore((s) => s.isGuest);
+  const { updateProfile } = useUpdateProfile();
   const queryClient = useQueryClient();
   const dialog = useDialog();
   const { deleteAccount, isPending: deleting, error: deleteError } = useDeleteAccount();
@@ -375,6 +379,30 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
                     true: theme.colors.primary,
                     false: theme.colors.border,
                   }}
+                  thumbColor="#ffffff"
+                />
+              }
+            />
+            <SettingRow
+              icon={<ChatCircleIcon size={18} color={theme.colors.primary} weight="regular" />}
+              label={t('settings.notifyMessages')}
+              rightElement={
+                <Switch
+                  value={user?.notifyMessages ?? true}
+                  onValueChange={(v) => updateProfile({ notifyMessages: v })}
+                  trackColor={{ true: theme.colors.primary, false: theme.colors.border }}
+                  thumbColor="#ffffff"
+                />
+              }
+            />
+            <SettingRow
+              icon={<CalendarCheckIcon size={18} color={theme.colors.primary} weight="regular" />}
+              label={t('settings.notifyBookings')}
+              rightElement={
+                <Switch
+                  value={user?.notifyBookings ?? true}
+                  onValueChange={(v) => updateProfile({ notifyBookings: v })}
+                  trackColor={{ true: theme.colors.primary, false: theme.colors.border }}
                   thumbColor="#ffffff"
                 />
               }

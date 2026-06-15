@@ -9,6 +9,8 @@ interface UpdateProfileVars {
   phone?: string | null;
   avatarUrl?: string | null;
   locale?: 'en' | 'sq';
+  notifyMessages?: boolean;
+  notifyBookings?: boolean;
 }
 
 export function useUpdateProfile() {

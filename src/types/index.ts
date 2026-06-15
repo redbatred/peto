@@ -14,6 +14,9 @@ export interface User {
   phone?: string;
   avatarUrl?: string;
   locale: 'en' | 'sq';
+  /** Per-category push preferences. */
+  notifyMessages?: boolean;
+  notifyBookings?: boolean;
   createdAt: ISODateString;
 }
 

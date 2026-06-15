@@ -19,6 +19,9 @@ model User {
   phone        String?
   avatarUrl    String?
   locale       String   @default("en")
+  // Per-category push preferences (the app still needs OS permission + a token).
+  notifyMessages Boolean @default(true)
+  notifyBookings Boolean @default(true)
   // Bumped to revoke every existing session of this account (logout everywhere).
   tokenVersion Int      @default(0)
   createdAt    DateTime @default(now())

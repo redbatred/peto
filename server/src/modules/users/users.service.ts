@@ -11,6 +11,8 @@ const publicUserSelect = {
   phone:     true,
   avatarUrl: true,
   locale:    true,
+  notifyMessages: true,
+  notifyBookings: true,
   createdAt: true,
 } as const;
 
@@ -50,6 +52,8 @@ export const usersService = {
         ...(input.phone     !== undefined && { phone:     input.phone     }),
         ...(input.avatarUrl !== undefined && { avatarUrl: input.avatarUrl }),
         ...(input.locale    !== undefined && { locale:    input.locale    }),
+        ...(input.notifyMessages !== undefined && { notifyMessages: input.notifyMessages }),
+        ...(input.notifyBookings !== undefined && { notifyBookings: input.notifyBookings }),
       },
       select: publicUserSelect,
     });
