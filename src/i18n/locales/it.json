@@ -500,7 +500,9 @@
     "servicesNoCategory": "Nessuna categoria",
     "servicesNewCategory": "Nuova categoria",
     "servicesNewCategoryPlaceholder": "Nome categoria",
-    "servicesCategoryAdd": "Aggiungi"
+    "servicesCategoryAdd": "Aggiungi",
+    "editServiceA11y": "Modifica {{name}}",
+    "deleteServiceA11y": "Elimina {{name}}"
   },
   "chat": {
     "messagesTitle": "Messaggi",
@@ -695,7 +697,9 @@
     "filterPetShops": "Negozi",
     "filterWalkers": "Dog sitter",
     "kindPetshop": "Negozio per animali",
-    "kindWalker": "Dog walker"
+    "kindWalker": "Dog walker",
+    "locationDeniedTitle": "Posizione necessaria",
+    "locationDeniedMessage": "Abilita l'accesso alla posizione per ordinare le cliniche per distanza."
   },
   "pets": {
     "myPets": "I miei animali",
@@ -1162,7 +1166,14 @@
     "signOutConfirmMessage": "Vuoi davvero uscire?"
   },
   "maps": {
-    "pinHint": "Tocca la mappa o trascina il segnaposto"
+    "pinHint": "Tocca la mappa o trascina il segnaposto",
+    "droppedPin": "Segnaposto",
+    "findingAddress": "Ricerca indirizzo…",
+    "locationSet": "Posizione impostata",
+    "searchPlaceholder": "Cerca un indirizzo",
+    "selectedLocation": "Posizione selezionata",
+    "setOnMap": "Imposta la posizione sulla mappa",
+    "useThisLocation": "Usa questa posizione"
   },
   "reviews": {
     "promptTitle": "Com'è andata la visita?",

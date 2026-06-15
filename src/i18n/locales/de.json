@@ -500,7 +500,9 @@
     "servicesNoCategory": "Keine Kategorie",
     "servicesNewCategory": "Neue Kategorie",
     "servicesNewCategoryPlaceholder": "Kategoriename",
-    "servicesCategoryAdd": "Hinzufügen"
+    "servicesCategoryAdd": "Hinzufügen",
+    "editServiceA11y": "{{name}} bearbeiten",
+    "deleteServiceA11y": "{{name}} löschen"
   },
   "chat": {
     "messagesTitle": "Nachrichten",
@@ -695,7 +697,9 @@
     "filterPetShops": "Tierläden",
     "filterWalkers": "Gassi-Service",
     "kindPetshop": "Tierhandlung",
-    "kindWalker": "Hundeausführer"
+    "kindWalker": "Hundeausführer",
+    "locationDeniedTitle": "Standort erforderlich",
+    "locationDeniedMessage": "Aktiviere den Standortzugriff, um Kliniken nach Entfernung zu sortieren."
   },
   "pets": {
     "myPets": "Meine Tiere",
@@ -1162,7 +1166,14 @@
     "signOutConfirmMessage": "Möchtest du dich wirklich abmelden?"
   },
   "maps": {
-    "pinHint": "Tippe auf die Karte oder zieh die Nadel"
+    "pinHint": "Tippe auf die Karte oder zieh die Nadel",
+    "droppedPin": "Markierung gesetzt",
+    "findingAddress": "Adresse wird gesucht…",
+    "locationSet": "Standort festgelegt",
+    "searchPlaceholder": "Adresse suchen",
+    "selectedLocation": "Ausgewählter Standort",
+    "setOnMap": "Standort auf der Karte festlegen",
+    "useThisLocation": "Diesen Standort verwenden"
   },
   "reviews": {
     "promptTitle": "Wie war dein Besuch?",

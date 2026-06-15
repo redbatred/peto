@@ -510,7 +510,9 @@
     "servicesNoCategory": "No category",
     "servicesNewCategory": "New category",
     "servicesNewCategoryPlaceholder": "Category name",
-    "servicesCategoryAdd": "Add"
+    "servicesCategoryAdd": "Add",
+    "editServiceA11y": "Edit {{name}}",
+    "deleteServiceA11y": "Delete {{name}}"
   },
   "chat": {
     "messagesTitle": "Messages",

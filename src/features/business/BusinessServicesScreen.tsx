@@ -337,10 +337,10 @@ export const BusinessServicesScreen: React.FC = () => {
                     <View style={styles.rightCol}>
                       <Badge label={`${svc.currency} ${(svc.priceCents / 100).toFixed(0)}`} tone="success" />
                       <View style={styles.actionBtns}>
-                        <Pressable onPress={() => openEdit(svc)} style={[styles.actionBtn, { borderColor: theme.colors.border }]} hitSlop={6}>
+                        <Pressable onPress={() => openEdit(svc)} accessibilityRole="button" accessibilityLabel={t('business.editServiceA11y', { name: svc.name })} style={[styles.actionBtn, { borderColor: theme.colors.border }]} hitSlop={6}>
                           <Feather name="edit-2" size={13} color={theme.colors.primary} />
                         </Pressable>
-                        <Pressable onPress={() => handleDelete(svc)} style={[styles.actionBtn, { borderColor: theme.colors.border }]} hitSlop={6}>
+                        <Pressable onPress={() => handleDelete(svc)} accessibilityRole="button" accessibilityLabel={t('business.deleteServiceA11y', { name: svc.name })} style={[styles.actionBtn, { borderColor: theme.colors.border }]} hitSlop={6}>
                           <Feather name="trash-2" size={13} color={theme.colors.danger} />
                         </Pressable>
                       </View>

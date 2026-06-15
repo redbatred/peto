@@ -500,7 +500,9 @@
     "servicesNoCategory": "Без категорија",
     "servicesNewCategory": "Нова категорија",
     "servicesNewCategoryPlaceholder": "Име на категорија",
-    "servicesCategoryAdd": "Додај"
+    "servicesCategoryAdd": "Додај",
+    "editServiceA11y": "Уреди {{name}}",
+    "deleteServiceA11y": "Избриши {{name}}"
   },
   "chat": {
     "messagesTitle": "Пораки",
@@ -695,7 +697,9 @@
     "filterPetShops": "Продавници",
     "filterWalkers": "Шетачи",
     "kindPetshop": "Продавница за миленици",
-    "kindWalker": "Шетач на кучиња"
+    "kindWalker": "Шетач на кучиња",
+    "locationDeniedTitle": "Потребна е локација",
+    "locationDeniedMessage": "Овозможете пристап до локација за да ги подредите клиниките по оддалеченост."
   },
   "pets": {
     "myPets": "Мои миленици",
@@ -1162,7 +1166,14 @@
     "signOutConfirmMessage": "Дали сте сигурни дека сакате да се одјавите?"
   },
   "maps": {
-    "pinHint": "Допри ја картата или повлечи го пинот"
+    "pinHint": "Допри ја картата или повлечи го пинот",
+    "droppedPin": "Поставена ознака",
+    "findingAddress": "Пребарување адреса…",
+    "locationSet": "Локацијата е поставена",
+    "searchPlaceholder": "Пребарај адреса",
+    "selectedLocation": "Избрана локација",
+    "setOnMap": "Постави локација на картата",
+    "useThisLocation": "Користи ја оваа локација"
   },
   "reviews": {
     "promptTitle": "Како беше посетата?",

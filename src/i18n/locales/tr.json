@@ -500,7 +500,9 @@
     "servicesNoCategory": "Kategori yok",
     "servicesNewCategory": "Yeni kategori",
     "servicesNewCategoryPlaceholder": "Kategori adı",
-    "servicesCategoryAdd": "Ekle"
+    "servicesCategoryAdd": "Ekle",
+    "editServiceA11y": "{{name}} düzenle",
+    "deleteServiceA11y": "{{name}} sil"
   },
   "chat": {
     "messagesTitle": "Mesajlar",
@@ -695,7 +697,9 @@
     "filterPetShops": "Mağazalar",
     "filterWalkers": "Gezdiriciler",
     "kindPetshop": "Evcil hayvan mağazası",
-    "kindWalker": "Köpek gezdirici"
+    "kindWalker": "Köpek gezdirici",
+    "locationDeniedTitle": "Konum gerekli",
+    "locationDeniedMessage": "Klinikleri uzaklığa göre sıralamak için konum erişimini etkinleştirin."
   },
   "pets": {
     "myPets": "Evcil Hayvanlarım",
@@ -1162,7 +1166,14 @@
     "signOutConfirmMessage": "Çıkmak istediğinize emin misiniz?"
   },
   "maps": {
-    "pinHint": "Haritaya dokun veya iğneyi sürükle"
+    "pinHint": "Haritaya dokun veya iğneyi sürükle",
+    "droppedPin": "Bırakılan iğne",
+    "findingAddress": "Adres bulunuyor…",
+    "locationSet": "Konum ayarlandı",
+    "searchPlaceholder": "Adres ara",
+    "selectedLocation": "Seçilen konum",
+    "setOnMap": "Konumu haritada ayarla",
+    "useThisLocation": "Bu konumu kullan"
   },
   "reviews": {
     "promptTitle": "Ziyaretiniz nasıldı?",

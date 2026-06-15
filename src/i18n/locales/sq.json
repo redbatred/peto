@@ -500,7 +500,9 @@
     "servicesNoCategory": "Pa kategori",
     "servicesNewCategory": "Kategori e re",
     "servicesNewCategoryPlaceholder": "Emri i kategorisë",
-    "servicesCategoryAdd": "Shto"
+    "servicesCategoryAdd": "Shto",
+    "editServiceA11y": "Redakto {{name}}",
+    "deleteServiceA11y": "Fshij {{name}}"
   },
   "chat": {
     "messagesTitle": "Mesazhet",
@@ -695,7 +697,9 @@
     "filterPetShops": "Dyqane",
     "filterWalkers": "Shëtitës",
     "kindPetshop": "Dyqan kafshësh",
-    "kindWalker": "Shëtitës qensh"
+    "kindWalker": "Shëtitës qensh",
+    "locationDeniedTitle": "Nevojitet vendndodhja",
+    "locationDeniedMessage": "Aktivizoni qasjen në vendndodhje për t'i renditur klinikat sipas distancës."
   },
   "pets": {
     "myPets": "Kafshët e mia",
@@ -1162,7 +1166,14 @@
     "signOutConfirmMessage": "Je i sigurt që dëshiron të dalësh?"
   },
   "maps": {
-    "pinHint": "Trokit hartën ose tërhiq gjilpërën"
+    "pinHint": "Trokit hartën ose tërhiq gjilpërën",
+    "droppedPin": "Pin i vendosur",
+    "findingAddress": "Po gjendet adresa…",
+    "locationSet": "Vendndodhja u caktua",
+    "searchPlaceholder": "Kërko një adresë",
+    "selectedLocation": "Vendndodhja e zgjedhur",
+    "setOnMap": "Cakto vendndodhjen në hartë",
+    "useThisLocation": "Përdor këtë vendndodhje"
   },
   "reviews": {
     "promptTitle": "Si ishte vizita?",

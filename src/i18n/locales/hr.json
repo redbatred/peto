@@ -500,7 +500,9 @@
     "servicesNoCategory": "Bez kategorije",
     "servicesNewCategory": "Nova kategorija",
     "servicesNewCategoryPlaceholder": "Naziv kategorije",
-    "servicesCategoryAdd": "Dodaj"
+    "servicesCategoryAdd": "Dodaj",
+    "editServiceA11y": "Uredi {{name}}",
+    "deleteServiceA11y": "Izbriši {{name}}"
   },
   "chat": {
     "messagesTitle": "Poruke",
@@ -695,7 +697,9 @@
     "filterPetShops": "Trgovine",
     "filterWalkers": "Šetači",
     "kindPetshop": "Trgovina za ljubimce",
-    "kindWalker": "Šetač pasa"
+    "kindWalker": "Šetač pasa",
+    "locationDeniedTitle": "Potrebna lokacija",
+    "locationDeniedMessage": "Omogućite pristup lokaciji za sortiranje klinika po udaljenosti."
   },
   "pets": {
     "myPets": "Moji ljubimci",
@@ -1162,7 +1166,14 @@
     "signOutConfirmMessage": "Jeste li sigurni da se želite odjaviti?"
   },
   "maps": {
-    "pinHint": "Dodirni kartu ili povuci oznaku"
+    "pinHint": "Dodirni kartu ili povuci oznaku",
+    "droppedPin": "Postavljena oznaka",
+    "findingAddress": "Traženje adrese…",
+    "locationSet": "Lokacija postavljena",
+    "searchPlaceholder": "Pretraži adresu",
+    "selectedLocation": "Odabrana lokacija",
+    "setOnMap": "Postavi lokaciju na karti",
+    "useThisLocation": "Koristi ovu lokaciju"
   },
   "reviews": {
     "promptTitle": "Kako je prošao posjet?",

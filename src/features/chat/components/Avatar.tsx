@@ -28,12 +28,18 @@ export const Avatar: React.FC<AvatarProps> = ({ name, uri, size = 48 }) => {
         contentFit="cover"
         transition={150}
         cachePolicy="memory-disk"
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={name}
       />
     );
   }
 
   return (
     <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={name}
       style={[
         styles.fallback,
         { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.colors.primarySoft },

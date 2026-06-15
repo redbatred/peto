@@ -500,7 +500,9 @@
     "servicesNoCategory": "Bez kategorii",
     "servicesNewCategory": "Nowa kategoria",
     "servicesNewCategoryPlaceholder": "Nazwa kategorii",
-    "servicesCategoryAdd": "Dodaj"
+    "servicesCategoryAdd": "Dodaj",
+    "editServiceA11y": "Edytuj {{name}}",
+    "deleteServiceA11y": "Usuń {{name}}"
   },
   "chat": {
     "messagesTitle": "Wiadomości",
@@ -695,7 +697,9 @@
     "filterPetShops": "Sklepy",
     "filterWalkers": "Wyprowadzacze",
     "kindPetshop": "Sklep zoologiczny",
-    "kindWalker": "Wyprowadzacz psów"
+    "kindWalker": "Wyprowadzacz psów",
+    "locationDeniedTitle": "Wymagana lokalizacja",
+    "locationDeniedMessage": "Włącz dostęp do lokalizacji, aby sortować kliniki według odległości."
   },
   "pets": {
     "myPets": "Moje zwierzaki",
@@ -1162,7 +1166,14 @@
     "signOutConfirmMessage": "Czy na pewno chcesz się wylogować?"
   },
   "maps": {
-    "pinHint": "Dotknij mapy lub przeciągnij pinezkę"
+    "pinHint": "Dotknij mapy lub przeciągnij pinezkę",
+    "droppedPin": "Ustawiona pinezka",
+    "findingAddress": "Wyszukiwanie adresu…",
+    "locationSet": "Lokalizacja ustawiona",
+    "searchPlaceholder": "Szukaj adresu",
+    "selectedLocation": "Wybrana lokalizacja",
+    "setOnMap": "Ustaw lokalizację na mapie",
+    "useThisLocation": "Użyj tej lokalizacji"
   },
   "reviews": {
     "promptTitle": "Jak minęła wizyta?",

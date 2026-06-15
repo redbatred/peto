@@ -500,7 +500,9 @@
     "servicesNoCategory": "Aucune catégorie",
     "servicesNewCategory": "Nouvelle catégorie",
     "servicesNewCategoryPlaceholder": "Nom de la catégorie",
-    "servicesCategoryAdd": "Ajouter"
+    "servicesCategoryAdd": "Ajouter",
+    "editServiceA11y": "Modifier {{name}}",
+    "deleteServiceA11y": "Supprimer {{name}}"
   },
   "chat": {
     "messagesTitle": "Messages",
@@ -695,7 +697,9 @@
     "filterPetShops": "Animaleries",
     "filterWalkers": "Promeneurs",
     "kindPetshop": "Animalerie",
-    "kindWalker": "Promeneur de chiens"
+    "kindWalker": "Promeneur de chiens",
+    "locationDeniedTitle": "Localisation nécessaire",
+    "locationDeniedMessage": "Activez l'accès à la localisation pour trier les cliniques par distance."
   },
   "pets": {
     "myPets": "Mes animaux",
@@ -1162,7 +1166,14 @@
     "signOutConfirmMessage": "Voulez-vous vraiment vous déconnecter ?"
   },
   "maps": {
-    "pinHint": "Touchez la carte ou faites glisser le repère"
+    "pinHint": "Touchez la carte ou faites glisser le repère",
+    "droppedPin": "Point placé",
+    "findingAddress": "Recherche de l'adresse…",
+    "locationSet": "Position définie",
+    "searchPlaceholder": "Rechercher une adresse",
+    "selectedLocation": "Position sélectionnée",
+    "setOnMap": "Définir la position sur la carte",
+    "useThisLocation": "Utiliser cette position"
   },
   "reviews": {
     "promptTitle": "Comment s'est passée votre visite ?",

@@ -500,7 +500,9 @@
     "servicesNoCategory": "Καμία κατηγορία",
     "servicesNewCategory": "Νέα κατηγορία",
     "servicesNewCategoryPlaceholder": "Όνομα κατηγορίας",
-    "servicesCategoryAdd": "Προσθήκη"
+    "servicesCategoryAdd": "Προσθήκη",
+    "editServiceA11y": "Επεξεργασία {{name}}",
+    "deleteServiceA11y": "Διαγραφή {{name}}"
   },
   "chat": {
     "messagesTitle": "Μηνύματα",
@@ -695,7 +697,9 @@
     "filterPetShops": "Καταστήματα",
     "filterWalkers": "Περιπατητές",
     "kindPetshop": "Κατάστημα κατοικιδίων",
-    "kindWalker": "Περιπατητής σκύλων"
+    "kindWalker": "Περιπατητής σκύλων",
+    "locationDeniedTitle": "Απαιτείται τοποθεσία",
+    "locationDeniedMessage": "Ενεργοποιήστε την πρόσβαση στην τοποθεσία για ταξινόμηση των κλινικών κατά απόσταση."
   },
   "pets": {
     "myPets": "Τα κατοικίδιά μου",
@@ -1162,7 +1166,14 @@
     "signOutConfirmMessage": "Σίγουρα θέλετε να αποσυνδεθείτε;"
   },
   "maps": {
-    "pinHint": "Πατήστε τον χάρτη ή σύρετε την πινέζα"
+    "pinHint": "Πατήστε τον χάρτη ή σύρετε την πινέζα",
+    "droppedPin": "Καρφίτσα",
+    "findingAddress": "Εύρεση διεύθυνσης…",
+    "locationSet": "Η τοποθεσία ορίστηκε",
+    "searchPlaceholder": "Αναζήτηση διεύθυνσης",
+    "selectedLocation": "Επιλεγμένη τοποθεσία",
+    "setOnMap": "Ορισμός τοποθεσίας στον χάρτη",
+    "useThisLocation": "Χρήση αυτής της τοποθεσίας"
   },
   "reviews": {
     "promptTitle": "Πώς ήταν η επίσκεψη;",
