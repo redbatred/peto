@@ -30,8 +30,11 @@ export async function ensureAndroidChannel(): Promise<void> {
     showBadge: true,
     lightColor: '#16B3A6',
   });
-  // Legacy channel from earlier builds is locked with weaker settings; remove it.
+  // Tidy up channels we don't use so the system settings only list "Peto" +
+  // "Messages": the legacy weakly-configured `default`, and Expo's auto-created
+  // `miscellaneous` fallback (we always send an explicit channelId).
   await Notifications.deleteNotificationChannelAsync('default').catch(() => undefined);
+  await Notifications.deleteNotificationChannelAsync('miscellaneous').catch(() => undefined);
 }
 
 /**

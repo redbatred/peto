@@ -76,6 +76,10 @@ async function ensureNotifeeChannel(): Promise<void> {
       vibration: true,
       visibility: AndroidVisibility.PUBLIC,
     });
+    // Remove the earlier message channel left behind by an id bump (channels are
+    // immutable, so we escape the old one rather than edit it) to avoid showing
+    // two "Messages" entries in the system notification settings.
+    await notifee.deleteChannel('peto-messages').catch(() => undefined);
   } catch {
     /* best-effort */
   }
