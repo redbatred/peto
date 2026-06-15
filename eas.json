@@ -27,8 +27,9 @@
     },
     "production": {
       "autoIncrement": true,
-      "credentialsSource": "local",
       "channel": "production",
+      "ios": { "credentialsSource": "remote" },
+      "android": { "credentialsSource": "local" },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://petoo.duckdns.org",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "157940652569-4nm68473rpclfi5ddlbmjh8c6abcirmn.apps.googleusercontent.com",
