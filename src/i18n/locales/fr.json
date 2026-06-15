@@ -613,7 +613,9 @@
     "deleteChatDesc": "Cela efface la conversation sur votre appareil. Les messages restent pour l'autre personne.",
     "shareLocation": "Partager la position",
     "location": "Position",
-    "openInMaps": "Ouvrir dans Plans"
+    "openInMaps": "Ouvrir dans Plans",
+    "readMore": "Lire la suite",
+    "readLess": "Réduire"
   },
   "clinics": {
     "title": "Vétérinaires et boutiques",

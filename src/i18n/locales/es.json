@@ -613,7 +613,9 @@
     "deleteChatDesc": "Esto borra la conversación en tu dispositivo. Los mensajes se mantienen para la otra persona.",
     "shareLocation": "Compartir ubicación",
     "location": "Ubicación",
-    "openInMaps": "Abrir en Mapas"
+    "openInMaps": "Abrir en Mapas",
+    "readMore": "Leer más",
+    "readLess": "Leer menos"
   },
   "clinics": {
     "title": "Veterinarios y tiendas",

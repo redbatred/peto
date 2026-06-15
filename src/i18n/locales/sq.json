@@ -613,7 +613,9 @@
     "deleteChatDesc": "Kjo pastron bisedën në pajisjen tuaj. Mesazhet mbeten për personin tjetër.",
     "shareLocation": "Ndaj vendndodhjen",
     "location": "Vendndodhja",
-    "openInMaps": "Hap në Harta"
+    "openInMaps": "Hap në Harta",
+    "readMore": "Lexo më shumë",
+    "readLess": "Lexo më pak"
   },
   "clinics": {
     "title": "Veterinerë dhe dyqane",

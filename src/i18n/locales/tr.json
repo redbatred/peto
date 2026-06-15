@@ -613,7 +613,9 @@
     "deleteChatDesc": "Bu, sohbeti cihazınızda siler. Mesajlar diğer kişide kalır.",
     "shareLocation": "Konum paylaş",
     "location": "Konum",
-    "openInMaps": "Haritalarda aç"
+    "openInMaps": "Haritalarda aç",
+    "readMore": "Daha fazla",
+    "readLess": "Daha az"
   },
   "clinics": {
     "title": "Veterinerler ve Mağazalar",

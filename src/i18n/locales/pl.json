@@ -613,7 +613,9 @@
     "deleteChatDesc": "To usuwa rozmowę na Twoim urządzeniu. Wiadomości pozostają u drugiej osoby.",
     "shareLocation": "Udostępnij lokalizację",
     "location": "Lokalizacja",
-    "openInMaps": "Otwórz w Mapach"
+    "openInMaps": "Otwórz w Mapach",
+    "readMore": "Czytaj więcej",
+    "readLess": "Pokaż mniej"
   },
   "clinics": {
     "title": "Weterynarze i sklepy",

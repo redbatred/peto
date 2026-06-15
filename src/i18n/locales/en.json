@@ -623,7 +623,9 @@
     "deleteChatDesc": "This clears the conversation on your device. Messages stay for the other person.",
     "shareLocation": "Share location",
     "location": "Location",
-    "openInMaps": "Open in Maps"
+    "openInMaps": "Open in Maps",
+    "readMore": "Read more",
+    "readLess": "Read less"
   },
   "clinics": {
     "title": "Vets & Stores",

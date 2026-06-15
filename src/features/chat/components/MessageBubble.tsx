@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Image, Linking, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Ionicons, Feather } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
@@ -56,7 +57,16 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   const { t } = useTranslation();
   const theme = useTheme();
   const [playing, setPlaying] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const deleted = !!message.deleted;
+
+  // Very long messages collapse with a "Read more" toggle (WhatsApp-style).
+  const LONG_TEXT = 600;
+  const isLongText = message.body.length > LONG_TEXT;
+
+  // Subtle press-in scale so a long-press on the whole bubble feels responsive.
+  const pressScale = useSharedValue(1);
+  const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: pressScale.value }] }));
 
   const time = (() => {
     try { return format(new Date(message.createdAt), 'HH:mm'); }
@@ -262,11 +272,15 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
     );
   }
 
+  const canLongPress = !!onLongPress && !pending && !failed;
   const bubble = (
     <View style={[styles.row, isMine ? styles.rowMine : styles.rowTheirs]}>
+      <Animated.View style={pressStyle}>
       <Pressable
-        onLongPress={onLongPress && !pending && !failed ? () => onLongPress(message) : undefined}
-        delayLongPress={280}
+        onLongPress={canLongPress ? () => onLongPress!(message) : undefined}
+        onPressIn={canLongPress ? () => { pressScale.value = withTiming(0.97, { duration: 110 }); } : undefined}
+        onPressOut={canLongPress ? () => { pressScale.value = withTiming(1, { duration: 130 }); } : undefined}
+        delayLongPress={250}
         style={bubbleStyle}
       >
         {message.forwarded ? (
@@ -304,16 +318,34 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         ) : null}
 
         {hasBody ? (
-          <AppText
-            variant="body"
-            style={{
-              color: isMine ? theme.colors.textOnPrimary : theme.colors.textPrimary,
-              marginHorizontal: hasMedia ? 10 : 0,
-              marginTop: hasMedia ? 8 : 0,
-            }}
-          >
-            {message.body}
-          </AppText>
+          <>
+            <AppText
+              variant="body"
+              numberOfLines={isLongText && !expanded ? 12 : undefined}
+              style={{
+                color: isMine ? theme.colors.textOnPrimary : theme.colors.textPrimary,
+                marginHorizontal: hasMedia ? 10 : 0,
+                marginTop: hasMedia ? 8 : 0,
+              }}
+            >
+              {message.body}
+            </AppText>
+            {isLongText ? (
+              <Pressable
+                onPress={() => setExpanded((v) => !v)}
+                hitSlop={6}
+                accessibilityRole="button"
+                style={{ marginHorizontal: hasMedia ? 10 : 0, marginTop: 2 }}
+              >
+                <AppText
+                  variant="bodySm"
+                  style={{ color: isMine ? '#fff' : theme.colors.primary, fontWeight: '700' }}
+                >
+                  {expanded ? t('chat.readLess') : t('chat.readMore')}
+                </AppText>
+              </Pressable>
+            ) : null}
+          </>
         ) : null}
 
         <View style={[styles.meta, hasMedia && !hasBody ? styles.metaOnMedia : null]}>
@@ -327,6 +359,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           {renderTicks()}
         </View>
       </Pressable>
+      </Animated.View>
 
       {message.reactions && message.reactions.length > 0 ? (
         <View style={[styles.reactionChip, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>

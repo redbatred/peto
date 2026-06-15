@@ -613,7 +613,9 @@
     "deleteChatDesc": "Dies löscht die Unterhaltung auf deinem Gerät. Nachrichten bleiben für die andere Person erhalten.",
     "shareLocation": "Standort teilen",
     "location": "Standort",
-    "openInMaps": "In Karten öffnen"
+    "openInMaps": "In Karten öffnen",
+    "readMore": "Mehr anzeigen",
+    "readLess": "Weniger anzeigen"
   },
   "clinics": {
     "title": "Tierärzte & Shops",

@@ -613,7 +613,9 @@
     "deleteChatDesc": "Ovo briše razgovor na vašem uređaju. Poruke ostaju za drugu osobu.",
     "shareLocation": "Podijeli lokaciju",
     "location": "Lokacija",
-    "openInMaps": "Otvori u kartama"
+    "openInMaps": "Otvori u kartama",
+    "readMore": "Pročitaj više",
+    "readLess": "Pročitaj manje"
   },
   "clinics": {
     "title": "Veterinari i prodavnice",

@@ -231,6 +231,10 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   const [showJump, setShowJump] = useState(false);
   const loadingOlder = useRef(false);
   const [highlightId, setHighlightId] = useState<string | null>(null);
+  // Floating "sticky" date pill (WhatsApp-style): the day of the topmost visible row.
+  const [stickyIso, setStickyIso] = useState<string | null>(null);
+  // Forces the next content/layout change to snap to the bottom (e.g. after I send).
+  const forceScrollRef = useRef(false);
 
   // Snapshot the unread boundary once (server returns null after marking read).
   const [unreadAnchor, setUnreadAnchor] = useState<string | null | undefined>(undefined);
@@ -268,6 +272,13 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   const rows = useMemo(() => buildRows(messages), [messages]);
   const listRef = useRef<FlatList<ChatRow>>(null);
 
+  // Track the topmost visible row's day for the floating sticky-date pill.
+  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: { item: ChatRow }[] }) => {
+    const first = viewableItems?.[0]?.item;
+    if (first) setStickyIso(rowDate(first));
+  }).current;
+  const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 10 }).current;
+
   // All photos in the thread, so tapping any opens a gallery you can swipe across.
   const photos = useMemo(
     () =>
@@ -285,10 +296,19 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   const scrollToEnd = () => {
     if (suppressEndScroll.current) return;
     // Before the first manual scroll, always pin to the bottom (instant); after
-    // that, only when the user is already near the bottom.
+    // that, only when forced (I just sent) or already near the bottom.
     const initial = !userScrolledRef.current;
-    if (!initial && !atBottomRef.current) return;
+    const force = forceScrollRef.current;
+    if (!force && !initial && !atBottomRef.current) return;
+    forceScrollRef.current = false;
     requestAnimationFrame(() => listRef.current?.scrollToEnd({ animated: !initial }));
+  };
+
+  // After I send, always jump to the newest message and dismiss the unread divider.
+  const pinAfterSend = () => {
+    forceScrollRef.current = true;
+    atBottomRef.current = true;
+    if (unreadAnchor) setUnreadAnchor(null);
   };
 
   // Scroll to a quoted message and flash it.
@@ -362,20 +382,25 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
     try { await onLoadOlder(); } finally { loadingOlder.current = false; }
   };
 
-  // Send helpers that fold in the active reply target, then clear it.
+  // Send helpers that fold in the active reply target, then clear it. Each one
+  // pins the view to the newest message (so sending while scrolled up jumps down).
   const sendText = (body: string) => {
+    pinAfterSend();
     onSend(body, replyTo);
     setReplyTo(null);
   };
   const sendMedia = (localUri: string, mediaType: 'image' | 'video' | 'audio', caption?: string) => {
+    pinAfterSend();
     onSendMedia?.(localUri, mediaType, replyTo, caption);
     setReplyTo(null);
   };
   const sendFile = (file: PickedFile) => {
+    pinAfterSend();
     onSendFile?.(file, replyTo);
     setReplyTo(null);
   };
   const sendLocation = (latitude: number, longitude: number) => {
+    pinAfterSend();
     onSendLocation?.(latitude, longitude, replyTo);
     setReplyTo(null);
   };
@@ -535,8 +560,13 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
                 const { contentOffset, layoutMeasurement, contentSize } = e.nativeEvent;
                 const fromBottom = contentSize.height - (contentOffset.y + layoutMeasurement.height);
                 atBottomRef.current = fromBottom <= 90;
-                setShowJump(fromBottom > 400);
+                setShowJump(fromBottom > 220);
+                // Once the reader has scrolled back to the newest message, they've
+                // caught up: dismiss the unread divider.
+                if (fromBottom <= 90 && userScrolledRef.current && unreadAnchor) setUnreadAnchor(null);
               }}
+              onViewableItemsChanged={onViewableItemsChanged}
+              viewabilityConfig={viewabilityConfig}
               scrollEventThrottle={64}
               onContentSizeChange={scrollToEnd}
               onLayout={scrollToEnd}
@@ -549,6 +579,15 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
             />
           </GestureDetector>
         )}
+
+        {/* Floating sticky date pill (the day of the topmost visible message). */}
+        {stickyIso && messages.length > 0 && !isLoading ? (
+          <View style={styles.stickyDate} pointerEvents="none">
+            <View style={[styles.dayPill, styles.stickyPill, { backgroundColor: theme.colors.surface }]}>
+              <AppText variant="caption" color="secondary">{dayLabel(stickyIso, t)}</AppText>
+            </View>
+          </View>
+        ) : null}
 
         {/* Jump-to-latest FAB (shown when scrolled up). */}
         {showJump && messages.length > 0 ? (
@@ -660,7 +699,7 @@ const styles = StyleSheet.create({
   jumpFab: {
     position: 'absolute',
     right: 14,
-    bottom: 14,
+    bottom: 78, // sits above the composer
     width: 42,
     height: 42,
     borderRadius: 21,
@@ -672,6 +711,21 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },
     elevation: 4,
+  },
+  stickyDate: {
+    position: 'absolute',
+    top: 8,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    zIndex: 5,
+  },
+  stickyPill: {
+    shadowColor: '#000',
+    shadowOpacity: 0.12,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
   },
   blockedBanner: {
     alignItems: 'center',
