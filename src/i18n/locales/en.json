@@ -709,7 +709,10 @@
     "filterPetShops": "Pet shops",
     "filterWalkers": "Pet walkers",
     "kindPetshop": "Pet Shop",
-    "kindWalker": "Pet Walker"
+    "kindWalker": "Pet Walker",
+    "saved": "Saved",
+    "noSavedTitle": "No saved clinics",
+    "noSavedDescription": "Tap the heart on a clinic to save it here."
   },
   "pets": {
     "myPets": "My Pets",

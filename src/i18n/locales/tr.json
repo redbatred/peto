@@ -699,7 +699,10 @@
     "kindPetshop": "Evcil hayvan mağazası",
     "kindWalker": "Köpek gezdirici",
     "locationDeniedTitle": "Konum gerekli",
-    "locationDeniedMessage": "Klinikleri uzaklığa göre sıralamak için konum erişimini etkinleştirin."
+    "locationDeniedMessage": "Klinikleri uzaklığa göre sıralamak için konum erişimini etkinleştirin.",
+    "saved": "Kaydedilenler",
+    "noSavedTitle": "Kayıtlı klinik yok",
+    "noSavedDescription": "Bir kliniği buraya kaydetmek için kalbe dokunun."
   },
   "pets": {
     "myPets": "Evcil Hayvanlarım",

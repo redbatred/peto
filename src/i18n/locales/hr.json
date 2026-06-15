@@ -699,7 +699,10 @@
     "kindPetshop": "Trgovina za ljubimce",
     "kindWalker": "Šetač pasa",
     "locationDeniedTitle": "Potrebna lokacija",
-    "locationDeniedMessage": "Omogućite pristup lokaciji za sortiranje klinika po udaljenosti."
+    "locationDeniedMessage": "Omogućite pristup lokaciji za sortiranje klinika po udaljenosti.",
+    "saved": "Spremljeno",
+    "noSavedTitle": "Nema spremljenih klinika",
+    "noSavedDescription": "Dodirnite srce na klinici da je spremite ovdje."
   },
   "pets": {
     "myPets": "Moji ljubimci",

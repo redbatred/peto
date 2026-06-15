@@ -30,6 +30,7 @@ model User {
   conversations  Conversation[]
   passwordResets PasswordReset[]
   blocks         Block[]
+  favorites      Favorite[]
 }
 
 // Pre-launch waitlist signups from the public landing page. Email OR phone is
@@ -142,6 +143,20 @@ model Clinic {
   businessUser BusinessUser?
   conversations Conversation[]
   blocks        Block[]
+  favoritedBy   Favorite[]
+}
+
+// A pet owner's saved/bookmarked clinic.
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clinicId  String
+  clinic    Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, clinicId])
+  @@index([userId])
 }
 
 model BusinessUser {

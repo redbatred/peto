@@ -43,6 +43,7 @@ export const VetsScreen: React.FC = () => {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<ClinicSort>('rating');
   const [nearMe, setNearMe] = useState(false);
+  const [savedOnly, setSavedOnly] = useState(false);
   const [view, setView] = useState<ViewMode>('list');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [kindFilter, setKindFilter] = useState<ClinicKind | 'all'>('all');
@@ -53,10 +54,10 @@ export const VetsScreen: React.FC = () => {
 
   // When "Near me" is on, distance wins; otherwise honour the chosen sort.
   const effectiveSort: ClinicSort = nearMe ? 'distance' : sort;
-  const results = useMemo(
-    () => filterAndSortClinics(clinics, { query, sort: effectiveSort, requireDistance: nearMe, kind: kindFilter }),
-    [clinics, query, effectiveSort, nearMe, kindFilter],
-  );
+  const results = useMemo(() => {
+    const list = filterAndSortClinics(clinics, { query, sort: effectiveSort, requireDistance: nearMe, kind: kindFilter });
+    return savedOnly ? list.filter((c) => c.isFavorite) : list;
+  }, [clinics, query, effectiveSort, nearMe, kindFilter, savedOnly]);
 
   const mappable = useMemo(
     () => results.filter((c) => c.approxLat != null && c.approxLng != null),
@@ -193,6 +194,21 @@ export const VetsScreen: React.FC = () => {
               {t('clinics.nearMe', 'Near me')}
             </AppText>
           </Pressable>
+          <Pressable
+            onPress={() => setSavedOnly((v) => !v)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: savedOnly }}
+            style={[
+              styles.chip,
+              styles.nearChip,
+              { backgroundColor: savedOnly ? theme.colors.primary : theme.colors.surface, borderColor: savedOnly ? theme.colors.primary : theme.colors.border },
+            ]}
+          >
+            <Feather name="heart" size={13} color={savedOnly ? theme.colors.textOnPrimary : theme.colors.primary} />
+            <AppText variant="caption" style={{ color: savedOnly ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
+              {t('clinics.saved')}
+            </AppText>
+          </Pressable>
           {CLINIC_SORTS.map((opt) => {
             const active = !nearMe && opt.value === sort;
             return (
@@ -230,9 +246,9 @@ export const VetsScreen: React.FC = () => {
           )}
           ListEmptyComponent={
             <EmptyState
-              icon={<Feather name="search" size={28} color={theme.colors.primary} />}
-              title={clinics.length === 0 ? t('clinics.noClinicsTitle') : t('clinics.noMatches')}
-              description={clinics.length === 0 ? t('clinics.noClinicsDescription') : t('clinics.noMatchesDescription')}
+              icon={<Feather name={savedOnly ? 'heart' : 'search'} size={28} color={theme.colors.primary} />}
+              title={savedOnly ? t('clinics.noSavedTitle') : clinics.length === 0 ? t('clinics.noClinicsTitle') : t('clinics.noMatches')}
+              description={savedOnly ? t('clinics.noSavedDescription') : clinics.length === 0 ? t('clinics.noClinicsDescription') : t('clinics.noMatchesDescription')}
             />
           }
           contentContainerStyle={styles.content}

@@ -699,7 +699,10 @@
     "kindPetshop": "Tierhandlung",
     "kindWalker": "Hundeausführer",
     "locationDeniedTitle": "Standort erforderlich",
-    "locationDeniedMessage": "Aktiviere den Standortzugriff, um Kliniken nach Entfernung zu sortieren."
+    "locationDeniedMessage": "Aktiviere den Standortzugriff, um Kliniken nach Entfernung zu sortieren.",
+    "saved": "Gespeichert",
+    "noSavedTitle": "Keine gespeicherten Kliniken",
+    "noSavedDescription": "Tippe auf das Herz einer Klinik, um sie hier zu speichern."
   },
   "pets": {
     "myPets": "Meine Tiere",

@@ -699,7 +699,10 @@
     "kindPetshop": "Dyqan kafshësh",
     "kindWalker": "Shëtitës qensh",
     "locationDeniedTitle": "Nevojitet vendndodhja",
-    "locationDeniedMessage": "Aktivizoni qasjen në vendndodhje për t'i renditur klinikat sipas distancës."
+    "locationDeniedMessage": "Aktivizoni qasjen në vendndodhje për t'i renditur klinikat sipas distancës.",
+    "saved": "Të ruajtura",
+    "noSavedTitle": "Asnjë klinikë e ruajtur",
+    "noSavedDescription": "Prek zemrën te një klinikë për ta ruajtur këtu."
   },
   "pets": {
     "myPets": "Kafshët e mia",

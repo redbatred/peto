@@ -6,6 +6,13 @@ import { BLOCKING_STATUSES } from '@/modules/appointments/lifecycle';
 
 const router = Router();
 
+/** The set of clinic ids this user has favorited (empty when signed out). */
+async function favoriteIdSet(userId?: string): Promise<Set<string>> {
+  if (!userId) return new Set();
+  const favs = await prisma.favorite.findMany({ where: { userId }, select: { clinicId: true } });
+  return new Set(favs.map((f) => f.clinicId));
+}
+
 /** Great-circle distance between two lat/lng points, in kilometres. */
 function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const toRad = (d: number) => (d * Math.PI) / 180;
@@ -28,12 +35,13 @@ const listQuery = z.object({
 // GET /clinics  (optionally ?lat=&lng=&radiusKm=&sort=distance for "Near Me")
 // Distance is computed server-side and only `distanceKm` is returned: raw
 // coordinates stay hidden so they can't be reversed into the gated address.
-router.get('/', async (req, res, next) => {
+router.get('/', optionalAuth, async (req: AuthedRequest, res, next) => {
   try {
     const { lat, lng, radiusKm, sort } = listQuery.parse(req.query);
     const hasLoc = lat != null && lng != null;
 
     const clinics = await prisma.clinic.findMany({ orderBy: { name: 'asc' } });
+    const favSet = await favoriteIdSet(req.userId);
 
     // Approximate (rounded ~110m) coords so the discovery map can show roughly
     // where a clinic is, WITHOUT revealing the exact address the booking gate
@@ -50,6 +58,7 @@ router.get('/', async (req, res, next) => {
         approxLat: latitude != null ? approx(latitude) : undefined,
         approxLng: longitude != null ? approx(longitude) : undefined,
         distanceKm,
+        isFavorite: favSet.has(rest.id),
       };
     });
 
@@ -70,6 +79,55 @@ router.get('/', async (req, res, next) => {
     });
 
     res.json(result);
+  } catch (err) { next(err); }
+});
+
+// ── Favorites (saved clinics) ────────────────────────────────────────────────
+// Defined BEFORE `/:id` so "/favorites" isn't captured as a clinic id.
+
+// GET /clinics/favorites - the signed-in user's saved clinics (same gated shape
+// as the list; never exposes raw coords).
+router.get('/favorites', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    const favs = await prisma.favorite.findMany({
+      where:   { userId: req.userId! },
+      orderBy: { createdAt: 'desc' },
+      include: { clinic: true },
+    });
+    const approx = (v: number) => Math.round(v * 1000) / 1000;
+    const result = favs.map(({ clinic }) => {
+      const { latitude, longitude, ...rest } = clinic;
+      return {
+        ...rest,
+        hasLocation: latitude != null && longitude != null,
+        approxLat: latitude != null ? approx(latitude) : undefined,
+        approxLng: longitude != null ? approx(longitude) : undefined,
+        isFavorite: true,
+      };
+    });
+    res.json(result);
+  } catch (err) { next(err); }
+});
+
+// POST /clinics/:id/favorite - save a clinic (idempotent).
+router.post('/:id/favorite', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    const clinic = await prisma.clinic.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    if (!clinic) return res.status(404).json({ error: 'Clinic not found' });
+    await prisma.favorite.upsert({
+      where:  { userId_clinicId: { userId: req.userId!, clinicId: req.params.id } },
+      create: { userId: req.userId!, clinicId: req.params.id },
+      update: {},
+    });
+    res.status(201).json({ ok: true });
+  } catch (err) { next(err); }
+});
+
+// DELETE /clinics/:id/favorite - unsave (idempotent).
+router.delete('/:id/favorite', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    await prisma.favorite.deleteMany({ where: { userId: req.userId!, clinicId: req.params.id } });
+    res.status(204).send();
   } catch (err) { next(err); }
 });
 
@@ -101,9 +159,15 @@ router.get('/:id', optionalAuth, async (req: AuthedRequest, res, next) => {
 
     const { latitude, longitude, phone, email, websiteUrl, ...rest } = clinic;
     const approx = (v: number) => Math.round(v * 1000) / 1000;
+    const isFavorite = req.userId
+      ? (await prisma.favorite.findUnique({
+          where: { userId_clinicId: { userId: req.userId, clinicId: clinic.id } },
+          select: { id: true },
+        })) != null
+      : false;
 
     if (hasBooking) {
-      res.json({ ...clinic, hasLocation: latitude != null && longitude != null, hasPhone: phone != null });
+      res.json({ ...clinic, hasLocation: latitude != null && longitude != null, hasPhone: phone != null, isFavorite });
       return;
     }
 
@@ -118,6 +182,7 @@ router.get('/:id', optionalAuth, async (req: AuthedRequest, res, next) => {
       hasLocation: latitude != null && longitude != null,
       approxLat: latitude != null ? approx(latitude) : undefined,
       approxLng: longitude != null ? approx(longitude) : undefined,
+      isFavorite,
     });
   } catch (err) { next(err); }
 });

@@ -699,7 +699,10 @@
     "kindPetshop": "Sklep zoologiczny",
     "kindWalker": "Wyprowadzacz psów",
     "locationDeniedTitle": "Wymagana lokalizacja",
-    "locationDeniedMessage": "Włącz dostęp do lokalizacji, aby sortować kliniki według odległości."
+    "locationDeniedMessage": "Włącz dostęp do lokalizacji, aby sortować kliniki według odległości.",
+    "saved": "Zapisane",
+    "noSavedTitle": "Brak zapisanych klinik",
+    "noSavedDescription": "Dotknij serca przy klinice, aby ją tu zapisać."
   },
   "pets": {
     "myPets": "Moje zwierzaki",

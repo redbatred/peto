@@ -699,7 +699,10 @@
     "kindPetshop": "Negozio per animali",
     "kindWalker": "Dog walker",
     "locationDeniedTitle": "Posizione necessaria",
-    "locationDeniedMessage": "Abilita l'accesso alla posizione per ordinare le cliniche per distanza."
+    "locationDeniedMessage": "Abilita l'accesso alla posizione per ordinare le cliniche per distanza.",
+    "saved": "Salvati",
+    "noSavedTitle": "Nessuna clinica salvata",
+    "noSavedDescription": "Tocca il cuore su una clinica per salvarla qui."
   },
   "pets": {
     "myPets": "I miei animali",

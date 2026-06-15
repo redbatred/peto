@@ -699,7 +699,10 @@
     "kindPetshop": "Animalerie",
     "kindWalker": "Promeneur de chiens",
     "locationDeniedTitle": "Localisation nécessaire",
-    "locationDeniedMessage": "Activez l'accès à la localisation pour trier les cliniques par distance."
+    "locationDeniedMessage": "Activez l'accès à la localisation pour trier les cliniques par distance.",
+    "saved": "Enregistrés",
+    "noSavedTitle": "Aucune clinique enregistrée",
+    "noSavedDescription": "Touchez le cœur d'une clinique pour l'enregistrer ici."
   },
   "pets": {
     "myPets": "Mes animaux",

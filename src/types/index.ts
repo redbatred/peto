@@ -96,6 +96,8 @@ export interface Clinic {
   hasPhone?: boolean;
   hasWebsite?: boolean;
   isOpenNow?: boolean;
+  /** Whether the signed-in user has saved this clinic. */
+  isFavorite?: boolean;
   description?: string;
   email?: string;
   websiteUrl?: string;

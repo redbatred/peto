@@ -1,8 +1,10 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Feather, Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/theme';
 import { Clinic } from '@/types';
+import { useAuthStore } from '@/store/authStore';
+import { useToggleFavorite } from '@/features/clinics/hooks/useFavorites';
 import { AppText } from '../typography/AppText';
 import { Badge } from '../feedback/Badge';
 import { Card } from './Card';
@@ -44,6 +46,8 @@ const KIND_ICON: Record<Clinic['kind'], React.ComponentProps<typeof Feather>['na
 
 export const ClinicCard: React.FC<ClinicCardProps> = ({ clinic, onPress, onViewProfile }) => {
   const theme = useTheme();
+  const isAuthed = useAuthStore((s) => !!s.accessToken);
+  const toggleFavorite = useToggleFavorite();
 
   return (
     <Card onPress={onPress}>
@@ -73,6 +77,20 @@ export const ClinicCard: React.FC<ClinicCardProps> = ({ clinic, onPress, onViewP
                 label={clinic.isOpenNow ? 'Open' : 'Closed'}
                 tone={clinic.isOpenNow ? 'success' : 'neutral'}
               />
+            ) : null}
+            {isAuthed ? (
+              <Pressable
+                onPress={() => toggleFavorite(clinic.id, !clinic.isFavorite)}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel={clinic.isFavorite ? `Remove ${clinic.name} from saved` : `Save ${clinic.name}`}
+              >
+                <Ionicons
+                  name={clinic.isFavorite ? 'heart' : 'heart-outline'}
+                  size={20}
+                  color={clinic.isFavorite ? theme.colors.danger : theme.colors.textTertiary}
+                />
+              </Pressable>
             ) : null}
           </View>
 
