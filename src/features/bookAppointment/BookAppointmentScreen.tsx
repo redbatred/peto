@@ -171,7 +171,12 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
   const [errors, setErrors] = React.useState<BookingErrors>({});
 
   const [form, setForm] = React.useState<BookingForm>(() => ({
-    pet: initialPetId ? (pets.find((p) => p.id === initialPetId) ?? null) : null,
+    // Pre-select the requested pet, or auto-select when the user has just one.
+    pet: initialPetId
+      ? (pets.find((p) => p.id === initialPetId) ?? null)
+      : pets.length === 1
+        ? pets[0]
+        : null,
     appointmentType: initialType ?? null,
     service: null,
     clinic: initialClinicId ? (clinics.find((c) => c.id === initialClinicId) ?? null) : null,

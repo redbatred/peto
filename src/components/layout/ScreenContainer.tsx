@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, View, ViewStyle } from 'react-native';
+import { View, ViewStyle } from 'react-native';
 import { SafeAreaView, Edge, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useTheme } from '@/theme';
@@ -25,10 +25,10 @@ interface ScreenContainerProps {
   bottomSafe?: boolean;
   /**
    * Wrap the body in the reusable KeyboardAvoider so focused inputs are pushed
-   * above the keyboard. ON by default: iOS has no automatic resize like Android,
-   * so without it the keyboard covers inputs. Harmless on input-less screens
-   * (no keyboard -> no effect). Pass false to opt out (e.g. chat, which owns its
-   * own KeyboardAvoidingView).
+   * above the keyboard. Opt-in: many form screens already own their own keyboard
+   * handling (KeyboardAvoidingView / KeyboardAwareScrollView), and stacking a
+   * second avoider double-shifts the content. Enable only on screens that have
+   * inputs and don't otherwise handle the keyboard.
    */
   keyboardAvoiding?: boolean;
   /** Extra offset above the keyboard (e.g. a fixed header height). */
@@ -47,10 +47,7 @@ export const ScreenContainer: React.FC<ScreenContainerProps> = ({
   style,
   edges = ['top', 'left', 'right'],
   bottomSafe = true,
-  // iOS only by default: iOS has no automatic keyboard resize, so without this
-  // the keyboard covers inputs. Android already adjusts the window (adding an
-  // avoider on top would double-shift), so it stays opt-in there.
-  keyboardAvoiding = Platform.OS === 'ios',
+  keyboardAvoiding = false,
   keyboardOffset = 0,
 }) => {
   const theme = useTheme();

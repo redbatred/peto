@@ -6,7 +6,8 @@ import { useRouter, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { format, differenceInYears } from 'date-fns';
 import { Feather, FontAwesome5 } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
+import { usePickImage } from '@/hooks/usePickImage';
+import { ImageViewerModal } from '@/components/media/ImageViewerModal';
 
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { Header } from '@/components/layout/Header';
@@ -123,6 +124,8 @@ export const PetProfileScreen: React.FC<PetProfileScreenProps> = ({ petId }) => 
   const { updatePet } = useUpdatePet();
   const { deletePet, isPending: deleting } = useDeletePet();
   const [photoUploading, setPhotoUploading] = React.useState(false);
+  const [photoViewerOpen, setPhotoViewerOpen] = React.useState(false);
+  const pickImage = usePickImage();
   const [showDelete, setShowDelete] = React.useState(false);
 
   const [refreshing, setRefreshing] = React.useState(false);
@@ -152,19 +155,13 @@ export const PetProfileScreen: React.FC<PetProfileScreenProps> = ({ petId }) => 
     });
   };
 
-  const handlePhotoPress = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') return;
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
-    });
-    if (result.canceled || !result.assets[0]) return;
+  // Reusable picker: lets the user choose camera or library (in-app sheet).
+  const handlePickPhoto = async () => {
+    const uri = await pickImage({ aspect: [1, 1] });
+    if (!uri) return;
     setPhotoUploading(true);
     try {
-      const url = await uploadPetPhoto(result.assets[0].uri);
+      const url = await uploadPetPhoto(uri);
       updatePet({ id: petId, photoUrl: url });
     } finally {
       setPhotoUploading(false);
@@ -387,9 +384,11 @@ export const PetProfileScreen: React.FC<PetProfileScreenProps> = ({ petId }) => 
             <View style={styles.heroRow}>
               {/* Avatar */}
               <Pressable
-                onPress={handlePhotoPress}
+                // Tapping the photo opens it full-screen; with no photo yet it
+                // opens the picker. The camera badge below always opens the picker.
+                onPress={() => (pet.photoUrl ? setPhotoViewerOpen(true) : handlePickPhoto())}
                 disabled={photoUploading}
-                accessibilityLabel={t('pets.changePhoto')}
+                accessibilityLabel={pet.photoUrl ? t('pets.viewPhoto') : t('pets.changePhoto')}
                 style={styles.avatarContainer}
               >
                 <View
@@ -413,11 +412,17 @@ export const PetProfileScreen: React.FC<PetProfileScreenProps> = ({ petId }) => 
                     </View>
                   ) : null}
                 </View>
-                {/* Camera badge at top-centre */}
+                {/* Camera badge: separate tap target to change the photo */}
                 {!photoUploading ? (
-                  <View style={[styles.avatarBadge, { backgroundColor: theme.colors.primary }]}>
+                  <Pressable
+                    onPress={handlePickPhoto}
+                    hitSlop={10}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('pets.changePhoto')}
+                    style={[styles.avatarBadge, { backgroundColor: theme.colors.primary }]}
+                  >
                     <Feather name="camera" size={11} color="#fff" />
-                  </View>
+                  </Pressable>
                 ) : null}
               </Pressable>
 
@@ -550,6 +555,10 @@ export const PetProfileScreen: React.FC<PetProfileScreenProps> = ({ petId }) => 
         onConfirm={handleConfirmDelete}
         isSubmitting={deleting}
       />
+
+      {photoViewerOpen && pet.photoUrl ? (
+        <ImageViewerModal uri={pet.photoUrl} onClose={() => setPhotoViewerOpen(false)} />
+      ) : null}
     </ScreenContainer>
   );
 };

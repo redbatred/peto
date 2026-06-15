@@ -3,11 +3,10 @@ import { goBack } from '@/lib/goBack';
 import {
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -258,18 +257,15 @@ export const EditPetScreen: React.FC<EditPetScreenProps> = ({ petId }) => {
         />
       </Animated.View>
 
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior="padding"
+      <KeyboardAwareScrollView
+        bottomOffset={24}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[
+          styles.scroll,
+          { paddingHorizontal: theme.spacing.lg },
+        ]}
       >
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[
-            styles.scroll,
-            { paddingHorizontal: theme.spacing.lg },
-          ]}
-        >
           <Animated.View
             entering={FadeInDown.delay(60).duration(350).springify()}
             style={styles.fields}
@@ -384,8 +380,7 @@ export const EditPetScreen: React.FC<EditPetScreenProps> = ({ petId }) => {
               />
             </View>
           </Animated.View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
     </ScreenContainer>
   );
 };
