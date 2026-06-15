@@ -36,6 +36,7 @@ import { ChatComposer } from './ChatComposer';
 import { ChatModerationMenu } from './ChatModerationMenu';
 import { MessageActionsSheet } from './MessageActionsSheet';
 import { ForwardSheet, type ForwardTarget } from './ForwardSheet';
+import { StarredMessagesSheet } from './StarredMessagesSheet';
 import type { DeleteScope } from '@/features/chat/createChatHooks';
 
 /** Copy text to the clipboard (guarded: the native module ships in a fresh build). */
@@ -164,6 +165,8 @@ interface ChatThreadViewProps {
   forwardTargets?: ForwardTarget[];
   /** Search the thread server-side. */
   onSearch?: (q: string) => Promise<ChatMessage[]>;
+  /** Load this side's starred messages (enables the "Starred messages" view). */
+  onLoadStarred?: () => Promise<ChatMessage[]>;
   /** First unread incoming message id on open (renders the "unread" divider). */
   firstUnreadId?: string | null;
 }
@@ -194,6 +197,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   hasMore = false,
   forwardTargets = [],
   onSearch,
+  onLoadStarred,
   firstUnreadId,
 }) => {
   const { t } = useTranslation();
@@ -335,6 +339,19 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   };
   const closeSearch = () => { setSearchOpen(false); setSearchQuery(''); setMatchIdx(0); };
 
+  // ── Starred messages view ───────────────────────────────────────────────────
+  const [starredOpen, setStarredOpen] = useState(false);
+  const [starredMsgs, setStarredMsgs] = useState<ChatMessage[]>([]);
+  const [starredLoading, setStarredLoading] = useState(false);
+  const openStarred = async () => {
+    if (!onLoadStarred) return;
+    setStarredOpen(true);
+    setStarredLoading(true);
+    try { setStarredMsgs(await onLoadStarred()); }
+    catch { setStarredMsgs([]); }
+    finally { setStarredLoading(false); }
+  };
+
   // ── Pagination (infinite scroll up) ─────────────────────────────────────────
   const loadOlder = async () => {
     if (!hasMore || !onLoadOlder || loadingOlder.current) return;
@@ -426,6 +443,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
               onReport={onReport}
               onBlock={onBlock}
               onUnblock={onUnblock}
+              onStarred={onLoadStarred ? openStarred : undefined}
             />
           ) : null}
         </View>
@@ -607,6 +625,19 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
           targets={forwardTargets}
           onClose={() => setForwardMsg(null)}
           onPick={(targetId) => actions.forward(forwardMsg.id, targetId)}
+        />
+      ) : null}
+
+      {/* Starred messages */}
+      {starredOpen ? (
+        <StarredMessagesSheet
+          messages={starredMsgs}
+          loading={starredLoading}
+          meSide={meSide}
+          peerName={title}
+          onJump={jumpToMessage}
+          onUnstar={(id) => actions?.star(id, false)}
+          onClose={() => setStarredOpen(false)}
         />
       ) : null}
     </SafeAreaView>

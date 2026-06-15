@@ -470,6 +470,23 @@ export const chatService = {
     return { messages: rows.map((m) => serializeMessage(m, mySide)) };
   },
 
+  /** This side's starred messages in a conversation (newest first). */
+  async getStarredMessages(
+    conversationId: string, viewer: { userId?: string; clinicId?: string },
+  ) {
+    await this.assertAccess(conversationId, viewer);
+    const mySide: SenderType = viewer.userId ? 'user' : 'business';
+    const hiddenFilter = mySide === 'user' ? { hiddenForUser: false } : { hiddenForClinic: false };
+    const starFilter = mySide === 'user' ? { starredByUser: true } : { starredByClinic: true };
+    const rows = await prisma.message.findMany({
+      where:   { conversationId, ...hiddenFilter, ...starFilter, deletedAt: null },
+      orderBy: { createdAt: 'desc' },
+      take:    100,
+      include: MESSAGE_INCLUDE,
+    });
+    return { messages: rows.map((m) => serializeMessage(m, mySide)) };
+  },
+
   /** Total unread messages for a pet owner (drives their app-icon badge). */
   unreadCountForUser(userId: string): Promise<number> {
     return prisma.message.count({

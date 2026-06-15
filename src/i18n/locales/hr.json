@@ -592,7 +592,9 @@
     "searchInChat": "Pretraži razgovor",
     "searchPlaceholder": "Pretraži poruke…",
     "searchPrev": "Prethodni rezultat",
-    "searchNext": "Sljedeći rezultat"
+    "searchNext": "Sljedeći rezultat",
+    "starredMessages": "Označene poruke",
+    "noStarred": "Još nema označenih poruka"
   },
   "clinics": {
     "title": "Veterinari i trgovine",

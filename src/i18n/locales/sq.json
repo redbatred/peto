@@ -592,7 +592,9 @@
     "searchInChat": "Kërko në bisedë",
     "searchPlaceholder": "Kërko mesazhe…",
     "searchPrev": "Përputhja e mëparshme",
-    "searchNext": "Përputhja tjetër"
+    "searchNext": "Përputhja tjetër",
+    "starredMessages": "Mesazhe me yll",
+    "noStarred": "Ende nuk ka mesazhe me yll"
   },
   "clinics": {
     "title": "Veterinerë dhe dyqane",

@@ -592,7 +592,9 @@
     "searchInChat": "Пребарувај во разговорот",
     "searchPlaceholder": "Пребарувај пораки…",
     "searchPrev": "Претходен резултат",
-    "searchNext": "Следен резултат"
+    "searchNext": "Следен резултат",
+    "starredMessages": "Означени пораки",
+    "noStarred": "Сè уште нема означени пораки"
   },
   "clinics": {
     "title": "Ветеринари и продавници",

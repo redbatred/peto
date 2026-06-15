@@ -592,7 +592,9 @@
     "searchInChat": "Sohbette ara",
     "searchPlaceholder": "Mesajlarda ara…",
     "searchPrev": "Önceki sonuç",
-    "searchNext": "Sonraki sonuç"
+    "searchNext": "Sonraki sonuç",
+    "starredMessages": "Yıldızlı mesajlar",
+    "noStarred": "Henüz yıldızlı mesaj yok"
   },
   "clinics": {
     "title": "Veterinerler ve Mağazalar",

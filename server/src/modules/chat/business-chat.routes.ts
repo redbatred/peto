@@ -58,6 +58,13 @@ router.get('/conversations/:id/search', requireBusinessAuth, async (req: Busines
   } catch (err) { next(err); }
 });
 
+// This clinic's starred messages in a thread.
+router.get('/conversations/:id/starred', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    res.json(await chatService.getStarredMessages(req.params.id, { clinicId: req.clinicId! }));
+  } catch (err) { next(err); }
+});
+
 // Send a message as the business.
 router.post('/conversations/:id/messages', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
   try {

@@ -13,6 +13,7 @@ import {
   useBusinessConversations,
   useBusinessLoadOlder,
   useBusinessMessageActions,
+  useBusinessStarredMessages,
 } from '@/features/chat/hooks';
 import { ChatThreadView } from '@/features/chat/components/ChatThreadView';
 import type { ForwardTarget } from '@/features/chat/components/ForwardSheet';
@@ -32,6 +33,7 @@ export const BusinessChatScreen: React.FC = () => {
   const { mutate: report } = useBusinessReport();
   const messageActions = useBusinessMessageActions(conversationId);
   const loadOlder = useBusinessLoadOlder(conversationId);
+  const loadStarred = useBusinessStarredMessages(conversationId);
   const { data: conversations } = useBusinessConversations();
   const dialog = useDialog();
 
@@ -97,6 +99,7 @@ export const BusinessChatScreen: React.FC = () => {
       onLoadOlder={loadOlder}
       hasMore={data?.hasMore}
       forwardTargets={forwardTargets}
+      onLoadStarred={loadStarred}
       firstUnreadId={data?.firstUnreadId}
     />
   );

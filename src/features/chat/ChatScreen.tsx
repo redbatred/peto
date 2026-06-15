@@ -6,7 +6,7 @@ import { goBack } from '@/lib/goBack';
 import { useDialog } from '@/components/feedback/DialogProvider';
 import {
   useChatThread, useSendMessage, useSendMediaMessage, useSetBlock, useReport,
-  useConversations, useLoadOlder, useMessageActions,
+  useConversations, useLoadOlder, useMessageActions, useStarredMessages,
 } from './hooks';
 import { ChatThreadView } from './components/ChatThreadView';
 import type { ForwardTarget } from './components/ForwardSheet';
@@ -31,6 +31,7 @@ export const ChatScreen: React.FC = () => {
   const { mutate: report } = useReport();
   const messageActions = useMessageActions(conversationId);
   const loadOlder = useLoadOlder(conversationId);
+  const loadStarred = useStarredMessages(conversationId);
   const { data: conversations } = useConversations();
   const dialog = useDialog();
 
@@ -97,6 +98,7 @@ export const ChatScreen: React.FC = () => {
       onLoadOlder={loadOlder}
       hasMore={data?.hasMore}
       forwardTargets={forwardTargets}
+      onLoadStarred={loadStarred}
       firstUnreadId={data?.firstUnreadId}
     />
   );

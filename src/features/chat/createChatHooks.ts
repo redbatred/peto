@@ -398,6 +398,16 @@ export function createChatHooks<TConversation>(opts: {
     }, [conversationId]);
   }
 
+  /** This side's starred messages in a thread (loaded when the starred view opens). */
+  function useStarredMessages(conversationId: string) {
+    return useCallback(async () => {
+      const res = await client.get<{ messages: ChatMessage[] }>(
+        `${basePath}/conversations/${conversationId}/starred`,
+      );
+      return res.messages;
+    }, [conversationId]);
+  }
+
   return {
     conversationsKey,
     threadKey,
@@ -409,5 +419,6 @@ export function createChatHooks<TConversation>(opts: {
     useLoadOlder,
     useMessageActions,
     useSearchMessages,
+    useStarredMessages,
   };
 }

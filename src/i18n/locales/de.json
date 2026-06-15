@@ -592,7 +592,9 @@
     "searchInChat": "Im Chat suchen",
     "searchPlaceholder": "Nachrichten suchen…",
     "searchPrev": "Vorheriger Treffer",
-    "searchNext": "Nächster Treffer"
+    "searchNext": "Nächster Treffer",
+    "starredMessages": "Markierte Nachrichten",
+    "noStarred": "Noch keine markierten Nachrichten"
   },
   "clinics": {
     "title": "Tierärzte & Shops",

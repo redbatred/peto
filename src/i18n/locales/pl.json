@@ -592,7 +592,9 @@
     "searchInChat": "Szukaj w czacie",
     "searchPlaceholder": "Szukaj wiadomości…",
     "searchPrev": "Poprzedni wynik",
-    "searchNext": "Następny wynik"
+    "searchNext": "Następny wynik",
+    "starredMessages": "Oznaczone wiadomości",
+    "noStarred": "Brak oznaczonych wiadomości"
   },
   "clinics": {
     "title": "Weterynarze i sklepy",

@@ -592,7 +592,9 @@
     "searchInChat": "Buscar en el chat",
     "searchPlaceholder": "Buscar mensajes…",
     "searchPrev": "Coincidencia anterior",
-    "searchNext": "Coincidencia siguiente"
+    "searchNext": "Coincidencia siguiente",
+    "starredMessages": "Mensajes destacados",
+    "noStarred": "Aún no hay mensajes destacados"
   },
   "clinics": {
     "title": "Veterinarios y tiendas",

@@ -602,7 +602,9 @@
     "searchInChat": "Search in chat",
     "searchPlaceholder": "Search messages…",
     "searchPrev": "Previous match",
-    "searchNext": "Next match"
+    "searchNext": "Next match",
+    "starredMessages": "Starred messages",
+    "noStarred": "No starred messages yet"
   },
   "clinics": {
     "title": "Vets & Stores",

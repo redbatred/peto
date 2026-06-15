@@ -12,14 +12,17 @@ interface ChatModerationMenuProps {
   onReport: (reason: ReportReason) => void;
   onBlock: () => void;
   onUnblock: () => void;
+  /** Open the "Starred messages" view (omitted hides the entry). */
+  onStarred?: () => void;
 }
 
-/** Overflow menu for a chat thread: report, block/unblock. */
+/** Overflow menu for a chat thread: starred messages, report, block/unblock. */
 export const ChatModerationMenu: React.FC<ChatModerationMenuProps> = ({
   blockedByMe,
   onReport,
   onBlock,
   onUnblock,
+  onStarred,
 }) => {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -55,6 +58,9 @@ export const ChatModerationMenu: React.FC<ChatModerationMenuProps> = ({
       {menuOpen ? (
         <BottomSheet onClose={() => setMenuOpen(false)}>
           <AppText variant="h4" style={styles.sheetTitle}>{t('chat.options')}</AppText>
+          {onStarred ? (
+            <Row icon="star" label={t('chat.starredMessages')} onPress={() => { setMenuOpen(false); onStarred(); }} />
+          ) : null}
           <Row icon="flag" label={t('chat.report')} onPress={() => { setMenuOpen(false); setReasonOpen(true); }} />
           {blockedByMe ? (
             <Row icon="user-check" label={t('chat.unblock')} onPress={() => { setMenuOpen(false); onUnblock(); }} />

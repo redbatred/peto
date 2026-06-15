@@ -59,6 +59,13 @@ router.get('/conversations/:id/search', requireAuth, async (req: AuthedRequest, 
   } catch (err) { next(err); }
 });
 
+// This user's starred messages in a thread.
+router.get('/conversations/:id/starred', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    res.json(await chatService.getStarredMessages(req.params.id, { userId: req.userId! }));
+  } catch (err) { next(err); }
+});
+
 // Send a message as the user.
 router.post('/conversations/:id/messages', requireAuth, async (req: AuthedRequest, res, next) => {
   try {

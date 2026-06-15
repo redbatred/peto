@@ -180,7 +180,7 @@ describe('chat', () => {
     });
 
     it('stars (per side) and searches', async () => {
-      const { user, id } = await setup('wa4');
+      const { biz, user, id } = await setup('wa4');
       await api.post(`/api/chat/conversations/${id}/messages`).set(bearer(user)).send({ body: 'find the needle here' });
       const msg = (await api.post(`/api/chat/conversations/${id}/messages`).set(bearer(user)).send({ body: 'unrelated' })).body;
 
@@ -188,6 +188,15 @@ describe('chat', () => {
       expect(star.status).toBe(200);
       const thread = await api.get(`/api/chat/conversations/${id}/messages`).set(bearer(user));
       expect(thread.body.messages.find((m: { id: string }) => m.id === msg.id).starred).toBe(true);
+
+      // The starred-list endpoint returns the user's starred message...
+      const starred = await api.get(`/api/chat/conversations/${id}/starred`).set(bearer(user));
+      expect(starred.status).toBe(200);
+      expect(starred.body.messages).toHaveLength(1);
+      expect(starred.body.messages[0].id).toBe(msg.id);
+      // ...but stars are per-side: the business sees none of the user's stars.
+      const bizStarred = await api.get(`/api/business/chat/conversations/${id}/starred`).set(bearer(biz));
+      expect(bizStarred.body.messages).toHaveLength(0);
 
       const search = await api.get(`/api/chat/conversations/${id}/search?q=needle`).set(bearer(user));
       expect(search.status).toBe(200);

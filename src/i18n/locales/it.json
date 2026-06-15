@@ -592,7 +592,9 @@
     "searchInChat": "Cerca nella chat",
     "searchPlaceholder": "Cerca messaggi…",
     "searchPrev": "Risultato precedente",
-    "searchNext": "Risultato successivo"
+    "searchNext": "Risultato successivo",
+    "starredMessages": "Messaggi importanti",
+    "noStarred": "Nessun messaggio importante"
   },
   "clinics": {
     "title": "Veterinari e negozi",
