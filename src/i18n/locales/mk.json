@@ -59,7 +59,14 @@
     "about": "За апликацијата",
     "version": "Верзија",
     "signOut": "Одјави се",
-    "deleteAccount": "Избриши сметка"
+    "deleteAccount": "Избриши сметка",
+    "changePassword": "Промени лозинка",
+    "currentPassword": "Тековна лозинка",
+    "currentPasswordRequired": "Внесете ја тековната лозинка",
+    "confirmNewPassword": "Потврди нова лозинка",
+    "passwordsDoNotMatch": "Лозинките не се совпаѓаат",
+    "newPasswordSameAsOld": "Новата лозинка мора да биде различна",
+    "passwordChanged": "Лозинката е променета"
   },
   "auth": {
     "petOwner": "Сопственик на миленик",

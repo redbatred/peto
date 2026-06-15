@@ -59,7 +59,14 @@
     "about": "Hakkında",
     "version": "Sürüm",
     "signOut": "Çıkış yap",
-    "deleteAccount": "Hesabı sil"
+    "deleteAccount": "Hesabı sil",
+    "changePassword": "Şifreyi değiştir",
+    "currentPassword": "Mevcut şifre",
+    "currentPasswordRequired": "Mevcut şifrenizi girin",
+    "confirmNewPassword": "Yeni şifreyi onayla",
+    "passwordsDoNotMatch": "Şifreler eşleşmiyor",
+    "newPasswordSameAsOld": "Yeni şifre farklı olmalı",
+    "passwordChanged": "Şifre değiştirildi"
   },
   "auth": {
     "petOwner": "Evcil hayvan sahibi",

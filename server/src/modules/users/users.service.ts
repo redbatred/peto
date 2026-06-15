@@ -1,5 +1,6 @@
 import { prisma } from '@/prisma/client';
 import { HttpError } from '@/middleware/error';
+import { hashPassword, verifyPassword } from '@/utils/password';
 import type { UpdateProfileInput } from './users.schemas';
 
 /** Public user fields returned to the client (never includes passwordHash). */
@@ -51,6 +52,24 @@ export const usersService = {
         ...(input.locale    !== undefined && { locale:    input.locale    }),
       },
       select: publicUserSelect,
+    });
+  },
+
+  /** Change a password-account's password (verifies the current one first). */
+  async changePassword(userId: string, currentPassword: string, newPassword: string) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, passwordHash: true },
+    });
+    if (!user) throw new HttpError(404, 'User not found');
+    if (!user.passwordHash) {
+      throw new HttpError(400, 'Your account has no password. Use "Forgot password" to set one.');
+    }
+    const ok = await verifyPassword(currentPassword, user.passwordHash);
+    if (!ok) throw new HttpError(400, 'Current password is incorrect.');
+    await prisma.user.update({
+      where: { id: userId },
+      data:  { passwordHash: await hashPassword(newPassword) },
     });
   },
 };

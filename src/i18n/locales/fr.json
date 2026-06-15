@@ -59,7 +59,14 @@
     "about": "À propos",
     "version": "Version",
     "signOut": "Se déconnecter",
-    "deleteAccount": "Supprimer le compte"
+    "deleteAccount": "Supprimer le compte",
+    "changePassword": "Changer le mot de passe",
+    "currentPassword": "Mot de passe actuel",
+    "currentPasswordRequired": "Saisissez votre mot de passe actuel",
+    "confirmNewPassword": "Confirmer le nouveau mot de passe",
+    "passwordsDoNotMatch": "Les mots de passe ne correspondent pas",
+    "newPasswordSameAsOld": "Le nouveau mot de passe doit être différent",
+    "passwordChanged": "Mot de passe modifié"
   },
   "auth": {
     "petOwner": "Propriétaire",

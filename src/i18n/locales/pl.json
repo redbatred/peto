@@ -59,7 +59,14 @@
     "about": "O aplikacji",
     "version": "Wersja",
     "signOut": "Wyloguj się",
-    "deleteAccount": "Usuń konto"
+    "deleteAccount": "Usuń konto",
+    "changePassword": "Zmień hasło",
+    "currentPassword": "Obecne hasło",
+    "currentPasswordRequired": "Wprowadź obecne hasło",
+    "confirmNewPassword": "Potwierdź nowe hasło",
+    "passwordsDoNotMatch": "Hasła nie są zgodne",
+    "newPasswordSameAsOld": "Nowe hasło musi być inne",
+    "passwordChanged": "Hasło zmienione"
   },
   "auth": {
     "petOwner": "Właściciel",

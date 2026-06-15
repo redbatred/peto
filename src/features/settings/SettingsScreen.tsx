@@ -11,6 +11,7 @@ import {
   FileTextIcon,
   InfoIcon,
   SignOutIcon,
+  LockKeyIcon,
 } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelector } from '@/components/flags/LanguageSelector';
@@ -297,6 +298,11 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
                     }
                     label={t('misc.editProfile')}
                     onPress={() => router.push('/edit-profile')}
+                  />
+                  <SettingRow
+                    icon={<LockKeyIcon size={18} color={theme.colors.primary} weight="regular" />}
+                    label={t('settings.changePassword')}
+                    onPress={() => router.push('/change-password')}
                     last
                   />
                 </Card>

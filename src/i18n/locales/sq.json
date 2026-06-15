@@ -59,7 +59,14 @@
     "about": "Rreth",
     "version": "Versioni",
     "signOut": "Dil",
-    "deleteAccount": "Fshi llogarinë"
+    "deleteAccount": "Fshi llogarinë",
+    "changePassword": "Ndrysho fjalëkalimin",
+    "currentPassword": "Fjalëkalimi aktual",
+    "currentPasswordRequired": "Shkruani fjalëkalimin aktual",
+    "confirmNewPassword": "Konfirmo fjalëkalimin e ri",
+    "passwordsDoNotMatch": "Fjalëkalimet nuk përputhen",
+    "newPasswordSameAsOld": "Fjalëkalimi i ri duhet të jetë i ndryshëm",
+    "passwordChanged": "Fjalëkalimi u ndryshua"
   },
   "auth": {
     "petOwner": "Pronar kafshe",

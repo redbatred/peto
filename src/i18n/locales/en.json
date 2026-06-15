@@ -69,7 +69,14 @@
     "about": "About",
     "version": "Version",
     "signOut": "Log out",
-    "deleteAccount": "Delete Account"
+    "deleteAccount": "Delete Account",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "currentPasswordRequired": "Enter your current password",
+    "confirmNewPassword": "Confirm new password",
+    "passwordsDoNotMatch": "Passwords do not match",
+    "newPasswordSameAsOld": "New password must be different",
+    "passwordChanged": "Password changed"
   },
   "auth": {
     "petOwner": "Pet Owner",

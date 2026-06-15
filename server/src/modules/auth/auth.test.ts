@@ -58,6 +58,26 @@ describe('auth', () => {
     expect(res.body).toMatchObject({ fullName: 'Renamed', avatarUrl: 'https://example.com/a.png', locale: 'sq' });
   });
 
+  it('changes the password (verifies the current one) and lets you sign in with the new one', async () => {
+    const { token } = await registerUser('changepw@test.dev', 'password123');
+
+    // Wrong current password is rejected.
+    const wrong = await api.patch('/api/users/me/password').set(bearer(token))
+      .send({ currentPassword: 'nope', newPassword: 'newpassword123' });
+    expect(wrong.status).toBe(400);
+
+    // Correct current password succeeds.
+    const ok = await api.patch('/api/users/me/password').set(bearer(token))
+      .send({ currentPassword: 'password123', newPassword: 'newpassword123' });
+    expect(ok.status).toBe(204);
+
+    // Old password no longer works; the new one does.
+    const oldLogin = await api.post('/api/auth/signin').send({ email: 'changepw@test.dev', password: 'password123' });
+    expect(oldLogin.status).toBe(401);
+    const newLogin = await api.post('/api/auth/signin').send({ email: 'changepw@test.dev', password: 'newpassword123' });
+    expect(newLogin.status).toBe(200);
+  });
+
   it('refreshes the access token', async () => {
     const { refreshToken } = await registerUser('refresh@test.dev');
     const res = await api.post('/api/auth/refresh').send({ refreshToken });

@@ -59,7 +59,14 @@
     "about": "Über",
     "version": "Version",
     "signOut": "Abmelden",
-    "deleteAccount": "Konto löschen"
+    "deleteAccount": "Konto löschen",
+    "changePassword": "Passwort ändern",
+    "currentPassword": "Aktuelles Passwort",
+    "currentPasswordRequired": "Aktuelles Passwort eingeben",
+    "confirmNewPassword": "Neues Passwort bestätigen",
+    "passwordsDoNotMatch": "Passwörter stimmen nicht überein",
+    "newPasswordSameAsOld": "Neues Passwort muss anders sein",
+    "passwordChanged": "Passwort geändert"
   },
   "auth": {
     "petOwner": "Tierhalter",

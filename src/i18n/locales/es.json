@@ -59,7 +59,14 @@
     "about": "Acerca de",
     "version": "Versión",
     "signOut": "Cerrar sesión",
-    "deleteAccount": "Eliminar cuenta"
+    "deleteAccount": "Eliminar cuenta",
+    "changePassword": "Cambiar contraseña",
+    "currentPassword": "Contraseña actual",
+    "currentPasswordRequired": "Introduce tu contraseña actual",
+    "confirmNewPassword": "Confirmar nueva contraseña",
+    "passwordsDoNotMatch": "Las contraseñas no coinciden",
+    "newPasswordSameAsOld": "La nueva contraseña debe ser diferente",
+    "passwordChanged": "Contraseña cambiada"
   },
   "auth": {
     "petOwner": "Dueño de mascota",

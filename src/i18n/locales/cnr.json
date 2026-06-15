@@ -59,7 +59,14 @@
     "about": "O aplikaciji",
     "version": "Verzija",
     "signOut": "Odjava",
-    "deleteAccount": "Izbriši nalog"
+    "deleteAccount": "Izbriši nalog",
+    "changePassword": "Promijeni lozinku",
+    "currentPassword": "Trenutna lozinka",
+    "currentPasswordRequired": "Unesite trenutnu lozinku",
+    "confirmNewPassword": "Potvrdi novu lozinku",
+    "passwordsDoNotMatch": "Lozinke se ne podudaraju",
+    "newPasswordSameAsOld": "Nova lozinka mora biti drugačija",
+    "passwordChanged": "Lozinka promijenjena"
   },
   "auth": {
     "petOwner": "Vlasnik ljubimca",

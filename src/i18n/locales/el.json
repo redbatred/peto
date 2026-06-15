@@ -59,7 +59,14 @@
     "about": "Σχετικά",
     "version": "Έκδοση",
     "signOut": "Αποσύνδεση",
-    "deleteAccount": "Διαγραφή λογαριασμού"
+    "deleteAccount": "Διαγραφή λογαριασμού",
+    "changePassword": "Αλλαγή κωδικού",
+    "currentPassword": "Τρέχων κωδικός",
+    "currentPasswordRequired": "Εισαγάγετε τον τρέχοντα κωδικό",
+    "confirmNewPassword": "Επιβεβαίωση νέου κωδικού",
+    "passwordsDoNotMatch": "Οι κωδικοί δεν ταιριάζουν",
+    "newPasswordSameAsOld": "Ο νέος κωδικός πρέπει να είναι διαφορετικός",
+    "passwordChanged": "Ο κωδικός άλλαξε"
   },
   "auth": {
     "petOwner": "Ιδιοκτήτης κατοικιδίου",
