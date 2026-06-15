@@ -8,7 +8,7 @@
  */
 import { prisma } from '@/prisma/client';
 import { env } from '@/config/env';
-import { sendExpoPush } from './push';
+import { sendExpoPush, sendExpoPushDataOnly } from './push';
 import { sendPushNotifications } from './pushNotifications';
 
 // In tests these run fire-and-forget after the request resolves; skip them so
@@ -28,6 +28,68 @@ export async function notifyUser(
     await sendPushNotifications([{ userId, title, body, data, categoryId }]);
   } catch (err) {
     console.error('[notify] notifyUser failed:', err);
+  }
+}
+
+/**
+ * Chat-message push, platform-aware. Android gets a DATA-ONLY push so the app
+ * can present a local notification with inline reply / mark-as-read actions
+ * (remote pushes can't render those actions in the Android background); iOS (and
+ * any not-yet-known platform) gets a normal push with the 'message' category,
+ * which iOS renders natively. `data` carries screen/conversationId/audience.
+ */
+async function sendChatPushes(
+  devices: { token: string; platform: string | null }[],
+  title: string,
+  body: string,
+  data: Record<string, string>,
+): Promise<void> {
+  await Promise.all(
+    devices.map((d) =>
+      d.platform === 'android'
+        ? sendExpoPushDataOnly(d.token, { type: 'chat_message', title, body, ...data })
+        : sendExpoPush(d.token, title, body, data, 'message'),
+    ),
+  );
+}
+
+/** Chat-message push to a pet owner across all their devices (platform-aware). */
+export async function notifyMessageUser(
+  userId: string,
+  title: string,
+  body: string,
+  data: Record<string, string>,
+): Promise<void> {
+  if (skip) return;
+  try {
+    const devices = await prisma.pushToken.findMany({
+      where: { userId },
+      select: { token: true, platform: true },
+    });
+    await sendChatPushes(devices, title, body, data);
+  } catch (err) {
+    console.error('[notify] notifyMessageUser failed:', err);
+  }
+}
+
+/** Chat-message push to a clinic's business owner (single device, platform-aware). */
+export async function notifyMessageClinic(
+  clinicId: string,
+  title: string,
+  body: string,
+  data: Record<string, string>,
+): Promise<void> {
+  if (skip) return;
+  try {
+    const bu = await prisma.businessUser.findUnique({
+      where: { clinicId },
+      select: { pushToken: true, pushPlatform: true },
+    });
+    if (bu?.pushToken) {
+      await sendChatPushes([{ token: bu.pushToken, platform: bu.pushPlatform }], title, body, data);
+    }
+  } catch (err) {
+    console.error('[notify] notifyMessageClinic failed:', err);
   }
 }
 

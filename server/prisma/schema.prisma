@@ -69,6 +69,10 @@ model PushToken {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   token     String   @unique
+  /// 'ios' | 'android' - lets the server tailor chat pushes per platform.
+  /// Android needs data-only + locally-presented notifications to render inline
+  /// reply / mark-as-read in the background; iOS renders remote actions natively.
+  platform  String?
   createdAt DateTime @default(now())
 
   @@index([userId])
@@ -147,6 +151,8 @@ model BusinessUser {
   fullName     String
   phone        String?
   pushToken    String?
+  /// 'ios' | 'android' for the single business device (see PushToken.platform).
+  pushPlatform String?
   tokenVersion Int      @default(0)
   clinicId     String   @unique
   clinic       Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)

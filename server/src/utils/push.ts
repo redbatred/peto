@@ -1,3 +1,38 @@
+const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
+
+function isExpoToken(token: string): boolean {
+  return token.startsWith('ExponentPushToken[') || token.startsWith('ExpoPushToken[');
+}
+
+/**
+ * Sends a DATA-ONLY (silent) push: no title/body, so the OS does not display
+ * anything itself. Used for chat on Android, where the app's background task
+ * receives this and presents a LOCAL notification carrying the interactive
+ * actions (inline reply / mark as read) - remote pushes can't render those
+ * actions in the background on Android. High priority so it's delivered promptly.
+ */
+export async function sendExpoPushDataOnly(
+  token: string,
+  data: Record<string, unknown>,
+): Promise<void> {
+  if (!isExpoToken(token)) return;
+  try {
+    await fetch(EXPO_PUSH_URL, {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        to: token,
+        data,
+        _contentAvailable: true, // iOS background wake; harmless on Android
+        priority: 'high',
+        channelId: 'peto-default',
+      }),
+    });
+  } catch (err) {
+    console.error('[push] Failed to send data-only push:', err);
+  }
+}
+
 /**
  * Sends a push notification via Expo's push service.
  * Best-effort: logs errors but never throws.

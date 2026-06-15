@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import { api } from '@/lib/apiClient';
@@ -25,7 +26,9 @@ export function usePushNotifications() {
       const token = await registerPushNotifications();
       if (token) {
         setPushTokenRef(token);
-        await api.post('/push-tokens', { token });
+        // platform lets the server tailor chat pushes (Android needs data-only +
+        // locally-presented notifications for inline reply / mark-as-read).
+        await api.post('/push-tokens', { token, platform: Platform.OS });
       }
 
       // Handle notification tap (foreground or background → foreground)

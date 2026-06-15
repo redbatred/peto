@@ -1,6 +1,6 @@
 import { prisma } from '@/prisma/client';
 import { HttpError } from '@/middleware/error';
-import { notifyUser, notifyClinic } from '@/utils/notify';
+import { notifyMessageUser, notifyMessageClinic } from '@/utils/notify';
 import { emitToUser, emitToClinic } from '@/realtime/io';
 import { RT } from '@/realtime/events';
 
@@ -227,21 +227,19 @@ export const chatService = {
       const sender = await prisma.user.findUnique({ where: { id: convo.userId }, select: { fullName: true } });
       // `audience: 'business'` tells the app which credentials + chat endpoint to
       // use when the recipient replies straight from the notification.
-      void notifyClinic(
+      void notifyMessageClinic(
         convo.clinicId,
         sender?.fullName ?? 'New message',
         preview,
         { screen: 'chat', conversationId, audience: 'business' },
-        'message',
       );
     } else {
       const clinic = await prisma.clinic.findUnique({ where: { id: convo.clinicId }, select: { name: true } });
-      void notifyUser(
+      void notifyMessageUser(
         convo.userId,
         clinic?.name ?? 'New message',
         preview,
         { screen: 'chat', conversationId, audience: 'user' },
-        'message',
       );
     }
 

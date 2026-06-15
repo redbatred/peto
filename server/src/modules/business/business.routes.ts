@@ -680,11 +680,11 @@ router.post('/customers', requireBusinessAuth, async (req: BusinessAuthedRequest
 
 router.post('/push-token', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
   try {
-    const { token } = req.body as { token?: string };
+    const { token, platform } = req.body as { token?: string; platform?: 'ios' | 'android' };
     if (!token) return res.status(400).json({ error: 'token required' });
     await prisma.businessUser.update({
       where: { id: req.businessUserId! },
-      data:  { pushToken: token },
+      data:  { pushToken: token, pushPlatform: platform === 'ios' || platform === 'android' ? platform : null },
     });
     res.status(204).send();
   } catch (err) { next(err); }

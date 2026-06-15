@@ -21,7 +21,7 @@
  * This module is imported for its side effects (it defines + registers the task
  * and the listener at module scope) from app/_layout.tsx, which loads early.
  */
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import * as TaskManager from 'expo-task-manager';
 import * as SecureStore from 'expo-secure-store';
@@ -32,6 +32,9 @@ export const MESSAGE_CATEGORY = 'message';
 const ACTION_REPLY = 'reply';
 const ACTION_MARK_READ = 'mark_read';
 const BACKGROUND_TASK = 'peto-message-action';
+// Must match ANDROID_CHANNEL_ID in registerPushNotifications.ts (kept local to
+// avoid an import cycle: registerPushNotifications imports ensureMessageCategory).
+const ANDROID_CHANNEL = 'peto-default';
 
 type Audience = 'user' | 'business';
 
@@ -149,9 +152,62 @@ async function authedFetch(aud: Audience, path: string, init: RequestInit): Prom
 // ── Action handling ──────────────────────────────────────────────────────────
 
 interface ChatPushData {
+  type?: string;
+  title?: string;
+  body?: string;
   screen?: string;
   conversationId?: string;
   audience?: Audience;
+}
+
+/**
+ * Pulls our push data out of a background-task payload. A received notification
+ * exposes it as `data.dataString` (JSON) per Expo; some shapes nest it under
+ * `data.body`. An action response carries it at notification.request.content.data.
+ */
+function extractPushData(payload: unknown): ChatPushData {
+  const p = payload as Record<string, any>;
+  const fromResponse = p?.notification?.request?.content?.data;
+  if (fromResponse && typeof fromResponse === 'object') return fromResponse as ChatPushData;
+  const d = (p?.data ?? {}) as Record<string, unknown>;
+  for (const key of ['dataString', 'body']) {
+    const raw = d[key];
+    if (typeof raw === 'string') {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed as ChatPushData;
+      } catch {
+        /* not JSON; fall through */
+      }
+    }
+  }
+  return d as ChatPushData;
+}
+
+/**
+ * Presents a LOCAL notification carrying the interactive category. This is how
+ * Android shows inline reply / mark-as-read in the background: a data-only push
+ * arrives, the background task runs this, and the locally-presented notification
+ * renders the actions (which remote pushes can't do on Android in the background).
+ * Skipped while the app is foregrounded - the in-app realtime UI handles it.
+ */
+async function presentLocalChatNotification(data: ChatPushData): Promise<void> {
+  if (!data.conversationId) return;
+  if (AppState.currentState === 'active') return;
+  try {
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: data.title ?? 'New message',
+        body: data.body ?? '',
+        data: { screen: 'chat', conversationId: data.conversationId, audience: data.audience ?? 'user' },
+        categoryIdentifier: MESSAGE_CATEGORY,
+        sound: 'default',
+      },
+      trigger: { channelId: ANDROID_CHANNEL },
+    });
+  } catch {
+    /* best-effort */
+  }
 }
 
 // On Android-backgrounded the same response can reach both the task and the JS
@@ -197,10 +253,16 @@ async function handleMessageResponse(response: Notifications.NotificationRespons
 try {
   TaskManager.defineTask(BACKGROUND_TASK, async ({ data, error }) => {
     if (error || !data) return;
-    // The payload is a NotificationResponse only for action taps; received
-    // notifications (no `actionIdentifier`) are left to the normal push flow.
     if (typeof data === 'object' && 'actionIdentifier' in data) {
+      // The user tapped an inline action (reply / mark as read).
       await handleMessageResponse(data as Notifications.NotificationResponse);
+      return;
+    }
+    // A received data-only chat push: present a local notification that DOES
+    // render the inline actions (the whole point of the data-only round-trip).
+    const payload = extractPushData(data);
+    if (payload.type === 'chat_message') {
+      await presentLocalChatNotification(payload);
     }
   });
   void Notifications.registerTaskAsync(BACKGROUND_TASK).catch(() => undefined);

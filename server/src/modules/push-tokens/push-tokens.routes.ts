@@ -6,16 +6,19 @@ import { prisma } from '@/prisma/client';
 const router = Router();
 router.use(requireAuth);
 
-const tokenSchema = z.object({ token: z.string().min(1) });
+const tokenSchema = z.object({
+  token: z.string().min(1),
+  platform: z.enum(['ios', 'android']).optional(),
+});
 
 // Register / upsert push token
 router.post('/', async (req: AuthedRequest, res, next) => {
   try {
-    const { token } = tokenSchema.parse(req.body);
+    const { token, platform } = tokenSchema.parse(req.body);
     await prisma.pushToken.upsert({
       where:  { token },
-      create: { token, userId: req.userId! },
-      update: { userId: req.userId! },
+      create: { token, userId: req.userId!, platform },
+      update: { userId: req.userId!, platform },
     });
     res.status(204).send();
   } catch (err) { next(err); }
