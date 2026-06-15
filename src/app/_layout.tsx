@@ -1,4 +1,5 @@
 import React from 'react';
+import { Platform } from 'react-native';
 import '@/i18n';               // initialise i18next (side-effect)
 import '@/i18n/languageStore'; // start language-preference hydration at boot
 import '@/lib/notifications/messageActions'; // defines + registers the chat notification-action task (side-effect)
@@ -51,9 +52,17 @@ function RouterStack() {
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: theme.colors.background },
-        animation: 'fade',
+        // iOS: native slide so transitions feel snappy AND the interactive
+        // swipe-back gesture works (a 'fade' animation disables that gesture and
+        // feels sluggish on iOS). Android keeps the existing fade.
+        animation: Platform.OS === 'ios' ? 'slide_from_right' : 'fade',
+        gestureEnabled: true,
       }}
     >
+      <Stack.Screen
+        name="(tabs)"
+        options={{ headerShown: false, gestureEnabled: false }}
+      />
       <Stack.Screen
         name="onboarding"
         options={{ headerShown: false, animation: 'fade' }}

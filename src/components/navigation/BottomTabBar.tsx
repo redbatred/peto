@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme';
 import { AppText } from '../typography/AppText';
 
@@ -122,6 +123,7 @@ export const BottomTabBar: React.FC<BottomTabBarProps> = ({
   style,
 }) => {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
 
   return (
     <View
@@ -131,6 +133,8 @@ export const BottomTabBar: React.FC<BottomTabBarProps> = ({
           backgroundColor: theme.colors.card,
           borderTopColor: theme.colors.border,
           shadowColor: theme.colors.shadow,
+          // Sit above the iOS home indicator / Android nav bar.
+          paddingBottom: 8 + insets.bottom,
         },
         style,
       ]}
