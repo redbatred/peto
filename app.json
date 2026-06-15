@@ -20,6 +20,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.firmatgroup.peto",
       "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
         "CFBundleURLTypes": [
           {
             "CFBundleURLSchemes": [
