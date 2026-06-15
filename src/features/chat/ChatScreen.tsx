@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { goBack } from '@/lib/goBack';
+import { setActiveConversation } from '@/lib/notifications/activeConversation';
 
 import { useDialog } from '@/components/feedback/DialogProvider';
 import {
@@ -23,6 +24,15 @@ export const ChatScreen: React.FC = () => {
   };
   const { id } = useLocalSearchParams<{ id: string }>();
   const conversationId = String(id);
+
+  // Mark this conversation active while it's on screen so its own push
+  // notifications are suppressed (you're already reading it).
+  useFocusEffect(
+    useCallback(() => {
+      setActiveConversation(conversationId);
+      return () => setActiveConversation(null);
+    }, [conversationId]),
+  );
 
   const { data, isLoading } = useChatThread(conversationId);
   const { mutate: send, isPending } = useSendMessage(conversationId);

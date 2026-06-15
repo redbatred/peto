@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { goBack } from '@/lib/goBack';
+import { setActiveConversation } from '@/lib/notifications/activeConversation';
 
 import { useDialog } from '@/components/feedback/DialogProvider';
 import {
@@ -25,6 +26,14 @@ export const BusinessChatScreen: React.FC = () => {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const conversationId = String(id);
+
+  // Suppress this conversation's own push notifications while it's on screen.
+  useFocusEffect(
+    useCallback(() => {
+      setActiveConversation(conversationId);
+      return () => setActiveConversation(null);
+    }, [conversationId]),
+  );
 
   const { data, isLoading } = useBusinessChatThread(conversationId);
   const { mutate: send, isPending } = useSendBusinessMessage(conversationId);

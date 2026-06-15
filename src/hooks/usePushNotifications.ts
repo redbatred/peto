@@ -1,32 +1,53 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import notifee from '@notifee/react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, usePathname } from 'expo-router';
 import { api } from '@/lib/apiClient';
 import { setPushTokenRef } from '@/lib/pushTokenRef';
 import { registerPushNotifications } from '@/lib/registerPushNotifications';
 import { setChatNotificationNavigator } from '@/lib/notifications/messageActions';
+import { isActiveConversation } from '@/lib/notifications/activeConversation';
 
-// Show banners + sound while the app is foregrounded
+// Foreground display (iOS): show banners + sound, EXCEPT for the conversation
+// that's currently open on screen (you're already reading it).
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList:   true,
-    shouldPlaySound:  true,
-    shouldSetBadge:   false,
-  }),
+  handleNotification: async (notification) => {
+    const data = notification.request.content.data as { screen?: string; conversationId?: string } | undefined;
+    const suppress = data?.screen === 'chat' && isActiveConversation(data?.conversationId);
+    return {
+      shouldShowBanner: !suppress,
+      shouldShowList:   !suppress,
+      shouldPlaySound:  !suppress,
+      shouldSetBadge:   false,
+    };
+  },
 });
 
 export function usePushNotifications() {
   const router = useRouter();
+  // Keep the current path in a ref so the (once-registered) listeners can decide
+  // whether to replace the open chat or push a new one.
+  const pathname = usePathname();
+  const pathRef = useRef(pathname);
+  pathRef.current = pathname;
+
+  // Open a chat from a notification: if a chat is already on screen, REPLACE it
+  // (so Back returns to the conversation list, not the previous chat); otherwise
+  // push normally.
+  const openChat = (conversationId: string) => {
+    const onChat = pathRef.current?.startsWith('/chat/');
+    const href = `/chat/${conversationId}` as any;
+    if (onChat) router.replace(href);
+    else router.push(href);
+  };
 
   useEffect(() => {
     let tapSubscription: Notifications.Subscription | undefined;
 
     // Tapping the body of an Android (Notifee) chat notification routes here.
     setChatNotificationNavigator((data) => {
-      if (data.conversationId) router.push(`/chat/${data.conversationId}` as any);
+      if (data.conversationId) openChat(data.conversationId);
     });
 
     // Cold start from tapping a Notifee chat notification (Android, killed app).
@@ -69,7 +90,7 @@ export function usePushNotifications() {
           } else if (data.screen === 'appointment' && id) {
             router.push(`/appointment/${id}` as any);
           } else if (data.screen === 'chat' && data.conversationId) {
-            router.push(`/chat/${data.conversationId}` as any);
+            openChat(data.conversationId);
           } else if (data.screen === 'clinic' && data.clinicId) {
             router.push(`/clinic/${data.clinicId}` as any);
           }

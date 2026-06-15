@@ -1,15 +1,21 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import * as Notifications from 'expo-notifications';
-import { useRouter } from 'expo-router';
+import { useRouter, usePathname } from 'expo-router';
+import { isActiveConversation } from '@/lib/notifications/activeConversation';
 
-// Show banners + sound while the business app is foregrounded.
+// Foreground display (business app): show banners + sound, EXCEPT for the
+// conversation that's currently open on screen.
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList:   true,
-    shouldPlaySound:  true,
-    shouldSetBadge:   false,
-  }),
+  handleNotification: async (notification) => {
+    const data = notification.request.content.data as { screen?: string; conversationId?: string } | undefined;
+    const suppress = data?.screen === 'chat' && isActiveConversation(data?.conversationId);
+    return {
+      shouldShowBanner: !suppress,
+      shouldShowList:   !suppress,
+      shouldPlaySound:  !suppress,
+      shouldSetBadge:   false,
+    };
+  },
 });
 
 /**
@@ -19,6 +25,9 @@ Notifications.setNotificationHandler({
  */
 export function useBusinessNotifications() {
   const router = useRouter();
+  const pathname = usePathname();
+  const pathRef = useRef(pathname);
+  pathRef.current = pathname;
 
   useEffect(() => {
     const sub = Notifications.addNotificationResponseReceivedListener((response) => {
@@ -30,7 +39,10 @@ export function useBusinessNotifications() {
       if (data.screen === 'booking' && data.appointmentId) {
         router.push(`/(business)/booking/${data.appointmentId}` as any);
       } else if (data.screen === 'chat' && data.conversationId) {
-        router.push(`/business-chat/${data.conversationId}` as any);
+        // Replace an open chat (Back -> conversation list), else push.
+        const href = `/business-chat/${data.conversationId}` as any;
+        if (pathRef.current?.startsWith('/business-chat/')) router.replace(href);
+        else router.push(href);
       }
     });
 

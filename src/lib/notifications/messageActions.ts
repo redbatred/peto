@@ -37,6 +37,7 @@ import notifee, {
 import i18n from 'i18next';
 import { API_BASE_URL } from '@/lib/config';
 import { setAppBadge } from '@/lib/notifications/badge';
+import { isActiveConversation } from '@/lib/notifications/activeConversation';
 
 export const MESSAGE_CATEGORY = 'message';
 const ACTION_REPLY = 'reply';
@@ -218,7 +219,10 @@ async function runChatAction(
  */
 async function presentNotifeeChat(data: ChatPushData): Promise<void> {
   if (!data.conversationId) return;
-  if (AppState.currentState === 'active') return;
+  // While the app is foregrounded, only suppress the conversation that's open on
+  // screen (you're already reading it). Messages from OTHER conversations still
+  // notify. When backgrounded, everything notifies (you're not looking at any).
+  if (AppState.currentState === 'active' && isActiveConversation(data.conversationId)) return;
   await ensureNotifeeChannel();
   const unread = Number(data.unreadTotal ?? '0') || 0;
   if (unread > 0) await setAppBadge(unread);
