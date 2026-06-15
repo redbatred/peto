@@ -610,7 +610,10 @@
     "unarchiveChat": "Vrati iz arhive",
     "deleteChat": "Izbriši razgovor",
     "deleteChatTitle": "Izbrisati razgovor?",
-    "deleteChatDesc": "Ovo briše razgovor na vašem uređaju. Poruke ostaju za drugu osobu."
+    "deleteChatDesc": "Ovo briše razgovor na vašem uređaju. Poruke ostaju za drugu osobu.",
+    "shareLocation": "Podijeli lokaciju",
+    "location": "Lokacija",
+    "openInMaps": "Otvori u kartama"
   },
   "clinics": {
     "title": "Veterinari i trgovine",

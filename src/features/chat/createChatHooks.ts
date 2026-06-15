@@ -301,22 +301,64 @@ export function createChatHooks<TConversation>(opts: {
       [conversationId, qc, key],
     );
 
+    // Share a static location (no upload): optimistic bubble, then POST + reconcile.
+    const sendLocation = useCallback(
+      (latitude: number, longitude: number, replyTo?: ChatMessage | null) => {
+        const tempId = `optimistic-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        const optimistic: ChatMessage = {
+          id: tempId,
+          conversationId,
+          senderType: meSide,
+          body: '',
+          mediaType: 'location',
+          latitude,
+          longitude,
+          readAt: null,
+          createdAt: new Date().toISOString(),
+          replyTo: toReplyPreview(replyTo),
+        };
+        qc.setQueryData<ChatThread>(key, (prev) =>
+          prev ? { ...prev, messages: [...prev.messages, optimistic] } : prev,
+        );
+        client.post<ChatMessage>(`${basePath}/conversations/${conversationId}/messages`, {
+          mediaType: 'location', latitude, longitude, replyToId: replyTo?.id,
+        })
+          .then((sent) => {
+            qc.setQueryData<ChatThread>(key, (prev) => {
+              if (!prev) return prev;
+              const withoutTemp = prev.messages.filter((m) => m.id !== tempId);
+              const exists = withoutTemp.some((m) => m.id === sent.id);
+              return { ...prev, messages: exists ? withoutTemp : [...withoutTemp, sent] };
+            });
+            qc.invalidateQueries({ queryKey: conversationsKey });
+          })
+          .catch(() => {
+            qc.setQueryData<ChatThread>(key, (prev) =>
+              prev ? { ...prev, messages: prev.messages.filter((m) => m.id !== tempId) } : prev,
+            );
+          });
+      },
+      [conversationId, qc, key],
+    );
+
     const retryMedia = useCallback(
       (message: ChatMessage) => {
-        if (!message.mediaUrl || !message.mediaType) return;
+        // Only uploaded attachments can fail/retry; locations have no upload.
+        if (!message.mediaUrl || !message.mediaType || message.mediaType === 'location') return;
+        const mediaType = message.mediaType;
         qc.setQueryData<ChatThread>(key, (prev) =>
           prev ? { ...prev, messages: prev.messages.filter((m) => m.id !== message.id) } : prev,
         );
-        if (message.mediaType === 'file') {
+        if (mediaType === 'file') {
           sendFile({ uri: message.mediaUrl, name: message.fileName ?? 'file', mime: '', size: message.fileSize ?? 0 });
         } else {
-          sendMedia(message.mediaUrl, message.mediaType);
+          sendMedia(message.mediaUrl, mediaType);
         }
       },
       [qc, key, sendMedia, sendFile],
     );
 
-    return { sendMedia, sendFile, retryMedia };
+    return { sendMedia, sendFile, sendLocation, retryMedia };
   }
 
   /** Loads the next older page (infinite scroll up) and prepends it to the thread. */

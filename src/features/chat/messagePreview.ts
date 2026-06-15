@@ -7,6 +7,7 @@ import type { ChatMessage } from '@/types';
 export function messagePreview(msg?: ChatMessage | null): string | undefined {
   if (!msg) return undefined;
   if (msg.body && msg.body.trim().length > 0) return msg.body;
+  if (msg.mediaType === 'location') return 'Location';
   if (msg.mediaUrl) return msg.mediaType === 'video' ? 'Video' : 'Photo';
   return undefined;
 }

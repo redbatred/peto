@@ -322,7 +322,7 @@ export interface ChatReplyPreview {
   senderType: ChatSender;
   body: string;
   mediaUrl?: string | null;
-  mediaType?: 'image' | 'video' | 'audio' | 'file' | null;
+  mediaType?: 'image' | 'video' | 'audio' | 'file' | 'location' | null;
 }
 
 export interface ChatMessage {
@@ -331,10 +331,13 @@ export interface ChatMessage {
   senderType: ChatSender;
   body: string;
   mediaUrl?: string | null;
-  mediaType?: 'image' | 'video' | 'audio' | 'file' | null;
+  mediaType?: 'image' | 'video' | 'audio' | 'file' | 'location' | null;
   /** Original name + size for a document/file attachment. */
   fileName?: string | null;
   fileSize?: number | null;
+  /** Shared location coordinates (mediaType 'location'). */
+  latitude?: number | null;
+  longitude?: number | null;
   /** Set once the recipient's device has received this message (double tick). */
   deliveredAt?: ISODateString | null;
   readAt: ISODateString | null;

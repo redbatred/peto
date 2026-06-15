@@ -26,7 +26,7 @@ export const ChatScreen: React.FC = () => {
 
   const { data, isLoading } = useChatThread(conversationId);
   const { mutate: send, isPending } = useSendMessage(conversationId);
-  const { sendMedia, sendFile, retryMedia } = useSendMediaMessage(conversationId);
+  const { sendMedia, sendFile, sendLocation, retryMedia } = useSendMediaMessage(conversationId);
   const { mutate: setBlock } = useSetBlock(conversationId);
   const { mutate: report } = useReport();
   const messageActions = useMessageActions(conversationId);
@@ -87,6 +87,7 @@ export const ChatScreen: React.FC = () => {
       onSend={(body, replyTo) => send({ body, replyTo })}
       onSendMedia={sendMedia}
       onSendFile={sendFile}
+      onSendLocation={sendLocation}
       onRetryMedia={retryMedia}
       onBack={() => goBack(router)}
       blocked={data?.blocked}

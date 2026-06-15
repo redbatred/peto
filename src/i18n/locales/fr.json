@@ -610,7 +610,10 @@
     "unarchiveChat": "Désarchiver la discussion",
     "deleteChat": "Supprimer la discussion",
     "deleteChatTitle": "Supprimer la discussion ?",
-    "deleteChatDesc": "Cela efface la conversation sur votre appareil. Les messages restent pour l'autre personne."
+    "deleteChatDesc": "Cela efface la conversation sur votre appareil. Les messages restent pour l'autre personne.",
+    "shareLocation": "Partager la position",
+    "location": "Position",
+    "openInMaps": "Ouvrir dans Plans"
   },
   "clinics": {
     "title": "Vétérinaires et boutiques",

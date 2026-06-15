@@ -610,7 +610,10 @@
     "unarchiveChat": "Arşivden çıkar",
     "deleteChat": "Sohbeti sil",
     "deleteChatTitle": "Sohbet silinsin mi?",
-    "deleteChatDesc": "Bu, sohbeti cihazınızda siler. Mesajlar diğer kişide kalır."
+    "deleteChatDesc": "Bu, sohbeti cihazınızda siler. Mesajlar diğer kişide kalır.",
+    "shareLocation": "Konum paylaş",
+    "location": "Konum",
+    "openInMaps": "Haritalarda aç"
   },
   "clinics": {
     "title": "Veterinerler ve Mağazalar",

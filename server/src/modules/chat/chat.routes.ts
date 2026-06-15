@@ -10,14 +10,17 @@ const sendSchema  = z
   .object({
     body:      z.string().max(4000).optional(),
     mediaUrl:  z.string().min(1).optional(),
-    mediaType: z.enum(['image', 'video', 'audio', 'file']).optional(),
+    mediaType: z.enum(['image', 'video', 'audio', 'file', 'location']).optional(),
     fileName:  z.string().max(300).optional(),
     fileSize:  z.number().int().nonnegative().optional(),
+    latitude:  z.number().min(-90).max(90).optional(),
+    longitude: z.number().min(-180).max(180).optional(),
     replyToId: z.string().min(1).optional(),
   })
-  .refine((d) => (d.body && d.body.trim().length > 0) || d.mediaUrl, {
-    message: 'Message or media is required',
-  });
+  .refine(
+    (d) => (d.body && d.body.trim().length > 0) || d.mediaUrl || (d.mediaType === 'location' && d.latitude != null && d.longitude != null),
+    { message: 'Message or media is required' },
+  );
 const reactSchema   = z.object({ emoji: z.string().max(16) });        // '' clears the reaction
 const editSchema    = z.object({ body: z.string().min(1).max(4000) });
 const forwardSchema = z.object({ targetConversationId: z.string().min(1) });
@@ -75,9 +78,9 @@ router.get('/conversations/:id/starred', requireAuth, async (req: AuthedRequest,
 // Send a message as the user.
 router.post('/conversations/:id/messages', requireAuth, async (req: AuthedRequest, res, next) => {
   try {
-    const { body, mediaUrl, mediaType, fileName, fileSize, replyToId } = sendSchema.parse(req.body);
+    const { body, mediaUrl, mediaType, fileName, fileSize, latitude, longitude, replyToId } = sendSchema.parse(req.body);
     const message = await chatService.sendMessage(
-      req.params.id, 'user', body ?? '', { userId: req.userId! }, { mediaUrl, mediaType, fileName, fileSize, replyToId },
+      req.params.id, 'user', body ?? '', { userId: req.userId! }, { mediaUrl, mediaType, fileName, fileSize, latitude, longitude, replyToId },
     );
     res.status(201).json(message);
   } catch (err) { next(err); }

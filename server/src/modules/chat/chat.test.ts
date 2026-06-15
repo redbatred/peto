@@ -233,6 +233,22 @@ describe('chat', () => {
       expect(bizThread.body.messages.length).toBeGreaterThan(0);
     });
 
+    it('sends a shared location (no body/media) and returns its coordinates', async () => {
+      const { user, id } = await setup('wa8');
+      const sent = await api.post(`/api/chat/conversations/${id}/messages`).set(bearer(user))
+        .send({ mediaType: 'location', latitude: 41.3275, longitude: 19.8187 });
+      expect(sent.status).toBe(201);
+      expect(sent.body).toMatchObject({ mediaType: 'location', latitude: 41.3275, longitude: 19.8187 });
+
+      const thread = await api.get(`/api/chat/conversations/${id}/messages`).set(bearer(user));
+      const loc = thread.body.messages.find((m: { id: string }) => m.id === sent.body.id);
+      expect(loc).toMatchObject({ mediaType: 'location', latitude: 41.3275, longitude: 19.8187 });
+
+      // A location with missing coordinates is rejected.
+      const bad = await api.post(`/api/chat/conversations/${id}/messages`).set(bearer(user)).send({ mediaType: 'location' });
+      expect(bad.status).toBe(400);
+    });
+
     it('forwards a message into another conversation with a Forwarded tag', async () => {
       const { user, id } = await setup('wa5');
       const { clinic: clinic2 } = await registerBusiness('wa5biz2@test.dev');

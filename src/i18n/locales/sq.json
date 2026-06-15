@@ -610,7 +610,10 @@
     "unarchiveChat": "Çarkivo bisedën",
     "deleteChat": "Fshij bisedën",
     "deleteChatTitle": "Të fshihet biseda?",
-    "deleteChatDesc": "Kjo pastron bisedën në pajisjen tuaj. Mesazhet mbeten për personin tjetër."
+    "deleteChatDesc": "Kjo pastron bisedën në pajisjen tuaj. Mesazhet mbeten për personin tjetër.",
+    "shareLocation": "Ndaj vendndodhjen",
+    "location": "Vendndodhja",
+    "openInMaps": "Hap në Harta"
   },
   "clinics": {
     "title": "Veterinerë dhe dyqane",

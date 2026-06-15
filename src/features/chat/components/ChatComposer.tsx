@@ -12,6 +12,7 @@ import { useVoiceRecorder } from '@/hooks/useVoiceRecorder';
 import { useDialog } from '@/components/feedback/DialogProvider';
 import { useChatDraftStore } from '@/store/chatDraftStore';
 import { MAX_DOCUMENT_BYTES, formatBytes } from '@/lib/uploadLimits';
+import { LocationPickerSheet } from '@/features/maps/LocationPickerSheet';
 import type { PickedFile } from '@/features/chat/createChatHooks';
 import type { ChatMessage, ChatSender } from '@/types';
 
@@ -31,6 +32,8 @@ interface ChatComposerProps {
   onSendFile?: (file: PickedFile) => void;
   /** Send a recorded voice message (local audio uri). */
   onSendVoice?: (localUri: string) => void;
+  /** Share a static location (picked on the in-app map). */
+  onSendLocation?: (latitude: number, longitude: number) => void;
   /** Message being replied to (shows a quoted preview above the input). */
   replyTo?: ChatMessage | null;
   onCancelReply?: () => void;
@@ -56,6 +59,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   onSendMedia,
   onSendFile,
   onSendVoice,
+  onSendLocation,
   replyTo,
   onCancelReply,
   peerName,
@@ -76,6 +80,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const voice = useVoiceRecorder();
   const [text, setText] = useState('');
   const [pendingMedia, setPendingMedia] = useState<{ uri: string; mediaType: 'image' | 'video' } | null>(null);
+  const [locationOpen, setLocationOpen] = useState(false);
   const [recording, setRecording] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const recTimer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -296,6 +301,11 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               <Feather name="camera" size={21} color={theme.colors.textSecondary} />
             </Pressable>
           ) : null}
+          {onSendLocation && !isEditing && !pendingMedia ? (
+            <Pressable onPress={() => setLocationOpen(true)} disabled={disabled} hitSlop={6} accessibilityRole="button" accessibilityLabel={t('chat.shareLocation')} style={styles.inlineBtn}>
+              <Feather name="map-pin" size={21} color={theme.colors.textSecondary} />
+            </Pressable>
+          ) : null}
         </View>
       )}
 
@@ -330,6 +340,14 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
         </Pressable>
       )}
       </View>
+
+      {onSendLocation ? (
+        <LocationPickerSheet
+          visible={locationOpen}
+          onClose={() => setLocationOpen(false)}
+          onConfirm={(loc) => onSendLocation(loc.latitude, loc.longitude)}
+        />
+      ) : null}
     </View>
   );
 };

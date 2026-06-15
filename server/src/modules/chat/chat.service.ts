@@ -25,6 +25,8 @@ interface MessageRow {
   mediaType?: string | null;
   fileName?: string | null;
   fileSize?: number | null;
+  latitude?: number | null;
+  longitude?: number | null;
   deliveredAt?: Date | null;
   readAt: Date | null;
   createdAt: Date;
@@ -47,9 +49,11 @@ function serializeMessage(m: MessageRow, viewerSide?: SenderType) {
     // A "deleted for everyone" message is returned as an empty tombstone.
     body:           deleted ? '' : m.body,
     mediaUrl:       deleted ? null : (m.mediaUrl ?? null),
-    mediaType:      deleted ? null : ((m.mediaType as 'image' | 'video' | 'audio' | 'file' | null) ?? null),
+    mediaType:      deleted ? null : ((m.mediaType as 'image' | 'video' | 'audio' | 'file' | 'location' | null) ?? null),
     fileName:       deleted ? null : (m.fileName ?? null),
     fileSize:       deleted ? null : (m.fileSize ?? null),
+    latitude:       deleted ? null : (m.latitude ?? null),
+    longitude:      deleted ? null : (m.longitude ?? null),
     deliveredAt:    m.deliveredAt?.toISOString() ?? null,
     readAt:         m.readAt?.toISOString() ?? null,
     createdAt:      m.createdAt.toISOString(),
@@ -290,10 +294,11 @@ export const chatService = {
     senderType: SenderType,
     body: string,
     viewer: { userId?: string; clinicId?: string },
-    media?: { mediaUrl?: string; mediaType?: 'image' | 'video' | 'audio' | 'file'; fileName?: string; fileSize?: number; replyToId?: string; forwarded?: boolean },
+    media?: { mediaUrl?: string; mediaType?: 'image' | 'video' | 'audio' | 'file' | 'location'; fileName?: string; fileSize?: number; latitude?: number; longitude?: number; replyToId?: string; forwarded?: boolean },
   ) {
     const trimmed = body.trim();
-    if (!trimmed && !media?.mediaUrl) throw new HttpError(400, 'Message cannot be empty');
+    const isLocation = media?.mediaType === 'location' && media.latitude != null && media.longitude != null;
+    if (!trimmed && !media?.mediaUrl && !isLocation) throw new HttpError(400, 'Message cannot be empty');
 
     const convo = await this.assertAccess(conversationId, viewer);
 
@@ -321,6 +326,8 @@ export const chatService = {
           mediaType: media?.mediaType ?? null,
           fileName:  media?.fileName ?? null,
           fileSize:  media?.fileSize ?? null,
+          latitude:  media?.latitude ?? null,
+          longitude: media?.longitude ?? null,
           forwarded: media?.forwarded ?? false,
           replyToId,
         },
@@ -338,7 +345,7 @@ export const chatService = {
     ]);
 
     // Notify the recipient (best-effort), unless they muted this conversation.
-    const preview = trimmed || (media?.mediaType === 'video' ? 'Sent a video' : media?.mediaType === 'audio' ? 'Voice message' : media?.mediaType === 'file' ? (media?.fileName ?? 'Document') : media?.mediaUrl ? 'Sent a photo' : 'New message');
+    const preview = trimmed || (media?.mediaType === 'video' ? 'Sent a video' : media?.mediaType === 'audio' ? 'Voice message' : media?.mediaType === 'file' ? (media?.fileName ?? 'Document') : media?.mediaType === 'location' ? 'Shared a location' : media?.mediaUrl ? 'Sent a photo' : 'New message');
     if (senderType === 'user' && !convo.mutedByClinic) {
       const sender = await prisma.user.findUnique({ where: { id: convo.userId }, select: { fullName: true } });
       // `audience: 'business'` tells the app which credentials + chat endpoint to
@@ -468,9 +475,11 @@ export const chatService = {
     // Reuse sendMessage so the thread bump + notification + sockets all fire.
     return this.sendMessage(targetConversationId, senderType, src.body, viewer, {
       mediaUrl:  src.mediaUrl ?? undefined,
-      mediaType: (src.mediaType as 'image' | 'video' | 'audio' | 'file' | undefined) ?? undefined,
+      mediaType: (src.mediaType as 'image' | 'video' | 'audio' | 'file' | 'location' | undefined) ?? undefined,
       fileName:  src.fileName ?? undefined,
       fileSize:  src.fileSize ?? undefined,
+      latitude:  src.latitude ?? undefined,
+      longitude: src.longitude ?? undefined,
       forwarded: true,
     });
   },

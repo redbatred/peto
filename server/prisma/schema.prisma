@@ -363,9 +363,11 @@ model Message {
   senderType     String       // 'user' | 'business'
   body           String       @default("")
   mediaUrl       String?      // attached image / video / audio / file URL
-  mediaType      String?      // 'image' | 'video' | 'audio' | 'file'
+  mediaType      String?      // 'image' | 'video' | 'audio' | 'file' | 'location'
   fileName       String?      // original name for document attachments
   fileSize       Int?         // bytes, for document attachments
+  latitude       Float?       // shared location (mediaType 'location')
+  longitude      Float?
   deliveredAt    DateTime?    // set when the OTHER party's device received it
   readAt         DateTime?    // set when the OTHER party has read it
   createdAt      DateTime     @default(now())

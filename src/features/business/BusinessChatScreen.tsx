@@ -28,7 +28,7 @@ export const BusinessChatScreen: React.FC = () => {
 
   const { data, isLoading } = useBusinessChatThread(conversationId);
   const { mutate: send, isPending } = useSendBusinessMessage(conversationId);
-  const { sendMedia, sendFile, retryMedia } = useSendBusinessMediaMessage(conversationId);
+  const { sendMedia, sendFile, sendLocation, retryMedia } = useSendBusinessMediaMessage(conversationId);
   const { mutate: setBlock } = useSetBusinessBlock(conversationId);
   const { mutate: report } = useBusinessReport();
   const messageActions = useBusinessMessageActions(conversationId);
@@ -88,6 +88,7 @@ export const BusinessChatScreen: React.FC = () => {
       onSend={(body, replyTo) => send({ body, replyTo })}
       onSendMedia={sendMedia}
       onSendFile={sendFile}
+      onSendLocation={sendLocation}
       onRetryMedia={retryMedia}
       onBack={() => goBack(router)}
       blocked={data?.blocked}

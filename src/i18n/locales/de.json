@@ -610,7 +610,10 @@
     "unarchiveChat": "Archivierung aufheben",
     "deleteChat": "Chat löschen",
     "deleteChatTitle": "Chat löschen?",
-    "deleteChatDesc": "Dies löscht die Unterhaltung auf deinem Gerät. Nachrichten bleiben für die andere Person erhalten."
+    "deleteChatDesc": "Dies löscht die Unterhaltung auf deinem Gerät. Nachrichten bleiben für die andere Person erhalten.",
+    "shareLocation": "Standort teilen",
+    "location": "Standort",
+    "openInMaps": "In Karten öffnen"
   },
   "clinics": {
     "title": "Tierärzte & Shops",

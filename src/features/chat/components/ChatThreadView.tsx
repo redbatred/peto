@@ -140,6 +140,8 @@ interface ChatThreadViewProps {
   onSendMedia?: (localUri: string, mediaType: 'image' | 'video' | 'audio', replyTo?: ChatMessage | null, caption?: string) => void;
   /** Optimistically send a picked document/file. */
   onSendFile?: (file: PickedFile, replyTo?: ChatMessage | null) => void;
+  /** Share a static location (picked on the in-app map). */
+  onSendLocation?: (latitude: number, longitude: number, replyTo?: ChatMessage | null) => void;
   /** Retry a failed media upload bubble. */
   onRetryMedia?: (message: ChatMessage) => void;
   onBack: () => void;
@@ -185,6 +187,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   onSend,
   onSendMedia,
   onSendFile,
+  onSendLocation,
   onRetryMedia,
   onBack,
   blocked = false,
@@ -370,6 +373,10 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   };
   const sendFile = (file: PickedFile) => {
     onSendFile?.(file, replyTo);
+    setReplyTo(null);
+  };
+  const sendLocation = (latitude: number, longitude: number) => {
+    onSendLocation?.(latitude, longitude, replyTo);
     setReplyTo(null);
   };
 
@@ -575,6 +582,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
             onSend={sendText}
             onSendMedia={onSendMedia ? sendMedia : undefined}
             onSendFile={onSendFile ? sendFile : undefined}
+            onSendLocation={onSendLocation ? sendLocation : undefined}
             onSendVoice={onSendMedia ? (uri) => sendMedia(uri, 'audio') : undefined}
             replyTo={replyTo}
             onCancelReply={() => setReplyTo(null)}

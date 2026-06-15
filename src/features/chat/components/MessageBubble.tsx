@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons, Feather } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
@@ -66,6 +66,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   const metaColor = isMine ? 'rgba(255,255,255,0.7)' : theme.colors.textTertiary;
   const isAudio = message.mediaType === 'audio';
   const isFile = message.mediaType === 'file';
+  const isLocation = message.mediaType === 'location' && message.latitude != null && message.longitude != null;
   // "Visual" media (image/video) gets the edge-to-edge media bubble; audio and
   // files sit in a normal padded bubble.
   const hasMedia = !!message.mediaUrl && !isAudio && !isFile;
@@ -108,7 +109,9 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         ? t('chat.video')
         : reply.mediaType === 'image'
           ? t('chat.photo')
-          : t('chat.message');
+          : reply.mediaType === 'location'
+            ? t('chat.location')
+            : t('chat.message');
     const thumbUri =
       reply.mediaType === 'image'
         ? reply.mediaUrl ?? null
@@ -134,7 +137,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           <View style={styles.quoteSnippet}>
             {reply.mediaType && !hasText ? (
               <Feather
-                name={reply.mediaType === 'video' ? 'video' : 'image'}
+                name={reply.mediaType === 'video' ? 'video' : reply.mediaType === 'location' ? 'map-pin' : 'image'}
                 size={12}
                 color={subColor}
                 style={{ marginRight: 4 }}
@@ -168,6 +171,36 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
     if (failed) { onRetry?.(message); return; }
     if (message.mediaType === 'video') setPlaying(true);
     else onOpenImage?.(message.id);
+  };
+
+  // ── Shared location card (opens the device maps app) ──────────────────────
+  const openLocation = () => {
+    const { latitude, longitude } = message;
+    if (latitude == null || longitude == null) return;
+    const url = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+    Linking.openURL(url).catch(() => { /* no maps handler available */ });
+  };
+
+  const renderLocation = () => {
+    if (!isLocation) return null;
+    return (
+      <Pressable
+        onPress={openLocation}
+        accessibilityRole="button"
+        accessibilityLabel={t('chat.openInMaps')}
+        style={[styles.locationCard, { borderColor: isMine ? 'rgba(255,255,255,0.25)' : theme.colors.border }]}
+      >
+        <View style={[styles.locationMap, { backgroundColor: isMine ? 'rgba(255,255,255,0.18)' : theme.colors.primarySoft }]}>
+          <Feather name="map-pin" size={30} color={isMine ? '#fff' : theme.colors.primary} />
+        </View>
+        <View style={styles.locationFooter}>
+          <Feather name="navigation" size={13} color={isMine ? theme.colors.textOnPrimary : theme.colors.primary} />
+          <AppText variant="bodySm" numberOfLines={1} style={{ color: isMine ? theme.colors.textOnPrimary : theme.colors.textPrimary, fontWeight: '600' }}>
+            {t('chat.openInMaps')}
+          </AppText>
+        </View>
+      </Pressable>
+    );
   };
 
   const renderMedia = () => {
@@ -246,6 +279,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         ) : null}
         {renderQuote()}
         {renderMedia()}
+        {renderLocation()}
 
         {isAudio && message.mediaUrl ? (
           failed ? (
@@ -408,6 +442,24 @@ const styles = StyleSheet.create({
     marginTop: 0,
   },
   check: { marginBottom: -1 },
+  locationCard: {
+    width: MEDIA_W,
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
+  },
+  locationMap: {
+    height: 110,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  locationFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
   audioFailed: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, width: 200 },
   deletedRow: { flexDirection: 'row', alignItems: 'center' },
   forwardedRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 2 },

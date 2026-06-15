@@ -610,7 +610,10 @@
     "unarchiveChat": "Przywróć z archiwum",
     "deleteChat": "Usuń czat",
     "deleteChatTitle": "Usunąć czat?",
-    "deleteChatDesc": "To usuwa rozmowę na Twoim urządzeniu. Wiadomości pozostają u drugiej osoby."
+    "deleteChatDesc": "To usuwa rozmowę na Twoim urządzeniu. Wiadomości pozostają u drugiej osoby.",
+    "shareLocation": "Udostępnij lokalizację",
+    "location": "Lokalizacja",
+    "openInMaps": "Otwórz w Mapach"
   },
   "clinics": {
     "title": "Weterynarze i sklepy",
