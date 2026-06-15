@@ -398,6 +398,48 @@ export function createChatHooks<TConversation>(opts: {
     }, [conversationId]);
   }
 
+  /**
+   * Conversation-list actions: pin / mute / archive / mark-unread (setFlags) and
+   * clear chat (clear). Optimistically patches the conversations cache, then
+   * re-syncs from the server (which fixes the pinned-first ordering).
+   */
+  function useConversationActions() {
+    const qc = useQueryClient();
+    type ListRow = { id: string } & Partial<{
+      pinned: boolean; muted: boolean; archived: boolean; markedUnread: boolean;
+      unreadCount: number; lastMessage: unknown;
+    }>;
+
+    const setFlags = useCallback(async (
+      conversationId: string,
+      flags: { pinned?: boolean; muted?: boolean; archived?: boolean; unread?: boolean },
+    ) => {
+      const patch: Partial<ListRow> = {};
+      if (flags.pinned   !== undefined) patch.pinned = flags.pinned;
+      if (flags.muted    !== undefined) patch.muted = flags.muted;
+      if (flags.archived !== undefined) patch.archived = flags.archived;
+      if (flags.unread   !== undefined) patch.markedUnread = flags.unread;
+      qc.setQueryData<ListRow[]>(conversationsKey, (prev) =>
+        prev?.map((c) => (c.id === conversationId ? { ...c, ...patch } : c)),
+      );
+      try { await client.patch(`${basePath}/conversations/${conversationId}`, flags); }
+      finally { qc.invalidateQueries({ queryKey: conversationsKey }); }
+    }, [qc]);
+
+    const clear = useCallback(async (conversationId: string) => {
+      qc.setQueryData<ListRow[]>(conversationsKey, (prev) =>
+        prev?.map((c) => (c.id === conversationId ? { ...c, lastMessage: null, unreadCount: 0, markedUnread: false } : c)),
+      );
+      try { await client.delete(`${basePath}/conversations/${conversationId}`); }
+      finally {
+        qc.invalidateQueries({ queryKey: conversationsKey });
+        qc.invalidateQueries({ queryKey: threadKey(conversationId) });
+      }
+    }, [qc]);
+
+    return { setFlags, clear };
+  }
+
   /** This side's starred messages in a thread (loaded when the starred view opens). */
   function useStarredMessages(conversationId: string) {
     return useCallback(async () => {
@@ -420,5 +462,6 @@ export function createChatHooks<TConversation>(opts: {
     useMessageActions,
     useSearchMessages,
     useStarredMessages,
+    useConversationActions,
   };
 }

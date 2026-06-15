@@ -40,6 +40,7 @@ export const useLoadOlder = userChat.useLoadOlder;
 export const useMessageActions = userChat.useMessageActions;
 export const useSearchMessages = userChat.useSearchMessages;
 export const useStarredMessages = userChat.useStarredMessages;
+export const useConversationActions = userChat.useConversationActions;
 
 /** Submit a moderation report as a pet owner. */
 export function useReport() {
@@ -76,6 +77,7 @@ export const useBusinessLoadOlder = businessChat.useLoadOlder;
 export const useBusinessMessageActions = businessChat.useMessageActions;
 export const useBusinessSearchMessages = businessChat.useSearchMessages;
 export const useBusinessStarredMessages = businessChat.useStarredMessages;
+export const useBusinessConversationActions = businessChat.useConversationActions;
 
 /** Submit a moderation report as a business. */
 export function useBusinessReport() {

@@ -204,6 +204,35 @@ describe('chat', () => {
       expect(search.body.messages[0].body).toContain('needle');
     });
 
+    it('manages conversation-list flags (pin/mute/archive/mark-unread) and clears a chat', async () => {
+      const { biz, user, id } = await setup('wa7');
+      await api.post(`/api/chat/conversations/${id}/messages`).set(bearer(user)).send({ body: 'hello there' });
+
+      // Pin + mute + archive + mark-unread, then read them back from the list.
+      const patch = await api.patch(`/api/chat/conversations/${id}`).set(bearer(user))
+        .send({ pinned: true, muted: true, archived: true, unread: true });
+      expect(patch.status).toBe(200);
+      let list = await api.get('/api/chat/conversations').set(bearer(user));
+      expect(list.body.find((c: { id: string }) => c.id === id)).toMatchObject({
+        pinned: true, muted: true, archived: true, markedUnread: true,
+      });
+
+      // Flags are per-side: the business still sees its own defaults.
+      const bizList = await api.get('/api/business/chat/conversations').set(bearer(biz));
+      expect(bizList.body.find((c: { id: string }) => c.id === id)).toMatchObject({ pinned: false, archived: false });
+
+      // Clearing the chat hides the user's history (per side) and drops the preview.
+      const clr = await api.delete(`/api/chat/conversations/${id}`).set(bearer(user));
+      expect(clr.status).toBe(200);
+      list = await api.get('/api/chat/conversations').set(bearer(user));
+      expect(list.body.find((c: { id: string }) => c.id === id).lastMessage).toBeNull();
+      const thread = await api.get(`/api/chat/conversations/${id}/messages`).set(bearer(user));
+      expect(thread.body.messages).toHaveLength(0);
+      // The business side still sees the message (clear is per-side).
+      const bizThread = await api.get(`/api/business/chat/conversations/${id}/messages`).set(bearer(biz));
+      expect(bizThread.body.messages.length).toBeGreaterThan(0);
+    });
+
     it('forwards a message into another conversation with a Forwarded tag', async () => {
       const { user, id } = await setup('wa5');
       const { clinic: clinic2 } = await registerBusiness('wa5biz2@test.dev');

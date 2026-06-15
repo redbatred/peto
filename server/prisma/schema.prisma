@@ -334,6 +334,21 @@ model Conversation {
   createdAt     DateTime  @default(now())
   lastMessageAt DateTime  @default(now())
 
+  // Per-side conversation-list state (WhatsApp parity). "User" = pet owner side,
+  // "Clinic" = business side. Independent so each party manages their own list.
+  pinnedByUser     Boolean   @default(false)
+  pinnedByClinic   Boolean   @default(false)
+  mutedByUser      Boolean   @default(false)
+  mutedByClinic    Boolean   @default(false)
+  archivedByUser   Boolean   @default(false)
+  archivedByClinic Boolean   @default(false)
+  // "Mark as unread" override: shows the thread as unread with no new messages.
+  unreadByUser     Boolean   @default(false)
+  unreadByClinic   Boolean   @default(false)
+  // "Delete/clear chat": hides messages older than this for that side only.
+  clearedAtUser    DateTime?
+  clearedAtClinic  DateTime?
+
   messages      Message[]
 
   @@unique([userId, clinicId])

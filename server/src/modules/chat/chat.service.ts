@@ -78,6 +78,14 @@ const MESSAGE_INCLUDE = {
 // Back-compat alias (sendMessage etc. include the reply preview + reactions).
 const REPLY_INCLUDE = MESSAGE_INCLUDE;
 
+/** Pinned conversations float to the top; the rest keep newest-activity order. */
+function sortConversations<T extends { pinned: boolean; lastMessageAt: string }>(rows: T[]): T[] {
+  return [...rows].sort((a, b) => {
+    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+    return b.lastMessageAt.localeCompare(a.lastMessageAt);
+  });
+}
+
 export const chatService = {
   /** Get-or-create the thread between a user and a clinic. */
   async getOrCreateConversation(userId: string, clinicId: string) {
@@ -93,7 +101,7 @@ export const chatService = {
     return convo;
   },
 
-  /** Conversations for a pet owner, newest activity first, with unread counts. */
+  /** Conversations for a pet owner, pinned-first then newest, with unread counts. */
   async listForUser(userId: string) {
     const convos = await prisma.conversation.findMany({
       where:   { userId },
@@ -111,16 +119,26 @@ export const chatService = {
     });
     const unreadMap = new Map(unreadByConvo.map((u) => [u.conversationId, u._count._all]));
 
-    return convos.map((c) => ({
-      id:            c.id,
-      clinic:        c.clinic,
-      lastMessage:   c.messages[0] ? serializeMessage(c.messages[0]) : null,
-      lastMessageAt: c.lastMessageAt.toISOString(),
-      unreadCount:   unreadMap.get(c.id) ?? 0,
-    }));
+    const rows = convos.map((c) => {
+      // A "cleared" chat hides its preview until a newer message arrives.
+      const last = c.messages[0];
+      const visibleLast = last && (!c.clearedAtUser || last.createdAt > c.clearedAtUser) ? last : null;
+      return {
+        id:            c.id,
+        clinic:        c.clinic,
+        lastMessage:   visibleLast ? serializeMessage(visibleLast) : null,
+        lastMessageAt: c.lastMessageAt.toISOString(),
+        unreadCount:   unreadMap.get(c.id) ?? 0,
+        pinned:        c.pinnedByUser,
+        muted:         c.mutedByUser,
+        archived:      c.archivedByUser,
+        markedUnread:  c.unreadByUser,
+      };
+    });
+    return sortConversations(rows);
   },
 
-  /** Conversations for a clinic (business side), with customer + unread counts. */
+  /** Conversations for a clinic (business side), pinned-first then newest. */
   async listForClinic(clinicId: string) {
     const convos = await prisma.conversation.findMany({
       where:   { clinicId },
@@ -138,13 +156,22 @@ export const chatService = {
     });
     const unreadMap = new Map(unreadByConvo.map((u) => [u.conversationId, u._count._all]));
 
-    return convos.map((c) => ({
-      id:            c.id,
-      customer:      c.user,
-      lastMessage:   c.messages[0] ? serializeMessage(c.messages[0]) : null,
-      lastMessageAt: c.lastMessageAt.toISOString(),
-      unreadCount:   unreadMap.get(c.id) ?? 0,
-    }));
+    const rows = convos.map((c) => {
+      const last = c.messages[0];
+      const visibleLast = last && (!c.clearedAtClinic || last.createdAt > c.clearedAtClinic) ? last : null;
+      return {
+        id:            c.id,
+        customer:      c.user,
+        lastMessage:   visibleLast ? serializeMessage(visibleLast) : null,
+        lastMessageAt: c.lastMessageAt.toISOString(),
+        unreadCount:   unreadMap.get(c.id) ?? 0,
+        pinned:        c.pinnedByClinic,
+        muted:         c.mutedByClinic,
+        archived:      c.archivedByClinic,
+        markedUnread:  c.unreadByClinic,
+      };
+    });
+    return sortConversations(rows);
   },
 
   /**
@@ -171,6 +198,11 @@ export const chatService = {
       data:  { readAt: new Date() },
     });
 
+    // Opening the thread also clears any "mark as unread" override for this side.
+    const mySide: SenderType = viewer.userId ? 'user' : 'business';
+    const unreadFlag = mySide === 'user' ? { unreadByUser: false } : { unreadByClinic: false };
+    await prisma.conversation.update({ where: { id: conversationId }, data: unreadFlag });
+
     // Tell the sender their messages were just read so their "Read" receipts
     // update live (best-effort; no-op when the socket server is off).
     if (read.count > 0) {
@@ -179,16 +211,17 @@ export const chatService = {
       else emitToUser(convo.userId, RT.messageRead, { conversationId, readerSide });
     }
 
-    const mySide: SenderType = viewer.userId ? 'user' : 'business';
+    // A "cleared" chat only shows messages newer than the clear point for this side.
+    const clearedAt = mySide === 'user' ? convo.clearedAtUser : convo.clearedAtClinic;
     // Pagination is opt-in (`?paginate=1`) so older app builds that expect the
     // FULL message list keep working; the updated client opts in for infinite scroll.
     let messages, hasMore = false, nextCursor: string | null = null;
     if (opts?.paginate) {
-      ({ messages, hasMore, nextCursor } = await this.loadPage(conversationId, mySide));
+      ({ messages, hasMore, nextCursor } = await this.loadPage(conversationId, mySide, undefined, clearedAt));
     } else {
       const hiddenFilter = mySide === 'user' ? { hiddenForUser: false } : { hiddenForClinic: false };
       const rows = await prisma.message.findMany({
-        where:   { conversationId, ...hiddenFilter },
+        where:   { conversationId, ...hiddenFilter, ...(clearedAt ? { createdAt: { gt: clearedAt } } : {}) },
         orderBy: { createdAt: 'asc' },
         include: MESSAGE_INCLUDE,
       });
@@ -221,9 +254,10 @@ export const chatService = {
     viewer: { userId?: string; clinicId?: string },
     before: string,
   ) {
-    await this.assertAccess(conversationId, viewer);
+    const convo = await this.assertAccess(conversationId, viewer);
     const mySide: SenderType = viewer.userId ? 'user' : 'business';
-    return this.loadPage(conversationId, mySide, before);
+    const clearedAt = mySide === 'user' ? convo.clearedAtUser : convo.clearedAtClinic;
+    return this.loadPage(conversationId, mySide, before, clearedAt);
   },
 
   /**
@@ -231,11 +265,11 @@ export const chatService = {
    * the viewer deleted "for me". Uses Prisma's negative-take cursor pagination:
    * without a cursor it returns the newest page; with one, the page just older.
    */
-  async loadPage(conversationId: string, mySide: SenderType, before?: string) {
+  async loadPage(conversationId: string, mySide: SenderType, before?: string, clearedAt?: Date | null) {
     const PAGE = 30;
     const hiddenFilter = mySide === 'user' ? { hiddenForUser: false } : { hiddenForClinic: false };
     const rows = await prisma.message.findMany({
-      where:   { conversationId, ...hiddenFilter },
+      where:   { conversationId, ...hiddenFilter, ...(clearedAt ? { createdAt: { gt: clearedAt } } : {}) },
       orderBy: { createdAt: 'asc' },
       ...(before ? { cursor: { id: before }, skip: 1 } : {}),
       take:    -(PAGE + 1), // one extra (the oldest) signals there's more before it
@@ -294,13 +328,18 @@ export const chatService = {
       }),
       prisma.conversation.update({
         where: { id: conversationId },
-        data:  { lastMessageAt: new Date() },
+        // Bump activity and pull the chat out of the recipient's archive (WhatsApp
+        // un-archives a conversation when a new message arrives).
+        data:  {
+          lastMessageAt: new Date(),
+          ...(senderType === 'user' ? { archivedByClinic: false } : { archivedByUser: false }),
+        },
       }),
     ]);
 
-    // Notify the recipient (best-effort).
+    // Notify the recipient (best-effort), unless they muted this conversation.
     const preview = trimmed || (media?.mediaType === 'video' ? 'Sent a video' : media?.mediaType === 'audio' ? 'Voice message' : media?.mediaType === 'file' ? (media?.fileName ?? 'Document') : media?.mediaUrl ? 'Sent a photo' : 'New message');
-    if (senderType === 'user') {
+    if (senderType === 'user' && !convo.mutedByClinic) {
       const sender = await prisma.user.findUnique({ where: { id: convo.userId }, select: { fullName: true } });
       // `audience: 'business'` tells the app which credentials + chat endpoint to
       // use when the recipient replies straight from the notification. The
@@ -313,7 +352,7 @@ export const chatService = {
         { screen: 'chat', conversationId, audience: 'business' },
         unread,
       );
-    } else {
+    } else if (senderType === 'business' && !convo.mutedByUser) {
       const clinic = await prisma.clinic.findUnique({ where: { id: convo.clinicId }, select: { name: true } });
       const unread = await this.unreadCountForUser(convo.userId);
       void notifyMessageUser(
@@ -487,6 +526,54 @@ export const chatService = {
     return { messages: rows.map((m) => serializeMessage(m, mySide)) };
   },
 
+  /** Set this side's conversation-list flags (pin / mute / archive / mark-unread). */
+  async setConversationFlags(
+    conversationId: string,
+    viewer: { userId?: string; clinicId?: string },
+    flags: { pinned?: boolean; muted?: boolean; archived?: boolean; unread?: boolean },
+  ) {
+    await this.assertAccess(conversationId, viewer);
+    const isUser = !!viewer.userId;
+    const data: Record<string, boolean> = {};
+    if (flags.pinned   !== undefined) data[isUser ? 'pinnedByUser'   : 'pinnedByClinic']   = flags.pinned;
+    if (flags.muted    !== undefined) data[isUser ? 'mutedByUser'    : 'mutedByClinic']    = flags.muted;
+    if (flags.archived !== undefined) data[isUser ? 'archivedByUser' : 'archivedByClinic'] = flags.archived;
+    if (flags.unread   !== undefined) data[isUser ? 'unreadByUser'   : 'unreadByClinic']   = flags.unread;
+    if (Object.keys(data).length > 0) {
+      await prisma.conversation.update({ where: { id: conversationId }, data });
+    }
+    // "Mark as read" (unread:false) also clears any real unread count.
+    if (flags.unread === false) {
+      const incomingSender: SenderType = isUser ? 'business' : 'user';
+      await prisma.message.updateMany({
+        where: { conversationId, senderType: incomingSender, readAt: null },
+        data:  { readAt: new Date() },
+      });
+    }
+    return { ok: true };
+  },
+
+  /** Clear/delete the chat for this side: hides current history + resets unread. */
+  async clearConversation(conversationId: string, viewer: { userId?: string; clinicId?: string }) {
+    await this.assertAccess(conversationId, viewer);
+    const isUser = !!viewer.userId;
+    const incomingSender: SenderType = isUser ? 'business' : 'user';
+    await prisma.$transaction([
+      prisma.conversation.update({
+        where: { id: conversationId },
+        data: isUser
+          ? { clearedAtUser: new Date(), unreadByUser: false }
+          : { clearedAtClinic: new Date(), unreadByClinic: false },
+      }),
+      // Marking incoming messages read keeps the unread badge consistent after a clear.
+      prisma.message.updateMany({
+        where: { conversationId, senderType: incomingSender, readAt: null },
+        data:  { readAt: new Date() },
+      }),
+    ]);
+    return { ok: true };
+  },
+
   /** Total unread messages for a pet owner (drives their app-icon badge). */
   unreadCountForUser(userId: string): Promise<number> {
     return prisma.message.count({
@@ -505,7 +592,11 @@ export const chatService = {
   async assertAccess(conversationId: string, viewer: { userId?: string; clinicId?: string }) {
     const convo = await prisma.conversation.findUnique({
       where:  { id: conversationId },
-      select: { id: true, userId: true, clinicId: true },
+      select: {
+        id: true, userId: true, clinicId: true,
+        mutedByUser: true, mutedByClinic: true,
+        clearedAtUser: true, clearedAtClinic: true,
+      },
     });
     if (!convo) throw new HttpError(404, 'Conversation not found');
     if (viewer.userId && convo.userId !== viewer.userId) throw new HttpError(403, 'Forbidden');

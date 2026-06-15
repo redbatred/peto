@@ -375,8 +375,20 @@ export interface ChatCustomerRef {
   avatarUrl?: string | null;
 }
 
+/** Per-side conversation-list flags shared by both summary shapes. */
+export interface ConversationFlags {
+  /** Pinned to the top of the list. */
+  pinned?: boolean;
+  /** Notifications muted for this conversation. */
+  muted?: boolean;
+  /** Hidden from the main list (in the Archived section). */
+  archived?: boolean;
+  /** "Marked as unread" with no actual new messages. */
+  markedUnread?: boolean;
+}
+
 /** Conversation summary as seen by a pet owner. */
-export interface UserConversation {
+export interface UserConversation extends ConversationFlags {
   id: ID;
   clinic: ChatClinicRef;
   lastMessage: ChatMessage | null;
@@ -385,7 +397,7 @@ export interface UserConversation {
 }
 
 /** Conversation summary as seen by a business. */
-export interface BusinessConversation {
+export interface BusinessConversation extends ConversationFlags {
   id: ID;
   customer: ChatCustomerRef;
   lastMessage: ChatMessage | null;

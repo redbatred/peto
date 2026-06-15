@@ -22,6 +22,12 @@ const reactSchema   = z.object({ emoji: z.string().max(16) });
 const editSchema    = z.object({ body: z.string().min(1).max(4000) });
 const forwardSchema = z.object({ targetConversationId: z.string().min(1) });
 const starSchema    = z.object({ starred: z.boolean() });
+const flagsSchema   = z.object({
+  pinned:   z.boolean().optional(),
+  muted:    z.boolean().optional(),
+  archived: z.boolean().optional(),
+  unread:   z.boolean().optional(),
+});
 
 // Get-or-create a conversation with one of the clinic's customers.
 router.post('/conversations', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
@@ -110,6 +116,20 @@ router.post('/conversations/:id/messages/:msgId/star', requireBusinessAuth, asyn
   try {
     const { starred } = starSchema.parse(req.body);
     res.json(await chatService.setStar(req.params.id, req.params.msgId, 'business', starred, bizViewer(req)));
+  } catch (err) { next(err); }
+});
+
+// Conversation-list actions: set flags (pin/mute/archive/mark-unread) or clear chat.
+router.patch('/conversations/:id', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const flags = flagsSchema.parse(req.body);
+    res.json(await chatService.setConversationFlags(req.params.id, { clinicId: req.clinicId! }, flags));
+  } catch (err) { next(err); }
+});
+
+router.delete('/conversations/:id', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    res.json(await chatService.clearConversation(req.params.id, { clinicId: req.clinicId! }));
   } catch (err) { next(err); }
 });
 

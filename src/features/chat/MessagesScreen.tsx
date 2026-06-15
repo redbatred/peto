@@ -1,18 +1,14 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { goBack } from '@/lib/goBack';
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
 
 import { useTheme } from '@/theme';
 import { Header } from '@/components/layout/Header';
-import { EmptyState } from '@/components/feedback/EmptyState';
-import { LoadingState } from '@/components/feedback/LoadingState';
-import { ErrorState } from '@/components/feedback/ErrorState';
-import { useConversations } from './hooks';
-import { ConversationRow } from './components/ConversationRow';
+import { useConversations, useConversationActions } from './hooks';
+import { ConversationListView, type ConversationListItem } from './components/ConversationListView';
 import { messagePreview } from './messagePreview';
 
 export const MessagesScreen: React.FC = () => {
@@ -20,6 +16,21 @@ export const MessagesScreen: React.FC = () => {
   const theme = useTheme();
   const router = useRouter();
   const { data, isLoading, isError, refetch, isRefetching } = useConversations();
+  const actions = useConversationActions();
+
+  const items: ConversationListItem[] = (data ?? []).map((c) => ({
+    id: c.id,
+    title: c.clinic.name,
+    avatarName: c.clinic.name,
+    avatarUri: c.clinic.imageUrl,
+    lastMessage: messagePreview(c.lastMessage),
+    lastMessageAt: c.lastMessageAt,
+    unreadCount: c.unreadCount,
+    pinned: c.pinned,
+    muted: c.muted,
+    archived: c.archived,
+    markedUnread: c.markedUnread,
+  }));
 
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: theme.colors.background }]} edges={['top', 'bottom']}>
@@ -27,39 +38,17 @@ export const MessagesScreen: React.FC = () => {
         <Header title={t('chat.messagesTitle')} onBack={() => goBack(router)} />
       </View>
 
-      {isLoading ? (
-        <LoadingState />
-      ) : isError ? (
-        <ErrorState onRetry={refetch} />
-      ) : (
-        <FlatList
-          data={data ?? []}
-          keyExtractor={(c) => c.id}
-          renderItem={({ item }) => (
-            <ConversationRow
-              conversationId={item.id}
-              title={item.clinic.name}
-              avatarName={item.clinic.name}
-              avatarUri={item.clinic.imageUrl}
-              lastMessage={messagePreview(item.lastMessage)}
-              lastMessageAt={item.lastMessageAt}
-              unreadCount={item.unreadCount}
-              onPress={() => router.push(`/chat/${item.id}` as never)}
-            />
-          )}
-          refreshControl={
-            <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={theme.colors.primary} />
-          }
-          contentContainerStyle={(data ?? []).length === 0 ? styles.emptyContent : undefined}
-          ListEmptyComponent={
-            <EmptyState
-              icon={<Feather name="message-circle" size={28} color={theme.colors.primary} />}
-              title={t('chat.noConversations')}
-              description={t('chat.noConversationsDesc')}
-            />
-          }
-        />
-      )}
+      <ConversationListView
+        items={items}
+        isLoading={isLoading}
+        isError={isError}
+        refetch={refetch}
+        isRefetching={isRefetching}
+        onOpen={(id) => router.push(`/chat/${id}` as never)}
+        actions={actions}
+        emptyTitle={t('chat.noConversations')}
+        emptyDescription={t('chat.noConversationsDesc')}
+      />
     </SafeAreaView>
   );
 };
@@ -67,5 +56,4 @@ export const MessagesScreen: React.FC = () => {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   headerWrap: { paddingHorizontal: 16 },
-  emptyContent: { flexGrow: 1, justifyContent: 'center' },
 });

@@ -22,6 +22,12 @@ const reactSchema   = z.object({ emoji: z.string().max(16) });        // '' clea
 const editSchema    = z.object({ body: z.string().min(1).max(4000) });
 const forwardSchema = z.object({ targetConversationId: z.string().min(1) });
 const starSchema    = z.object({ starred: z.boolean() });
+const flagsSchema   = z.object({
+  pinned:   z.boolean().optional(),
+  muted:    z.boolean().optional(),
+  archived: z.boolean().optional(),
+  unread:   z.boolean().optional(),
+});
 
 // List the signed-in user's conversations.
 router.get('/conversations', requireAuth, async (req: AuthedRequest, res, next) => {
@@ -110,6 +116,20 @@ router.post('/conversations/:id/messages/:msgId/star', requireAuth, async (req: 
   try {
     const { starred } = starSchema.parse(req.body);
     res.json(await chatService.setStar(req.params.id, req.params.msgId, 'user', starred, { userId: req.userId! }));
+  } catch (err) { next(err); }
+});
+
+// Conversation-list actions: set flags (pin/mute/archive/mark-unread) or clear chat.
+router.patch('/conversations/:id', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    const flags = flagsSchema.parse(req.body);
+    res.json(await chatService.setConversationFlags(req.params.id, { userId: req.userId! }, flags));
+  } catch (err) { next(err); }
+});
+
+router.delete('/conversations/:id', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    res.json(await chatService.clearConversation(req.params.id, { userId: req.userId! }));
   } catch (err) { next(err); }
 });
 

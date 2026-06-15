@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { formatDistanceToNowStrict } from 'date-fns';
+import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 import { useDraft } from '@/store/chatDraftStore';
@@ -16,6 +17,11 @@ interface ConversationRowProps {
   lastMessageAt: string;
   unreadCount: number;
   onPress: () => void;
+  onLongPress?: () => void;
+  pinned?: boolean;
+  muted?: boolean;
+  /** "Marked as unread" with no real new messages (shows a dot). */
+  markedUnread?: boolean;
 }
 
 export const ConversationRow: React.FC<ConversationRowProps> = ({
@@ -27,10 +33,15 @@ export const ConversationRow: React.FC<ConversationRowProps> = ({
   lastMessageAt,
   unreadCount,
   onPress,
+  onLongPress,
+  pinned,
+  muted,
+  markedUnread,
 }) => {
   const { t } = useTranslation();
   const theme = useTheme();
-  const hasUnread = unreadCount > 0;
+  const hasCount = unreadCount > 0;
+  const showUnread = hasCount || !!markedUnread;
   const draft = useDraft(conversationId);
 
   const when = (() => {
@@ -41,6 +52,8 @@ export const ConversationRow: React.FC<ConversationRowProps> = ({
   return (
     <Pressable
       onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={300}
       accessibilityRole="button"
       accessibilityLabel={t('chat.conversationWith', { name: title })}
       style={({ pressed }) => [
@@ -59,9 +72,9 @@ export const ConversationRow: React.FC<ConversationRowProps> = ({
         ) : (
           <AppText
             variant="bodySm"
-            color={hasUnread ? 'primary' : 'secondary'}
+            color={showUnread ? 'primary' : 'secondary'}
             numberOfLines={1}
-            style={{ marginTop: 2, fontWeight: hasUnread ? '600' : '400' }}
+            style={{ marginTop: 2, fontWeight: showUnread ? '600' : '400' }}
           >
             {lastMessage ?? t('chat.noMessagesYet')}
           </AppText>
@@ -69,15 +82,25 @@ export const ConversationRow: React.FC<ConversationRowProps> = ({
       </View>
       <View style={styles.right}>
         <AppText variant="caption" color="tertiary">{when}</AppText>
-        {hasUnread ? (
-          <View style={[styles.badge, { backgroundColor: theme.colors.primary }]}>
-            <AppText variant="caption" style={{ color: theme.colors.textOnPrimary, fontWeight: '700' }}>
-              {unreadCount > 99 ? '99+' : unreadCount}
-            </AppText>
-          </View>
-        ) : (
-          <View style={styles.badgeSpacer} />
-        )}
+        <View style={styles.metaIcons}>
+          {muted ? (
+            <Ionicons name="notifications-off" size={14} color={theme.colors.textTertiary} />
+          ) : null}
+          {pinned ? (
+            <Ionicons name="pin" size={14} color={theme.colors.textTertiary} />
+          ) : null}
+          {hasCount ? (
+            <View style={[styles.badge, { backgroundColor: theme.colors.primary }]}>
+              <AppText variant="caption" style={{ color: theme.colors.textOnPrimary, fontWeight: '700' }}>
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </AppText>
+            </View>
+          ) : markedUnread ? (
+            <View style={[styles.dot, { backgroundColor: theme.colors.primary }]} />
+          ) : (
+            <View style={styles.badgeSpacer} />
+          )}
+        </View>
       </View>
     </Pressable>
   );
@@ -93,6 +116,7 @@ const styles = StyleSheet.create({
   },
   middle: { flex: 1 },
   right: { alignItems: 'flex-end', gap: 6 },
+  metaIcons: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   badge: {
     minWidth: 22,
     height: 22,
@@ -101,5 +125,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  dot: { width: 12, height: 12, borderRadius: 6 },
   badgeSpacer: { height: 22 },
 });
