@@ -566,7 +566,8 @@
     "notifReply": "Répondre",
     "notifSend": "Envoyer",
     "notifReplyPlaceholder": "Message",
-    "notifMarkRead": "Marquer comme lu"
+    "notifMarkRead": "Marquer comme lu",
+    "notifYou": "Vous"
   },
   "clinics": {
     "title": "Vétérinaires et boutiques",

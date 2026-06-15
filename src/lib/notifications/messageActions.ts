@@ -27,7 +27,13 @@ import { AppState, Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import * as TaskManager from 'expo-task-manager';
 import * as SecureStore from 'expo-secure-store';
-import notifee, { AndroidImportance, EventType, type Event as NotifeeEvent } from '@notifee/react-native';
+import notifee, {
+  AndroidImportance,
+  AndroidStyle,
+  AndroidVisibility,
+  EventType,
+  type Event as NotifeeEvent,
+} from '@notifee/react-native';
 import i18n from 'i18next';
 import { API_BASE_URL } from '@/lib/config';
 
@@ -63,9 +69,10 @@ async function ensureNotifeeChannel(): Promise<void> {
     await notifee.createChannel({
       id: NOTIFEE_CHANNEL,
       name: 'Messages',
-      importance: AndroidImportance.HIGH,
+      importance: AndroidImportance.HIGH, // HIGH = heads-up; the max for channels
       sound: 'default',
       vibration: true,
+      visibility: AndroidVisibility.PUBLIC,
     });
   } catch {
     /* best-effort */
@@ -216,7 +223,21 @@ async function presentNotifeeChat(data: ChatPushData): Promise<void> {
       android: {
         channelId: NOTIFEE_CHANNEL,
         importance: AndroidImportance.HIGH,
+        visibility: AndroidVisibility.PUBLIC,
         pressAction: { id: 'default' }, // tapping the body opens the app
+        // WhatsApp-style messaging layout: phones render this expanded with the
+        // action buttons visible on the heads-up, without needing to expand.
+        style: {
+          type: AndroidStyle.MESSAGING,
+          person: { name: i18n.t('chat.notifYou') },
+          messages: [
+            {
+              text: data.body ?? '',
+              timestamp: Date.now(),
+              person: { name: data.title ?? 'New message' },
+            },
+          ],
+        },
         actions: [
           {
             title: i18n.t('chat.notifReply'),

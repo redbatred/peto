@@ -566,7 +566,8 @@
     "notifReply": "Responder",
     "notifSend": "Enviar",
     "notifReplyPlaceholder": "Mensaje",
-    "notifMarkRead": "Marcar como leído"
+    "notifMarkRead": "Marcar como leído",
+    "notifYou": "Tú"
   },
   "clinics": {
     "title": "Veterinarios y tiendas",

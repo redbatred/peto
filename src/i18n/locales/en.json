@@ -576,7 +576,8 @@
     "notifReply": "Reply",
     "notifSend": "Send",
     "notifReplyPlaceholder": "Message",
-    "notifMarkRead": "Mark as read"
+    "notifMarkRead": "Mark as read",
+    "notifYou": "You"
   },
   "clinics": {
     "title": "Vets & Stores",

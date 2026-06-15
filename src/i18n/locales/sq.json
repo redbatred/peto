@@ -566,7 +566,8 @@
     "notifReply": "Përgjigju",
     "notifSend": "Dërgo",
     "notifReplyPlaceholder": "Mesazh",
-    "notifMarkRead": "Shëno si të lexuar"
+    "notifMarkRead": "Shëno si të lexuar",
+    "notifYou": "Ti"
   },
   "clinics": {
     "title": "Veterinerë dhe dyqane",

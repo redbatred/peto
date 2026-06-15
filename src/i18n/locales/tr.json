@@ -566,7 +566,8 @@
     "notifReply": "Yanıtla",
     "notifSend": "Gönder",
     "notifReplyPlaceholder": "Mesaj",
-    "notifMarkRead": "Okundu olarak işaretle"
+    "notifMarkRead": "Okundu olarak işaretle",
+    "notifYou": "Sen"
   },
   "clinics": {
     "title": "Veterinerler ve Mağazalar",

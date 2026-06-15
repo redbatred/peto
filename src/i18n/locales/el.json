@@ -566,7 +566,8 @@
     "notifReply": "Απάντηση",
     "notifSend": "Αποστολή",
     "notifReplyPlaceholder": "Μήνυμα",
-    "notifMarkRead": "Σήμανση ως αναγνωσμένου"
+    "notifMarkRead": "Σήμανση ως αναγνωσμένου",
+    "notifYou": "Εσύ"
   },
   "clinics": {
     "title": "Κτηνίατροι & καταστήματα",

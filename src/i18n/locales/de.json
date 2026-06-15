@@ -566,7 +566,8 @@
     "notifReply": "Antworten",
     "notifSend": "Senden",
     "notifReplyPlaceholder": "Nachricht",
-    "notifMarkRead": "Als gelesen markieren"
+    "notifMarkRead": "Als gelesen markieren",
+    "notifYou": "Du"
   },
   "clinics": {
     "title": "Tierärzte & Shops",

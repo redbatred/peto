@@ -566,7 +566,8 @@
     "notifReply": "Одговори",
     "notifSend": "Испрати",
     "notifReplyPlaceholder": "Порака",
-    "notifMarkRead": "Означи како прочитано"
+    "notifMarkRead": "Означи како прочитано",
+    "notifYou": "Ти"
   },
   "clinics": {
     "title": "Ветеринари и продавници",

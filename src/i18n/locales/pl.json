@@ -566,7 +566,8 @@
     "notifReply": "Odpowiedz",
     "notifSend": "Wyślij",
     "notifReplyPlaceholder": "Wiadomość",
-    "notifMarkRead": "Oznacz jako przeczytane"
+    "notifMarkRead": "Oznacz jako przeczytane",
+    "notifYou": "Ty"
   },
   "clinics": {
     "title": "Weterynarze i sklepy",
