@@ -1,6 +1,7 @@
 import React from 'react';
 import { goBack as safeBack } from '@/lib/goBack';
 import {
+  BackHandler,
   Image,
   Platform,
   Pressable,
@@ -296,6 +297,20 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
     setForward(false);
     setStep((s) => (s - 1) as Step);
   };
+
+  // Android hardware / gesture back steps through the wizard rather than tearing
+  // down the whole flow: go to the previous step when there is one, else let the
+  // default (close the screen) happen.
+  React.useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!done && step > 0) {
+        goBack();
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, [step, done]);
 
   // ── Animations ──────────────────────────────────────────────────────────────
 
@@ -921,21 +936,13 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
       <ArrowRightIcon size={18} color={theme.colors.textOnPrimary} weight="bold" />
     );
 
-    if (step === 0 || step === 3) {
+    // First step: no previous step, so offer Continue + Cancel (exit the flow).
+    if (step === 0) {
       return (
         <>
-          {step === 3 && bookingError ? (
-            <AppText
-              variant="bodySm"
-              style={{ color: theme.colors.danger, textAlign: 'center', marginBottom: 8 }}
-            >
-              {bookingError}
-            </AppText>
-          ) : null}
           <PrimaryButton
-            label={step === 3 ? t('visits.bookAppointment') : t('common.continue')}
+            label={t('common.continue')}
             fullWidth
-            loading={step === 3 ? isPending : undefined}
             rightIcon={arrowIcon}
             onPress={goNext}
           />
@@ -948,6 +955,35 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
               {t('common.cancel')}
             </AppText>
           </Pressable>
+        </>
+      );
+    }
+
+    // Final step: Back to revise + Book. (Exit is still available via the header.)
+    if (step === 3) {
+      return (
+        <>
+          {bookingError ? (
+            <AppText
+              variant="bodySm"
+              style={{ color: theme.colors.danger, textAlign: 'center', marginBottom: 8 }}
+            >
+              {bookingError}
+            </AppText>
+          ) : null}
+          <View style={styles.footerRow}>
+            <SecondaryButton
+              label={t('common.back')}
+              onPress={goBack}
+              style={styles.backBtn}
+            />
+            <PrimaryButton
+              label={t('visits.bookAppointment')}
+              loading={isPending}
+              onPress={goNext}
+              style={styles.nextBtn}
+            />
+          </View>
         </>
       );
     }
@@ -994,6 +1030,23 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
       <View
         style={[styles.header, { paddingHorizontal: theme.spacing.lg }]}
       >
+        {!done && step > 0 ? (
+          <Pressable
+            onPress={goBack}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.back')}
+          >
+            <View
+              style={[
+                styles.closeBtn,
+                { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+              ]}
+            >
+              <Feather name="arrow-left" size={16} color={theme.colors.textSecondary} />
+            </View>
+          </Pressable>
+        ) : null}
         <View style={{ flex: 1 }}>
           <AppText variant="h2" style={{ fontWeight: '700' }}>
             {t('booking.title')}

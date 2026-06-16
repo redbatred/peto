@@ -1,17 +1,16 @@
 import React, { useState } from 'react';
 import {
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
+  useWindowDimensions,
   View,
   ViewStyle,
 } from 'react-native';
-import Animated, { SlideInDown } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '@/theme';
 import { AppText } from '../typography/AppText';
+import { BottomSheet } from '../feedback/BottomSheet';
 
 export interface SelectOption<T extends string = string> {
   label: string;
@@ -40,7 +39,7 @@ export function SelectField<T extends string>({
   style,
 }: SelectFieldProps<T>) {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const [open, setOpen] = useState(false);
   const selected = options.find((o) => o.value === value);
 
@@ -85,77 +84,55 @@ export function SelectField<T extends string>({
         </AppText>
       ) : null}
 
-      <Modal
-        visible={open}
-        transparent
-        statusBarTranslucent
-        navigationBarTranslucent
-        animationType="none"
-        onRequestClose={() => setOpen(false)}
-      >
-        {/* Overlay shows instantly; only the sheet slides up from the bottom. */}
-        <Pressable style={styles.overlay} onPress={() => setOpen(false)}>
-          <Animated.View
-            entering={SlideInDown.duration(240)}
-            style={[
-              styles.sheet,
-              {
-                backgroundColor: theme.colors.card,
-                borderTopLeftRadius: theme.radii.xxl,
-                borderTopRightRadius: theme.radii.xxl,
-                paddingBottom: insets.bottom + 16,
-              },
-            ]}
-          >
-            <View style={[styles.handle, { backgroundColor: theme.colors.border }]} />
-            {label ? (
-              <AppText variant="h3" style={styles.sheetTitle}>
-                {label}
-              </AppText>
-            ) : null}
-            <ScrollView bounces={false}>
-              {options.map((option) => {
-                const isSelected = option.value === value;
-                const isDisabled = !!option.disabled;
-                return (
-                  <Pressable
-                    key={option.value}
-                    disabled={isDisabled}
-                    onPress={() => {
-                      onChange(option.value);
-                      setOpen(false);
-                    }}
-                    accessibilityState={{ selected: isSelected, disabled: isDisabled }}
-                    style={({ pressed }) => [
-                      styles.option,
-                      {
-                        backgroundColor: isSelected
-                          ? theme.colors.primarySoft
-                          : pressed && !isDisabled
-                          ? theme.colors.surface
-                          : 'transparent',
-                        borderRadius: theme.radii.md,
-                        opacity: isDisabled ? 0.45 : 1,
-                      },
-                    ]}
+      {open ? (
+        <BottomSheet onClose={() => setOpen(false)}>
+          {label ? (
+            <AppText variant="h3" style={styles.sheetTitle}>
+              {label}
+            </AppText>
+          ) : null}
+          <ScrollView bounces={false} style={{ maxHeight: height * 0.55 }}>
+            {options.map((option) => {
+              const isSelected = option.value === value;
+              const isDisabled = !!option.disabled;
+              return (
+                <Pressable
+                  key={option.value}
+                  disabled={isDisabled}
+                  onPress={() => {
+                    onChange(option.value);
+                    setOpen(false);
+                  }}
+                  accessibilityState={{ selected: isSelected, disabled: isDisabled }}
+                  style={({ pressed }) => [
+                    styles.option,
+                    {
+                      backgroundColor: isSelected
+                        ? theme.colors.primarySoft
+                        : pressed && !isDisabled
+                        ? theme.colors.surface
+                        : 'transparent',
+                      borderRadius: theme.radii.md,
+                      opacity: isDisabled ? 0.45 : 1,
+                    },
+                  ]}
+                >
+                  <AppText
+                    variant="body"
+                    color={isSelected ? 'brand' : isDisabled ? 'tertiary' : 'primary'}
+                    style={isDisabled ? { textDecorationLine: 'line-through' } : undefined}
                   >
-                    <AppText
-                      variant="body"
-                      color={isSelected ? 'brand' : isDisabled ? 'tertiary' : 'primary'}
-                      style={isDisabled ? { textDecorationLine: 'line-through' } : undefined}
-                    >
-                      {option.label}
-                    </AppText>
-                    {isSelected ? (
-                      <Feather name="check" size={18} color={theme.colors.primary} />
-                    ) : null}
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
-          </Animated.View>
-        </Pressable>
-      </Modal>
+                    {option.label}
+                  </AppText>
+                  {isSelected ? (
+                    <Feather name="check" size={18} color={theme.colors.primary} />
+                  ) : null}
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </BottomSheet>
+      ) : null}
     </View>
   );
 }
@@ -175,24 +152,6 @@ const styles = StyleSheet.create({
   },
   triggerText: {
     flex: 1,
-  },
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    paddingHorizontal: 20,
-    paddingBottom: 32,
-    paddingTop: 12,
-    maxHeight: '70%',
-  },
-  handle: {
-    width: 40,
-    height: 4,
-    borderRadius: 999,
-    alignSelf: 'center',
-    marginBottom: 16,
   },
   sheetTitle: {
     marginBottom: 12,
