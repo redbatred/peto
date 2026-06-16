@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   differenceInMinutes,
   differenceInMonths,
@@ -95,6 +96,11 @@ export const BusinessBookingDetailScreen: React.FC = () => {
   const theme     = useTheme();
   const router    = useRouter();
   const dialog    = useDialog();
+  const insets    = useSafeAreaInsets();
+
+  // The sticky action bar varies in height by status (1-3 button rows). Measure
+  // it so the scroll content reserves exactly enough space and is never covered.
+  const [barHeight, setBarHeight] = React.useState(200);
 
   const { bookings, isLoading } = useBusinessBookings();
   const { updateStatus, isPending } = useUpdateBookingStatus();
@@ -150,7 +156,7 @@ export const BusinessBookingDetailScreen: React.FC = () => {
   };
 
   return (
-    <ScreenContainer padded={false}>
+    <ScreenContainer padded={false} bottomSafe={false}>
       <BusinessHeader
         title={t('business.bookingDetailTitle')}
         backMode
@@ -159,7 +165,7 @@ export const BusinessBookingDetailScreen: React.FC = () => {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 140 }}
+        contentContainerStyle={{ paddingBottom: barHeight + 16 }}
       >
 
         {/* ── Status strip ──────────────────────────────────────────────── */}
@@ -341,10 +347,14 @@ export const BusinessBookingDetailScreen: React.FC = () => {
 
       {/* ── Sticky Action Bar ─────────────────────────────────────────────── */}
       <View
-        pointerEvents="box-none"
+        onLayout={(e) => setBarHeight(e.nativeEvent.layout.height)}
         style={[
           styles.actionBar,
-          { backgroundColor: theme.colors.background, borderTopColor: theme.colors.border },
+          {
+            backgroundColor: theme.colors.background,
+            borderTopColor: theme.colors.border,
+            paddingBottom: Math.max(insets.bottom, 16),
+          },
         ]}
       >
         {booking.status === 'pending' ? (
@@ -473,7 +483,7 @@ const styles = StyleSheet.create({
   // Action Bar
   actionBar: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
-    paddingHorizontal: H_PAD, paddingBottom: 32, paddingTop: 12,
+    paddingHorizontal: H_PAD, paddingTop: 12,
     borderTopWidth: 1, gap: 10,
   },
   actionRow:        { flexDirection: 'row', gap: 10 },

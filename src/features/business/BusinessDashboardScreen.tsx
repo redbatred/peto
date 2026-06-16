@@ -20,7 +20,6 @@ import { useBusinessCustomers } from './hooks/useBusinessCustomers';
 import { useBusinessConversations } from '@/features/chat/hooks';
 import { AppText } from '@/components/typography/AppText';
 import { Card } from '@/components/cards/Card';
-import { CardIconBox } from '@/components/cards/CardIconBox';
 import { BusinessStatCard } from './components/BusinessStatCard';
 import { Badge } from '@/components/feedback/Badge';
 import { STATUS_META, isUpcomingStatus } from '@/features/appointments/status';
@@ -39,17 +38,6 @@ import { DonutChart, type DonutSlice } from './components/DonutChart';
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const H_PAD = 20;
 
-const SERVICE_ICON: Record<string, React.ComponentProps<typeof Feather>['name']> = {
-  consultation:    'activity',
-  vaccination:     'shield',
-  surgery:         'activity',
-  dental:          'smile',
-  'grooming-full': 'scissors',
-  'grooming-bath': 'scissors',
-  'nail-trim':     'scissors',
-  other:           'list',
-};
-
 type TFn = ReturnType<typeof useTranslation>['t'];
 
 function greeting(t: TFn): string {
@@ -57,12 +45,6 @@ function greeting(t: TFn): string {
   if (h < 12) return `${t('home.greetingMorning')},`;
   if (h < 17) return `${t('home.greetingAfternoon')},`;
   return `${t('home.greetingEvening')},`;
-}
-
-function petAge(birthDate?: string): string {
-  if (!birthDate) return '';
-  const years = new Date().getFullYear() - new Date(birthDate).getFullYear();
-  return years > 0 ? `${years} yrs` : '';
 }
 
 function formatRevenue(cents: number): string {
@@ -453,78 +435,50 @@ function ScheduleRow({
   const statusMeta = STATUS_META[booking.status];
   const badgeLabel = statusMeta ? t(statusMeta.businessKey) : booking.status;
   const badgeTone  = statusMeta?.tone ?? 'primary';
-  const serviceIconName = SERVICE_ICON[booking.service.category] ?? 'list';
-  const age = petAge((booking.pet as any).birthDate);
+  const ownerFirst = booking.pet.owner.fullName.split(' ')[0] ?? '';
+  const photoUrl   = (booking.pet as any).photoUrl as string | undefined;
 
-  const grooming = ['grooming-full', 'grooming-bath', 'nail-trim'].includes(
-    booking.service.category,
-  );
-  const cardTone = grooming ? 'primary' : booking.service.category === 'vaccination' ? 'success' : 'secondary';
+  // A thin colour accent groups the row by service kind without extra clutter.
+  const grooming = ['grooming-full', 'grooming-bath', 'nail-trim'].includes(booking.service.category);
+  const accentColor = grooming
+    ? theme.colors.primary
+    : booking.service.category === 'vaccination'
+      ? theme.colors.success
+      : theme.colors.secondary;
 
   return (
-    <Pressable style={styles.scheduleRow} onPress={onPress}>
-      <View style={{ width: 48 }}>
-        <AppText variant="label" style={{ fontSize: 12 }}>
-          {format(new Date(booking.startsAt), 'hh:mm')}
+    <Pressable style={styles.scheduleRow} onPress={onPress} accessibilityRole="button">
+      {/* Time slot (start over end) */}
+      <View style={styles.scheduleTime}>
+        <AppText variant="bodySm" style={{ fontWeight: '700' }}>
+          {format(new Date(booking.startsAt), 'HH:mm')}
         </AppText>
         <AppText variant="caption" color="secondary">
-          {format(new Date(booking.startsAt), 'a')}
+          {format(new Date(booking.endsAt), 'HH:mm')}
         </AppText>
       </View>
 
-      {(booking.pet as any).photoUrl ? (
-        <Image
-          source={{ uri: (booking.pet as any).photoUrl }}
-          style={styles.petAvatar}
-        />
+      <View style={[styles.scheduleAccent, { backgroundColor: accentColor }]} />
+
+      {/* Pet avatar */}
+      {photoUrl ? (
+        <Image source={{ uri: photoUrl }} style={styles.scheduleAvatar} />
       ) : (
-        <View
-          style={[
-            styles.petAvatar,
-            {
-              backgroundColor: theme.colors.primarySoft,
-              alignItems: 'center',
-              justifyContent: 'center',
-            },
-          ]}
-        >
-          <AppText variant="caption" color="brand" style={{ fontWeight: '700' }}>
-            {booking.pet.name.slice(0, 1)}
+        <View style={[styles.scheduleAvatar, styles.scheduleAvatarFallback, { backgroundColor: theme.colors.primarySoft }]}>
+          <AppText variant="bodySm" color="brand" style={{ fontWeight: '700' }}>
+            {booking.pet.name.slice(0, 1).toUpperCase()}
           </AppText>
         </View>
       )}
 
-      <View style={{ flex: 1, marginLeft: 8 }}>
-        <AppText variant="h4" style={{ fontSize: 13 }}>{booking.pet.name}</AppText>
-        <AppText variant="caption" color="secondary" numberOfLines={1}>
-          {booking.pet.breed ?? booking.pet.species}
-          {age ? ` · ${age}` : ''}
+      {/* Pet name + service · owner */}
+      <View style={styles.scheduleMain}>
+        <AppText variant="bodySm" style={{ fontWeight: '700' }} numberOfLines={1}>
+          {booking.pet.name}
         </AppText>
-      </View>
-
-      <View
-        style={{
-          width: 110,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 6,
-        }}
-      >
-        <CardIconBox
-          tone={cardTone}
-          icon={
-            <Feather name={serviceIconName} size={14} color={theme.colors.textPrimary} />
-          }
-          style={{ width: 32, height: 32 }}
-        />
-        <View style={{ flex: 1 }}>
-          <AppText variant="caption" style={{ fontWeight: '600' }} numberOfLines={1}>
-            {booking.service.name}
-          </AppText>
-          <AppText variant="caption" color="secondary" numberOfLines={1}>
-            {booking.pet.owner.fullName}
-          </AppText>
-        </View>
+        <AppText variant="caption" color="secondary" numberOfLines={1}>
+          {booking.service.name}{ownerFirst ? ` · ${ownerFirst}` : ''}
+        </AppText>
       </View>
 
       <Badge label={badgeLabel} tone={badgeTone} />
@@ -640,13 +594,30 @@ const styles = StyleSheet.create({
   scheduleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 8,
-    gap: 8,
+    paddingVertical: 10,
+    gap: 10,
   },
-  petAvatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+  scheduleTime: {
+    width: 42,
+    alignItems: 'flex-start',
+  },
+  scheduleAccent: {
+    width: 3,
+    alignSelf: 'stretch',
+    minHeight: 36,
+    borderRadius: 2,
+  },
+  scheduleAvatar: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+  },
+  scheduleAvatarFallback: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scheduleMain: {
+    flex: 1,
   },
   quickRow: {
     flexDirection: 'row',
