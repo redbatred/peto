@@ -72,6 +72,9 @@ export const PetCard: React.FC<PetCardProps> = ({
               contentFit="cover"
               transition={150}
               cachePolicy="memory-disk"
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={pet.name}
             />
           ) : (
             <View
@@ -135,6 +138,9 @@ export const PetCard: React.FC<PetCardProps> = ({
             contentFit="cover"
             transition={150}
             cachePolicy="memory-disk"
+            accessible
+            accessibilityRole="image"
+            accessibilityLabel={pet.name}
           />
         ) : (
           <View

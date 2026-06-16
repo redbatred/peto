@@ -12,6 +12,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Stack } from 'expo-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import '@/lib/onlineManager'; // wires React Query online state to NetInfo (guarded)
 import { ThemeProvider, useTheme } from '@/theme';
 import { AppErrorBoundary } from '@/components/feedback/AppErrorBoundary';
 import { OtaUpdater } from '@/components/feedback/OtaUpdater';
@@ -40,6 +41,7 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: 60_000,
       refetchOnWindowFocus: false,
+      refetchOnReconnect: true,
     },
   },
 });
