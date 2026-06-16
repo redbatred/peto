@@ -12,6 +12,7 @@ import { useVoiceRecorder } from '@/hooks/useVoiceRecorder';
 import { useDialog } from '@/components/feedback/DialogProvider';
 import { useChatDraftStore } from '@/store/chatDraftStore';
 import { MAX_DOCUMENT_BYTES, formatBytes } from '@/lib/uploadLimits';
+import { BottomSheet } from '@/components/feedback/BottomSheet';
 import { LocationPickerSheet } from '@/features/maps/LocationPickerSheet';
 import type { PickedFile } from '@/features/chat/createChatHooks';
 import type { ChatMessage, ChatSender } from '@/types';
@@ -80,6 +81,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const voice = useVoiceRecorder();
   const [text, setText] = useState('');
   const [pendingMedia, setPendingMedia] = useState<{ uri: string; mediaType: 'image' | 'video' } | null>(null);
+  const [attachOpen, setAttachOpen] = useState(false);
   const [locationOpen, setLocationOpen] = useState(false);
   const [recording, setRecording] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -289,21 +291,12 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             returnKeyType="send"
             blurOnSubmit={false}
           />
-          {/* In-bubble actions, WhatsApp-style: document + camera. Hidden while
-              editing (you can only change the text of an existing message). */}
-          {onSendFile && !isEditing && !pendingMedia ? (
-            <Pressable onPress={handleDocument} disabled={disabled} hitSlop={6} accessibilityRole="button" accessibilityLabel={t('chat.attachDocument')} style={styles.inlineBtn}>
+          {/* One attachment button (WhatsApp-style): opens a sheet with photo /
+              video, document and location, keeping the input bar uncluttered.
+              Hidden while editing (you can only change an existing message's text). */}
+          {(onSendMedia || onSendFile || onSendLocation) && !isEditing && !pendingMedia ? (
+            <Pressable onPress={() => setAttachOpen(true)} disabled={disabled} hitSlop={6} accessibilityRole="button" accessibilityLabel={t('chat.attach')} style={styles.inlineBtn}>
               <Feather name="paperclip" size={21} color={theme.colors.textSecondary} />
-            </Pressable>
-          ) : null}
-          {onSendMedia && !isEditing && !pendingMedia ? (
-            <Pressable onPress={handlePhoto} disabled={disabled} hitSlop={6} accessibilityRole="button" accessibilityLabel={t('chat.sendPhotoOrVideo')} style={styles.inlineBtn}>
-              <Feather name="camera" size={21} color={theme.colors.textSecondary} />
-            </Pressable>
-          ) : null}
-          {onSendLocation && !isEditing && !pendingMedia ? (
-            <Pressable onPress={() => setLocationOpen(true)} disabled={disabled} hitSlop={6} accessibilityRole="button" accessibilityLabel={t('chat.shareLocation')} style={styles.inlineBtn}>
-              <Feather name="map-pin" size={21} color={theme.colors.textSecondary} />
             </Pressable>
           ) : null}
         </View>
@@ -341,6 +334,36 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
       )}
       </View>
 
+      {attachOpen ? (
+        <BottomSheet onClose={() => setAttachOpen(false)}>
+          <AppText variant="h4" style={styles.attachTitle}>{t('chat.attach')}</AppText>
+          {onSendMedia ? (
+            <AttachRow
+              icon="image"
+              tint={theme.colors.primary}
+              label={t('chat.sendPhotoOrVideo')}
+              onPress={() => { setAttachOpen(false); void handlePhoto(); }}
+            />
+          ) : null}
+          {onSendFile ? (
+            <AttachRow
+              icon="file"
+              tint={theme.colors.info}
+              label={t('chat.attachDocument')}
+              onPress={() => { setAttachOpen(false); void handleDocument(); }}
+            />
+          ) : null}
+          {onSendLocation ? (
+            <AttachRow
+              icon="map-pin"
+              tint={theme.colors.success}
+              label={t('chat.shareLocation')}
+              onPress={() => { setAttachOpen(false); setLocationOpen(true); }}
+            />
+          ) : null}
+        </BottomSheet>
+      ) : null}
+
       {onSendLocation ? (
         <LocationPickerSheet
           visible={locationOpen}
@@ -349,6 +372,29 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
         />
       ) : null}
     </View>
+  );
+};
+
+/** A single row in the attachment sheet: a tinted icon chip and a label. */
+const AttachRow: React.FC<{
+  icon: React.ComponentProps<typeof Feather>['name'];
+  label: string;
+  tint: string;
+  onPress: () => void;
+}> = ({ icon, label, tint, onPress }) => {
+  const theme = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [styles.attachRow, { backgroundColor: pressed ? theme.colors.surface : 'transparent' }]}
+    >
+      <View style={[styles.attachIcon, { backgroundColor: tint }]}>
+        <Feather name={icon} size={20} color="#fff" />
+      </View>
+      <AppText variant="body">{label}</AppText>
+    </Pressable>
   );
 };
 
@@ -410,6 +456,22 @@ const styles = StyleSheet.create({
   inlineBtn: {
     paddingHorizontal: 6,
     paddingBottom: 6,
+  },
+  attachTitle: { marginBottom: 8, paddingHorizontal: 4 },
+  attachRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    borderRadius: 10,
+  },
+  attachIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   sendBtn: {
     width: 44,

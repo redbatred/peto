@@ -632,7 +632,8 @@
     "location": "Lokacija",
     "openInMaps": "Otvori u kartama",
     "readMore": "Pročitaj više",
-    "readLess": "Pročitaj manje"
+    "readLess": "Pročitaj manje",
+    "attach": "Priloži"
   },
   "clinics": {
     "title": "Veterinari i prodavnice",

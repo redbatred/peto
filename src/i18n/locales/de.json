@@ -632,7 +632,8 @@
     "location": "Standort",
     "openInMaps": "In Karten öffnen",
     "readMore": "Mehr anzeigen",
-    "readLess": "Weniger anzeigen"
+    "readLess": "Weniger anzeigen",
+    "attach": "Anhängen"
   },
   "clinics": {
     "title": "Tierärzte & Shops",

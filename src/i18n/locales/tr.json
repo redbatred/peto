@@ -632,7 +632,8 @@
     "location": "Konum",
     "openInMaps": "Haritalarda aç",
     "readMore": "Daha fazla",
-    "readLess": "Daha az"
+    "readLess": "Daha az",
+    "attach": "Ekle"
   },
   "clinics": {
     "title": "Veterinerler ve Mağazalar",

@@ -642,7 +642,8 @@
     "location": "Location",
     "openInMaps": "Open in Maps",
     "readMore": "Read more",
-    "readLess": "Read less"
+    "readLess": "Read less",
+    "attach": "Attach"
   },
   "clinics": {
     "title": "Vets & Stores",

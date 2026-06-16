@@ -632,7 +632,8 @@
     "location": "Position",
     "openInMaps": "Ouvrir dans Plans",
     "readMore": "Lire la suite",
-    "readLess": "Réduire"
+    "readLess": "Réduire",
+    "attach": "Joindre"
   },
   "clinics": {
     "title": "Vétérinaires et boutiques",

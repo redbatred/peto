@@ -451,18 +451,14 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
           <Pressable onPress={() => setSearchOpen(true)} hitSlop={8} style={styles.wallpaperBtn} accessibilityRole="button" accessibilityLabel={t('chat.searchInChat')}>
             <Feather name="search" size={20} color={theme.colors.textSecondary} />
           </Pressable>
-          <Pressable onPress={() => setWallpaperOpen(true)} hitSlop={8} style={styles.wallpaperBtn} accessibilityRole="button" accessibilityLabel={t('chat.changeWallpaper')}>
-            <Feather name="image" size={20} color={theme.colors.textSecondary} />
-          </Pressable>
-          {onReport && onBlock && onUnblock ? (
-            <ChatModerationMenu
-              blockedByMe={blockedByMe}
-              onReport={onReport}
-              onBlock={onBlock}
-              onUnblock={onUnblock}
-              onStarred={onLoadStarred ? openStarred : undefined}
-            />
-          ) : null}
+          <ChatModerationMenu
+            blockedByMe={blockedByMe}
+            onReport={onReport}
+            onBlock={onBlock}
+            onUnblock={onUnblock}
+            onStarred={onLoadStarred ? openStarred : undefined}
+            onWallpaper={() => setWallpaperOpen(true)}
+          />
         </View>
       )}
 

@@ -8,21 +8,24 @@ import { BottomSheet } from '@/components/feedback/BottomSheet';
 import type { ReportReason } from '@/types';
 
 interface ChatModerationMenuProps {
-  blockedByMe: boolean;
-  onReport: (reason: ReportReason) => void;
-  onBlock: () => void;
-  onUnblock: () => void;
+  blockedByMe?: boolean;
+  onReport?: (reason: ReportReason) => void;
+  onBlock?: () => void;
+  onUnblock?: () => void;
   /** Open the "Starred messages" view (omitted hides the entry). */
   onStarred?: () => void;
+  /** Open the wallpaper / chat-background picker (omitted hides the entry). */
+  onWallpaper?: () => void;
 }
 
-/** Overflow menu for a chat thread: starred messages, report, block/unblock. */
+/** Overflow menu for a chat thread: wallpaper, starred messages, report, block. */
 export const ChatModerationMenu: React.FC<ChatModerationMenuProps> = ({
-  blockedByMe,
+  blockedByMe = false,
   onReport,
   onBlock,
   onUnblock,
   onStarred,
+  onWallpaper,
 }) => {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -58,15 +61,20 @@ export const ChatModerationMenu: React.FC<ChatModerationMenuProps> = ({
       {menuOpen ? (
         <BottomSheet onClose={() => setMenuOpen(false)}>
           <AppText variant="h4" style={styles.sheetTitle}>{t('chat.options')}</AppText>
+          {onWallpaper ? (
+            <Row icon="image" label={t('chat.changeWallpaper')} onPress={() => { setMenuOpen(false); onWallpaper(); }} />
+          ) : null}
           {onStarred ? (
             <Row icon="star" label={t('chat.starredMessages')} onPress={() => { setMenuOpen(false); onStarred(); }} />
           ) : null}
-          <Row icon="flag" label={t('chat.report')} onPress={() => { setMenuOpen(false); setReasonOpen(true); }} />
-          {blockedByMe ? (
+          {onReport ? (
+            <Row icon="flag" label={t('chat.report')} onPress={() => { setMenuOpen(false); setReasonOpen(true); }} />
+          ) : null}
+          {blockedByMe && onUnblock ? (
             <Row icon="user-check" label={t('chat.unblock')} onPress={() => { setMenuOpen(false); onUnblock(); }} />
-          ) : (
+          ) : !blockedByMe && onBlock ? (
             <Row icon="slash" label={t('chat.block')} danger onPress={() => { setMenuOpen(false); onBlock(); }} />
-          )}
+          ) : null}
         </BottomSheet>
       ) : null}
 
@@ -75,7 +83,7 @@ export const ChatModerationMenu: React.FC<ChatModerationMenuProps> = ({
         <BottomSheet onClose={() => setReasonOpen(false)}>
           <AppText variant="h4" style={styles.sheetTitle}>{t('chat.reportReasonTitle')}</AppText>
           {REASONS.map((r) => (
-            <Row key={r.value} icon="chevron-right" label={r.label} onPress={() => { setReasonOpen(false); onReport(r.value); }} />
+            <Row key={r.value} icon="chevron-right" label={r.label} onPress={() => { setReasonOpen(false); onReport?.(r.value); }} />
           ))}
         </BottomSheet>
       ) : null}
