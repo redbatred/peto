@@ -316,6 +316,7 @@ export const BusinessCustomersScreen: React.FC = () => {
             </View>
           )}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
           refreshControl={
             <RefreshControl
               refreshing={refreshing}

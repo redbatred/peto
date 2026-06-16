@@ -28,9 +28,9 @@ router.patch('/me', requireAuth, async (req: AuthedRequest, res, next) => {
 router.patch('/me/password', requireAuth, async (req: AuthedRequest, res, next) => {
   try {
     const { currentPassword, newPassword } = changePasswordSchema.parse(req.body);
-    await usersService.changePassword(req.userId!, currentPassword, newPassword);
+    const tokens = await usersService.changePassword(req.userId!, currentPassword, newPassword);
     void audit({ actorType: 'user', actorId: req.userId, action: 'account.password_change', targetType: 'user', targetId: req.userId, ip: req.ip });
-    res.status(204).send();
+    res.json(tokens);
   } catch (err) {
     next(err);
   }

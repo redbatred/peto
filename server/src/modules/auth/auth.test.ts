@@ -80,10 +80,19 @@ describe('auth', () => {
       .send({ currentPassword: 'nope', newPassword: 'newpassword123' });
     expect(wrong.status).toBe(400);
 
-    // Correct current password succeeds.
+    // Correct current password succeeds and returns fresh tokens for THIS session.
     const ok = await api.patch('/api/users/me/password').set(bearer(token))
       .send({ currentPassword: 'password123', newPassword: 'newpassword123' });
-    expect(ok.status).toBe(204);
+    expect(ok.status).toBe(200);
+    expect(ok.body.accessToken).toBeTruthy();
+    expect(ok.body.refreshToken).toBeTruthy();
+
+    // The OLD session token is now revoked (tokenVersion bumped)...
+    const oldSession = await api.get('/api/users/me').set(bearer(token));
+    expect(oldSession.status).toBe(401);
+    // ...but the freshly-issued token works.
+    const newSession = await api.get('/api/users/me').set(bearer(ok.body.accessToken));
+    expect(newSession.status).toBe(200);
 
     // Old password no longer works; the new one does.
     const oldLogin = await api.post('/api/auth/signin').send({ email: 'changepw@test.dev', password: 'password123' });

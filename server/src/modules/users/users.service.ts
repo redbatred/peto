@@ -1,6 +1,7 @@
 import { prisma } from '@/prisma/client';
 import { HttpError } from '@/middleware/error';
 import { hashPassword, verifyPassword } from '@/utils/password';
+import { signAccessToken, signRefreshToken } from '@/utils/jwt';
 import type { UpdateProfileInput } from './users.schemas';
 
 /** Public user fields returned to the client (never includes passwordHash). */
@@ -38,16 +39,21 @@ export const usersService = {
   },
 
   async updateProfile(userId: string, input: UpdateProfileInput) {
+    // Changing the email invalidates a prior verification.
+    let emailChanged = false;
     if (input.email) {
       const existing = await prisma.user.findUnique({ where: { email: input.email } });
       if (existing && existing.id !== userId) {
         throw new HttpError(409, 'Email already in use');
       }
+      const current = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } });
+      emailChanged = !!current && current.email.toLowerCase() !== input.email.toLowerCase();
     }
 
     return prisma.user.update({
       where: { id: userId },
       data: {
+        ...(emailChanged && { emailVerified: false }),
         ...(input.fullName  !== undefined && { fullName:  input.fullName  }),
         ...(input.email     !== undefined && { email:     input.email     }),
         ...(input.phone     !== undefined && { phone:     input.phone     }),
@@ -72,9 +78,16 @@ export const usersService = {
     }
     const ok = await verifyPassword(currentPassword, user.passwordHash);
     if (!ok) throw new HttpError(400, 'Current password is incorrect.');
-    await prisma.user.update({
+    // Bump tokenVersion so every OTHER session is revoked, then re-issue this one
+    // so the user stays signed in on the current device.
+    const updated = await prisma.user.update({
       where: { id: userId },
-      data:  { passwordHash: await hashPassword(newPassword) },
+      data:  { passwordHash: await hashPassword(newPassword), tokenVersion: { increment: 1 } },
+      select: { id: true, tokenVersion: true },
     });
+    return {
+      accessToken:  signAccessToken(updated.id, updated.tokenVersion),
+      refreshToken: signRefreshToken(updated.id, updated.tokenVersion),
+    };
   },
 };

@@ -139,6 +139,7 @@ export const BusinessPetsScreen: React.FC = () => {
           </View>
         )}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl
             refreshing={refreshing}

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { loginLimiter, passwordResetLimiter, emailVerifyLimiter } from '@/middleware/rateLimiters';
+import { loginLimiter, passwordResetLimiter, emailVerifyLimiter, emailConfirmLimiter } from '@/middleware/rateLimiters';
 import { requireAuth, type AuthedRequest } from '@/middleware/auth';
 import { authService } from './auth.service';
 import { businessService } from '@/modules/business/business.service';
@@ -120,7 +120,7 @@ router.post('/verify-email/request', requireAuth, emailVerifyLimiter, async (req
 });
 
 // Confirm a verification code.
-router.post('/verify-email/confirm', requireAuth, async (req: AuthedRequest, res, next) => {
+router.post('/verify-email/confirm', requireAuth, emailConfirmLimiter, async (req: AuthedRequest, res, next) => {
   try {
     const { code } = verifyEmailSchema.parse(req.body);
     await authService.confirmEmailVerification(req.userId!, code);

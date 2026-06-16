@@ -48,6 +48,17 @@ export const emailVerifyLimiter = rateLimit({
   message: { error: 'Too many requests. Please try again in a little while.' },
 });
 
+/** Throttles verification-code GUESSES (the /confirm endpoint) per user. */
+export const emailConfirmLimiter = rateLimit({
+  windowMs: 15 * 60_000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === 'test',
+  keyGenerator: (req) => String((req as { userId?: string }).userId ?? req.ip ?? 'anon'),
+  message: { error: 'Too many attempts. Please try again in a little while.' },
+});
+
 /**
  * Throttles abuse reports so an authenticated user can't spam the moderation
  * queue. Keyed per account (falling back to IP). Disabled under test.
