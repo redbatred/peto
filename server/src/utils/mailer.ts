@@ -12,11 +12,16 @@ let transporter: Transporter | null = null;
 function getTransporter(): Transporter | null {
   if (!env.SMTP_HOST) return null;
   if (!transporter) {
+    // A loopback relay (our own Postfix on 127.0.0.1) presents a self-signed
+    // cert. The connection never leaves the machine, so cert verification adds
+    // no security but would reject the handshake; relax it for local hosts only.
+    const isLoopback = ['127.0.0.1', 'localhost', '::1'].includes(env.SMTP_HOST);
     transporter = nodemailer.createTransport({
       host: env.SMTP_HOST,
       port: env.SMTP_PORT,
       secure: env.SMTP_PORT === 465, // 465 = implicit TLS; 587 = STARTTLS
       auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASS } : undefined,
+      ...(isLoopback ? { tls: { rejectUnauthorized: false } } : {}),
     });
   }
   return transporter;
