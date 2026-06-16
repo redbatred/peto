@@ -8,6 +8,36 @@ describe('business', () => {
     expect(clinic.id).toBeTruthy();
   });
 
+  it('account parity: notification prefs, email verification, change password', async () => {
+    const email = 'parity-biz@test.dev';
+    const { token } = await registerBusiness(email);
+
+    // Notification prefs round-trip.
+    const prefs = await api.patch('/api/business/me/notifications').set(bearer(token)).send({ notifyMessages: false });
+    expect(prefs.status).toBe(200);
+    expect(prefs.body).toMatchObject({ notifyMessages: false, notifyBookings: true });
+
+    // Email verification: request -> wrong code -> correct code.
+    const reqV = await api.post('/api/business/auth/verify-email/request').set(bearer(token));
+    expect(reqV.status).toBe(200);
+    const code = reqV.body.devCode as string;
+    expect(code).toMatch(/^\d{6}$/);
+    expect((await api.post('/api/business/auth/verify-email/confirm').set(bearer(token)).send({ code: '000000' })).status).toBe(400);
+    expect((await api.post('/api/business/auth/verify-email/confirm').set(bearer(token)).send({ code })).status).toBe(200);
+
+    // Change password: fresh tokens, old revoked, new works, login with new pw.
+    const pw = await api.patch('/api/business/me/password').set(bearer(token))
+      .send({ currentPassword: 'password123', newPassword: 'newpassword123' });
+    expect(pw.status).toBe(200);
+    expect(pw.body.accessToken).toBeTruthy();
+    expect((await api.get('/api/business/profile').set(bearer(token))).status).toBe(401);
+    expect((await api.get('/api/business/profile').set(bearer(pw.body.accessToken))).status).toBe(200);
+
+    const login = await api.post('/api/business/auth/login').send({ email, password: 'newpassword123' });
+    expect(login.status).toBe(200);
+    expect(login.body.businessUser).toMatchObject({ emailVerified: true, notifyMessages: false });
+  });
+
   it('refresh returns the full auth payload (user + clinic + tokens)', async () => {
     const signup = await api.post('/api/business/auth/signup').send({
       email: 'refresh-biz@test.dev', password: 'password123', fullName: 'Owner',

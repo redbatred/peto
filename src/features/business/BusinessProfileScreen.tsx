@@ -20,6 +20,7 @@ import { LanguageSelector } from '@/components/flags/LanguageSelector';
 import { useTheme, useThemeController } from '@/theme';
 import type { ThemePreference } from '@/theme/ThemeProvider';
 import { useBusinessAuthStore } from '@/store/businessAuthStore';
+import { useBusinessNotificationPrefs } from './hooks/useBusinessAccount';
 import { useDeleteBusinessAccount } from './hooks/useDeleteBusinessAccount';
 import { useQueryClient } from '@tanstack/react-query';
 import { useBusinessProfile } from './hooks/useBusinessProfile';
@@ -134,7 +135,8 @@ export const BusinessProfileScreen: React.FC = () => {
   const router = useRouter();
   const dialog = useDialog();
 
-  const { clinic, clearAuth } = useBusinessAuthStore();
+  const { clinic, businessUser, clearAuth } = useBusinessAuthStore();
+  const { setPrefs: setNotifyPrefs } = useBusinessNotificationPrefs();
   const queryClient = useQueryClient();
   const { deleteAccount } = useDeleteBusinessAccount();
   const { preference, setPreference } = useThemeController();
@@ -504,6 +506,30 @@ export const BusinessProfileScreen: React.FC = () => {
       <Card padded={false} style={{ marginTop: theme.spacing.lg }}>
         <LanguageSelector variant="row" />
       </Card>
+
+      <Card style={{ marginTop: theme.spacing.lg }}>
+        <AppText variant="label" color="secondary" style={{ marginBottom: 12 }}>
+          {t('settings.notifications').toUpperCase()}
+        </AppText>
+        <View style={styles.notifyRow}>
+          <AppText variant="body" style={{ flex: 1 }}>{t('settings.notifyMessages')}</AppText>
+          <Switch
+            value={businessUser?.notifyMessages ?? true}
+            onValueChange={(v) => setNotifyPrefs({ notifyMessages: v })}
+            trackColor={{ true: theme.colors.primary, false: theme.colors.border }}
+            thumbColor="#ffffff"
+          />
+        </View>
+        <View style={styles.notifyRow}>
+          <AppText variant="body" style={{ flex: 1 }}>{t('settings.notifyBookings')}</AppText>
+          <Switch
+            value={businessUser?.notifyBookings ?? true}
+            onValueChange={(v) => setNotifyPrefs({ notifyBookings: v })}
+            trackColor={{ true: theme.colors.primary, false: theme.colors.border }}
+            thumbColor="#ffffff"
+          />
+        </View>
+      </Card>
     </View>
   );
 
@@ -532,9 +558,31 @@ export const BusinessProfileScreen: React.FC = () => {
       </Pressable>
 
       <AppText variant="label" color="secondary" style={{ marginBottom: 12, marginTop: 20 }}>{t('business.profileAccount')}</AppText>
+      {businessUser && businessUser.emailVerified === false ? (
+        <Pressable
+          onPress={() => router.push('/business-verify-email' as any)}
+          style={({ pressed }) => [styles.dangerRow, pressed && { opacity: 0.7 }]}
+        >
+          <View style={[styles.menuIconBox, { borderRadius: theme.radii.md }]}>
+            <Feather name="alert-circle" size={18} color={theme.colors.warning} />
+          </View>
+          <AppText variant="body" style={{ flex: 1 }}>{t('settings.verifyEmail')}</AppText>
+          <Feather name="chevron-right" size={16} color={theme.colors.textTertiary} />
+        </Pressable>
+      ) : null}
+      <Pressable
+        onPress={() => router.push('/business-change-password' as any)}
+        style={({ pressed }) => [styles.dangerRow, { marginTop: 4 }, pressed && { opacity: 0.7 }]}
+      >
+        <View style={[styles.menuIconBox, { borderRadius: theme.radii.md }]}>
+          <Feather name="lock" size={18} color={theme.colors.primary} />
+        </View>
+        <AppText variant="body" style={{ flex: 1 }}>{t('settings.changePassword')}</AppText>
+        <Feather name="chevron-right" size={16} color={theme.colors.textTertiary} />
+      </Pressable>
       <Pressable
         onPress={handleSignOut}
-        style={({ pressed }) => [styles.dangerRow, pressed && { opacity: 0.7 }]}
+        style={({ pressed }) => [styles.dangerRow, { marginTop: 4 }, pressed && { opacity: 0.7 }]}
       >
         <View style={[styles.menuIconBox, { borderRadius: theme.radii.md }]}>
           <Feather name="log-out" size={18} color={theme.colors.danger} />
@@ -720,6 +768,7 @@ const styles = StyleSheet.create({
   themeChip:    { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 10, borderWidth: 1 },
   menuIconBox:  { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   dangerRow:    { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  notifyRow:    { flexDirection: 'row', alignItems: 'center', paddingVertical: 8 },
   manageRow:    { flexDirection: 'row', alignItems: 'center', gap: 12 },
   deleteLink:   { paddingVertical: 8 },
 });

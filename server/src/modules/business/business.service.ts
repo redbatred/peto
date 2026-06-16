@@ -3,7 +3,7 @@ import { prisma } from '@/prisma/client';
 import { env } from '@/config/env';
 import { HttpError } from '@/middleware/error';
 import { hashPassword, verifyPassword } from '@/utils/password';
-import { sendPasswordResetEmail } from '@/utils/mailer';
+import { sendPasswordResetEmail, sendVerificationEmail } from '@/utils/mailer';
 import {
   signBusinessAccessToken,
   signBusinessRefreshToken,
@@ -42,10 +42,13 @@ export const businessService = {
           phone:        input.phone,
           clinicId:     clinic.id,
         },
-        select: { id: true, email: true, fullName: true, clinicId: true, createdAt: true },
+        select: { id: true, email: true, fullName: true, clinicId: true, emailVerified: true, notifyMessages: true, notifyBookings: true, createdAt: true },
       });
       return { businessUser, clinic };
     });
+
+    // Kick off email verification (soft / non-blocking; skipped under test).
+    if (env.NODE_ENV !== 'test') void this.requestEmailVerification(result.businessUser.id);
 
     void notifyAdmins({
       title: 'New business registered',
@@ -72,7 +75,7 @@ export const businessService = {
     const ok = await verifyPassword(input.password, user.passwordHash);
     if (!ok) throw new HttpError(401, 'Invalid credentials');
     return {
-      businessUser: { id: user.id, email: user.email, fullName: user.fullName, clinicId: user.clinicId },
+      businessUser: { id: user.id, email: user.email, fullName: user.fullName, clinicId: user.clinicId, emailVerified: user.emailVerified, notifyMessages: user.notifyMessages, notifyBookings: user.notifyBookings },
       clinic:       user.clinic,
       accessToken:  signBusinessAccessToken(user.id, user.clinicId, user.tokenVersion),
       refreshToken: signBusinessRefreshToken(user.id, user.clinicId, user.tokenVersion),
@@ -175,10 +178,79 @@ export const businessService = {
     if (!user || user.tokenVersion !== tv) throw new HttpError(401, 'Session expired');
 
     return {
-      businessUser: { id: user.id, email: user.email, fullName: user.fullName, clinicId: user.clinicId },
+      businessUser: { id: user.id, email: user.email, fullName: user.fullName, clinicId: user.clinicId, emailVerified: user.emailVerified, notifyMessages: user.notifyMessages, notifyBookings: user.notifyBookings },
       clinic:       user.clinic,
       accessToken:  signBusinessAccessToken(user.id, clinicId, user.tokenVersion),
       refreshToken: signBusinessRefreshToken(user.id, clinicId, user.tokenVersion),
     };
+  },
+
+  /** Change a business user's password: revokes other sessions, re-issues this one. */
+  async changePassword(businessUserId: string, currentPassword: string, newPassword: string) {
+    const user = await prisma.businessUser.findUnique({
+      where: { id: businessUserId },
+      select: { id: true, clinicId: true, passwordHash: true },
+    });
+    if (!user) throw new HttpError(404, 'Account not found');
+    const ok = await verifyPassword(currentPassword, user.passwordHash);
+    if (!ok) throw new HttpError(400, 'Current password is incorrect.');
+    const updated = await prisma.businessUser.update({
+      where: { id: businessUserId },
+      data:  { passwordHash: await hashPassword(newPassword), tokenVersion: { increment: 1 } },
+      select: { id: true, clinicId: true, tokenVersion: true },
+    });
+    return {
+      accessToken:  signBusinessAccessToken(updated.id, updated.clinicId, updated.tokenVersion),
+      refreshToken: signBusinessRefreshToken(updated.id, updated.clinicId, updated.tokenVersion),
+    };
+  },
+
+  /** Update this business user's per-category notification preferences. */
+  async setNotificationPrefs(businessUserId: string, prefs: { notifyMessages?: boolean; notifyBookings?: boolean }) {
+    const data: { notifyMessages?: boolean; notifyBookings?: boolean } = {};
+    if (prefs.notifyMessages !== undefined) data.notifyMessages = prefs.notifyMessages;
+    if (prefs.notifyBookings !== undefined) data.notifyBookings = prefs.notifyBookings;
+    return prisma.businessUser.update({
+      where: { id: businessUserId },
+      data,
+      select: { id: true, email: true, fullName: true, clinicId: true, emailVerified: true, notifyMessages: true, notifyBookings: true },
+    });
+  },
+
+  /** Issue + email a fresh verification code (no-op once verified). */
+  async requestEmailVerification(businessUserId: string): Promise<{ devCode?: string }> {
+    const user = await prisma.businessUser.findUnique({
+      where: { id: businessUserId },
+      select: { id: true, email: true, emailVerified: true },
+    });
+    if (!user || user.emailVerified) return {};
+    const code = String(randomInt(100000, 1000000));
+    const codeHash = await hashPassword(code);
+    await prisma.businessEmailVerification.deleteMany({ where: { businessUserId, usedAt: null } });
+    await prisma.businessEmailVerification.create({
+      data: { businessUserId, codeHash, expiresAt: new Date(Date.now() + 30 * 60_000) },
+    });
+    await sendVerificationEmail(user.email, code);
+    if (env.NODE_ENV !== 'production') return { devCode: code };
+    return {};
+  },
+
+  /** Confirm a verification code and mark the business email verified. */
+  async confirmEmailVerification(businessUserId: string, code: string): Promise<void> {
+    const user = await prisma.businessUser.findUnique({ where: { id: businessUserId }, select: { id: true, emailVerified: true } });
+    if (!user) throw new HttpError(404, 'Account not found');
+    if (user.emailVerified) return;
+    const record = await prisma.businessEmailVerification.findFirst({
+      where:   { businessUserId, usedAt: null, expiresAt: { gt: new Date() } },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!record) throw new HttpError(400, 'Invalid or expired code.');
+    const okCode = await verifyPassword(code, record.codeHash);
+    if (!okCode) throw new HttpError(400, 'Invalid or expired code.');
+    await prisma.$transaction([
+      prisma.businessUser.update({ where: { id: businessUserId }, data: { emailVerified: true } }),
+      prisma.businessEmailVerification.update({ where: { id: record.id }, data: { usedAt: new Date() } }),
+      prisma.businessEmailVerification.deleteMany({ where: { businessUserId, usedAt: null } }),
+    ]);
   },
 };

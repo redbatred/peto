@@ -187,13 +187,30 @@ model BusinessUser {
   pushToken    String?
   /// 'ios' | 'android' for the single business device (see PushToken.platform).
   pushPlatform String?
+  emailVerified  Boolean @default(false)
+  notifyMessages Boolean @default(true)
+  notifyBookings Boolean @default(true)
   tokenVersion Int      @default(0)
   clinicId     String   @unique
   clinic       Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  passwordResets BusinessPasswordReset[]
+  passwordResets    BusinessPasswordReset[]
+  emailVerifications BusinessEmailVerification[]
+}
+
+// Short-lived email-verification codes for business accounts (hashed).
+model BusinessEmailVerification {
+  id             String       @id @default(cuid())
+  businessUserId String
+  businessUser   BusinessUser @relation(fields: [businessUserId], references: [id], onDelete: Cascade)
+  codeHash       String
+  expiresAt      DateTime
+  usedAt         DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([businessUserId])
 }
 
 /// Immutable trail of security-sensitive actions (logins, force-logout, account

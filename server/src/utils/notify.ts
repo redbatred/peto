@@ -109,9 +109,9 @@ export async function notifyMessageClinic(
   try {
     const bu = await prisma.businessUser.findUnique({
       where: { clinicId },
-      select: { pushToken: true, pushPlatform: true },
+      select: { pushToken: true, pushPlatform: true, notifyMessages: true },
     });
-    if (bu?.pushToken) {
+    if (bu?.pushToken && bu.notifyMessages) {
       await sendChatPushes([{ token: bu.pushToken, platform: bu.pushPlatform }], title, body, data, unreadTotal);
     }
   } catch (err) {
@@ -131,9 +131,9 @@ export async function notifyClinic(
   try {
     const businessUser = await prisma.businessUser.findUnique({
       where:  { clinicId },
-      select: { pushToken: true },
+      select: { pushToken: true, notifyBookings: true },
     });
-    if (businessUser?.pushToken) {
+    if (businessUser?.pushToken && businessUser.notifyBookings) {
       await sendExpoPush(businessUser.pushToken, title, body, data, categoryId);
     }
   } catch (err) {

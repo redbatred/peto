@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import { Router } from 'express';
+import { z } from 'zod';
 import { differenceInDays } from 'date-fns';
 import { prisma } from '@/prisma/client';
 import { requireBusinessAuth, type BusinessAuthedRequest } from '@/middleware/businessAuth';
@@ -12,7 +13,7 @@ import {
   type AppointmentStatus,
   type AppointmentEventType,
 } from '@/modules/appointments/lifecycle';
-import { loginLimiter, passwordResetLimiter } from '@/middleware/rateLimiters';
+import { loginLimiter, passwordResetLimiter, emailVerifyLimiter, emailConfirmLimiter } from '@/middleware/rateLimiters';
 import { hashPassword } from '@/utils/password';
 import { audit } from '@/utils/audit';
 import { notifyUserBooking } from '@/utils/notify';
@@ -86,6 +87,48 @@ router.post('/auth/reset-password', passwordResetLimiter, async (req, res, next)
   try {
     const { email, code, password } = BusinessResetPasswordSchema.parse(req.body);
     await businessService.resetPassword(email, code, password);
+    res.json({ ok: true });
+  } catch (err) { next(err); }
+});
+
+// ── Account parity: change password, email verification, notification prefs ────
+
+const businessChangePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword:     z.string().min(8).max(72),
+});
+const businessVerifyEmailSchema = z.object({ code: z.string().min(4).max(8) });
+const businessNotifyPrefsSchema = z.object({
+  notifyMessages: z.boolean().optional(),
+  notifyBookings: z.boolean().optional(),
+});
+
+router.patch('/me/password', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const { currentPassword, newPassword } = businessChangePasswordSchema.parse(req.body);
+    const tokens = await businessService.changePassword(req.businessUserId!, currentPassword, newPassword);
+    void audit({ actorType: 'business', actorId: req.businessUserId, action: 'account.password_change', targetType: 'business', targetId: req.businessUserId, ip: req.ip });
+    res.json(tokens);
+  } catch (err) { next(err); }
+});
+
+router.patch('/me/notifications', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const prefs = businessNotifyPrefsSchema.parse(req.body);
+    res.json(await businessService.setNotificationPrefs(req.businessUserId!, prefs));
+  } catch (err) { next(err); }
+});
+
+router.post('/auth/verify-email/request', requireBusinessAuth, emailVerifyLimiter, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    res.json({ ok: true, ...(await businessService.requestEmailVerification(req.businessUserId!)) });
+  } catch (err) { next(err); }
+});
+
+router.post('/auth/verify-email/confirm', requireBusinessAuth, emailConfirmLimiter, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const { code } = businessVerifyEmailSchema.parse(req.body);
+    await businessService.confirmEmailVerification(req.businessUserId!, code);
     res.json({ ok: true });
   } catch (err) { next(err); }
 });

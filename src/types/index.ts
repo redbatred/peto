@@ -254,6 +254,9 @@ export interface BusinessUser {
   fullName: string;
   phone?: string;
   clinicId: ID;
+  emailVerified?: boolean;
+  notifyMessages?: boolean;
+  notifyBookings?: boolean;
 }
 
 export interface BusinessAuthResponse {

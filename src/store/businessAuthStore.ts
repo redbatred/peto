@@ -10,10 +10,12 @@ interface BusinessAuthState {
   refreshToken:  string | null;
   isHydrated:    boolean;
 
-  setAuth:       (data: BusinessAuthResponse) => void;
-  updateClinic:  (clinic: Clinic) => void;
-  clearAuth:     () => void;
-  setHydrated:   () => void;
+  setAuth:        (data: BusinessAuthResponse) => void;
+  updateClinic:   (clinic: Clinic) => void;
+  setBusinessUser:(user: BusinessUser) => void;
+  setTokens:      (accessToken: string, refreshToken: string) => void;
+  clearAuth:      () => void;
+  setHydrated:    () => void;
 }
 
 export const useBusinessAuthStore = create<BusinessAuthState>()(
@@ -34,6 +36,10 @@ export const useBusinessAuthStore = create<BusinessAuthState>()(
         }),
 
       updateClinic: (clinic) => set({ clinic }),
+
+      setBusinessUser: (businessUser) => set({ businessUser }),
+
+      setTokens: (accessToken, refreshToken) => set({ accessToken, refreshToken }),
 
       clearAuth: () =>
         set({ businessUser: null, clinic: null, accessToken: null, refreshToken: null }),
