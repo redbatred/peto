@@ -274,6 +274,10 @@ export const BusinessProfileScreen: React.FC = () => {
       confirmLabel: t('business.profileLogOutTitle'),
       tone: 'danger',
     })) {
+      // Detach this device's push token first (while still authed) so a
+      // signed-out business no longer receives this account's notifications.
+      try { await (await import('@/lib/apiClient')).bizApi.post('/business/push-token/unregister'); }
+      catch { /* best-effort */ }
       clearAuth(); queryClient.clear(); router.replace('/sign-in' as any);
     }
   };

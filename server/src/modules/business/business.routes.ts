@@ -733,4 +733,16 @@ router.post('/push-token', requireBusinessAuth, async (req: BusinessAuthedReques
   } catch (err) { next(err); }
 });
 
+// Detach this device's push token on sign-out so a signed-out business stops
+// receiving pushes. Clears the single token field for the authed business user.
+router.post('/push-token/unregister', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    await prisma.businessUser.update({
+      where: { id: req.businessUserId! },
+      data:  { pushToken: null, pushPlatform: null },
+    });
+    res.status(204).send();
+  } catch (err) { next(err); }
+});
+
 export default router;
