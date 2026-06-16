@@ -1,6 +1,9 @@
 import nodemailer, { type Transporter } from 'nodemailer';
 import { env } from '@/config/env';
 
+/** Logo shown at the top of transactional emails. Swap this URL to change it. */
+const LOGO_URL = 'https://petoo.duckdns.org/assets/logo.png';
+
 /**
  * Transactional email. Uses SMTP when configured (env.SMTP_HOST); otherwise mail
  * is NOT sent: in development the body is logged so flows stay usable without a
@@ -76,8 +79,8 @@ function renderCodeEmail(opts: {
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6f8">
     <tr><td align="center" style="padding:24px 12px">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:14px;overflow:hidden;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
-        <tr><td style="background:#0FB5AE;padding:20px 24px"><span style="color:#ffffff;font-size:20px;font-weight:700">Peto</span></td></tr>
-        <tr><td style="padding:28px 24px 8px;color:#0d1b2a">
+        <tr><td align="center" style="padding:28px 24px 4px"><img src="${LOGO_URL}" alt="Peto" width="150" style="display:block;border:0;outline:none;width:150px;height:auto" /></td></tr>
+        <tr><td style="padding:12px 24px 8px;color:#0d1b2a">
           <h1 style="margin:0 0 12px;font-size:18px;font-weight:700">${heading}</h1>
           <p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:#33414f">${intro}</p>
           <div style="font-size:30px;font-weight:700;letter-spacing:6px;color:#0d1b2a;background:#eef6f6;border-radius:10px;text-align:center;padding:16px 0">${code}</div>
