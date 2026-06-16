@@ -68,7 +68,13 @@
     "newPasswordSameAsOld": "Nova lozinka mora biti drugačija",
     "passwordChanged": "Lozinka promijenjena",
     "notifyMessages": "Obavještenja o porukama",
-    "notifyBookings": "Ažuriranja rezervacija"
+    "notifyBookings": "Ažuriranja rezervacija",
+    "verifyEmail": "Potvrdi e-poštu",
+    "verifyEmailSentTo": "Unesite kod koji smo poslali na {{email}}.",
+    "emailVerified": "E-pošta potvrđena",
+    "sendCode": "Pošalji kod",
+    "resendCode": "Ponovo pošalji kod",
+    "sending": "Slanje…"
   },
   "auth": {
     "petOwner": "Vlasnik ljubimca",

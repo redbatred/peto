@@ -50,6 +50,19 @@ export async function sendMail(
   }
 }
 
+/** Sends an email-verification code. */
+export function sendVerificationEmail(to: string, code: string): Promise<boolean> {
+  const subject = 'Confirm your Peto email';
+  const text =
+    `Your Peto email verification code is ${code}.\n\n` +
+    `It expires in 30 minutes. If you didn't create a Peto account, you can ignore this email.`;
+  const html =
+    `<p>Your Peto email verification code is:</p>` +
+    `<p style="font-size:24px;font-weight:700;letter-spacing:3px">${code}</p>` +
+    `<p>It expires in 30 minutes. If you didn't create a Peto account, you can ignore this email.</p>`;
+  return sendMail(to, subject, text, html);
+}
+
 /** Sends a password-reset code email (consumer or business). */
 export function sendPasswordResetEmail(to: string, code: string): Promise<boolean> {
   const subject = 'Your Peto password reset code';

@@ -19,6 +19,8 @@ model User {
   phone        String?
   avatarUrl    String?
   locale       String   @default("en")
+  // Email verification (soft / non-blocking). Google sign-ups are pre-verified.
+  emailVerified Boolean @default(false)
   // Per-category push preferences (the app still needs OS permission + a token).
   notifyMessages Boolean @default(true)
   notifyBookings Boolean @default(true)
@@ -32,8 +34,22 @@ model User {
   reviews        Review[]
   conversations  Conversation[]
   passwordResets PasswordReset[]
+  emailVerifications EmailVerification[]
   blocks         Block[]
   favorites      Favorite[]
+}
+
+// Short-lived email-verification codes (hashed), one outstanding per user.
+model EmailVerification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }
 
 // Pre-launch waitlist signups from the public landing page. Email OR phone is

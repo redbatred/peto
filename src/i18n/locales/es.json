@@ -68,7 +68,13 @@
     "newPasswordSameAsOld": "La nueva contraseña debe ser diferente",
     "passwordChanged": "Contraseña cambiada",
     "notifyMessages": "Notificaciones de mensajes",
-    "notifyBookings": "Actualizaciones de reservas"
+    "notifyBookings": "Actualizaciones de reservas",
+    "verifyEmail": "Verificar correo",
+    "verifyEmailSentTo": "Introduce el código que enviamos a {{email}}.",
+    "emailVerified": "Correo verificado",
+    "sendCode": "Enviar código",
+    "resendCode": "Reenviar código",
+    "sending": "Enviando…"
   },
   "auth": {
     "petOwner": "Dueño de mascota",

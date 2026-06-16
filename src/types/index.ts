@@ -14,6 +14,8 @@ export interface User {
   phone?: string;
   avatarUrl?: string;
   locale: 'en' | 'sq';
+  /** Whether the email address has been confirmed. */
+  emailVerified?: boolean;
   /** Per-category push preferences. */
   notifyMessages?: boolean;
   notifyBookings?: boolean;

@@ -3,7 +3,7 @@ import { prisma } from '@/prisma/client';
 import { env } from '@/config/env';
 import { HttpError } from '@/middleware/error';
 import { hashPassword, verifyPassword } from '@/utils/password';
-import { sendPasswordResetEmail } from '@/utils/mailer';
+import { sendPasswordResetEmail, sendVerificationEmail } from '@/utils/mailer';
 import {
   signAccessToken,
   signRefreshToken,
@@ -22,6 +22,7 @@ const publicUserSelect = {
   phone:     true,
   avatarUrl: true,
   locale:    true,
+  emailVerified:  true,
   notifyMessages: true,
   notifyBookings: true,
   createdAt: true,
@@ -60,7 +61,52 @@ export const authService = {
       tag: 'user-signup',
     });
 
+    // Kick off email verification (soft / non-blocking). Skipped under test so the
+    // fire-and-forget write can't race the per-test table truncation.
+    if (env.NODE_ENV !== 'test') void this.requestEmailVerification(user.id);
+
     return { user, ...issueSession(user) };
+  },
+
+  /** Issue + email a fresh verification code for a user (no-op if already verified). */
+  async requestEmailVerification(userId: string): Promise<{ devCode?: string }> {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, email: true, emailVerified: true },
+    });
+    if (!user || user.emailVerified) return {};
+
+    const code = String(randomInt(100000, 1000000));
+    const codeHash = await hashPassword(code);
+    await prisma.emailVerification.deleteMany({ where: { userId, usedAt: null } });
+    await prisma.emailVerification.create({
+      data: { userId, codeHash, expiresAt: new Date(Date.now() + 30 * 60_000) },
+    });
+
+    await sendVerificationEmail(user.email, code);
+    if (env.NODE_ENV !== 'production') return { devCode: code };
+    return {};
+  },
+
+  /** Confirm a verification code and mark the email verified. */
+  async confirmEmailVerification(userId: string, code: string): Promise<void> {
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, emailVerified: true } });
+    if (!user) throw new HttpError(404, 'User not found');
+    if (user.emailVerified) return;
+
+    const record = await prisma.emailVerification.findFirst({
+      where:   { userId, usedAt: null, expiresAt: { gt: new Date() } },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!record) throw new HttpError(400, 'Invalid or expired code.');
+    const ok = await verifyPassword(code, record.codeHash);
+    if (!ok) throw new HttpError(400, 'Invalid or expired code.');
+
+    await prisma.$transaction([
+      prisma.user.update({ where: { id: userId }, data: { emailVerified: true } }),
+      prisma.emailVerification.update({ where: { id: record.id }, data: { usedAt: new Date() } }),
+      prisma.emailVerification.deleteMany({ where: { userId, usedAt: null } }),
+    ]);
   },
 
   async login(input: LoginInput) {
@@ -85,6 +131,9 @@ export const authService = {
         phone:     user.phone,
         avatarUrl: user.avatarUrl,
         locale:    user.locale,
+        emailVerified:  user.emailVerified,
+        notifyMessages: user.notifyMessages,
+        notifyBookings: user.notifyBookings,
         createdAt: user.createdAt,
       },
       ...issueSession(user),
@@ -114,6 +163,7 @@ export const authService = {
           data:  {
             googleId:  profile.googleId,
             avatarUrl: byEmail.avatarUrl ?? profile.picture ?? null,
+            emailVerified: true, // Google verified the address
           },
         });
       }
@@ -127,6 +177,7 @@ export const authService = {
           fullName:  profile.name,
           googleId:  profile.googleId,
           avatarUrl: profile.picture ?? null,
+          emailVerified: true, // Google verified the address
         },
       });
       void notifyAdmins({
@@ -146,6 +197,9 @@ export const authService = {
         phone:     user.phone,
         avatarUrl: user.avatarUrl,
         locale:    user.locale,
+        emailVerified:  user.emailVerified,
+        notifyMessages: user.notifyMessages,
+        notifyBookings: user.notifyBookings,
         createdAt: user.createdAt,
       },
       ...issueSession(user),

@@ -92,6 +92,30 @@ describe('auth', () => {
     expect(newLogin.status).toBe(200);
   });
 
+  it('verifies email with a code (request then confirm)', async () => {
+    const { token } = await registerUser('verify@test.dev');
+
+    // Fresh account starts unverified.
+    let me = await api.get('/api/users/me').set(bearer(token));
+    expect(me.body.emailVerified).toBe(false);
+
+    // Request a code (devCode returned outside production).
+    const req = await api.post('/api/auth/verify-email/request').set(bearer(token));
+    expect(req.status).toBe(200);
+    const code = req.body.devCode as string;
+    expect(code).toMatch(/^\d{6}$/);
+
+    // Wrong code is rejected.
+    const bad = await api.post('/api/auth/verify-email/confirm').set(bearer(token)).send({ code: '000000' });
+    expect(bad.status).toBe(400);
+
+    // Correct code verifies.
+    const ok = await api.post('/api/auth/verify-email/confirm').set(bearer(token)).send({ code });
+    expect(ok.status).toBe(200);
+    me = await api.get('/api/users/me').set(bearer(token));
+    expect(me.body.emailVerified).toBe(true);
+  });
+
   it('refreshes the access token', async () => {
     const { refreshToken } = await registerUser('refresh@test.dev');
     const res = await api.post('/api/auth/refresh').send({ refreshToken });

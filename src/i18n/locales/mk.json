@@ -68,7 +68,13 @@
     "newPasswordSameAsOld": "Новата лозинка мора да биде различна",
     "passwordChanged": "Лозинката е променета",
     "notifyMessages": "Известувања за пораки",
-    "notifyBookings": "Ажурирања за резервации"
+    "notifyBookings": "Ажурирања за резервации",
+    "verifyEmail": "Потврди е-пошта",
+    "verifyEmailSentTo": "Внесете го кодот што го испративме на {{email}}.",
+    "emailVerified": "Е-поштата е потврдена",
+    "sendCode": "Испрати код",
+    "resendCode": "Испрати повторно",
+    "sending": "Се испраќа…"
   },
   "auth": {
     "petOwner": "Сопственик на миленик",

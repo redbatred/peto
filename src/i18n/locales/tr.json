@@ -68,7 +68,13 @@
     "newPasswordSameAsOld": "Yeni şifre farklı olmalı",
     "passwordChanged": "Şifre değiştirildi",
     "notifyMessages": "Mesaj bildirimleri",
-    "notifyBookings": "Randevu güncellemeleri"
+    "notifyBookings": "Randevu güncellemeleri",
+    "verifyEmail": "E-postayı doğrula",
+    "verifyEmailSentTo": "{{email}} adresine gönderdiğimiz kodu girin.",
+    "emailVerified": "E-posta doğrulandı",
+    "sendCode": "Kod gönder",
+    "resendCode": "Kodu tekrar gönder",
+    "sending": "Gönderiliyor…"
   },
   "auth": {
     "petOwner": "Evcil hayvan sahibi",

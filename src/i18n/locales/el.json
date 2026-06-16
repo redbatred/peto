@@ -68,7 +68,13 @@
     "newPasswordSameAsOld": "Ο νέος κωδικός πρέπει να είναι διαφορετικός",
     "passwordChanged": "Ο κωδικός άλλαξε",
     "notifyMessages": "Ειδοποιήσεις μηνυμάτων",
-    "notifyBookings": "Ενημερώσεις κρατήσεων"
+    "notifyBookings": "Ενημερώσεις κρατήσεων",
+    "verifyEmail": "Επαλήθευση email",
+    "verifyEmailSentTo": "Εισαγάγετε τον κωδικό που στείλαμε στο {{email}}.",
+    "emailVerified": "Το email επαληθεύτηκε",
+    "sendCode": "Αποστολή κωδικού",
+    "resendCode": "Επαναποστολή κωδικού",
+    "sending": "Αποστολή…"
   },
   "auth": {
     "petOwner": "Ιδιοκτήτης κατοικιδίου",

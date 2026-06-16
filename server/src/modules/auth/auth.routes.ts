@@ -1,5 +1,7 @@
 import { Router } from 'express';
-import { loginLimiter, passwordResetLimiter } from '@/middleware/rateLimiters';
+import { z } from 'zod';
+import { loginLimiter, passwordResetLimiter, emailVerifyLimiter } from '@/middleware/rateLimiters';
+import { requireAuth, type AuthedRequest } from '@/middleware/auth';
 import { authService } from './auth.service';
 import { businessService } from '@/modules/business/business.service';
 import { HttpError } from '@/middleware/error';
@@ -97,6 +99,31 @@ router.post('/reset-password', passwordResetLimiter, async (req, res, next) => {
   try {
     const { email, code, password } = resetPasswordSchema.parse(req.body);
     await authService.resetPassword(email, code, password);
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ── Email verification (authed) ───────────────────────────────────────────────
+
+const verifyEmailSchema = z.object({ code: z.string().min(4).max(8) });
+
+// Request (or re-send) a verification code to the signed-in user's email.
+router.post('/verify-email/request', requireAuth, emailVerifyLimiter, async (req: AuthedRequest, res, next) => {
+  try {
+    const result = await authService.requestEmailVerification(req.userId!);
+    res.json({ ok: true, ...result });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Confirm a verification code.
+router.post('/verify-email/confirm', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    const { code } = verifyEmailSchema.parse(req.body);
+    await authService.confirmEmailVerification(req.userId!, code);
     res.json({ ok: true });
   } catch (err) {
     next(err);

@@ -35,6 +35,20 @@ export const loginLimiter = rateLimit({
 });
 
 /**
+ * Throttles email-verification code requests (which send an email) per user.
+ * Runs after requireAuth, so req.userId is set. Disabled under test.
+ */
+export const emailVerifyLimiter = rateLimit({
+  windowMs: 15 * 60_000,
+  limit: 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === 'test',
+  keyGenerator: (req) => String((req as { userId?: string }).userId ?? req.ip ?? 'anon'),
+  message: { error: 'Too many requests. Please try again in a little while.' },
+});
+
+/**
  * Throttles abuse reports so an authenticated user can't spam the moderation
  * queue. Keyed per account (falling back to IP). Disabled under test.
  */

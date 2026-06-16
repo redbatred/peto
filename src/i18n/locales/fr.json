@@ -68,7 +68,13 @@
     "newPasswordSameAsOld": "Le nouveau mot de passe doit être différent",
     "passwordChanged": "Mot de passe modifié",
     "notifyMessages": "Notifications de messages",
-    "notifyBookings": "Mises à jour des rendez-vous"
+    "notifyBookings": "Mises à jour des rendez-vous",
+    "verifyEmail": "Vérifier l'e-mail",
+    "verifyEmailSentTo": "Saisissez le code envoyé à {{email}}.",
+    "emailVerified": "E-mail vérifié",
+    "sendCode": "Envoyer le code",
+    "resendCode": "Renvoyer le code",
+    "sending": "Envoi…"
   },
   "auth": {
     "petOwner": "Propriétaire",

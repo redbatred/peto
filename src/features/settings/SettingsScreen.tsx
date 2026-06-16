@@ -14,6 +14,7 @@ import {
   LockKeyIcon,
   ChatCircleIcon,
   CalendarCheckIcon,
+  WarningCircleIcon,
 } from 'phosphor-react-native';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelector } from '@/components/flags/LanguageSelector';
@@ -303,6 +304,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
                     label={t('misc.editProfile')}
                     onPress={() => router.push('/edit-profile')}
                   />
+                  {user && user.emailVerified === false ? (
+                    <SettingRow
+                      icon={<WarningCircleIcon size={18} color={theme.colors.warning} weight="regular" />}
+                      label={t('settings.verifyEmail')}
+                      onPress={() => router.push('/verify-email' as never)}
+                    />
+                  ) : null}
                   <SettingRow
                     icon={<LockKeyIcon size={18} color={theme.colors.primary} weight="regular" />}
                     label={t('settings.changePassword')}

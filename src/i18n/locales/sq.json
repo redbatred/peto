@@ -68,7 +68,13 @@
     "newPasswordSameAsOld": "Fjalëkalimi i ri duhet të jetë i ndryshëm",
     "passwordChanged": "Fjalëkalimi u ndryshua",
     "notifyMessages": "Njoftime për mesazhe",
-    "notifyBookings": "Përditësime rezervimesh"
+    "notifyBookings": "Përditësime rezervimesh",
+    "verifyEmail": "Verifiko email",
+    "verifyEmailSentTo": "Shkruani kodin që dërguam te {{email}}.",
+    "emailVerified": "Email-i u verifikua",
+    "sendCode": "Dërgo kodin",
+    "resendCode": "Ridërgo kodin",
+    "sending": "Po dërgohet…"
   },
   "auth": {
     "petOwner": "Pronar kafshe",
