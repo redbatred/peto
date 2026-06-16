@@ -24,6 +24,8 @@ import { useStartConversation } from '@/features/chat/hooks';
 import { useUpdateAppointment } from './hooks/useUpdateAppointment';
 import { useCancelAppointment } from './hooks/useCancelAppointment';
 import { useRescheduleAppointment } from './hooks/useRescheduleAppointment';
+import { useAppointmentEvents } from './hooks/useAppointmentEvents';
+import { AppointmentTimeline } from './components/AppointmentTimeline';
 import { CancelAppointmentModal } from './components/CancelAppointmentModal';
 import { RescheduleModal } from './components/RescheduleModal';
 import { useClinicAvailability } from '@/features/bookAppointment/hooks/useClinicAvailability';
@@ -67,6 +69,7 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
   const { updateAppointment, isPending: saving }  = useUpdateAppointment();
   const { cancelAppointment, isPending: cancelling } = useCancelAppointment();
   const { reschedule, isPending: rescheduling, error: rescheduleError } = useRescheduleAppointment();
+  const { events } = useAppointmentEvents(id);
   const { mutate: startConversation } = useStartConversation();
 
   const appointment = appointments.find((a) => a.id === id);
@@ -319,6 +322,9 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
             </AppText>
           )}
         </Card>
+
+        {/* ── 5b. Status history ── */}
+        <AppointmentTimeline events={events} />
 
         {/* ── 6. Actions ── */}
         {isUpcoming && (
