@@ -129,9 +129,7 @@
     .paws { position: absolute; inset: 0; }
     .paws b { position: absolute; display: block; will-change: transform; }
     .paws b svg { display: block; }
-    /* scroll progress */
-    .scroll-prog { position: fixed; top: 0; left: 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: left;
-      background: linear-gradient(90deg, var(--teal), var(--amber), var(--coral)); z-index: 100; }
+
 
     /* ── Header ─────────────────────────────────── */
     .header { position: sticky; top: 0; z-index: 60; background: rgba(255,252,247,0.82); backdrop-filter: blur(12px); border-bottom: 1px solid transparent; transition: border-color .3s, box-shadow .3s; }
@@ -322,8 +320,87 @@
     .final h2 { font-size: clamp(28px, 4vw, 42px); margin-bottom: 11px; }
     .final p { color: var(--ink-2); font-size: 17px; margin-bottom: 30px; }
     .final .btn-cta { font-size: 17px; padding: 17px 34px; border-radius: 18px; }
+    /* App store "coming soon" badges */
+    .apps { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
+    .apps .badge { display: inline-flex; align-items: center; gap: 10px; background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 11px 18px; box-shadow: var(--shadow-sm); color: var(--navy); font-weight: 700; font-size: 14.5px; transition: transform .25s var(--ease), box-shadow .25s; position: relative; }
+    .apps .badge:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .apps .badge svg { width: 22px; height: 22px; color: var(--teal-deep); }
+    .apps .badge .soon { display: block; font-family: var(--fhand); color: var(--coral); font-size: 15px; font-weight: 700; line-height: 1; margin-top: 1px; }
+    .apps .label { width: 100%; text-align: center; color: var(--ink-2); font-size: 14px; font-weight: 600; margin-top: 4px; }
 
-    /* Footer */
+    /* ── Stats band ─────────────────────────────────── */
+    .stats { padding: 30px 0 20px; }
+    .stats-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 34px; display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 32px; align-items: center; position: relative; overflow: hidden; }
+    @media (max-width: 860px) { .stats-card { grid-template-columns: 1fr; gap: 14px; padding: 26px; } }
+    .stats-art { position: relative; display: grid; place-items: center; }
+    .stats-art .halo { position: absolute; width: 82%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, var(--mint), transparent 70%); }
+    .stats-art img { position: relative; width: min(340px, 96%); animation: bob 7.5s ease-in-out infinite; }
+    .stats-head { margin-bottom: 22px; }
+    .stats-head .kicker { font-family: var(--fhand); font-size: 24px; color: var(--coral); transform: rotate(-2deg); display: inline-block; }
+    .stats-head h2 { font-size: clamp(22px, 2.8vw, 30px); margin: 4px 0 8px; }
+    .stats-head p { color: var(--ink-2); font-size: 15.5px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .stat { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: var(--radius-sm); background: #FFFDFB; border: 1px solid var(--line); transition: transform .3s var(--ease), box-shadow .3s; }
+    .stat:hover { transform: translateY(-4px); box-shadow: var(--shadow-sm); }
+    .stat .s-ico { flex-shrink: 0; color: var(--teal); margin-top: 2px; display: inline-flex; }
+    .stat .s-ico svg { width: 24px; height: 24px; }
+    .stat:nth-child(2) .s-ico { color: var(--coral); }
+    .stat:nth-child(3) .s-ico { color: var(--purple); }
+    .stat:nth-child(4) .s-ico { color: var(--amber); }
+    .stat .s-val { font-family: var(--fdisplay); font-weight: 600; font-size: clamp(20px, 2.6vw, 26px); color: var(--navy); line-height: 1.1; }
+    .stat .s-val.count { color: var(--teal); }
+    .stat .s-tag { font-weight: 700; font-size: 13.5px; color: var(--ink); margin-top: 1px; }
+    .stat .s-sub { color: var(--ink-2); font-size: 12.5px; line-height: 1.45; margin-top: 2px; }
+    /* floating accent paws around the stats card */
+    .stats-card .paw-deco { position: absolute; z-index: 0; opacity: .4; pointer-events: none; will-change: transform; }
+    .stats-card .paw-deco svg { display: block; }
+    .stats-card .paw-deco.p1 { top: 12px; right: 14px; color: var(--teal); animation: floaty 7s ease-in-out infinite; }
+    .stats-card .paw-deco.p2 { bottom: 14px; left: 18px; color: var(--coral); animation: floaty 8s ease-in-out .6s infinite; }
+    @media (max-width: 860px) { .stats-card .paw-deco { display: none; } }
+
+    /* ── FAQ accordion ─────────────────────────────────── */
+    .faq-list { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; }
+    .faq-item { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; transition: box-shadow .3s, border-color .3s; }
+    .faq-item.open { box-shadow: var(--shadow-sm); border-color: rgba(22,179,166,0.3); }
+    .faq-q { width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; background: transparent; border: 0; cursor: pointer; padding: 18px 20px; font-family: var(--fdisplay); font-weight: 600; font-size: 17px; color: var(--navy); outline: none; -webkit-tap-highlight-color: transparent; }
+    .faq-q:hover { color: var(--teal-deep); }
+    .faq-q:focus-visible { box-shadow: inset 0 0 0 2.5px var(--teal); border-radius: var(--radius-sm); }
+    .faq-q .q-ico { flex-shrink: 0; width: 24px; height: 24px; display: grid; place-items: center; color: var(--teal); transition: transform .35s var(--ease), color .3s; }
+    .faq-item.open .q-ico { transform: rotate(-8deg); color: var(--teal-deep); }
+    .faq-q .q-ico svg { width: 22px; height: 22px; }
+    .faq-q .q-text { flex: 1; }
+    .faq-q .chev { flex-shrink: 0; width: 20px; height: 20px; color: var(--ink-2); transition: transform .35s var(--ease); }
+    .faq-item.open .chev { transform: rotate(180deg); color: var(--teal); }
+    .faq-a { max-height: 0; overflow: hidden; transition: max-height .4s var(--ease); }
+    .faq-a .a-inner { padding: 0 20px 20px 64px; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+    @media (max-width: 560px) { .faq-a .a-inner { padding-left: 20px; } .faq-q { font-size: 16px; padding: 16px 16px; gap: 10px; } }
+
+    /* ── Playful animations ─────────────────────────────────── */
+    /* Paw that walks the steps path */
+    .steps-paw { position: absolute; top: 16px; left: 8%; width: 34px; height: 34px; z-index: 2; color: var(--coral); opacity: 0; filter: drop-shadow(0 4px 6px rgba(13,27,42,.18)); offset-path: path('M0 0 C 100 -26, 200 34, 300 0 S 500 -26, 600 0'); offset-rotate: auto; offset-distance: 0%; }
+    .steps-paw.go { opacity: 1; animation: pawWalk 2.6s var(--ease) forwards; }
+    .steps-paw svg { width: 100%; height: 100%; }
+    @keyframes pawWalk { 0%{offset-distance:0%; opacity:0} 8%{opacity:1} 92%{opacity:1} 100%{offset-distance:100%; opacity:0} }
+    @media (max-width: 760px) { .steps-paw { display: none; } }
+    /* Feature-card wiggle on hover */
+    .feat .ico { transform-box: fill-box; }
+    .feat:hover .ico { animation: wiggle .6s var(--ease); }
+    @keyframes wiggle { 0%{transform:rotate(0)} 25%{transform:rotate(-10deg) scale(1.1)} 50%{transform:rotate(8deg) scale(1.1)} 75%{transform:rotate(-5deg) scale(1.06)} 100%{transform:rotate(0)} }
+    /* Hero pet happy shake on stage hover */
+    .hero-art .pet { transform-origin: 50% 90%; }
+    .hero-art:hover .pet { animation: petHappy 1s ease-in-out; }
+    @keyframes petHappy { 0%,100%{transform:rotate(0)} 20%{transform:rotate(-2.5deg)} 40%{transform:rotate(2.5deg)} 60%{transform:rotate(-1.5deg)} 80%{transform:rotate(1.5deg)} }
+    /* Peeking mascot */
+    .peek { position: absolute; z-index: 2; opacity: 0; pointer-events: none; will-change: transform; }
+    .peek svg { display: block; }
+    .peek .body { animation: peekBob 3s ease-in-out infinite; }
+    @keyframes peekBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+    .faq .peek { bottom: -6px; right: 6%; color: var(--teal); transform: translate(40px, 30px) rotate(12deg); }
+    .faq.in .peek { animation: peekIn 1s var(--ease) .25s forwards; }
+    @keyframes peekIn { 0%{opacity:0; transform:translate(60px,40px) rotate(16deg)} 60%{opacity:1} 100%{opacity:.9; transform:translate(0,0) rotate(6deg)} }
+    @media (max-width: 700px) { .peek { display: none; } }
+
+
     .footer { background: var(--navy); color: #8FA3BC; padding: 36px 0; font-size: 13.5px; }
     .footer-in { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
     .footer img { height: clamp(24px, 6vw, 30px); width: auto; max-width: 60vw; object-fit: contain; }
@@ -341,16 +418,17 @@
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
-      .reveal, .stagger > *, .hero [data-rise], .hero-art .parallax, .join-ok { opacity: 1 !important; transform: none !important; }
+      .reveal, .stagger > *, .hero [data-rise], .hero-art .parallax, .join-ok, .peek { opacity: 1 !important; transform: none !important; }
       html { scroll-behavior: auto; }
       .steps-path path { stroke-dashoffset: 0; }
+      .steps-paw { display: none !important; }
     }
   </style>
 </head>
 <body>
   <div id="petoTrail" aria-hidden="true"></div>
   <div id="petoCursor" aria-hidden="true"><span id="petoCursorInner" class="arrow"></span></div>
-  <div class="scroll-prog" id="scrollProg" aria-hidden="true"></div>
+
   <div class="atmos" aria-hidden="true">
     <div class="cursor-glow" id="cursorGlow"></div>
     <div class="atmos-scroll" id="atmosScroll">
@@ -432,6 +510,33 @@
       <div class="marquee-track" id="marquee"></div>
     </div>
 
+    <!-- Stats -->
+    <section class="stats">
+      <div class="wrap">
+        <div class="stats-card reveal">
+          <span class="paw-deco p1" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="8" r="2.1"/><circle cx="12.5" cy="6.2" r="2.1"/><circle cx="17.6" cy="8.4" r="2"/><path d="M12 11c2.6 0 4.6 2 4.6 4.2 0 1.6-1.2 2.4-2.5 2.4-.9 0-1.4-.4-2.1-.4s-1.2.4-2.1.4c-1.3 0-2.5-.8-2.5-2.4C7.4 13 9.4 11 12 11z"/></svg></span>
+          <span class="paw-deco p2" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="8" r="2.1"/><circle cx="12.5" cy="6.2" r="2.1"/><circle cx="17.6" cy="8.4" r="2"/><path d="M12 11c2.6 0 4.6 2 4.6 4.2 0 1.6-1.2 2.4-2.5 2.4-.9 0-1.4-.4-2.1-.4s-1.2.4-2.1.4c-1.3 0-2.5-.8-2.5-2.4C7.4 13 9.4 11 12 11z"/></svg></span>
+          <div class="stats-art">
+            <span class="halo" aria-hidden="true"></span>
+            <img src="/assets/customers.png" alt="Pronarë kafshësh që përdorin Peto" width="340" height="340" loading="lazy">
+          </div>
+          <div class="stats-body">
+            <div class="stats-head">
+              <span class="kicker" data-i18n="stats.kicker"></span>
+              <h2 data-i18n="stats.title"></h2>
+              <p data-i18n="stats.sub"></p>
+            </div>
+            <div class="stat-grid">
+              <div class="stat"><span class="s-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 6 3.5 9S14.5 18.5 12 21c-2.5-2.5-3.5-6-3.5-9S9.5 5.5 12 3z"/></svg></span><div><div class="s-val count" data-count="12">12</div><div class="s-tag" data-i18n="stats.1t"></div><div class="s-sub" data-i18n="stats.1s"></div></div></div>
+              <div class="stat"><span class="s-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.3-8.6C1 9 2.6 5.6 6 5.6c2 0 3.2 1.2 4 2.4.8-1.2 2-2.4 4-2.4 3.4 0 5 3.4 3.3 6.8C19 16.6 12 21 12 21z"/></svg></span><div><div class="s-val count" data-count="2">2</div><div class="s-tag" data-i18n="stats.2t"></div><div class="s-sub" data-i18n="stats.2s"></div></div></div>
+              <div class="stat"><span class="s-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20H5.6A1.6 1.6 0 0 1 4 18.4v-3.2A1.6 1.6 0 0 1 5.6 13.7h1m9.8 6.3h-2.8m5.8 0h-.8a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1h.8M8.5 13.7 9.3 11a1 1 0 0 1 1-.7h6.4a1 1 0 0 1 1 .8l.5 2.6"/><circle cx="7.5" cy="17.5" r="1.4"/><circle cx="16.5" cy="17.5" r="1.4"/></svg></span><div><div class="s-val" data-i18n="stats.3n"></div><div class="s-tag" data-i18n="stats.3t"></div><div class="s-sub" data-i18n="stats.3s"></div></div></div>
+              <div class="stat"><span class="s-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/></svg></span><div><div class="s-val" data-i18n="stats.4n"></div><div class="s-tag" data-i18n="stats.4t"></div><div class="s-sub" data-i18n="stats.4s"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Features -->
     <section class="sec soft" id="features">
       <div class="wrap">
@@ -492,10 +597,48 @@
         <div class="sec-head reveal"><span class="kicker">easy peasy</span><h2 data-i18n="steps.title">Si funksionon</h2></div>
         <div class="steps-wrap">
           <svg class="steps-path" id="stepsPath" viewBox="0 0 800 60" preserveAspectRatio="none" aria-hidden="true"><path d="M10 30 C 180 -10, 260 70, 400 30 S 620 -10, 790 30"/></svg>
+          <span class="steps-paw" id="stepsPaw" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="8" r="2.1"/><circle cx="12.5" cy="6.2" r="2.1"/><circle cx="17.6" cy="8.4" r="2"/><path d="M12 11c2.6 0 4.6 2 4.6 4.2 0 1.6-1.2 2.4-2.5 2.4-.9 0-1.4-.4-2.1-.4s-1.2.4-2.1.4c-1.3 0-2.5-.8-2.5-2.4C7.4 13 9.4 11 12 11z"/></svg></span>
           <div class="steps-grid">
             <div class="step reveal"><div class="n">1</div><h3 data-i18n="steps.1t">Regjistrohuni në listë</h3><p data-i18n="steps.1s">Lini emailin ose numrin e telefonit dhe merrni vendin tuaj në radhë.</p></div>
             <div class="step reveal"><div class="n">2</div><h3 data-i18n="steps.2t">Merrni ftesën e parë</h3><p data-i18n="steps.2s">Sapo Peto të niset, ju njoftojmë të parët me email ose SMS.</p></div>
             <div class="step reveal"><div class="n">3</div><h3 data-i18n="steps.3t">Shijoni 2 muaj falas</h3><p data-i18n="steps.3s">Shkarkoni aplikacionin dhe oferta juaj aktivizohet automatikisht.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="sec faq" id="faq">
+      <span class="peek" aria-hidden="true"><span class="body"><svg width="54" height="54" viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="8" r="2.1"/><circle cx="12.5" cy="6.2" r="2.1"/><circle cx="17.6" cy="8.4" r="2"/><path d="M12 11c2.6 0 4.6 2 4.6 4.2 0 1.6-1.2 2.4-2.5 2.4-.9 0-1.4-.4-2.1-.4s-1.2.4-2.1.4c-1.3 0-2.5-.8-2.5-2.4C7.4 13 9.4 11 12 11z"/></svg></span></span>
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="kicker" data-i18n="faq.kicker"></span>
+          <h2 data-i18n="faq.title"></h2>
+        </div>
+        <div class="faq-list reveal" id="faqList">
+          <div class="faq-item open">
+            <button class="faq-q" aria-expanded="true"><span class="q-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="q-text" data-i18n="faq.q1"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="faq-a"><div class="a-inner" data-i18n="faq.a1"></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" aria-expanded="false"><span class="q-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .5c0 1.7-2.5 2-2.5 3.3M12 17h.01"/></svg></span><span class="q-text" data-i18n="faq.q2"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="faq-a"><div class="a-inner" data-i18n="faq.a2"></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" aria-expanded="false"><span class="q-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="9" r="2.1"/><circle cx="12.5" cy="7" r="2.1"/><circle cx="17.5" cy="9" r="2"/><path d="M12 12c2.6 0 4.6 2 4.6 4.2 0 1.6-1.2 2.4-2.5 2.4-.9 0-1.4-.4-2.1-.4s-1.2.4-2.1.4c-1.3 0-2.5-.8-2.5-2.4C7.4 14 9.4 12 12 12z"/></svg></span><span class="q-text" data-i18n="faq.q3"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="faq-a"><div class="a-inner" data-i18n="faq.a3"></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" aria-expanded="false"><span class="q-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 6 3.5 9S14.5 18.5 12 21c-2.5-2.5-3.5-6-3.5-9S9.5 5.5 12 3z"/></svg></span><span class="q-text" data-i18n="faq.q4"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="faq-a"><div class="a-inner" data-i18n="faq.a4"></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" aria-expanded="false"><span class="q-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span class="q-text" data-i18n="faq.q5"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="faq-a"><div class="a-inner" data-i18n="faq.a5"></div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" aria-expanded="false"><span class="q-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/><circle cx="12" cy="12" r="4.5"/></svg></span><span class="q-text" data-i18n="faq.q6"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="faq-a"><div class="a-inner" data-i18n="faq.a6"></div></div>
           </div>
         </div>
       </div>
@@ -508,6 +651,11 @@
         <h2 data-i18n="final.title">Vendi juaj në radhë po pret</h2>
         <p data-i18n="final.sub">Bashkohuni me listën e pritjes. Zgjat vetëm 10 sekonda.</p>
         <a class="btn-cta" href="#join" data-i18n="final.cta">Më rezervo vendin falas</a>
+        <div class="apps">
+          <span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.94c-.03-2.6 2.13-3.85 2.23-3.91-1.21-1.77-3.1-2.02-3.77-2.04-1.6-.16-3.13.94-3.94.94-.82 0-2.07-.92-3.41-.89-1.75.03-3.37 1.02-4.27 2.59-1.83 3.17-.47 7.85 1.31 10.42.87 1.26 1.9 2.67 3.25 2.62 1.31-.05 1.8-.84 3.38-.84 1.57 0 2.02.84 3.4.81 1.4-.02 2.29-1.28 3.14-2.55.99-1.46 1.4-2.88 1.42-2.95-.03-.01-2.72-1.04-2.74-4.2zM14.63 5.6c.72-.87 1.2-2.08 1.07-3.29-1.04.04-2.3.69-3.04 1.56-.67.77-1.25 2-1.1 3.19 1.16.09 2.35-.59 3.07-1.46z"/></svg><div><span>App Store</span><span class="soon">coming soon</span></div></span>
+          <span class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 2.3c-.3.3-.5.8-.5 1.4v16.6c0 .6.2 1.1.5 1.4l.1.1L13 12.1v-.2L3.7 2.2l-.1.1zM16.3 15l-3-3 3-3 3.6 2.1c.5.3.5.9 0 1.2L16.3 15zM15.9 15.4L5.3 21.3c-.4.2-.8.2-1.1 0l9.7-9.7 2 3.8zM4.2 2.7c.3-.2.7-.2 1.1 0l10.6 5.9-2 3.8L4.2 2.7z"/></svg><div><span>Google Play</span><span class="soon">coming soon</span></div></span>
+          <span class="label" data-i18n="apps.label"></span>
+        </div>
       </div>
     </section>
   </main>
@@ -571,7 +719,29 @@
         'final.title': 'Vendi juaj në radhë po pret',
         'final.sub': 'Bashkohuni me listën e pritjes. Zgjat vetëm 10 sekonda.',
         'final.cta': 'Më rezervo vendin falas',
-        'footer.tag': 'Kujdes, lidhje dhe shoqëri për kafshët tuaja.'
+        'apps.label': 'Së shpejti në App Store dhe Google Play',
+        'footer.tag': 'Kujdes, lidhje dhe shoqëri për kafshët tuaja.',
+        'stats.kicker': 'pse Peto',
+        'stats.title': 'E ndërtuar me dashuri për kafshët dhe pronarët e tyre',
+        'stats.sub': 'Një aplikacion i lehtë, i shpejtë dhe i sigurt, që flet gjuhën tuaj.',
+        'stats.1n': '12', 'stats.1t': 'gjuhë', 'stats.1s': 'Shqip, italisht, anglisht dhe 9 të tjera',
+        'stats.2n': '2', 'stats.2t': 'muaj falas', 'stats.2s': 'Për të gjithë që regjistrohen herët',
+        'stats.3n': 'Veteriner + grooming', 'stats.3t': 'shërbime', 'stats.3s': 'Vizita, vaksina, kujdes dhe më shumë',
+        'stats.4n': 'iOS & Android', 'stats.4t': 'aplikacion', 'stats.4s': 'Në telefonin tuaj, kudo që jeni',
+        'faq.kicker': 'pyetje',
+        'faq.title': 'Pyetjet që ju bëni më shpesh',
+        'faq.q1': 'Kur do të niset Peto?',
+        'faq.a1': 'Peto po përgatitet për nisje. Regjistrohuni në listën e pritjes dhe ju njoftojmë sapo aplikacioni të jetë gati, me 2 muaj falas.',
+        'faq.q2': 'Si funksionojnë 2 muajt falas?',
+        'faq.a2': 'Çdo person që regjistrohet në listën e pritjes merr 2 muaj falas sapo Peto të niset. Oferta aktivizohet automatikisht kur hapni llogarinë.',
+        'faq.q3': 'Për cilat kafshë dhe shërbime është Peto?',
+        'faq.a3': 'Peto mbulon qen, mace dhe kafshë të tjera shtëpiake. Gjeni veteriner dhe sallone grooming, rezervoni vizita dhe mbani kartelën e shëndetit në një vend.',
+        'faq.q4': 'Në cilat vende funksionon?',
+        'faq.a4': 'Peto niset fillimisht në Shqipëri dhe Itali, dhe së shpejti në më shumë vende. Klinikat dhe salonet mund të bashkohen nga diku që janë.',
+        'faq.q5': 'A janë të sigurta të dhënat e kafshës sime?',
+        'faq.a5': 'Po. Të dhënat tuaja dhe të kafshës ruhen në mënyrë të sigurt dhe nuk ndahen kurrë pa lejen tuaj. Kontrolloni gjithmonë se me kë i ndani kartelën.',
+        'faq.q6': 'Sa kushton pas 2 muajve falas?',
+        'faq.a6': 'Pronarët e kafshëve përdorin Peto falas. Për klinikat dhe salonet ka plane të qarta pa tarifa të fshehura, të cilat i shihni para se të zgjidhni.'
       },
       en: {
         'meta.title': 'Peto: Everything for your pet, in one app',
@@ -620,7 +790,29 @@
         'final.title': 'Your spot in line is waiting',
         'final.sub': 'Join the waitlist. It takes just 10 seconds.',
         'final.cta': 'Save my spot for free',
-        'footer.tag': 'Care, connection and companionship for your pets.'
+        'apps.label': 'Coming soon to the App Store and Google Play',
+        'footer.tag': 'Care, connection and companionship for your pets.',
+        'stats.kicker': 'why Peto',
+        'stats.title': 'Made with love for pets and the people who love them',
+        'stats.sub': 'A light, fast and safe app that speaks your language.',
+        'stats.1n': '12', 'stats.1t': 'languages', 'stats.1s': 'Albanian, Italian, English and 9 more',
+        'stats.2n': '2', 'stats.2t': 'months free', 'stats.2s': 'For everyone who signs up early',
+        'stats.3n': 'Vet + grooming', 'stats.3t': 'services', 'stats.3s': 'Visits, vaccines, care and more',
+        'stats.4n': 'iOS & Android', 'stats.4t': 'app', 'stats.4s': 'On your phone, wherever you are',
+        'faq.kicker': 'questions',
+        'faq.title': 'The questions you ask most',
+        'faq.q1': 'When will Peto launch?',
+        'faq.a1': 'Peto is getting ready to launch. Join the waitlist and we will let you know the moment the app is ready, with 2 free months included.',
+        'faq.q2': 'How do the 2 free months work?',
+        'faq.a2': 'Everyone who joins the waitlist gets 2 free months once Peto launches. The offer activates automatically when you open your account.',
+        'faq.q3': 'Which pets and services is Peto for?',
+        'faq.a3': 'Peto covers dogs, cats and other pets. Find vets and grooming salons, book visits and keep the health record in one place.',
+        'faq.q4': 'Which countries does it work in?',
+        'faq.a4': 'Peto launches first in Albania and Italy, and soon in more countries. Clinics and salons can join from anywhere they are.',
+        'faq.q5': 'Is my pet’s data safe?',
+        'faq.a5': 'Yes. Your data and your pet’s data are stored securely and never shared without your permission. You always control who you share the record with.',
+        'faq.q6': 'How much does it cost after the 2 free months?',
+        'faq.a6': 'Pet owners use Peto for free. For clinics and salons there are clear plans with no hidden fees, which you see before you choose.'
       },
       it: {
         'meta.title': 'Peto: Tutto per il tuo animale, in un’unica app',
@@ -669,7 +861,29 @@
         'final.title': 'Il tuo posto in fila ti aspetta',
         'final.sub': 'Iscriviti alla lista d’attesa. Bastano 10 secondi.',
         'final.cta': 'Riserva il mio posto gratis',
-        'footer.tag': 'Cura, connessione e compagnia per i tuoi animali.'
+        'apps.label': 'Prossimamente su App Store e Google Play',
+        'footer.tag': 'Cura, connessione e compagnia per i tuoi animali.',
+        'stats.kicker': 'perché Peto',
+        'stats.title': 'Fatto con amore per gli animali e chi li ama',
+        'stats.sub': 'Un’app leggera, veloce e sicura che parla la tua lingua.',
+        'stats.1n': '12', 'stats.1t': 'lingue', 'stats.1s': 'Albanese, italiano, inglese e altre 9',
+        'stats.2n': '2', 'stats.2t': 'mesi gratis', 'stats.2s': 'Per chi si iscrive in anticipo',
+        'stats.3n': 'Veterinario + toelettatura', 'stats.3t': 'servizi', 'stats.3s': 'Visite, vaccini, cura e altro',
+        'stats.4n': 'iOS & Android', 'stats.4t': 'app', 'stats.4s': 'Sul tuo telefono, ovunque tu sia',
+        'faq.kicker': 'domande',
+        'faq.title': 'Le domande che ci fai più spesso',
+        'faq.q1': 'Quando uscirà Peto?',
+        'faq.a1': 'Peto si sta preparando al lancio. Iscriviti alla lista d’attesa e ti avviseremo appena l’app sarà pronta, con 2 mesi gratis inclusi.',
+        'faq.q2': 'Come funzionano i 2 mesi gratis?',
+        'faq.a2': 'Chiunque si iscriva alla lista d’attesa riceve 2 mesi gratis al lancio di Peto. L’offerta si attiva automaticamente quando apri il tuo account.',
+        'faq.q3': 'Per quali animali e servizi è Peto?',
+        'faq.a3': 'Peto è per cani, gatti e altri animali domestici. Trova veterinari e saloni di toelettatura, prenota visite e conserva la cartella sanitaria in un unico posto.',
+        'faq.q4': 'In quali paesi funziona?',
+        'faq.a4': 'Peto debutta prima in Albania e in Italia, e presto in altri paesi. Le cliniche e i saloni possono iscriversi da qualsiasi luogo.',
+        'faq.q5': 'I dati del mio animale sono al sicuro?',
+        'faq.a5': 'Sì. I tuoi dati e quelli del tuo animale sono conservati in modo sicuro e non vengono mai condivisi senza il tuo permesso. Tu decidi sempre con chi condividere la cartella.',
+        'faq.q6': 'Quanto costa dopo i 2 mesi gratis?',
+        'faq.a6': 'I proprietari usano Peto gratis. Per cliniche e saloni ci sono piani chiari senza costi nascosti, che vedi prima di scegliere.'
       }
     };
 
@@ -773,22 +987,89 @@
         .catch(function () { btn.disabled = false; showErr(t('form.errNet')); });
     });
 
-    // Scroll reveal + steps path draw
+    // Scroll reveal + steps path draw + count-up
+    var reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function countUp(el) {
+      var target = parseInt(el.getAttribute('data-count'), 10) || 0;
+      if (reduceMotion) { el.textContent = String(target); return; }
+      var start = 0, dur = 1100, t0 = null;
+      function step(ts) {
+        if (!t0) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur);
+        var eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
+        el.textContent = String(Math.round(start + (target - start) * eased));
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    function openFaq(item, panel, open) {
+      if (open) { panel.style.maxHeight = panel.scrollHeight + 'px'; }
+      else { panel.style.maxHeight = '0px'; }
+      item.classList.toggle('open', open);
+      item.querySelector('.faq-q').setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    function initFaq() {
+      var items = document.querySelectorAll('.faq-item');
+      items.forEach(function (item) {
+        var btn = item.querySelector('.faq-q');
+        var panel = item.querySelector('.faq-a');
+        // set initial panel heights (first item open by default)
+        openFaq(item, panel, item.classList.contains('open'));
+        btn.addEventListener('click', function () {
+          var willOpen = !item.classList.contains('open');
+          // close every other item for a tidy single-open accordion
+          items.forEach(function (other) {
+            if (other !== item) openFaq(other, other.querySelector('.faq-a'), false);
+          });
+          openFaq(item, panel, willOpen);
+        });
+      });
+      // recalc on resize so open panels keep the right height
+      addEventListener('resize', function () {
+        var openItem = document.querySelector('.faq-item.open');
+        if (openItem) openFaq(openItem, openItem.querySelector('.faq-a'), true);
+      }, { passive: true });
+    }
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            en.target.classList.add('in');
+            var parentSec = en.target.closest('.faq');
+            if (parentSec) parentSec.classList.add('in'); // triggers peeking mascot
+            io.unobserve(en.target);
+          }
+        });
       }, { threshold: 0.14 });
       document.querySelectorAll('.reveal, .stagger').forEach(function (el) { io.observe(el); });
       var sp = document.getElementById('stepsPath');
+      var stepsPaw = document.getElementById('stepsPaw');
       if (sp) {
         var io2 = new IntersectionObserver(function (entries) {
-          entries.forEach(function (en) { if (en.isIntersecting) { sp.classList.add('draw'); io2.unobserve(en.target); } });
+          entries.forEach(function (en) {
+            if (en.isIntersecting) {
+              sp.classList.add('draw');
+              if (stepsPaw && !reduceMotion) {
+                stepsPaw.classList.remove('go'); void stepsPaw.offsetWidth; stepsPaw.classList.add('go');
+              }
+              io2.unobserve(en.target);
+            }
+          });
         }, { threshold: 0.5 });
         io2.observe(sp);
+      }
+      // count-up stats
+      var counters = document.querySelectorAll('[data-count]');
+      if (counters.length) {
+        var io3 = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { countUp(en.target); io3.unobserve(en.target); } });
+        }, { threshold: 0.6 });
+        counters.forEach(function (c) { io3.observe(c); });
       }
     } else {
       document.querySelectorAll('.reveal, .stagger').forEach(function (el) { el.classList.add('in'); });
     }
+    initFaq();
 
     // Mouse parallax (desktop, fine pointer, motion allowed)
     var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -810,7 +1091,6 @@
     }
 
     // ── Interactive living background + scroll depth ──
-    var prog = document.getElementById('scrollProg');
     var atmosScroll = document.getElementById('atmosScroll');
     var glow = document.getElementById('cursorGlow');
     var field = document.getElementById('pawField');
@@ -818,7 +1098,6 @@
     function onScroll() {
       curScroll = window.pageYOffset || 0;
       var max = document.documentElement.scrollHeight - innerHeight;
-      if (prog) prog.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, curScroll / max) : 0) + ')';
       if (!reduce && atmosScroll) atmosScroll.style.transform = 'translate3d(0,' + (curScroll * 0.14) + 'px,0)';
       sTick = false;
     }
