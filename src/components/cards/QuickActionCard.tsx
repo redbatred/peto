@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, ViewStyle, useWindowDimensions } from 'react-native';
 import { useTheme } from '@/theme';
 import { spacing } from '@/theme/spacing';
 import { QuickActionTone } from '@/utils/toneUtils';
@@ -29,6 +29,18 @@ export const QuickActionCard: React.FC<QuickActionCardProps> = ({
   style,
 }) => {
   const theme = useTheme();
+  const { width } = useWindowDimensions();
+
+  // Scale the icon (and its bubble) with screen width so a multi-up grid stays
+  // balanced on small phones. Clamped: never larger than the design size, never
+  // so small it disappears. The label is handled separately (auto-shrink).
+  const scale = Math.min(1, Math.max(0.8, width / 390));
+  const iconBox = Math.round(48 * scale);
+  const scaledIcon = React.isValidElement(icon)
+    ? React.cloneElement(icon as React.ReactElement<{ size?: number }>, {
+        size: Math.round(((icon as React.ReactElement<{ size?: number }>).props.size ?? 22) * scale),
+      })
+    : icon;
 
   return (
     <Pressable
@@ -49,12 +61,21 @@ export const QuickActionCard: React.FC<QuickActionCardProps> = ({
       <View
         style={[
           styles.iconWrap,
-          { borderRadius: theme.radii.lg },
+          { width: iconBox, height: iconBox, borderRadius: theme.radii.lg },
         ]}
       >
-        {icon}
+        {scaledIcon}
       </View>
-      <AppText variant="label" align="center" numberOfLines={2}>
+      {/* One line, auto-shrinks to fit the tile so multi-word labels never break
+          mid-phrase across lines. */}
+      <AppText
+        variant="label"
+        align="center"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+        style={styles.label}
+      >
         {label}
       </AppText>
     </Pressable>
@@ -64,7 +85,7 @@ export const QuickActionCard: React.FC<QuickActionCardProps> = ({
 const styles = StyleSheet.create({
   tile: {
     flex: 1,
-    minHeight: 110,
+    minHeight: 104,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.xs,
     alignItems: 'center',
@@ -72,9 +93,10 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   iconWrap: {
-    width: 48,
-    height: 48,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  label: {
+    width: '100%',
   },
 });

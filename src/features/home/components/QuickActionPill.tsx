@@ -103,7 +103,9 @@ export const QuickActionPill: React.FC<QuickActionPillProps> = ({
         <AppText
           variant="label"
           align="center"
-          numberOfLines={2}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
           style={[styles.label, { color: fg }]}
         >
           {label}
