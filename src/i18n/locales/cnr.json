@@ -715,7 +715,9 @@
     "placesFound": "{{count}} mjesta",
     "viewMap": "Karta",
     "viewList": "Lista",
-    "searchThisArea": "Pretraži ovo područje"
+    "searchThisArea": "Pretraži ovo područje",
+    "noInArea": "Nema biznisa u ovom području",
+    "noInAreaDesc": "Smanjite ili pomjerite kartu da pronađete više."
   },
   "pets": {
     "myPets": "Moji ljubimci",

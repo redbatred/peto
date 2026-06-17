@@ -11,6 +11,7 @@ import {
 } from '@maplibre/maplibre-react-native';
 import { loadMapStyle, mapStyleUrl } from './mapStyle';
 import { useCurrentLocation, type Coords } from './useCurrentLocation';
+import type { MapRegion } from './types';
 import { useTheme } from '@/theme';
 import type { Clinic } from '@/types';
 
@@ -29,8 +30,8 @@ interface Props {
   selectedId?: string | null;
   mode: 'light' | 'dark';
   onSelect: (id: string | null) => void;
-  /** Fires the visible-region centre after a pan/zoom settles. */
-  onRegionChange?: (center: Coords) => void;
+  /** Fires the visible region (centre + bounds) after a pan/zoom settles. */
+  onRegionChange?: (region: MapRegion) => void;
   /** Lifts the floating "locate" button so it clears an overlay (e.g. a peeking sheet). */
   bottomInset?: number;
 }
@@ -120,8 +121,15 @@ export const ClinicsMap = forwardRef<ClinicsMapHandle, Props>(function ClinicsMa
           if (Date.now() - lastPinPress.current > 300) onSelect(null);
         }}
         onRegionDidChange={(e) => {
-          const c = e?.nativeEvent?.center; // [lng, lat]
-          if (c && c.length >= 2) onRegionChange?.({ latitude: c[1], longitude: c[0] });
+          const ns = e?.nativeEvent;
+          const c = ns?.center; // [lng, lat]
+          const b = ns?.bounds; // [west, south, east, north]
+          if (c && c.length >= 2 && b && b.length >= 4) {
+            onRegionChange?.({
+              center: { latitude: c[1], longitude: c[0] },
+              bounds: { west: b[0], south: b[1], east: b[2], north: b[3] },
+            });
+          }
         }}
       >
         <Camera

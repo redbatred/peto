@@ -715,7 +715,9 @@
     "placesFound": "{{count}} yer",
     "viewMap": "Harita",
     "viewList": "Liste",
-    "searchThisArea": "Bu alanda ara"
+    "searchThisArea": "Bu alanda ara",
+    "noInArea": "Bu alanda işletme yok",
+    "noInAreaDesc": "Daha fazlası için uzaklaştırın veya haritayı taşıyın."
   },
   "pets": {
     "myPets": "Evcil Hayvanlarım",

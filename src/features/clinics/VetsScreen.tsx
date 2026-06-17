@@ -14,7 +14,9 @@ import { ErrorState } from '@/components/feedback/ErrorState';
 import { useDialog } from '@/components/feedback/DialogProvider';
 import { useCurrentLocation, type Coords } from '@/lib/maps/useCurrentLocation';
 import { ClinicsMap, type ClinicsMapHandle } from '@/lib/maps/ClinicsMap';
+import type { MapBounds } from '@/lib/maps/types';
 import { MapListSheet, type MapListSheetHandle, type SheetDetent } from './components/MapListSheet';
+import type { Clinic } from '@/types';
 import { useTheme } from '@/theme';
 import { useClinics } from './hooks/useClinics';
 import { filterAndSortClinics, CLINIC_SORTS, CLINIC_KIND_FILTERS, type ClinicSort } from './clinicFilter';
@@ -28,24 +30,24 @@ const SORT_LABEL_KEYS: Record<ClinicSort, string> = {
 };
 
 const PEEK_HEIGHT = 132;
-const SEARCH_AREA_THRESHOLD_M = 800; // how far you must pan before "Search this area" appears
 
-/** Great-circle metres between two points (for the pan threshold). */
-function metersBetween(a: Coords, b: Coords): number {
-  const R = 6371000;
-  const dLat = ((b.latitude - a.latitude) * Math.PI) / 180;
-  const dLng = ((b.longitude - a.longitude) * Math.PI) / 180;
-  const la1 = (a.latitude * Math.PI) / 180;
-  const la2 = (b.latitude * Math.PI) / 180;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+/** Whether a clinic's approximate location falls inside the visible map box. */
+function inBounds(c: Clinic, b: MapBounds): boolean {
+  if (c.approxLat == null || c.approxLng == null) return false;
+  return (
+    c.approxLat >= b.south &&
+    c.approxLat <= b.north &&
+    c.approxLng >= b.west &&
+    c.approxLng <= b.east
+  );
 }
 
 /**
  * "Vets" tab: a map-first discovery experience. The map fills the screen and the
  * results live in a draggable sheet (peek / half / full) over it — the
- * Google/Apple Maps pattern. "Near me" is the default; panning the map surfaces a
- * "Search this area" pill that re-queries clinics around the new centre.
+ * Google/Apple Maps pattern. The list shows only businesses inside the currently
+ * visible map area (it re-filters live as you pan/zoom). "Near me" centres the
+ * map on the user and is the default.
  */
 export const VetsScreen: React.FC = () => {
   const theme = useTheme();
@@ -59,8 +61,8 @@ export const VetsScreen: React.FC = () => {
   const [kindFilter, setKindFilter] = useState<ClinicKind | 'all'>('all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const [near, setNear] = useState<Coords | null>(null); // active query centre (null = browse all)
-  const [mapCenter, setMapCenter] = useState<Coords | null>(null); // latest visible map centre
+  const [near, setNear] = useState<Coords | null>(null); // user centre, for distance + sort
+  const [bounds, setBounds] = useState<MapBounds | null>(null); // currently visible map box
   const [detent, setDetent] = useState<SheetDetent>('peek');
 
   const { coords, request: requestLocation, loading: locating } = useCurrentLocation();
@@ -76,13 +78,15 @@ export const VetsScreen: React.FC = () => {
     bootstrapped.current = true;
     void (async () => {
       const c = await requestLocation();
-      if (c) { setNear(c); setMapCenter(c); }
+      if (c) setNear(c);
     })();
   }, [requestLocation]);
 
   // When a centre is set, distance wins; otherwise honour the chosen sort.
   const effectiveSort: ClinicSort = near ? 'distance' : sort;
-  const results = useMemo(() => {
+
+  // The full filtered set drives the map pins (so panning reveals neighbours).
+  const baseList = useMemo(() => {
     const list = filterAndSortClinics(clinics, {
       query,
       sort: effectiveSort,
@@ -92,14 +96,17 @@ export const VetsScreen: React.FC = () => {
     return savedOnly ? list.filter((c) => c.isFavorite) : list;
   }, [clinics, query, effectiveSort, near, kindFilter, savedOnly]);
 
-  const mappable = useMemo(
-    () => results.filter((c) => c.approxLat != null && c.approxLng != null),
-    [results],
+  // The LIST shows only businesses inside the visible map box (the part on
+  // screen), re-filtering live as the map pans/zooms.
+  const results = useMemo(
+    () => (bounds ? baseList.filter((c) => inBounds(c, bounds)) : baseList),
+    [baseList, bounds],
   );
 
-  // The pill appears once the map has been panned away from the active centre.
-  const showSearchArea =
-    !!near && !!mapCenter && !isLoading && metersBetween(mapCenter, near) > SEARCH_AREA_THRESHOLD_M;
+  const mappable = useMemo(
+    () => baseList.filter((c) => c.approxLat != null && c.approxLng != null),
+    [baseList],
+  );
 
   const openClinic = (id: string) =>
     router.push({ pathname: '/clinic/[id]', params: { id } } as unknown as Href);
@@ -114,8 +121,7 @@ export const VetsScreen: React.FC = () => {
     const c = coords ?? (await requestLocation());
     if (c) {
       setNear(c);
-      setMapCenter(c);
-      mapRef.current?.flyTo(c, 14);
+      mapRef.current?.flyTo(c, 14); // recenters the map → bounds update → list follows
     } else {
       void dialog.alert({
         title: t('clinics.locationDeniedTitle', 'Location needed'),
@@ -124,8 +130,6 @@ export const VetsScreen: React.FC = () => {
       });
     }
   };
-
-  const searchThisArea = () => { if (mapCenter) setNear(mapCenter); };
 
   // Single Map/List toggle: collapse to the map, or expand the list.
   const toggleView = () => sheetRef.current?.snapTo(detent === 'peek' ? 'full' : 'peek');
@@ -266,24 +270,9 @@ export const VetsScreen: React.FC = () => {
               selectedId={selectedId}
               mode={theme.mode}
               onSelect={onPinSelect}
-              onRegionChange={setMapCenter}
+              onRegionChange={(r) => setBounds(r.bounds)}
               bottomInset={PEEK_HEIGHT}
             />
-
-            {showSearchArea ? (
-              <View style={styles.searchAreaWrap} pointerEvents="box-none">
-                <Pressable
-                  onPress={searchThisArea}
-                  accessibilityRole="button"
-                  style={[styles.searchAreaPill, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
-                >
-                  <Feather name="refresh-cw" size={14} color={theme.colors.primary} />
-                  <AppText variant="bodySm" style={{ color: theme.colors.primary, fontWeight: '700' }}>
-                    {t('clinics.searchThisArea')}
-                  </AppText>
-                </Pressable>
-              </View>
-            ) : null}
 
             <MapListSheet
               ref={sheetRef}
@@ -316,9 +305,31 @@ export const VetsScreen: React.FC = () => {
                   )}
                   ListEmptyComponent={
                     <EmptyState
-                      icon={<Feather name={savedOnly ? 'heart' : 'search'} size={28} color={theme.colors.primary} />}
-                      title={savedOnly ? t('clinics.noSavedTitle') : clinics.length === 0 ? t('clinics.noClinicsTitle') : t('clinics.noMatches')}
-                      description={savedOnly ? t('clinics.noSavedDescription') : clinics.length === 0 ? t('clinics.noClinicsDescription') : t('clinics.noMatchesDescription')}
+                      icon={
+                        <Feather
+                          name={savedOnly ? 'heart' : !!bounds && baseList.length > 0 ? 'map-pin' : 'search'}
+                          size={28}
+                          color={theme.colors.primary}
+                        />
+                      }
+                      title={
+                        savedOnly
+                          ? t('clinics.noSavedTitle')
+                          : clinics.length === 0
+                            ? t('clinics.noClinicsTitle')
+                            : baseList.length > 0
+                              ? t('clinics.noInArea')
+                              : t('clinics.noMatches')
+                      }
+                      description={
+                        savedOnly
+                          ? t('clinics.noSavedDescription')
+                          : clinics.length === 0
+                            ? t('clinics.noClinicsDescription')
+                            : baseList.length > 0
+                              ? t('clinics.noInAreaDesc')
+                              : t('clinics.noMatchesDescription')
+                      }
                     />
                   }
                   contentContainerStyle={styles.listContent}
@@ -351,21 +362,6 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, borderWidth: 1 },
   nearChip: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   body: { flex: 1, marginTop: 10 },
-  searchAreaWrap: { position: 'absolute', top: 12, left: 0, right: 0, alignItems: 'center', zIndex: 5 },
-  searchAreaPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 16,
-    height: 40,
-    borderRadius: 999,
-    borderWidth: 1,
-    shadowColor: '#000',
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 5,
-  },
   sheetHeader: {
     flexDirection: 'row',
     alignItems: 'center',

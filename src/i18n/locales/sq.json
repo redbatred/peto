@@ -715,7 +715,9 @@
     "placesFound": "{{count}} vende",
     "viewMap": "Harta",
     "viewList": "Lista",
-    "searchThisArea": "Kërko në këtë zonë"
+    "searchThisArea": "Kërko në këtë zonë",
+    "noInArea": "Asnjë biznes në këtë zonë",
+    "noInAreaDesc": "Zvogëloni ose lëvizni hartën për të gjetur më shumë."
   },
   "pets": {
     "myPets": "Kafshët e mia",

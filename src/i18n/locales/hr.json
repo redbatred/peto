@@ -715,7 +715,9 @@
     "placesFound": "{{count}} mjesta",
     "viewMap": "Karta",
     "viewList": "Popis",
-    "searchThisArea": "Pretraži ovo područje"
+    "searchThisArea": "Pretraži ovo područje",
+    "noInArea": "Nema tvrtki u ovom području",
+    "noInAreaDesc": "Smanjite ili pomaknite kartu da pronađete više."
   },
   "pets": {
     "myPets": "Moji ljubimci",

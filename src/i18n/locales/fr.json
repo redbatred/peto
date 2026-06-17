@@ -715,7 +715,9 @@
     "placesFound": "{{count}} lieux",
     "viewMap": "Carte",
     "viewList": "Liste",
-    "searchThisArea": "Rechercher dans cette zone"
+    "searchThisArea": "Rechercher dans cette zone",
+    "noInArea": "Aucune entreprise dans cette zone",
+    "noInAreaDesc": "Dézoomez ou déplacez la carte pour en trouver plus."
   },
   "pets": {
     "myPets": "Mes animaux",

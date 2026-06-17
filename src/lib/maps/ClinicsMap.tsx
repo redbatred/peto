@@ -4,6 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 import type { Coords } from './useCurrentLocation';
+import type { MapRegion } from './types';
 import type { Clinic } from '@/types';
 
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
   selectedId?: string | null;
   mode: 'light' | 'dark';
   onSelect: (id: string | null) => void;
-  onRegionChange?: (center: Coords) => void;
+  onRegionChange?: (region: MapRegion) => void;
   bottomInset?: number;
 }
 

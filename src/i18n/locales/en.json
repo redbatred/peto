@@ -725,7 +725,9 @@
     "placesFound": "{{count}} places",
     "viewMap": "Map",
     "viewList": "List",
-    "searchThisArea": "Search this area"
+    "searchThisArea": "Search this area",
+    "noInArea": "No businesses in this area",
+    "noInAreaDesc": "Zoom out or move the map to find more."
   },
   "pets": {
     "myPets": "My Pets",
