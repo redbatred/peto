@@ -43,6 +43,11 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().default('Peto <no-reply@peto.app>'),
+
+  // Payment provider for commission collection. 'none' until a merchant account
+  // exists. 'bank_vpos' (BKT/Raiffeisen Virtual POS, bill the business) or
+  // 'mangopay' (in-app collect + split) are wired once their keys are set.
+  PAYMENT_PROVIDER: z.enum(['none', 'bank_vpos', 'mangopay']).default('none'),
 });
 
 const parsed = schema.safeParse(process.env);
