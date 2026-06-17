@@ -23,7 +23,8 @@
     "yesterday": "Dün",
     "optional": "İsteğe bağlı",
     "required": "Zorunlu",
-    "add": "Ekle"
+    "add": "Ekle",
+    "reset": "Sıfırla"
   },
   "tabs": {
     "home": "Ana sayfa",
@@ -717,7 +718,9 @@
     "viewList": "Liste",
     "searchThisArea": "Bu alanda ara",
     "noInArea": "Bu alanda işletme yok",
-    "noInAreaDesc": "Daha fazlası için uzaklaştırın veya haritayı taşıyın."
+    "noInAreaDesc": "Daha fazlası için uzaklaştırın veya haritayı taşıyın.",
+    "filters": "Filtreler",
+    "sortBy": "Sırala"
   },
   "pets": {
     "myPets": "Evcil Hayvanlarım",

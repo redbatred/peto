@@ -23,7 +23,8 @@
     "yesterday": "Juče",
     "optional": "Opcionalno",
     "required": "Obavezno",
-    "add": "Dodaj"
+    "add": "Dodaj",
+    "reset": "Poništi"
   },
   "tabs": {
     "home": "Početna",
@@ -717,7 +718,9 @@
     "viewList": "Lista",
     "searchThisArea": "Pretraži ovo područje",
     "noInArea": "Nema biznisa u ovom području",
-    "noInAreaDesc": "Smanjite ili pomjerite kartu da pronađete više."
+    "noInAreaDesc": "Smanjite ili pomjerite kartu da pronađete više.",
+    "filters": "Filteri",
+    "sortBy": "Sortiraj po"
   },
   "pets": {
     "myPets": "Moji ljubimci",

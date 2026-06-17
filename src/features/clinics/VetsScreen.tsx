@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
@@ -16,18 +16,12 @@ import { useCurrentLocation, type Coords } from '@/lib/maps/useCurrentLocation';
 import { ClinicsMap, type ClinicsMapHandle } from '@/lib/maps/ClinicsMap';
 import type { MapBounds } from '@/lib/maps/types';
 import { MapListSheet, type MapListSheetHandle, type SheetDetent } from './components/MapListSheet';
+import { ClinicFiltersSheet } from './components/ClinicFiltersSheet';
 import type { Clinic } from '@/types';
 import { useTheme } from '@/theme';
 import { useClinics } from './hooks/useClinics';
-import { filterAndSortClinics, CLINIC_SORTS, CLINIC_KIND_FILTERS, type ClinicSort } from './clinicFilter';
+import { filterAndSortClinics, CLINIC_KIND_FILTERS, type ClinicSort } from './clinicFilter';
 import type { ClinicKind } from '@/types';
-
-const SORT_LABEL_KEYS: Record<ClinicSort, string> = {
-  rating: 'clinics.sortRating',
-  reviews: 'clinics.sortReviews',
-  name: 'clinics.sortName',
-  distance: 'clinics.sortDistance',
-};
 
 const PEEK_HEIGHT = 132;
 
@@ -64,8 +58,9 @@ export const VetsScreen: React.FC = () => {
   const [near, setNear] = useState<Coords | null>(null); // user centre, for distance + sort
   const [bounds, setBounds] = useState<MapBounds | null>(null); // currently visible map box
   const [detent, setDetent] = useState<SheetDetent>('peek');
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const { coords, request: requestLocation, loading: locating } = useCurrentLocation();
+  const { coords, request: requestLocation } = useCurrentLocation();
   const mapRef = useRef<ClinicsMapHandle>(null);
   const sheetRef = useRef<MapListSheetHandle>(null);
 
@@ -135,6 +130,16 @@ export const VetsScreen: React.FC = () => {
   const toggleView = () => sheetRef.current?.snapTo(detent === 'peek' ? 'full' : 'peek');
   const showingMap = detent === 'peek';
 
+  // Badge count for narrowing filters applied beyond defaults (Near Me is a mode,
+  // not counted; default sort is "rating").
+  const activeFilterCount = (savedOnly ? 1 : 0) + (!near && sort !== 'rating' ? 1 : 0);
+
+  const resetFilters = () => {
+    setSavedOnly(false);
+    setSort('rating');
+    if (coords) { setNear(coords); mapRef.current?.flyTo(coords, 14); }
+  };
+
   return (
     <ScreenContainer padded={false}>
       <View style={styles.header}>
@@ -166,95 +171,57 @@ export const VetsScreen: React.FC = () => {
           style={styles.search}
         />
 
-        {/* Store-type filter (vets / groomers / pet shops / pet walkers). */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chips}
-          style={styles.chipsScroll}
-        >
-          {CLINIC_KIND_FILTERS.map((opt) => {
-            const active = kindFilter === opt.value;
-            return (
-              <Pressable
-                key={opt.value}
-                onPress={() => setKindFilter(opt.value)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                style={[
-                  styles.chip,
-                  { backgroundColor: active ? theme.colors.primary : theme.colors.surface, borderColor: active ? theme.colors.primary : theme.colors.border },
-                ]}
-              >
-                <AppText variant="caption" style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
-                  {t(opt.labelKey)}
+        {/* Filters button + the primary category chips (the rest live in a sheet). */}
+        <View style={styles.filterRow}>
+          <Pressable
+            onPress={() => setFiltersOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t('clinics.filters')}
+            style={[
+              styles.filterBtn,
+              { backgroundColor: theme.colors.surface, borderColor: activeFilterCount > 0 ? theme.colors.primary : theme.colors.border },
+            ]}
+          >
+            <Feather name="sliders" size={15} color={theme.colors.primary} />
+            <AppText variant="caption" style={{ color: theme.colors.textPrimary, fontWeight: '700' }}>
+              {t('clinics.filters')}
+            </AppText>
+            {activeFilterCount > 0 ? (
+              <View style={[styles.filterBadge, { backgroundColor: theme.colors.primary }]}>
+                <AppText style={{ color: theme.colors.textOnPrimary, fontSize: 10, fontWeight: '700' }}>
+                  {activeFilterCount}
                 </AppText>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+              </View>
+            ) : null}
+          </Pressable>
 
-        {/* Near me + Saved + Sort. */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chips}
-          style={styles.chipsScroll}
-        >
-          <Pressable
-            onPress={toggleNearMe}
-            accessibilityRole="button"
-            accessibilityState={{ selected: !!near }}
-            style={[
-              styles.chip,
-              styles.nearChip,
-              { backgroundColor: near ? theme.colors.primary : theme.colors.surface, borderColor: near ? theme.colors.primary : theme.colors.border },
-            ]}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.kindChips}
+            style={{ flex: 1 }}
           >
-            {locating ? (
-              <ActivityIndicator size="small" color={near ? theme.colors.textOnPrimary : theme.colors.primary} />
-            ) : (
-              <Feather name="navigation" size={13} color={near ? theme.colors.textOnPrimary : theme.colors.primary} />
-            )}
-            <AppText variant="caption" style={{ color: near ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
-              {t('clinics.nearMe', 'Near me')}
-            </AppText>
-          </Pressable>
-          <Pressable
-            onPress={() => setSavedOnly((v) => !v)}
-            accessibilityRole="button"
-            accessibilityState={{ selected: savedOnly }}
-            style={[
-              styles.chip,
-              styles.nearChip,
-              { backgroundColor: savedOnly ? theme.colors.primary : theme.colors.surface, borderColor: savedOnly ? theme.colors.primary : theme.colors.border },
-            ]}
-          >
-            <Feather name="heart" size={13} color={savedOnly ? theme.colors.textOnPrimary : theme.colors.primary} />
-            <AppText variant="caption" style={{ color: savedOnly ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
-              {t('clinics.saved')}
-            </AppText>
-          </Pressable>
-          {CLINIC_SORTS.map((opt) => {
-            const active = !near && opt.value === sort;
-            return (
-              <Pressable
-                key={opt.value}
-                onPress={() => { setSort(opt.value); setNear(null); }}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                style={[
-                  styles.chip,
-                  { backgroundColor: active ? theme.colors.primary : theme.colors.surface, borderColor: active ? theme.colors.primary : theme.colors.border },
-                ]}
-              >
-                <AppText variant="caption" style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
-                  {t(SORT_LABEL_KEYS[opt.value])}
-                </AppText>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+            {CLINIC_KIND_FILTERS.map((opt) => {
+              const active = kindFilter === opt.value;
+              return (
+                <Pressable
+                  key={opt.value}
+                  onPress={() => setKindFilter(opt.value)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  style={[
+                    styles.chip,
+                    { backgroundColor: active ? theme.colors.primary : theme.colors.surface, borderColor: active ? theme.colors.primary : theme.colors.border },
+                  ]}
+                >
+                  <AppText variant="caption" style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
+                    {t(opt.labelKey)}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </View>
       </View>
 
       {/* Map-first body: map fills behind a draggable results sheet. */}
@@ -341,6 +308,19 @@ export const VetsScreen: React.FC = () => {
           </>
         )}
       </View>
+
+      {filtersOpen ? (
+        <ClinicFiltersSheet
+          sort={sort}
+          nearMe={!!near}
+          savedOnly={savedOnly}
+          onSelectSort={(s) => { setSort(s); setNear(null); }}
+          onToggleNearMe={toggleNearMe}
+          onToggleSaved={() => setSavedOnly((v) => !v)}
+          onReset={resetFilters}
+          onClose={() => setFiltersOpen(false)}
+        />
+      ) : null}
     </ScreenContainer>
   );
 };
@@ -357,10 +337,27 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   search: { marginTop: 2 },
-  chipsScroll: { flexGrow: 0, marginHorizontal: -20 },
-  chips: { flexDirection: 'row', gap: 8, paddingHorizontal: 20, alignItems: 'center' },
+  filterRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  filterBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    height: 34,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  filterBadge: {
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 2,
+  },
+  kindChips: { flexDirection: 'row', gap: 8, alignItems: 'center', paddingRight: 8 },
   chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, borderWidth: 1 },
-  nearChip: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   body: { flex: 1, marginTop: 10 },
   sheetHeader: {
     flexDirection: 'row',

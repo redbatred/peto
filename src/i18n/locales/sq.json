@@ -23,7 +23,8 @@
     "yesterday": "Dje",
     "optional": "Opsionale",
     "required": "E detyrueshme",
-    "add": "Shto"
+    "add": "Shto",
+    "reset": "Rivendos"
   },
   "tabs": {
     "home": "Kreu",
@@ -717,7 +718,9 @@
     "viewList": "Lista",
     "searchThisArea": "Kërko në këtë zonë",
     "noInArea": "Asnjë biznes në këtë zonë",
-    "noInAreaDesc": "Zvogëloni ose lëvizni hartën për të gjetur më shumë."
+    "noInAreaDesc": "Zvogëloni ose lëvizni hartën për të gjetur më shumë.",
+    "filters": "Filtra",
+    "sortBy": "Rendit sipas"
   },
   "pets": {
     "myPets": "Kafshët e mia",

@@ -23,7 +23,8 @@
     "yesterday": "Gestern",
     "optional": "Optional",
     "required": "Erforderlich",
-    "add": "Hinzufügen"
+    "add": "Hinzufügen",
+    "reset": "Zurücksetzen"
   },
   "tabs": {
     "home": "Start",
@@ -717,7 +718,9 @@
     "viewList": "Liste",
     "searchThisArea": "In diesem Bereich suchen",
     "noInArea": "Keine Anbieter in diesem Bereich",
-    "noInAreaDesc": "Verkleinern oder verschieben Sie die Karte, um mehr zu finden."
+    "noInAreaDesc": "Verkleinern oder verschieben Sie die Karte, um mehr zu finden.",
+    "filters": "Filter",
+    "sortBy": "Sortieren nach"
   },
   "pets": {
     "myPets": "Meine Tiere",

@@ -23,7 +23,8 @@
     "yesterday": "Hier",
     "optional": "Facultatif",
     "required": "Obligatoire",
-    "add": "Ajouter"
+    "add": "Ajouter",
+    "reset": "Réinitialiser"
   },
   "tabs": {
     "home": "Accueil",
@@ -717,7 +718,9 @@
     "viewList": "Liste",
     "searchThisArea": "Rechercher dans cette zone",
     "noInArea": "Aucune entreprise dans cette zone",
-    "noInAreaDesc": "Dézoomez ou déplacez la carte pour en trouver plus."
+    "noInAreaDesc": "Dézoomez ou déplacez la carte pour en trouver plus.",
+    "filters": "Filtres",
+    "sortBy": "Trier par"
   },
   "pets": {
     "myPets": "Mes animaux",

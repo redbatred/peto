@@ -33,7 +33,8 @@
     "yesterday": "Yesterday",
     "optional": "Optional",
     "required": "Required",
-    "add": "Add"
+    "add": "Add",
+    "reset": "Reset"
   },
   "tabs": {
     "home": "Home",
@@ -727,7 +728,9 @@
     "viewList": "List",
     "searchThisArea": "Search this area",
     "noInArea": "No businesses in this area",
-    "noInAreaDesc": "Zoom out or move the map to find more."
+    "noInAreaDesc": "Zoom out or move the map to find more.",
+    "filters": "Filters",
+    "sortBy": "Sort by"
   },
   "pets": {
     "myPets": "My Pets",

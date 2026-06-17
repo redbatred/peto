@@ -23,7 +23,8 @@
     "yesterday": "Ieri",
     "optional": "Facoltativo",
     "required": "Obbligatorio",
-    "add": "Aggiungi"
+    "add": "Aggiungi",
+    "reset": "Reimposta"
   },
   "tabs": {
     "home": "Home",
@@ -717,7 +718,9 @@
     "viewList": "Elenco",
     "searchThisArea": "Cerca in questa zona",
     "noInArea": "Nessuna attività in questa zona",
-    "noInAreaDesc": "Riduci lo zoom o sposta la mappa per trovarne altre."
+    "noInAreaDesc": "Riduci lo zoom o sposta la mappa per trovarne altre.",
+    "filters": "Filtri",
+    "sortBy": "Ordina per"
   },
   "pets": {
     "myPets": "I miei animali",

@@ -23,7 +23,8 @@
     "yesterday": "Ayer",
     "optional": "Opcional",
     "required": "Obligatorio",
-    "add": "Añadir"
+    "add": "Añadir",
+    "reset": "Restablecer"
   },
   "tabs": {
     "home": "Inicio",
@@ -717,7 +718,9 @@
     "viewList": "Lista",
     "searchThisArea": "Buscar en esta zona",
     "noInArea": "No hay negocios en esta zona",
-    "noInAreaDesc": "Aleja o mueve el mapa para encontrar más."
+    "noInAreaDesc": "Aleja o mueve el mapa para encontrar más.",
+    "filters": "Filtros",
+    "sortBy": "Ordenar por"
   },
   "pets": {
     "myPets": "Mis mascotas",
