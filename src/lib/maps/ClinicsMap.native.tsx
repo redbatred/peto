@@ -1,5 +1,5 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { FontAwesome5, MaterialIcons } from '@expo/vector-icons';
 import {
   Map,
@@ -10,11 +10,6 @@ import {
   type MapProps,
   type MapRef,
 } from '@maplibre/maplibre-react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated';
 import { loadMapStyle, mapStyleUrl } from './mapStyle';
 import { useCurrentLocation, type Coords } from './useCurrentLocation';
 import type { MapRegion } from './types';
@@ -33,17 +28,24 @@ interface DroppedPinData {
   label?: string;
 }
 
-/** A Google-Maps-style pin that drops in with a cute bounce. */
+/**
+ * A Google-Maps-style pin that drops in with a cute bounce. Uses the built-in
+ * (JS-driven) Animated API on purpose: Reanimated's UI-thread animations don't
+ * run inside a MapLibre ViewAnnotation, but a JS-driven re-render does.
+ */
 const DroppedPin: React.FC<{ label?: string; color: string }> = ({ label, color }) => {
-  const ty = useSharedValue(-46);
-  const scale = useSharedValue(0.4);
+  const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    ty.value = withSpring(0, { damping: 7, stiffness: 150, mass: 0.8 });
-    scale.value = withSpring(1, { damping: 6, stiffness: 170 });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const pinStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: ty.value }, { scale: scale.value }],
-  }));
+    anim.setValue(0);
+    Animated.spring(anim, {
+      toValue: 1,
+      friction: 5,
+      tension: 90,
+      useNativeDriver: false, // annotation views animate via JS re-render, not the UI thread
+    }).start();
+  }, [anim]);
+  const translateY = anim.interpolate({ inputRange: [0, 1], outputRange: [-42, 0] });
+  const scale = anim.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] });
   return (
     <View style={dropStyles.wrap} pointerEvents="none">
       {label ? (
@@ -51,8 +53,8 @@ const DroppedPin: React.FC<{ label?: string; color: string }> = ({ label, color 
           <Text numberOfLines={1} style={dropStyles.bubbleText}>{label}</Text>
         </View>
       ) : null}
-      <Animated.View style={pinStyle}>
-        <FontAwesome5 name="map-marker-alt" size={36} color={color} />
+      <Animated.View style={{ transform: [{ translateY }, { scale }] }}>
+        <FontAwesome5 name="map-marker-alt" size={40} color={color} />
       </Animated.View>
     </View>
   );
