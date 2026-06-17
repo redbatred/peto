@@ -152,9 +152,10 @@ export const VetsScreen: React.FC = () => {
     Keyboard.dismiss();
   };
   const onPickPlace = (p: GeoPlace) => {
-    // Fly the map (it's mounted behind the search overlay) to the chosen place;
-    // the viewport-bounds filter then lists the businesses there.
-    mapRef.current?.flyTo({ latitude: p.latitude, longitude: p.longitude }, 14);
+    // Fly the map (it's mounted behind the search overlay) to the chosen place
+    // and drop an animated pin on it; the viewport filter then lists nearby
+    // businesses.
+    mapRef.current?.dropPin({ latitude: p.latitude, longitude: p.longitude }, p.label);
     exitSearch();
   };
   const onPickClinic = (c: Clinic) => {

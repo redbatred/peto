@@ -1,5 +1,5 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { FontAwesome5, MaterialIcons } from '@expo/vector-icons';
 import {
   Map,
@@ -8,7 +8,13 @@ import {
   ViewAnnotation,
   type CameraRef,
   type MapProps,
+  type MapRef,
 } from '@maplibre/maplibre-react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
 import { loadMapStyle, mapStyleUrl } from './mapStyle';
 import { useCurrentLocation, type Coords } from './useCurrentLocation';
 import type { MapRegion } from './types';
@@ -16,6 +22,41 @@ import { useTheme } from '@/theme';
 import type { Clinic } from '@/types';
 
 const FALLBACK: Coords = { latitude: 41.3275, longitude: 19.8187 }; // Tirana
+
+// POI label layers added by mapStyle.ts (parks, shops, restaurants…); we query
+// these under a tap so tapping a marked place drops a pin on it.
+const POI_LAYERS = ['peto-poi-r1', 'peto-poi-r7', 'peto-poi-r20'];
+
+interface DroppedPinData {
+  latitude: number;
+  longitude: number;
+  label?: string;
+}
+
+/** A Google-Maps-style pin that drops in with a cute bounce. */
+const DroppedPin: React.FC<{ label?: string; color: string }> = ({ label, color }) => {
+  const ty = useSharedValue(-46);
+  const scale = useSharedValue(0.4);
+  useEffect(() => {
+    ty.value = withSpring(0, { damping: 7, stiffness: 150, mass: 0.8 });
+    scale.value = withSpring(1, { damping: 6, stiffness: 170 });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const pinStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: ty.value }, { scale: scale.value }],
+  }));
+  return (
+    <View style={dropStyles.wrap} pointerEvents="none">
+      {label ? (
+        <View style={dropStyles.bubble}>
+          <Text numberOfLines={1} style={dropStyles.bubbleText}>{label}</Text>
+        </View>
+      ) : null}
+      <Animated.View style={pinStyle}>
+        <FontAwesome5 name="map-marker-alt" size={36} color={color} />
+      </Animated.View>
+    </View>
+  );
+};
 
 /** A FontAwesome5 icon per clinic kind so vets / groomers read at a glance. */
 function kindIcon(kind?: string): React.ComponentProps<typeof FontAwesome5>['name'] {
@@ -38,6 +79,8 @@ interface Props {
 
 export interface ClinicsMapHandle {
   flyTo: (center: Coords, zoom?: number) => void;
+  /** Fly to a place and drop an animated pin there (e.g. a search result). */
+  dropPin: (center: Coords, label?: string) => void;
 }
 
 /**
@@ -52,8 +95,10 @@ export const ClinicsMap = forwardRef<ClinicsMapHandle, Props>(function ClinicsMa
 ) {
   const theme = useTheme();
   const cameraRef = useRef<CameraRef>(null);
+  const mapViewRef = useRef<MapRef>(null);
   const lastPinPress = useRef(0);
   const [style, setStyle] = useState<object | string | null>(null);
+  const [pin, setPin] = useState<DroppedPinData | null>(null);
   const { request: requestLocation, loading: locating } = useCurrentLocation();
 
   useImperativeHandle(ref, () => ({
@@ -63,6 +108,14 @@ export const ClinicsMap = forwardRef<ClinicsMapHandle, Props>(function ClinicsMa
         zoom,
         duration: 1200,
       }),
+    dropPin: (center, label) => {
+      setPin({ latitude: center.latitude, longitude: center.longitude, label });
+      cameraRef.current?.flyTo({
+        center: [center.longitude, center.latitude],
+        zoom: 15,
+        duration: 1200,
+      });
+    },
   }));
 
   useEffect(() => {
@@ -111,14 +164,39 @@ export const ClinicsMap = forwardRef<ClinicsMapHandle, Props>(function ClinicsMa
   return (
     <View style={StyleSheet.absoluteFill}>
       <Map
+        ref={mapViewRef}
         style={StyleSheet.absoluteFill}
         mapStyle={style as MapProps['mapStyle']}
         attribution
         logo={false}
-        onPress={() => {
-          // Tapping empty map dismisses the card; a pin tap fires its own onPress
-          // a beat earlier, so ignore the map tap right after one.
-          if (Date.now() - lastPinPress.current > 300) onSelect(null);
+        onPress={async (e) => {
+          // A clinic pin fires its own onPress a beat earlier; ignore the map tap
+          // right after one.
+          if (Date.now() - lastPinPress.current <= 300) return;
+          const pt = e.nativeEvent.point;
+          // If a marked place (POI: park, shop, restaurant…) was tapped, drop a
+          // pin on it like Google Maps; otherwise clear any pin + selection.
+          if (pt && mapViewRef.current) {
+            try {
+              const box: [[number, number], [number, number]] = [
+                [pt[0] - 12, pt[1] - 12],
+                [pt[0] + 12, pt[1] + 12],
+              ];
+              const feats = await mapViewRef.current.queryRenderedFeatures(box, { layers: POI_LAYERS });
+              const hit = feats?.find(
+                (f) => f.geometry?.type === 'Point' && (f.properties?.['name:latin'] || f.properties?.name),
+              );
+              if (hit) {
+                const [lng, lat] = (hit.geometry as { coordinates: number[] }).coordinates;
+                const name = (hit.properties?.['name:latin'] ?? hit.properties?.name) as string;
+                onSelect(null);
+                setPin({ latitude: lat, longitude: lng, label: name });
+                return;
+              }
+            } catch { /* query unsupported / failed - fall through */ }
+          }
+          onSelect(null);
+          setPin(null);
         }}
         onRegionDidChange={(e) => {
           const ns = e?.nativeEvent;
@@ -165,6 +243,16 @@ export const ClinicsMap = forwardRef<ClinicsMapHandle, Props>(function ClinicsMa
             </ViewAnnotation>
           );
         })}
+
+        {pin ? (
+          <ViewAnnotation
+            key={`drop-${pin.latitude}-${pin.longitude}`}
+            lngLat={[pin.longitude, pin.latitude]}
+            anchor="bottom"
+          >
+            <DroppedPin label={pin.label} color={theme.colors.accent} />
+          </ViewAnnotation>
+        ) : null}
       </Map>
 
       <Pressable
@@ -228,4 +316,24 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 4,
   },
+});
+
+// Generous fixed box so the drop animation (translateY) never clips, with the
+// pin tip at the bottom edge (anchor="bottom").
+const dropStyles = StyleSheet.create({
+  wrap: { width: 200, height: 120, alignItems: 'center', justifyContent: 'flex-end' },
+  bubble: {
+    maxWidth: 180,
+    backgroundColor: '#fff',
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    marginBottom: 4,
+    shadowColor: '#000',
+    shadowOpacity: 0.18,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 4,
+  },
+  bubbleText: { fontSize: 12.5, fontWeight: '700', color: '#0d1b2a' },
 });

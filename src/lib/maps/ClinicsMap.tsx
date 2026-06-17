@@ -19,6 +19,7 @@ interface Props {
 
 export interface ClinicsMapHandle {
   flyTo: (center: Coords, zoom?: number) => void;
+  dropPin: (center: Coords, label?: string) => void;
 }
 
 /**
@@ -28,7 +29,7 @@ export interface ClinicsMapHandle {
  */
 export const ClinicsMap = forwardRef<ClinicsMapHandle, Props>(function ClinicsMap(_props, ref) {
   const theme = useTheme();
-  useImperativeHandle(ref, () => ({ flyTo: () => undefined }));
+  useImperativeHandle(ref, () => ({ flyTo: () => undefined, dropPin: () => undefined }));
   return (
     <View style={[StyleSheet.absoluteFill, styles.wrap, { backgroundColor: theme.colors.surface }]}>
       <Feather name="map" size={34} color={theme.colors.textTertiary} />
