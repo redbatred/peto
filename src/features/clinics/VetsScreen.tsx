@@ -94,11 +94,13 @@ export const VetsScreen: React.FC = () => {
     return savedOnly ? list.filter((c) => c.isFavorite) : list;
   }, [clinics, query, effectiveSort, near, kindFilter, savedOnly]);
 
-  // The LIST shows only businesses inside the visible map box (the part on
-  // screen), re-filtering live as the map pans/zooms.
+  // The LIST shows only businesses inside the visible map box while the map is
+  // open (peek / half). In full list mode the map is hidden, so the viewport
+  // filter doesn't apply — results then follow the filters only.
+  const listMode = detent === 'full';
   const results = useMemo(
-    () => (bounds ? baseList.filter((c) => inBounds(c, bounds)) : baseList),
-    [baseList, bounds],
+    () => (bounds && !listMode ? baseList.filter((c) => inBounds(c, bounds)) : baseList),
+    [baseList, bounds, listMode],
   );
 
   const mappable = useMemo(
