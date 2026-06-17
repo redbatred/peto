@@ -287,6 +287,10 @@ export const AppointmentsScreen: React.FC = () => {
                       key={apt.id}
                       entering={FadeInDown.delay(delay).duration(400).springify()}
                       style={styles.cardWrap}
+                      // Android renders an elevated view's shadow as a black box
+                      // while its opacity animates in; off-screen compositing
+                      // makes the shadow fade with the card instead of flashing.
+                      needsOffscreenAlphaCompositing
                     >
                       <AppointmentCard
                         appointment={apt}
