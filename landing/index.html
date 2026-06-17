@@ -285,17 +285,31 @@
 
     /* Business (light, blends into the flowing background) */
     .biz { padding: 86px 0; position: relative; }
-    .biz-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 50px; align-items: center; position: relative; }
-    @media (max-width: 880px) { .biz-grid { grid-template-columns: 1fr; gap: 24px; } }
-    .biz-tag { display: inline-flex; align-items: center; gap: 8px; background: var(--mint); color: var(--teal-deep); font-weight: 700; font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 15px; border-radius: 999px; margin-bottom: 18px; }
+    .biz-tag { display: inline-flex; align-items: center; gap: 8px; background: var(--mint); color: var(--teal-deep); font-weight: 700; font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 15px; border-radius: 999px; margin-bottom: 0; }
     .biz h2 { font-size: clamp(28px, 4.2vw, 44px); margin-bottom: 14px; }
     .biz h2 .accent { color: var(--teal); }
-    .biz-sub { color: var(--ink-2); font-size: 17px; max-width: 50ch; margin-bottom: 24px; }
-    .biz-list { list-style: none; display: grid; gap: 13px; margin-bottom: 30px; }
-    .biz-list li { display: flex; gap: 12px; align-items: flex-start; font-size: 15.5px; font-weight: 600; color: var(--ink); }
-    .biz-list .tick { color: var(--teal); }
-    /* photo sits free, no card, just a soft float + drop shadow */
-    .biz-art { position: relative; animation: bob 7.5s ease-in-out infinite; }
+    .biz-sub { color: var(--ink-2); font-size: 17px; max-width: 60ch; margin: 12px auto 0; }
+    .biz .sec-head { text-align: center; }
+    .biz .sec-head .biz-tag { margin-bottom: 0; }
+    .biz-list { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; margin: 30px 0 0; max-width: 920px; margin-left: auto; margin-right: auto; }
+    .biz-list li { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; font-weight: 600; color: var(--ink); background: #FFFDFB; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 16px; }
+    .biz-list .tick { color: var(--teal); flex-shrink: 0; }
+    .biz-list .tick svg { width: 18px; height: 18px; display: block; }
+    @media (max-width: 760px) { .biz-list { grid-template-columns: 1fr; } }
+    /* Partner cards grid */
+    .partner-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    @media (max-width: 900px) { .partner-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .partner-grid { grid-template-columns: 1fr; } }
+    .partner-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 20px; text-align: center; transition: transform .3s var(--ease), box-shadow .3s, border-color .3s; }
+    .partner-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: rgba(22,179,166,0.3); }
+    .partner-card .p-ico { width: 54px; height: 54px; display: inline-flex; align-items: center; justify-content: center; color: var(--teal); margin-bottom: 14px; transition: transform .35s var(--ease); }
+    .partner-card:hover .p-ico { animation: wiggle .6s var(--ease); }
+    .partner-card .p-ico svg { width: 30px; height: 30px; }
+    .partner-card:nth-child(2) .p-ico { color: var(--coral); }
+    .partner-card:nth-child(3) .p-ico { color: var(--purple); }
+    .partner-card:nth-child(4) .p-ico { color: var(--amber); }
+    .partner-card h3 { font-family: var(--fdisplay); font-weight: 600; font-size: 17px; color: var(--navy); margin-bottom: 6px; }
+    .partner-card p { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
     .biz-art img { width: 100%; filter: drop-shadow(0 26px 30px rgba(13,27,42,0.16)); }
 
     /* Steps with a self-drawing path */
@@ -498,8 +512,8 @@
             <span class="disc" aria-hidden="true"></span>
             <img class="pet" src="/assets/hero.png" alt="Qen dhe mace bashkë me kartelën e shëndetit" width="540" height="405" fetchpriority="high">
             <span class="chip c1" data-float="14"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> <span data-i18n="feat.1t">Rezervime online</span></span>
-            <span class="chip c2" data-float="20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> <span data-i18n="feat.2t">Bisedë direkte</span></span>
-            <span class="chip c3" data-float="10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg> <span data-i18n="feat.4t">Vaksina dhe kujtesa</span></span>
+            <span class="chip c2" data-float="20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.5 11.5a2 2 0 0 1-2 1.5H8.5a2 2 0 0 1-2-1.5z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg> <span data-i18n="feat.2t">Ushqim dhe aksesorë</span></span>
+            <span class="chip c3" data-float="10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9-9C1.5 8 4 4.5 7.5 4.5c1.8 0 3.2 1 4.5 2.3 1.3-1.3 2.7-2.3 4.5-2.3 3.5 0 6 3.5 4.5 7.5-2 4.5-9 9-9 9z"/></svg> <span data-i18n="feat.3t">Adoptim</span></span>
           </div>
         </div>
       </div>
@@ -546,12 +560,12 @@
           <p data-i18n="feat.sub">Gjithçka që ju duhet, e thjeshtë dhe e qartë.</p>
         </div>
         <div class="feat-grid stagger reveal">
-          <div class="feat"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><h3 data-i18n="feat.1t">Rezervime online</h3><p data-i18n="feat.1s">Gjeni veterinerin ose groomer-in më të afërt dhe rezervoni në sekonda, pa telefonata.</p></div>
-          <div class="feat"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><h3 data-i18n="feat.2t">Bisedë direkte</h3><p data-i18n="feat.2s">Pyesni klinikat në çast: foto, video dhe dokumente në një bisedë të vetme.</p></div>
-          <div class="feat"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a2 2 0 0 1 2-2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 2v5h5"/><circle cx="12" cy="13" r="2.4"/><path d="M9 19c0-2 1.4-3 3-3s3 1 3 3"/></svg></span><h3 data-i18n="feat.3t">Pasaportë digjitale</h3><p data-i18n="feat.3s">Të dhënat, mikroçipi dhe dokumentet e kafshës, gjithmonë me ju në telefon.</p></div>
-          <div class="feat"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><h3 data-i18n="feat.4t">Vaksina dhe kujtesa</h3><p data-i18n="feat.4s">Asnjë vaksinë e harruar: njoftime automatike për çdo datë të rëndësishme.</p></div>
-          <div class="feat"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1z"/><path d="M9 13h6M9 17h4"/></svg></span><h3 data-i18n="feat.5t">Kartela mjekësore</h3><p data-i18n="feat.5s">Historiku i plotë i vizitave dhe trajtimeve, i organizuar dhe i sigurt.</p></div>
-          <div class="feat"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 6 3.5 9S14.5 18.5 12 21c-2.5-2.5-3.5-6-3.5-9S9.5 5.5 12 3z"/></svg></span><h3 data-i18n="feat.6t">12 gjuhë</h3><p data-i18n="feat.6s">Shqip, anglisht, italisht dhe 9 gjuhë të tjera. Peto flet gjuhën tuaj.</p></div>
+          <div class="feat"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m8.5 16 2.5 2.5L16 13"/></svg></span><h3 data-i18n="feat.1t">Rezervime veterinare dhe grooming</h3><p data-i18n="feat.1s">Gjeni veterinerin ose groomer-in më të afërt dhe rezervoni në sekonda, pa telefonata.</p></div>
+          <div class="feat"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.5 11.5a2 2 0 0 1-2 1.5H8.5a2 2 0 0 1-2-1.5z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/><path d="M9 11v5M15 11v5"/></svg></span><h3 data-i18n="feat.2t">Ushqim dhe aksesorë</h3><p data-i18n="feat.2s">Porositni ushqim, kripëra dhe aksesorë nga dyqanet pet dhe merrni deri në derë.</p></div>
+          <div class="feat"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9-9C1.5 8 4 4.5 7.5 4.5c1.8 0 3.2 1 4.5 2.3 1.3-1.3 2.7-2.3 4.5-2.3 3.5 0 6 3.5 4.5 7.5-2 4.5-9 9-9 9z"/></svg></span><h3 data-i18n="feat.3t">Adoptim</h3><p data-i18n="feat.3s">Jepini një kafshë një shtëpi. Shfletoni kafshët për adoptim nga strehuesit dhe pronarët.</p></div>
+          <div class="feat"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18l-2 12H5z"/><path d="M3 6 5 3h14l2 3"/><path d="M9 11h6"/></svg></span><h3 data-i18n="feat.4t">Bli një kafshë</h3><p data-i18n="feat.4s">Gjeni klyzhë dhe kafshë nga mbarësues të besueshëm, me të dhëna të qarta.</p></div>
+          <div class="feat"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a2 2 0 0 1 2-2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 2v5h5"/><circle cx="12" cy="13" r="2.4"/><path d="M9 19c0-2 1.4-3 3-3s3 1 3 3"/></svg></span><h3 data-i18n="feat.5t">Pasaportë digjitale</h3><p data-i18n="feat.5s">Të dhënat, mikroçipi, vaksinat dhe dokumentet e kafshës, gjithmonë me ju.</p></div>
+          <div class="feat"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><h3 data-i18n="feat.6t">Bisedë direkte</h3><p data-i18n="feat.6s">Pyesni çdo klinikë, dyqan ose mbarësues në çast, me foto, video dhe dokumente.</p></div>
         </div>
       </div>
     </section>
@@ -573,21 +587,44 @@
       </div>
     </section>
 
-    <!-- Business -->
+    <!-- Business / Partners -->
     <section class="biz" id="business">
-      <div class="wrap biz-grid">
-        <div class="reveal">
-          <span class="biz-tag" data-i18n="biz.tag">Për klinika dhe salone</span>
-          <h2><span data-i18n="biz.title1">Keni klinikë veterinare ose sallon grooming?</span> <span class="accent" data-i18n="biz.title2">Klientët po ju presin.</span></h2>
-          <p class="biz-sub" data-i18n="biz.sub">Bashkohuni me Peto që në nisje dhe merrni klientë të rinj nga zona juaj, me kalendar rezervimesh dhe bisedë direkte me pronarët e kafshëve.</p>
-          <ul class="biz-list stagger reveal">
-            <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span data-i18n="biz.b1">Profil biznesi me shërbimet dhe çmimet tuaja</span></li>
-            <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span data-i18n="biz.b2">Rezervime dhe kalendar i menaxhuar nga aplikacioni</span></li>
-            <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span data-i18n="biz.b3">2 muaj falas dhe pozicionim i veçuar në nisje</span></li>
-          </ul>
+      <div class="wrap">
+        <div class="sec-head reveal" style="margin-bottom:34px">
+          <span class="biz-tag" data-i18n="biz.tag">Bëhuni partner</span>
+          <h2 style="margin-top:8px"><span data-i18n="biz.title1">Keni klinikë, dyqan, sallon apo strehim?</span> <span class="accent" data-i18n="biz.title2">Pronarët e kafshëve ju presin në Peto.</span></h2>
+          <p class="biz-sub" data-i18n="biz.sub">Bashkohuni me Peto që në nisje dhe arrini tek mijëra pronarë kafshësh, me 2 muaj falas dhe pa tarifa të fshehura.</p>
+        </div>
+        <div class="partner-grid stagger reveal">
+          <div class="partner-card">
+            <span class="p-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20H5.6A1.6 1.6 0 0 1 4 18.4v-3.2A1.6 1.6 0 0 1 5.6 13.7h1m9.8 6.3h-2.8m5.8 0h-.8a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1h.8M8.5 13.7 9.3 11a1 1 0 0 1 1-.7h6.4a1 1 0 0 1 1 .8l.5 2.6"/><circle cx="7.5" cy="17.5" r="1.4"/><circle cx="16.5" cy="17.5" r="1.4"/></svg></span>
+            <h3 data-i18n="biz.p1t">Klinika veterinare</h3>
+            <p data-i18n="biz.p1s">Merrni rezervime të reja dhe menaxhoni kalendarin nga aplikacioni.</p>
+          </div>
+          <div class="partner-card">
+            <span class="p-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 9c0 4 3 6 6 6s6-2 6-6"/><path d="M9 15l-1.5 4M15 15l1.5 4"/></svg></span>
+            <h3 data-i18n="biz.p2t">Sallone grooming</h3>
+            <p data-i18n="biz.p2s">Mbushni oraret tuaja me klientë të rinj nga zona juaj.</p>
+          </div>
+          <div class="partner-card">
+            <span class="p-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.5 11.5a2 2 0 0 1-2 1.5H8.5a2 2 0 0 1-2-1.5z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/><path d="M9 11v5M15 11v5"/></svg></span>
+            <h3 data-i18n="biz.p3t">Dyqane pet</h3>
+            <p data-i18n="biz.p3s">Shitni ushqim dhe aksesorë online dhe merrni porosi çdo ditë.</p>
+          </div>
+          <div class="partner-card">
+            <span class="p-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9-9C1.5 8 4 4.5 7.5 4.5c1.8 0 3.2 1 4.5 2.3 1.3-1.3 2.7-2.3 4.5-2.3 3.5 0 6 3.5 4.5 7.5-2 4.5-9 9-9 9z"/></svg></span>
+            <h3 data-i18n="biz.p4t">Mbarësues dhe strehimore</h3>
+            <p data-i18n="biz.p4s">Listoni kafshët për adoptim falas dhe gjeni familje më shpejt.</p>
+          </div>
+        </div>
+        <ul class="biz-list stagger reveal">
+          <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span data-i18n="biz.b1">2 muaj falas për çdo partner që regjistrohet tani</span></li>
+          <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span data-i18n="biz.b2">Profil, shërbime, çmime dhe porosi, të menaxhuara nga aplikacioni</span></li>
+          <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span data-i18n="biz.b3">Pa tarifa të fshehura. Paguani vetëm kur Peto sjell vlerë</span></li>
+        </ul>
+        <div class="reveal" style="text-align:center;margin-top:30px">
           <button class="btn-cta" id="bizCta" data-i18n="biz.cta">Regjistroni biznesin tuaj</button>
         </div>
-        <div class="biz-art reveal"><img src="/assets/business-pets.png" alt="Qen dhe mace" width="640" height="480" loading="lazy"></div>
       </div>
     </section>
 
@@ -678,7 +715,7 @@
         'nav.cta': 'Merr 2 muaj falas',
         'hero.badge': '2 muaj falas për regjistrimet e hershme',
         'hero.title1': 'Gjithçka për', 'hero.title2': 'kafshën tuaj', 'hero.title3': ', në një aplikacion.',
-        'hero.sub': 'Rezervoni veterinerin ose grooming, bisedoni direkt me klinikat dhe mbani pasaportën digjitale, vaksinat dhe kujtesat e kafshës suaj në një vend të vetëm.',
+        'hero.sub': 'Rezervoni veteriner ose groomer, porositni ushqim për kafshën, adoptoni ose blini, dhe mbani pasaportën digjitale në një aplikacion të vetëm.',
         'form.owner': 'Pronar kafshe', 'form.business': 'Biznes',
         'form.bizName': 'Emri i klinikës ose sallonit',
         'form.contact': 'Email ose numër telefoni',
@@ -691,26 +728,30 @@
         'form.errInvalid': 'Ky nuk duket si email apo numër i saktë. Provoni përsëri.',
         'form.errBiz': 'Shkruani emrin e biznesit tuaj.',
         'form.errNet': 'Diçka shkoi keq. Provoni përsëri pas pak.',
-        'feat.title': 'Një vend i vetëm për kujdesin e kafshës',
-        'feat.sub': 'Gjithçka që ju duhet, e thjeshtë dhe e qartë.',
-        'feat.1t': 'Rezervime online', 'feat.1s': 'Gjeni veterinerin ose groomer-in më të afërt dhe rezervoni në sekonda, pa telefonata.',
-        'feat.2t': 'Bisedë direkte', 'feat.2s': 'Pyesni klinikat në çast: foto, video dhe dokumente në një bisedë të vetme.',
-        'feat.3t': 'Pasaportë digjitale', 'feat.3s': 'Të dhënat, mikroçipi dhe dokumentet e kafshës, gjithmonë me ju në telefon.',
-        'feat.4t': 'Vaksina dhe kujtesa', 'feat.4s': 'Asnjë vaksinë e harruar: njoftime automatike për çdo datë të rëndësishme.',
-        'feat.5t': 'Kartela mjekësore', 'feat.5s': 'Historiku i plotë i vizitave dhe trajtimeve, i organizuar dhe i sigurt.',
-        'feat.6t': '12 gjuhë', 'feat.6s': 'Shqip, anglisht, italisht dhe 9 gjuhë të tjera. Peto flet gjuhën tuaj.',
+        'feat.title': 'Gjithçka për kafshën tuaj, në një vend',
+        'feat.sub': 'Kujdes, ushqim, adoptim dhe blerje. Të gjitha te Peto.',
+        'feat.1t': 'Rezervime veteriner dhe grooming', 'feat.1s': 'Gjeni veterinerin ose groomer-in më të afërt dhe rezervoni në sekonda, pa telefonata.',
+        'feat.2t': 'Ushqim dhe aksesorë', 'feat.2s': 'Porositni ushqim, kripëra dhe aksesorë nga dyqanet pet dhe merrini deri në derë.',
+        'feat.3t': 'Adoptim', 'feat.3s': 'Jepini një kafshe një shtëpi. Shfletoni kafshët për adoptim nga strehatorët dhe pronarët.',
+        'feat.4t': 'Bli një kafshë', 'feat.4s': 'Gjeni klyzhë dhe kafshë nga mbarësues të besueshëm, me të dhëna të qarta.',
+        'feat.5t': 'Pasaportë digjitale', 'feat.5s': 'Të dhënat, mikroçipi, vaksinat dhe dokumentet e kafshës, gjithmonë me ju.',
+        'feat.6t': 'Bisedë direkte', 'feat.6s': 'Pyetni çdo klinikë, dyqan ose mbarësues në çast, me foto, video dhe dokumente.',
         'show.title': 'Pasaporta e kafshës, gjithmonë me ju',
         'show.sub': 'Mbani të dhënat e plota të kafshës suaj në një vend të vetëm dhe ndajeni me klinikën kur ju nevojitet.',
         'show.b1': 'Mikroçipi, raca, mosha dhe pesha',
         'show.b2': 'Historiku i vaksinave dhe dokumentet',
         'show.b3': 'Gati për udhëtim brenda dhe jashtë vendit',
-        'biz.tag': 'Për klinika dhe salone',
-        'biz.title1': 'Keni klinikë veterinare ose sallon grooming?',
-        'biz.title2': 'Klientët po ju presin.',
-        'biz.sub': 'Bashkohuni me Peto që në nisje dhe merrni klientë të rinj nga zona juaj, me kalendar rezervimesh dhe bisedë direkte me pronarët e kafshëve.',
-        'biz.b1': 'Profil biznesi me shërbimet dhe çmimet tuaja',
-        'biz.b2': 'Rezervime dhe kalendar i menaxhuar nga aplikacioni',
-        'biz.b3': '2 muaj falas dhe pozicionim i veçuar në nisje',
+        'biz.tag': 'Bëhuni partner',
+        'biz.title1': 'Keni klinikë, dyqan, sallon apo strehim?',
+        'biz.title2': 'Pronarët e kafshëve ju presin në Peto.',
+        'biz.sub': 'Bashkohuni me Peto që në nisje dhe arrini tek mijëra pronarë kafshësh, me 2 muaj falas dhe pa tarifa të fshehura.',
+        'biz.p1t': 'Klinika veterinare', 'biz.p1s': 'Merrni rezervime të reja dhe menaxhoni kalendarin nga aplikacioni.',
+        'biz.p2t': 'Sallone grooming', 'biz.p2s': 'Mbushni oraret tuaja me klientë të rinj nga zona juaj.',
+        'biz.p3t': 'Dyqane pet', 'biz.p3s': 'Shitni ushqim dhe aksesorë online dhe merrni porosi çdo ditë.',
+        'biz.p4t': 'Mbarësues dhe strehimore', 'biz.p4s': 'Listoni kafshët për adoptim falas dhe gjeni familje më shpejt.',
+        'biz.b1': '2 muaj falas për çdo partner që regjistrohet tani',
+        'biz.b2': 'Profil, shërbime, çmime dhe porosi, të menaxhuara nga aplikacioni',
+        'biz.b3': 'Pa tarifa të fshehura. Paguani vetëm kur Peto sjell vlerë',
         'biz.cta': 'Regjistroni biznesin tuaj',
         'steps.title': 'Si funksionon',
         'steps.1t': 'Regjistrohuni në listë', 'steps.1s': 'Lini emailin ose numrin e telefonit dhe merrni vendin tuaj në radhë.',
@@ -726,7 +767,7 @@
         'stats.sub': 'Një aplikacion i lehtë, i shpejtë dhe i sigurt, që flet gjuhën tuaj.',
         'stats.1n': '12', 'stats.1t': 'gjuhë', 'stats.1s': 'Shqip, italisht, anglisht dhe 9 të tjera',
         'stats.2n': '2', 'stats.2t': 'muaj falas', 'stats.2s': 'Për të gjithë që regjistrohen herët',
-        'stats.3n': 'Veteriner + grooming', 'stats.3t': 'shërbime', 'stats.3s': 'Vizita, vaksina, kujdes dhe më shumë',
+        'stats.3n': 'Kujdes + ushqim', 'stats.3t': 'shërbime', 'stats.3s': 'Veteriner, grooming, ushqim dhe adoptim',
         'stats.4n': 'iOS & Android', 'stats.4t': 'aplikacion', 'stats.4s': 'Në telefonin tuaj, kudo që jeni',
         'faq.kicker': 'pyetje',
         'faq.title': 'Pyetjet që ju bëni më shpesh',
@@ -749,7 +790,7 @@
         'nav.cta': 'Get 2 months free',
         'hero.badge': '2 months free for early signups',
         'hero.title1': 'Everything for', 'hero.title2': 'your pet', 'hero.title3': ', in one app.',
-        'hero.sub': 'Book vet or grooming appointments, chat directly with clinics and keep your pet’s digital passport, vaccines and reminders in one place.',
+        'hero.sub': 'Book a vet or groomer, order pet food, adopt or buy a pet, and keep the digital passport all in one app.',
         'form.owner': 'Pet owner', 'form.business': 'Business',
         'form.bizName': 'Clinic or salon name',
         'form.contact': 'Email or phone number',
@@ -762,26 +803,30 @@
         'form.errInvalid': 'That does not look like a valid email or phone. Try again.',
         'form.errBiz': 'Please enter your business name.',
         'form.errNet': 'Something went wrong. Please try again shortly.',
-        'feat.title': 'One place for all your pet care',
-        'feat.sub': 'Everything you need, simple and clear.',
-        'feat.1t': 'Online booking', 'feat.1s': 'Find the nearest vet or groomer and book in seconds, no phone calls.',
-        'feat.2t': 'Direct chat', 'feat.2s': 'Ask clinics anything instantly: photos, video and documents in one thread.',
-        'feat.3t': 'Digital passport', 'feat.3s': 'Your pet’s details, microchip and documents, always in your pocket.',
-        'feat.4t': 'Vaccines and reminders', 'feat.4s': 'Never miss a shot: automatic notifications for every important date.',
-        'feat.5t': 'Medical records', 'feat.5s': 'The full history of visits and treatments, organised and safe.',
-        'feat.6t': '12 languages', 'feat.6s': 'Albanian, English, Italian and 9 more. Peto speaks your language.',
+        'feat.title': 'Everything for your pet, in one place',
+        'feat.sub': 'Care, food, adoption and buying. All on Peto.',
+        'feat.1t': 'Vet and grooming bookings', 'feat.1s': 'Find the nearest vet or groomer and book in seconds, no phone calls.',
+        'feat.2t': 'Food and supplies', 'feat.2s': 'Order food, treats and accessories from pet stores and get them delivered.',
+        'feat.3t': 'Adoption', 'feat.3s': 'Give a pet a home. Browse pets for adoption from shelters and owners.',
+        'feat.4t': 'Buy a pet', 'feat.4s': 'Find puppies and pets from trusted breeders, with clear details.',
+        'feat.5t': 'Digital passport', 'feat.5s': 'Your pet’s details, microchip, vaccines and documents, always with you.',
+        'feat.6t': 'Direct chat', 'feat.6s': 'Message any clinic, store or breeder instantly, with photos, video and documents.',
         'show.title': 'Your pet’s passport, always with you',
         'show.sub': 'Keep your pet’s full record in one place and share it with the clinic whenever you need.',
         'show.b1': 'Microchip, breed, age and weight',
         'show.b2': 'Vaccine history and documents',
         'show.b3': 'Ready for travel at home and abroad',
-        'biz.tag': 'For clinics and salons',
-        'biz.title1': 'Run a vet clinic or grooming salon?',
-        'biz.title2': 'Your clients are waiting.',
-        'biz.sub': 'Join Peto at launch and get new clients from your area, with a booking calendar and direct chat with pet owners.',
-        'biz.b1': 'A business profile with your services and prices',
-        'biz.b2': 'Bookings and calendar managed from the app',
-        'biz.b3': '2 months free and featured placement at launch',
+        'biz.tag': 'Become a partner',
+        'biz.title1': 'Run a clinic, store, salon or shelter?',
+        'biz.title2': 'Pet owners are waiting for you on Peto.',
+        'biz.sub': 'Join Peto at launch and reach thousands of pet owners, with 2 months free and no hidden fees.',
+        'biz.p1t': 'Veterinary clinics', 'biz.p1s': 'Get new bookings and manage your calendar from the app.',
+        'biz.p2t': 'Grooming salons', 'biz.p2s': 'Fill your schedule with new clients from your area.',
+        'biz.p3t': 'Pet stores', 'biz.p3s': 'Sell food and accessories online and receive orders every day.',
+        'biz.p4t': 'Breeders and shelters', 'biz.p4s': 'List pets for adoption for free and find families faster.',
+        'biz.b1': '2 months free for every partner who joins now',
+        'biz.b2': 'Profile, services, prices and orders, managed from the app',
+        'biz.b3': 'No hidden fees. You only pay when Peto brings value',
         'biz.cta': 'Register your business',
         'steps.title': 'How it works',
         'steps.1t': 'Join the waitlist', 'steps.1s': 'Leave your email or phone number and your spot in line is saved.',
@@ -797,7 +842,7 @@
         'stats.sub': 'A light, fast and safe app that speaks your language.',
         'stats.1n': '12', 'stats.1t': 'languages', 'stats.1s': 'Albanian, Italian, English and 9 more',
         'stats.2n': '2', 'stats.2t': 'months free', 'stats.2s': 'For everyone who signs up early',
-        'stats.3n': 'Vet + grooming', 'stats.3t': 'services', 'stats.3s': 'Visits, vaccines, care and more',
+        'stats.3n': 'Care + food', 'stats.3t': 'services', 'stats.3s': 'Vets, grooming, food and adoption',
         'stats.4n': 'iOS & Android', 'stats.4t': 'app', 'stats.4s': 'On your phone, wherever you are',
         'faq.kicker': 'questions',
         'faq.title': 'The questions you ask most',
@@ -820,7 +865,7 @@
         'nav.cta': 'Ottieni 2 mesi gratis',
         'hero.badge': '2 mesi gratis per chi si iscrive in anticipo',
         'hero.title1': 'Tutto per il', 'hero.title2': 'tuo animale', 'hero.title3': ', in un’unica app.',
-        'hero.sub': 'Prenota veterinario o toelettatura, chatta direttamente con le cliniche e conserva passaporto digitale, vaccini e promemoria del tuo animale in un unico posto.',
+        'hero.sub': 'Prenota veterinario o toelettatura, ordina cibo per animali, adotta o compra un animale e tieni il passaporto digitale in un’unica app.',
         'form.owner': 'Proprietario', 'form.business': 'Attività',
         'form.bizName': 'Nome della clinica o del salone',
         'form.contact': 'Email o numero di telefono',
@@ -833,26 +878,30 @@
         'form.errInvalid': 'Non sembra un’email o un numero valido. Riprova.',
         'form.errBiz': 'Inserisci il nome della tua attività.',
         'form.errNet': 'Qualcosa è andato storto. Riprova tra poco.',
-        'feat.title': 'Un unico posto per la cura del tuo animale',
-        'feat.sub': 'Tutto ciò che ti serve, semplice e chiaro.',
-        'feat.1t': 'Prenotazioni online', 'feat.1s': 'Trova il veterinario o toelettatore più vicino e prenota in pochi secondi.',
-        'feat.2t': 'Chat diretta', 'feat.2s': 'Chiedi alle cliniche in tempo reale: foto, video e documenti in un’unica chat.',
-        'feat.3t': 'Passaporto digitale', 'feat.3s': 'Dati, microchip e documenti del tuo animale, sempre in tasca.',
-        'feat.4t': 'Vaccini e promemoria', 'feat.4s': 'Nessun vaccino dimenticato: notifiche automatiche per ogni data importante.',
-        'feat.5t': 'Cartella clinica', 'feat.5s': 'Lo storico completo di visite e trattamenti, organizzato e al sicuro.',
-        'feat.6t': '12 lingue', 'feat.6s': 'Albanese, inglese, italiano e altre 9. Peto parla la tua lingua.',
+        'feat.title': 'Tutto per il tuo animale, in un unico posto',
+        'feat.sub': 'Cura, cibo, adozione e acquisto. Tutto su Peto.',
+        'feat.1t': 'Veterinario e toelettatura', 'feat.1s': 'Trova il veterinario o toelettatore più vicino e prenota in pochi secondi.',
+        'feat.2t': 'Cibo e accessori', 'feat.2s': 'Ordina cibo, snack e accessori dai negozi per animali e ricevili a casa.',
+        'feat.3t': 'Adozione', 'feat.3s': 'Dai una casa a un animale. Sfoglia gli animali in adozione da rifugi e proprietari.',
+        'feat.4t': 'Compra un animale', 'feat.4s': 'Trova cuccioli e animali da allevatori affidabili, con dati chiari.',
+        'feat.5t': 'Passaporto digitale', 'feat.5s': 'Dati, microchip, vaccini e documenti del tuo animale, sempre con te.',
+        'feat.6t': 'Chat diretta', 'feat.6s': 'Scrivi a cliniche, negozi o allevatori in tempo reale, con foto, video e documenti.',
         'show.title': 'Il passaporto del tuo animale, sempre con te',
         'show.sub': 'Conserva la scheda completa del tuo animale in un unico posto e condividila con la clinica quando serve.',
         'show.b1': 'Microchip, razza, età e peso',
         'show.b2': 'Storico vaccini e documenti',
         'show.b3': 'Pronto per i viaggi in Italia e all’estero',
-        'biz.tag': 'Per cliniche e saloni',
-        'biz.title1': 'Hai una clinica veterinaria o un salone di toelettatura?',
-        'biz.title2': 'I tuoi clienti ti aspettano.',
-        'biz.sub': 'Unisciti a Peto dal lancio e ricevi nuovi clienti dalla tua zona, con calendario prenotazioni e chat diretta con i proprietari.',
-        'biz.b1': 'Profilo business con i tuoi servizi e prezzi',
-        'biz.b2': 'Prenotazioni e calendario gestiti dall’app',
-        'biz.b3': '2 mesi gratis e visibilità in evidenza al lancio',
+        'biz.tag': 'Diventa partner',
+        'biz.title1': 'Hai una clinica, negozio, salone o rifugio?',
+        'biz.title2': 'I proprietari di animali ti aspettano su Peto.',
+        'biz.sub': 'Unisciti a Peto dal lancio e raggiungi migliaia di proprietari, con 2 mesi gratis e nessun costo nascosto.',
+        'biz.p1t': 'Cliniche veterinarie', 'biz.p1s': 'Ricevi nuove prenotazioni e gestisci il calendario dall’app.',
+        'biz.p2t': 'Saloni di toelettatura', 'biz.p2s': 'Riempi la tua agenda con nuovi clienti della tua zona.',
+        'biz.p3t': 'Negozi per animali', 'biz.p3s': 'Vendi cibo e accessori online e ricevi ordini ogni giorno.',
+        'biz.p4t': 'Allevatori e rifugi', 'biz.p4s': 'Inserisci animali in adozione gratis e trova famiglie più in fretta.',
+        'biz.b1': '2 mesi gratis per ogni partner che si iscrive ora',
+        'biz.b2': 'Profilo, servizi, prezzi e ordini, gestiti dall’app',
+        'biz.b3': 'Nessun costo nascosto. Paghi solo quando Peto porta valore',
         'biz.cta': 'Registra la tua attività',
         'steps.title': 'Come funziona',
         'steps.1t': 'Iscriviti alla lista', 'steps.1s': 'Lascia email o telefono e il tuo posto in fila è salvato.',
@@ -868,7 +917,7 @@
         'stats.sub': 'Un’app leggera, veloce e sicura che parla la tua lingua.',
         'stats.1n': '12', 'stats.1t': 'lingue', 'stats.1s': 'Albanese, italiano, inglese e altre 9',
         'stats.2n': '2', 'stats.2t': 'mesi gratis', 'stats.2s': 'Per chi si iscrive in anticipo',
-        'stats.3n': 'Veterinario + toelettatura', 'stats.3t': 'servizi', 'stats.3s': 'Visite, vaccini, cura e altro',
+        'stats.3n': 'Cura + cibo', 'stats.3t': 'servizi', 'stats.3s': 'Veterinario, toelettatura, cibo e adozione',
         'stats.4n': 'iOS & Android', 'stats.4t': 'app', 'stats.4s': 'Sul tuo telefono, ovunque tu sia',
         'faq.kicker': 'domande',
         'faq.title': 'Le domande che ci fai più spesso',
