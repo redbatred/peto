@@ -711,7 +711,11 @@
     "locationDeniedMessage": "Aktiviere den Standortzugriff, um Kliniken nach Entfernung zu sortieren.",
     "saved": "Gespeichert",
     "noSavedTitle": "Keine gespeicherten Kliniken",
-    "noSavedDescription": "Tippe auf das Herz einer Klinik, um sie hier zu speichern."
+    "noSavedDescription": "Tippe auf das Herz einer Klinik, um sie hier zu speichern.",
+    "placesFound": "{{count}} Orte",
+    "viewMap": "Karte",
+    "viewList": "Liste",
+    "searchThisArea": "In diesem Bereich suchen"
   },
   "pets": {
     "myPets": "Meine Tiere",

@@ -711,7 +711,11 @@
     "locationDeniedMessage": "Włącz dostęp do lokalizacji, aby sortować kliniki według odległości.",
     "saved": "Zapisane",
     "noSavedTitle": "Brak zapisanych klinik",
-    "noSavedDescription": "Dotknij serca przy klinice, aby ją tu zapisać."
+    "noSavedDescription": "Dotknij serca przy klinice, aby ją tu zapisać.",
+    "placesFound": "{{count}} miejsc",
+    "viewMap": "Mapa",
+    "viewList": "Lista",
+    "searchThisArea": "Szukaj w tym obszarze"
   },
   "pets": {
     "myPets": "Moje zwierzaki",

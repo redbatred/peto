@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { forwardRef, useImperativeHandle } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '@/theme';
@@ -12,14 +12,22 @@ interface Props {
   selectedId?: string | null;
   mode: 'light' | 'dark';
   onSelect: (id: string | null) => void;
+  onRegionChange?: (center: Coords) => void;
+  bottomInset?: number;
+}
+
+export interface ClinicsMapHandle {
+  flyTo: (center: Coords, zoom?: number) => void;
 }
 
 /**
  * Web fallback: the native MapLibre view isn't available in the browser build,
  * so we show a friendly placeholder. The list view remains fully usable on web.
+ * Mirrors the native ref/props API so callers compile on both platforms.
  */
-export const ClinicsMap: React.FC<Props> = () => {
+export const ClinicsMap = forwardRef<ClinicsMapHandle, Props>(function ClinicsMap(_props, ref) {
   const theme = useTheme();
+  useImperativeHandle(ref, () => ({ flyTo: () => undefined }));
   return (
     <View style={[StyleSheet.absoluteFill, styles.wrap, { backgroundColor: theme.colors.surface }]}>
       <Feather name="map" size={34} color={theme.colors.textTertiary} />
@@ -31,7 +39,7 @@ export const ClinicsMap: React.FC<Props> = () => {
       </AppText>
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', justifyContent: 'center', padding: 32 },

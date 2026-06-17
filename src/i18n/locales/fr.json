@@ -711,7 +711,11 @@
     "locationDeniedMessage": "Activez l'accès à la localisation pour trier les cliniques par distance.",
     "saved": "Enregistrés",
     "noSavedTitle": "Aucune clinique enregistrée",
-    "noSavedDescription": "Touchez le cœur d'une clinique pour l'enregistrer ici."
+    "noSavedDescription": "Touchez le cœur d'une clinique pour l'enregistrer ici.",
+    "placesFound": "{{count}} lieux",
+    "viewMap": "Carte",
+    "viewList": "Liste",
+    "searchThisArea": "Rechercher dans cette zone"
   },
   "pets": {
     "myPets": "Mes animaux",

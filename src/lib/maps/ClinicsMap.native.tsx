@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { FontAwesome5, MaterialIcons } from '@expo/vector-icons';
 import {
@@ -29,19 +29,40 @@ interface Props {
   selectedId?: string | null;
   mode: 'light' | 'dark';
   onSelect: (id: string | null) => void;
+  /** Fires the visible-region centre after a pan/zoom settles. */
+  onRegionChange?: (center: Coords) => void;
+  /** Lifts the floating "locate" button so it clears an overlay (e.g. a peeking sheet). */
+  bottomInset?: number;
+}
+
+export interface ClinicsMapHandle {
+  flyTo: (center: Coords, zoom?: number) => void;
 }
 
 /**
  * Discovery map: plots clinics as cute paw pins (the selected one pops in the
  * accent colour). Uses approximate coords (the exact address stays gated). Has a
- * built-in locate button that flies to the user's position.
+ * built-in locate button that flies to the user's position, reports its visible
+ * region (for "search this area"), and exposes an imperative `flyTo`.
  */
-export const ClinicsMap: React.FC<Props> = ({ clinics, userLocation, selectedId, mode, onSelect }) => {
+export const ClinicsMap = forwardRef<ClinicsMapHandle, Props>(function ClinicsMap(
+  { clinics, userLocation, selectedId, mode, onSelect, onRegionChange, bottomInset = 0 },
+  ref,
+) {
   const theme = useTheme();
   const cameraRef = useRef<CameraRef>(null);
   const lastPinPress = useRef(0);
   const [style, setStyle] = useState<object | string | null>(null);
   const { request: requestLocation, loading: locating } = useCurrentLocation();
+
+  useImperativeHandle(ref, () => ({
+    flyTo: (center, zoom = 14) =>
+      cameraRef.current?.flyTo({
+        center: [center.longitude, center.latitude],
+        zoom,
+        duration: 1200,
+      }),
+  }));
 
   useEffect(() => {
     let active = true;
@@ -98,6 +119,10 @@ export const ClinicsMap: React.FC<Props> = ({ clinics, userLocation, selectedId,
           // a beat earlier, so ignore the map tap right after one.
           if (Date.now() - lastPinPress.current > 300) onSelect(null);
         }}
+        onRegionDidChange={(e) => {
+          const c = e?.nativeEvent?.center; // [lng, lat]
+          if (c && c.length >= 2) onRegionChange?.({ latitude: c[1], longitude: c[0] });
+        }}
       >
         <Camera
           ref={cameraRef}
@@ -136,7 +161,7 @@ export const ClinicsMap: React.FC<Props> = ({ clinics, userLocation, selectedId,
 
       <Pressable
         onPress={locateMe}
-        style={[styles.fab, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
+        style={[styles.fab, { backgroundColor: theme.colors.card, borderColor: theme.colors.border, bottom: 16 + bottomInset }]}
         hitSlop={8}
         accessibilityRole="button"
       >
@@ -148,7 +173,7 @@ export const ClinicsMap: React.FC<Props> = ({ clinics, userLocation, selectedId,
       </Pressable>
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   // Fixed, generous box so the native annotation frame never clips the round

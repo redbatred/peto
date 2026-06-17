@@ -711,7 +711,11 @@
     "locationDeniedMessage": "Klinikleri uzaklığa göre sıralamak için konum erişimini etkinleştirin.",
     "saved": "Kaydedilenler",
     "noSavedTitle": "Kayıtlı klinik yok",
-    "noSavedDescription": "Bir kliniği buraya kaydetmek için kalbe dokunun."
+    "noSavedDescription": "Bir kliniği buraya kaydetmek için kalbe dokunun.",
+    "placesFound": "{{count}} yer",
+    "viewMap": "Harita",
+    "viewList": "Liste",
+    "searchThisArea": "Bu alanda ara"
   },
   "pets": {
     "myPets": "Evcil Hayvanlarım",

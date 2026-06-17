@@ -711,7 +711,11 @@
     "locationDeniedMessage": "Omogućite pristup lokaciji za sortiranje klinika po udaljenosti.",
     "saved": "Sačuvano",
     "noSavedTitle": "Nema sačuvanih klinika",
-    "noSavedDescription": "Dodirnite srce na klinici da je sačuvate ovdje."
+    "noSavedDescription": "Dodirnite srce na klinici da je sačuvate ovdje.",
+    "placesFound": "{{count}} mjesta",
+    "viewMap": "Karta",
+    "viewList": "Lista",
+    "searchThisArea": "Pretraži ovo područje"
   },
   "pets": {
     "myPets": "Moji ljubimci",

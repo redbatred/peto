@@ -711,7 +711,11 @@
     "locationDeniedMessage": "Abilita l'accesso alla posizione per ordinare le cliniche per distanza.",
     "saved": "Salvati",
     "noSavedTitle": "Nessuna clinica salvata",
-    "noSavedDescription": "Tocca il cuore su una clinica per salvarla qui."
+    "noSavedDescription": "Tocca il cuore su una clinica per salvarla qui.",
+    "placesFound": "{{count}} luoghi",
+    "viewMap": "Mappa",
+    "viewList": "Elenco",
+    "searchThisArea": "Cerca in questa zona"
   },
   "pets": {
     "myPets": "I miei animali",

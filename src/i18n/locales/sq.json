@@ -711,7 +711,11 @@
     "locationDeniedMessage": "Aktivizoni qasjen në vendndodhje për t'i renditur klinikat sipas distancës.",
     "saved": "Të ruajtura",
     "noSavedTitle": "Asnjë klinikë e ruajtur",
-    "noSavedDescription": "Prek zemrën te një klinikë për ta ruajtur këtu."
+    "noSavedDescription": "Prek zemrën te një klinikë për ta ruajtur këtu.",
+    "placesFound": "{{count}} vende",
+    "viewMap": "Harta",
+    "viewList": "Lista",
+    "searchThisArea": "Kërko në këtë zonë"
   },
   "pets": {
     "myPets": "Kafshët e mia",
