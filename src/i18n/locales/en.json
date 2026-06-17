@@ -1239,6 +1239,11 @@
     "welcomeTitle": "Welcome to {{name}}",
     "welcomeMsg": "You are all set. Enjoy your premium features.",
     "terms": "Terms",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "freeTitle": "Free for a limited time",
+    "freeBody": "All {{name}} features are unlocked for everyone right now. Enjoy them on us!",
+    "freeCta": "Continue",
+    "freeBadge": "Free now",
+    "freeUpsellSubtitle": "Free for a limited time"
   }
 }

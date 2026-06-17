@@ -10,6 +10,7 @@ import { requireAdmin, type AdminRequest } from './admin.middleware';
 import { adminService } from './admin.service';
 import { isAdminPushConfigured, notifyAdmins } from './admin.push';
 import { waitlistService } from '@/modules/waitlist/waitlist.service';
+import { configService } from '@/modules/config/config.service';
 import { audit } from '@/utils/audit';
 
 const router = Router();
@@ -250,6 +251,28 @@ router.post('/push/test', async (_req, res, next) => {
   try {
     await notifyAdmins({ title: 'Peto Admin', body: 'Push notifications are working.', type: 'report', url: '/' });
     res.status(204).send();
+  } catch (err) { next(err); }
+});
+
+// ── Global app config: free mode + commission ────────────────────────────────
+router.get('/config', async (_req: AdminRequest, res, next) => {
+  try { res.json(await configService.get()); } catch (err) { next(err); }
+});
+
+router.patch('/config', async (req: AdminRequest, res, next) => {
+  try {
+    const patch = z
+      .object({
+        freeMode: z.boolean().optional(),
+        commissionPct: z.number().min(0).max(100).optional(),
+      })
+      .parse(req.body);
+    const config = await configService.update(patch);
+    void audit({
+      actorType: 'admin', actorId: req.adminId, actorLabel: await adminLabel(req.adminId),
+      action: 'admin.config_update', metadata: patch, ip: req.ip,
+    });
+    res.json(config);
   } catch (err) { next(err); }
 });
 

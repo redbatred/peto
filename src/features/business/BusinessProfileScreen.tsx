@@ -33,6 +33,7 @@ import { Badge } from '@/components/feedback/Badge';
 import { useDialog } from '@/components/feedback/DialogProvider';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
+import { useAppConfig } from '@/features/billing/useAppConfig';
 import { ProfileFooterScene } from '@/components/decor/ProfileFooterScene';
 import { TextInputField } from '@/components/inputs/TextInputField';
 import { TextAreaField } from '@/components/inputs/TextAreaField';
@@ -134,6 +135,7 @@ export const BusinessProfileScreen: React.FC = () => {
   const theme  = useTheme();
   const router = useRouter();
   const dialog = useDialog();
+  const { freeMode } = useAppConfig();
 
   const { clinic, businessUser, clearAuth } = useBusinessAuthStore();
   const { setPrefs: setNotifyPrefs } = useBusinessNotificationPrefs();
@@ -625,12 +627,19 @@ export const BusinessProfileScreen: React.FC = () => {
             pressed ? { opacity: 0.92 } : null,
           ]}
         >
-          <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)' }}>
-            <Feather name="briefcase" size={20} color="#fff" />
-          </View>
+          <Feather name="briefcase" size={22} color="#fff" />
           <View style={{ flex: 1 }}>
-            <AppText variant="h4" style={{ color: '#fff' }}>{t('billing.getPlan', { name: 'Peto Pro' })}</AppText>
-            <AppText variant="bodySm" style={{ color: 'rgba(255,255,255,0.85)', marginTop: 2 }}>{t('billing.proTagline')}</AppText>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <AppText variant="h4" style={{ color: '#fff' }}>{t('billing.getPlan', { name: 'Peto Pro' })}</AppText>
+              {freeMode ? (
+                <View style={{ backgroundColor: 'rgba(255,255,255,0.22)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 }}>
+                  <AppText variant="caption" style={{ color: '#fff', fontWeight: '700' }}>{t('billing.freeBadge')}</AppText>
+                </View>
+              ) : null}
+            </View>
+            <AppText variant="bodySm" style={{ color: 'rgba(255,255,255,0.85)', marginTop: 2 }}>
+              {freeMode ? t('billing.freeUpsellSubtitle') : t('billing.proTagline')}
+            </AppText>
           </View>
           <Feather name="chevron-right" size={18} color="rgba(255,255,255,0.9)" />
         </Pressable>

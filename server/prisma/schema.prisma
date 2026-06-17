@@ -516,3 +516,13 @@ model AdminPushSub {
 
   @@index([adminId])
 }
+
+// Global app configuration, a single row (id = 1), toggled from the admin panel.
+// `freeMode` makes everything free (commission ignored) and unlocks a promo
+// message across the apps; turning it off restores the paid/commission flow.
+model AppConfig {
+  id            Int      @id @default(1)
+  freeMode      Boolean  @default(false)
+  commissionPct Float    @default(10)
+  updatedAt     DateTime @updatedAt
+}

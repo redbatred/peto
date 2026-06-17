@@ -27,6 +27,7 @@ import { AppText } from '@/components/typography/AppText';
 import { Card } from '@/components/cards/Card';
 import { useDialog } from '@/components/feedback/DialogProvider';
 import { useTheme, useThemeController } from '@/theme';
+import { useAppConfig } from '@/features/billing/useAppConfig';
 import type { ThemePreference } from '@/theme/ThemeProvider';
 import { useAuthStore } from '@/store/authStore';
 import { useUpdateProfile } from '@/features/profile/hooks/useUpdateProfile';
@@ -114,6 +115,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
   const router = useRouter();
   const { t } = useTranslation();
   const { preference, setPreference } = useThemeController();
+  const { freeMode } = useAppConfig();
   const [notifEnabled, setNotifEnabled] = React.useState(false);
 
   React.useEffect(() => {
@@ -330,13 +332,18 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
             accessibilityRole="button"
             style={({ pressed }) => [styles.plusCard, { backgroundColor: theme.colors.primary }, pressed ? { opacity: 0.92 } : null]}
           >
-            <View style={styles.plusIcon}>
-              <Feather name="star" size={20} color="#fff" />
-            </View>
+            <Feather name="star" size={22} color="#fff" />
             <View style={{ flex: 1 }}>
-              <AppText variant="h4" style={{ color: '#fff' }}>{t('billing.plusUpsellTitle')}</AppText>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <AppText variant="h4" style={{ color: '#fff' }}>{t('billing.plusUpsellTitle')}</AppText>
+                {freeMode ? (
+                  <View style={styles.freeBadge}>
+                    <AppText variant="caption" style={{ color: '#fff', fontWeight: '700' }}>{t('billing.freeBadge')}</AppText>
+                  </View>
+                ) : null}
+              </View>
               <AppText variant="bodySm" style={{ color: 'rgba(255,255,255,0.85)', marginTop: 2 }}>
-                {t('billing.plusUpsellSubtitle')}
+                {freeMode ? t('billing.freeUpsellSubtitle') : t('billing.plusUpsellSubtitle')}
               </AppText>
             </View>
             <Feather name="chevron-right" size={18} color="rgba(255,255,255,0.9)" />
@@ -590,13 +597,11 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 18,
   },
-  plusIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.18)',
+  freeBadge: {
+    backgroundColor: 'rgba(255,255,255,0.22)',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 999,
   },
   accountHero: {
     alignItems: 'center',

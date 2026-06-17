@@ -1239,6 +1239,11 @@
     "welcomeTitle": "Witaj w {{name}}",
     "welcomeMsg": "Wszystko gotowe. Korzystaj z funkcji premium.",
     "terms": "Regulamin",
-    "privacy": "Prywatność"
+    "privacy": "Prywatność",
+    "freeTitle": "Za darmo przez ograniczony czas",
+    "freeBody": "Wszystkie funkcje {{name}} są teraz odblokowane dla wszystkich. Korzystaj, na nasz koszt!",
+    "freeCta": "Kontynuuj",
+    "freeBadge": "Teraz za darmo",
+    "freeUpsellSubtitle": "Za darmo przez ograniczony czas"
   }
 }

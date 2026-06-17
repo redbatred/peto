@@ -16,6 +16,7 @@ import { Reports } from './pages/Reports';
 import { Waitlist } from './pages/Waitlist';
 import { Audit } from './pages/Audit';
 import { Live } from './pages/Live';
+import { Settings } from './pages/Settings';
 
 const Guarded: React.FC = () => {
   const { admin, ready } = useAuth();
@@ -44,6 +45,7 @@ export const App: React.FC = () => (
           <Route path="waitlist" element={<Waitlist />} />
           <Route path="audit" element={<Audit />} />
           <Route path="live" element={<Live />} />
+          <Route path="settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

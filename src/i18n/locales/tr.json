@@ -1239,6 +1239,11 @@
     "welcomeTitle": "{{name}} ailesine hoş geldin",
     "welcomeMsg": "Her şey hazır. Premium özelliklerin tadını çıkar.",
     "terms": "Koşullar",
-    "privacy": "Gizlilik"
+    "privacy": "Gizlilik",
+    "freeTitle": "Sınırlı süre ücretsiz",
+    "freeBody": "Tüm {{name}} özellikleri şu anda herkese açık. Bizden olsun, keyfini çıkar!",
+    "freeCta": "Devam et",
+    "freeBadge": "Şimdi ücretsiz",
+    "freeUpsellSubtitle": "Sınırlı süre ücretsiz"
   }
 }

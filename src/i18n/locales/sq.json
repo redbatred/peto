@@ -1239,6 +1239,11 @@
     "welcomeTitle": "Mirë se erdhe te {{name}}",
     "welcomeMsg": "Gjithçka u rregullua. Shijo veçoritë premium.",
     "terms": "Kushtet",
-    "privacy": "Privatësia"
+    "privacy": "Privatësia",
+    "freeTitle": "Falas për një kohë të kufizuar",
+    "freeBody": "Të gjitha veçoritë e {{name}} janë të hapura për të gjithë tani. Shijoji falas!",
+    "freeCta": "Vazhdo",
+    "freeBadge": "Falas tani",
+    "freeUpsellSubtitle": "Falas për një kohë të kufizuar"
   }
 }

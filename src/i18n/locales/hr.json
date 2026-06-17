@@ -1239,6 +1239,11 @@
     "welcomeTitle": "Dobrodošao u {{name}}",
     "welcomeMsg": "Sve je spremno. Uživaj u premium značajkama.",
     "terms": "Uvjeti",
-    "privacy": "Privatnost"
+    "privacy": "Privatnost",
+    "freeTitle": "Besplatno na ograničeno vrijeme",
+    "freeBody": "Sve značajke {{name}} sada su otključane za sve. Uživaj, častimo!",
+    "freeCta": "Nastavi",
+    "freeBadge": "Sada besplatno",
+    "freeUpsellSubtitle": "Besplatno na ograničeno vrijeme"
   }
 }
