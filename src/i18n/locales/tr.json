@@ -720,7 +720,10 @@
     "noInArea": "Bu alanda işletme yok",
     "noInAreaDesc": "Daha fazlası için uzaklaştırın veya haritayı taşıyın.",
     "filters": "Filtreler",
-    "sortBy": "Sırala"
+    "sortBy": "Sırala",
+    "onPeto": "Peto'da",
+    "places": "Yerler",
+    "searchHint": "Şehir, veteriner, kuaför veya mağaza ara"
   },
   "pets": {
     "myPets": "Evcil Hayvanlarım",

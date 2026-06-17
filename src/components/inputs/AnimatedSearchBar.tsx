@@ -21,6 +21,9 @@ interface AnimatedSearchBarProps {
   placeholder?: string;
   autoFocus?: boolean;
   style?: ViewStyle;
+  onFocus?: () => void;
+  onBlur?: () => void;
+  onSubmitEditing?: () => void;
 }
 
 /**
@@ -33,6 +36,9 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   placeholder,
   autoFocus,
   style,
+  onFocus,
+  onBlur,
+  onSubmitEditing,
 }) => {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -64,6 +70,9 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         autoFocus={autoFocus}
         returnKeyType="search"
         autoCorrect={false}
+        onFocus={() => { focus.value = withTiming(1, { duration: 180 }); onFocus?.(); }}
+        onBlur={() => { focus.value = withTiming(0, { duration: 180 }); onBlur?.(); }}
+        onSubmitEditing={onSubmitEditing}
         style={[styles.input, { color: theme.colors.textPrimary }]}
       />
 

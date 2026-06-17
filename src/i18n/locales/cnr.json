@@ -720,7 +720,10 @@
     "noInArea": "Nema biznisa u ovom području",
     "noInAreaDesc": "Smanjite ili pomjerite kartu da pronađete više.",
     "filters": "Filteri",
-    "sortBy": "Sortiraj po"
+    "sortBy": "Sortiraj po",
+    "onPeto": "Na Peto",
+    "places": "Mjesta",
+    "searchHint": "Traži grad, veterinara, frizera ili prodavnicu"
   },
   "pets": {
     "myPets": "Moji ljubimci",

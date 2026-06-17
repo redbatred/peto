@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Keyboard, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +17,8 @@ import { ClinicsMap, type ClinicsMapHandle } from '@/lib/maps/ClinicsMap';
 import type { MapBounds } from '@/lib/maps/types';
 import { MapListSheet, type MapListSheetHandle, type SheetDetent } from './components/MapListSheet';
 import { ClinicFiltersSheet } from './components/ClinicFiltersSheet';
+import { SearchSuggestions } from './components/SearchSuggestions';
+import type { GeoPlace } from '@/lib/maps/geocoding';
 import type { Clinic } from '@/types';
 import { useTheme } from '@/theme';
 import { useClinics } from './hooks/useClinics';
@@ -59,8 +61,9 @@ export const VetsScreen: React.FC = () => {
   const [bounds, setBounds] = useState<MapBounds | null>(null); // currently visible map box
   const [detent, setDetent] = useState<SheetDetent>('peek');
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
 
-  const { coords, request: requestLocation } = useCurrentLocation();
+  const { coords, request: requestLocation, loading: locating } = useCurrentLocation();
   const mapRef = useRef<ClinicsMapHandle>(null);
   const sheetRef = useRef<MapListSheetHandle>(null);
 
@@ -140,6 +143,23 @@ export const VetsScreen: React.FC = () => {
     if (coords) { setNear(coords); mapRef.current?.flyTo(coords, 14); }
   };
 
+  // ── Search (places + Peto businesses) ───────────────────────────────────────
+  const exitSearch = () => {
+    setSearching(false);
+    setQuery('');
+    Keyboard.dismiss();
+  };
+  const onPickPlace = (p: GeoPlace) => {
+    exitSearch();
+    // Fly the map to the chosen place; the viewport-bounds filter then lists the
+    // businesses there.
+    mapRef.current?.flyTo({ latitude: p.latitude, longitude: p.longitude }, 14);
+  };
+  const onPickClinic = (c: Clinic) => {
+    exitSearch();
+    openClinic(c.id);
+  };
+
   return (
     <ScreenContainer padded={false}>
       <View style={styles.header}>
@@ -164,68 +184,103 @@ export const VetsScreen: React.FC = () => {
           </Pressable>
         </View>
 
-        <AnimatedSearchBar
-          value={query}
-          onChangeText={setQuery}
-          placeholder={t('clinics.searchPlaceholder')}
-          style={styles.search}
-        />
-
-        {/* Filters button + the primary category chips (the rest live in a sheet). */}
-        <View style={styles.filterRow}>
-          <Pressable
-            onPress={() => setFiltersOpen(true)}
-            accessibilityRole="button"
-            accessibilityLabel={t('clinics.filters')}
-            style={[
-              styles.filterBtn,
-              { backgroundColor: theme.colors.surface, borderColor: activeFilterCount > 0 ? theme.colors.primary : theme.colors.border },
-            ]}
-          >
-            <Feather name="sliders" size={15} color={theme.colors.primary} />
-            <AppText variant="caption" style={{ color: theme.colors.textPrimary, fontWeight: '700' }}>
-              {t('clinics.filters')}
-            </AppText>
-            {activeFilterCount > 0 ? (
-              <View style={[styles.filterBadge, { backgroundColor: theme.colors.primary }]}>
-                <AppText style={{ color: theme.colors.textOnPrimary, fontSize: 10, fontWeight: '700' }}>
-                  {activeFilterCount}
-                </AppText>
-              </View>
-            ) : null}
-          </Pressable>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.kindChips}
+        {/* Search + a filter icon to its right (Cancel while searching). */}
+        <View style={styles.searchRow}>
+          <AnimatedSearchBar
+            value={query}
+            onChangeText={setQuery}
+            placeholder={t('clinics.searchPlaceholder')}
+            onFocus={() => setSearching(true)}
             style={{ flex: 1 }}
-          >
-            {CLINIC_KIND_FILTERS.map((opt) => {
-              const active = kindFilter === opt.value;
-              return (
-                <Pressable
-                  key={opt.value}
-                  onPress={() => setKindFilter(opt.value)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  style={[
-                    styles.chip,
-                    { backgroundColor: active ? theme.colors.primary : theme.colors.surface, borderColor: active ? theme.colors.primary : theme.colors.border },
-                  ]}
-                >
-                  <AppText variant="caption" style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
-                    {t(opt.labelKey)}
+          />
+          {searching ? (
+            <Pressable onPress={exitSearch} accessibilityRole="button" hitSlop={6} style={styles.cancelBtn}>
+              <AppText variant="body" color="brand" style={{ fontWeight: '700' }}>{t('common.cancel')}</AppText>
+            </Pressable>
+          ) : (
+            <Pressable
+              onPress={() => setFiltersOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={t('clinics.filters')}
+              style={[styles.iconBtn, { backgroundColor: theme.colors.surface, borderColor: activeFilterCount > 0 ? theme.colors.primary : theme.colors.border }]}
+            >
+              <Feather name="sliders" size={20} color={theme.colors.primary} />
+              {activeFilterCount > 0 ? (
+                <View style={[styles.iconBadge, { backgroundColor: theme.colors.primary, borderColor: theme.colors.background }]}>
+                  <AppText style={{ color: theme.colors.textOnPrimary, fontSize: 10, fontWeight: '700' }}>
+                    {activeFilterCount}
                   </AppText>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+                </View>
+              ) : null}
+            </Pressable>
+          )}
         </View>
+
+        {/* Near me + the primary category chips (sort/saved live in the sheet). */}
+        {!searching ? (
+          <View style={styles.filterRow}>
+            <Pressable
+              onPress={toggleNearMe}
+              accessibilityRole="button"
+              accessibilityState={{ selected: !!near }}
+              style={[
+                styles.chip,
+                styles.nearChip,
+                { backgroundColor: near ? theme.colors.primary : theme.colors.surface, borderColor: near ? theme.colors.primary : theme.colors.border },
+              ]}
+            >
+              {locating ? (
+                <ActivityIndicator size="small" color={near ? theme.colors.textOnPrimary : theme.colors.primary} />
+              ) : (
+                <Feather name="navigation" size={13} color={near ? theme.colors.textOnPrimary : theme.colors.primary} />
+              )}
+              <AppText variant="caption" style={{ color: near ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
+                {t('clinics.nearMe', 'Near me')}
+              </AppText>
+            </Pressable>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.kindChips}
+              style={{ flex: 1 }}
+            >
+              {CLINIC_KIND_FILTERS.map((opt) => {
+                const active = kindFilter === opt.value;
+                return (
+                  <Pressable
+                    key={opt.value}
+                    onPress={() => setKindFilter(opt.value)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    style={[
+                      styles.chip,
+                      { backgroundColor: active ? theme.colors.primary : theme.colors.surface, borderColor: active ? theme.colors.primary : theme.colors.border },
+                    ]}
+                  >
+                    <AppText variant="caption" style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
+                      {t(opt.labelKey)}
+                    </AppText>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+        ) : null}
       </View>
 
-      {/* Map-first body: map fills behind a draggable results sheet. */}
-      <View style={styles.body}>
+      {searching ? (
+        <View style={styles.body}>
+          <SearchSuggestions
+            query={query}
+            clinics={clinics}
+            near={coords}
+            onPickPlace={onPickPlace}
+            onPickClinic={onPickClinic}
+          />
+        </View>
+      ) : (
+        <View style={styles.body}>
         {isError ? (
           <ErrorState onRetry={refetch} />
         ) : (
@@ -307,7 +362,8 @@ export const VetsScreen: React.FC = () => {
             </MapListSheet>
           </>
         )}
-      </View>
+        </View>
+      )}
 
       {filtersOpen ? (
         <ClinicFiltersSheet
@@ -315,7 +371,6 @@ export const VetsScreen: React.FC = () => {
           nearMe={!!near}
           savedOnly={savedOnly}
           onSelectSort={(s) => { setSort(s); setNear(null); }}
-          onToggleNearMe={toggleNearMe}
           onToggleSaved={() => setSavedOnly((v) => !v)}
           onReset={resetFilters}
           onClose={() => setFiltersOpen(false)}
@@ -336,26 +391,30 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: 999,
   },
-  search: { marginTop: 2 },
-  filterRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  filterBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    height: 34,
-    borderRadius: 999,
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  iconBtn: {
+    width: 50,
+    height: 50,
+    borderRadius: 16,
     borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  filterBadge: {
-    minWidth: 16,
-    height: 16,
-    borderRadius: 8,
+  iconBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 2,
     paddingHorizontal: 4,
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: 2,
   },
+  cancelBtn: { paddingHorizontal: 6, height: 50, justifyContent: 'center' },
+  filterRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  nearChip: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   kindChips: { flexDirection: 'row', gap: 8, alignItems: 'center', paddingRight: 8 },
   chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, borderWidth: 1 },
   body: { flex: 1, marginTop: 10 },

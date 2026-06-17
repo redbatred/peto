@@ -720,7 +720,10 @@
     "noInArea": "Brak firm w tym obszarze",
     "noInAreaDesc": "Oddal lub przesuń mapę, aby znaleźć więcej.",
     "filters": "Filtry",
-    "sortBy": "Sortuj według"
+    "sortBy": "Sortuj według",
+    "onPeto": "W Peto",
+    "places": "Miejsca",
+    "searchHint": "Szukaj miasta, weterynarza, groomera lub sklepu"
   },
   "pets": {
     "myPets": "Moje zwierzaki",

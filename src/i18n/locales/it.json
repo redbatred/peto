@@ -720,7 +720,10 @@
     "noInArea": "Nessuna attività in questa zona",
     "noInAreaDesc": "Riduci lo zoom o sposta la mappa per trovarne altre.",
     "filters": "Filtri",
-    "sortBy": "Ordina per"
+    "sortBy": "Ordina per",
+    "onPeto": "Su Peto",
+    "places": "Luoghi",
+    "searchHint": "Cerca una città, un veterinario, un toelettatore o un negozio"
   },
   "pets": {
     "myPets": "I miei animali",

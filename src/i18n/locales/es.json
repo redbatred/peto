@@ -720,7 +720,10 @@
     "noInArea": "No hay negocios en esta zona",
     "noInAreaDesc": "Aleja o mueve el mapa para encontrar más.",
     "filters": "Filtros",
-    "sortBy": "Ordenar por"
+    "sortBy": "Ordenar por",
+    "onPeto": "En Peto",
+    "places": "Lugares",
+    "searchHint": "Busca una ciudad, veterinario, peluquería o tienda"
   },
   "pets": {
     "myPets": "Mis mascotas",

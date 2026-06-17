@@ -730,7 +730,10 @@
     "noInArea": "No businesses in this area",
     "noInAreaDesc": "Zoom out or move the map to find more.",
     "filters": "Filters",
-    "sortBy": "Sort by"
+    "sortBy": "Sort by",
+    "onPeto": "On Peto",
+    "places": "Places",
+    "searchHint": "Search for a city, vet, groomer or store"
   },
   "pets": {
     "myPets": "My Pets",

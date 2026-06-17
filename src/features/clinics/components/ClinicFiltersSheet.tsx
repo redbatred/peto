@@ -16,23 +16,22 @@ const SORT_LABEL_KEYS: Record<ClinicSort, string> = {
 
 interface ClinicFiltersSheetProps {
   sort: ClinicSort;
+  /** True while "Near me" is on; the sort options are then locked to distance. */
   nearMe: boolean;
   savedOnly: boolean;
   /** Pick a sort (this also turns "Near me" off, since that forces distance). */
   onSelectSort: (s: ClinicSort) => void;
-  onToggleNearMe: () => void;
   onToggleSaved: () => void;
   onReset: () => void;
   onClose: () => void;
 }
 
-/** Secondary filters for the Vets screen (sort + near-me + saved), in a sheet. */
+/** Secondary filters for the Vets screen (sort + saved), in a sheet. */
 export const ClinicFiltersSheet: React.FC<ClinicFiltersSheetProps> = ({
   sort,
   nearMe,
   savedOnly,
   onSelectSort,
-  onToggleNearMe,
   onToggleSaved,
   onReset,
   onClose,
@@ -88,7 +87,6 @@ export const ClinicFiltersSheet: React.FC<ClinicFiltersSheetProps> = ({
       <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
 
       <View style={styles.chipWrap}>
-        <Chip label={t('clinics.nearMe', 'Near me')} icon="navigation" active={nearMe} onPress={onToggleNearMe} />
         <Chip label={t('clinics.saved')} icon="heart" active={savedOnly} onPress={onToggleSaved} />
       </View>
 
