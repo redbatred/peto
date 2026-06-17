@@ -607,6 +607,34 @@ export const BusinessProfileScreen: React.FC = () => {
         contentContainerStyle={{ paddingBottom: 40 }}
         keyboardShouldPersistTaps="handled"
       >
+        {/* ── Peto Pro upsell ────────────────────────────────────────────── */}
+        <Pressable
+          onPress={() => router.push('/peto-pro' as never)}
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            {
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 14,
+              marginHorizontal: H_PAD,
+              marginBottom: theme.spacing.lg,
+              padding: 16,
+              borderRadius: 18,
+              backgroundColor: theme.colors.primary,
+            },
+            pressed ? { opacity: 0.92 } : null,
+          ]}
+        >
+          <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.18)' }}>
+            <Feather name="briefcase" size={20} color="#fff" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <AppText variant="h4" style={{ color: '#fff' }}>{t('billing.getPlan', { name: 'Peto Pro' })}</AppText>
+            <AppText variant="bodySm" style={{ color: 'rgba(255,255,255,0.85)', marginTop: 2 }}>{t('billing.proTagline')}</AppText>
+          </View>
+          <Feather name="chevron-right" size={18} color="rgba(255,255,255,0.9)" />
+        </Pressable>
+
         {/* ── Clinic Hero Card ───────────────────────────────────────────── */}
         <Card style={{ marginHorizontal: H_PAD, marginBottom: theme.spacing.lg }}>
           <View style={styles.heroRow}>

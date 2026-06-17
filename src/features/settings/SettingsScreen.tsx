@@ -323,6 +323,26 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ asTab = false })
           )}
         </FadeInOnMount>
 
+        {/* ── Peto Plus upsell ────────────────────────────────────────── */}
+        <FadeInOnMount delay={100} duration={350} style={styles.section}>
+          <Pressable
+            onPress={() => router.push('/peto-plus' as never)}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.plusCard, { backgroundColor: theme.colors.primary }, pressed ? { opacity: 0.92 } : null]}
+          >
+            <View style={styles.plusIcon}>
+              <Feather name="star" size={20} color="#fff" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText variant="h4" style={{ color: '#fff' }}>{t('billing.plusUpsellTitle')}</AppText>
+              <AppText variant="bodySm" style={{ color: 'rgba(255,255,255,0.85)', marginTop: 2 }}>
+                {t('billing.plusUpsellSubtitle')}
+              </AppText>
+            </View>
+            <Feather name="chevron-right" size={18} color="rgba(255,255,255,0.9)" />
+          </Pressable>
+        </FadeInOnMount>
+
         {/* ── Appearance ──────────────────────────────────────────────── */}
         <FadeInOnMount delay={120} duration={350} style={styles.section}>
           <AppText variant="label" color="secondary" style={styles.sectionLabel}>
@@ -562,6 +582,21 @@ const styles = StyleSheet.create({
   sectionLabel: {
     marginBottom: 10,
     letterSpacing: 0.5,
+  },
+  plusCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    padding: 16,
+    borderRadius: 18,
+  },
+  plusIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.18)',
   },
   accountHero: {
     alignItems: 'center',
