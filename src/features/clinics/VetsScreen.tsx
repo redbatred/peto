@@ -150,10 +150,10 @@ export const VetsScreen: React.FC = () => {
     Keyboard.dismiss();
   };
   const onPickPlace = (p: GeoPlace) => {
-    exitSearch();
-    // Fly the map to the chosen place; the viewport-bounds filter then lists the
-    // businesses there.
+    // Fly the map (it's mounted behind the search overlay) to the chosen place;
+    // the viewport-bounds filter then lists the businesses there.
     mapRef.current?.flyTo({ latitude: p.latitude, longitude: p.longitude }, 14);
+    exitSearch();
   };
   const onPickClinic = (c: Clinic) => {
     exitSearch();
@@ -269,18 +269,8 @@ export const VetsScreen: React.FC = () => {
         ) : null}
       </View>
 
-      {searching ? (
-        <View style={styles.body}>
-          <SearchSuggestions
-            query={query}
-            clinics={clinics}
-            near={coords}
-            onPickPlace={onPickPlace}
-            onPickClinic={onPickClinic}
-          />
-        </View>
-      ) : (
-        <View style={styles.body}>
+      {/* Map stays mounted (so the imperative flyTo works); search overlays it. */}
+      <View style={styles.body}>
         {isError ? (
           <ErrorState onRetry={refetch} />
         ) : (
@@ -362,8 +352,19 @@ export const VetsScreen: React.FC = () => {
             </MapListSheet>
           </>
         )}
-        </View>
-      )}
+
+        {searching ? (
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.background }]}>
+            <SearchSuggestions
+              query={query}
+              clinics={clinics}
+              near={coords}
+              onPickPlace={onPickPlace}
+              onPickClinic={onPickClinic}
+            />
+          </View>
+        ) : null}
+      </View>
 
       {filtersOpen ? (
         <ClinicFiltersSheet
