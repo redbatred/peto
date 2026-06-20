@@ -233,6 +233,9 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   const [highlightId, setHighlightId] = useState<string | null>(null);
   // Floating "sticky" date pill (WhatsApp-style): the day of the topmost visible row.
   const [stickyIso, setStickyIso] = useState<string | null>(null);
+  // Hide the floating pill when the topmost row is itself a day boundary (its
+  // inline separator is already at the top), so the date isn't shown twice.
+  const [hideSticky, setHideSticky] = useState(false);
 
   // Snapshot the unread boundary once (server returns null after marking read).
   const [unreadAnchor, setUnreadAnchor] = useState<string | null | undefined>(undefined);
@@ -264,11 +267,27 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   const data = useMemo(() => rows.slice().reverse(), [rows]);
   const listRef = useRef<FlatList<ChatRow>>(null);
 
+  // Keys of rows that START a day (their inline date separator renders above
+  // them), so the floating pill can step aside when one of them is at the top.
+  const dayStartKeys = useMemo(() => {
+    const set = new Set<string>();
+    for (let i = 0; i < data.length; i++) {
+      const older = i < data.length - 1 ? data[i + 1] : undefined;
+      if (!older || !isSameDay(new Date(rowDate(older)), new Date(rowDate(data[i])))) set.add(data[i].key);
+    }
+    return set;
+  }, [data]);
+  const dayStartKeysRef = useRef(dayStartKeys);
+  dayStartKeysRef.current = dayStartKeys;
+
   // Track the topmost visible row's day for the floating sticky-date pill. In an
   // inverted list the topmost item on screen is the highest visible index.
-  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: { item: ChatRow }[] }) => {
-    const top = viewableItems?.[viewableItems.length - 1]?.item;
-    if (top) setStickyIso(rowDate(top));
+  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: { item: ChatRow; key: string }[] }) => {
+    const top = viewableItems?.[viewableItems.length - 1];
+    if (top) {
+      setStickyIso(rowDate(top.item));
+      setHideSticky(dayStartKeysRef.current.has(top.key));
+    }
   }).current;
   const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 10 }).current;
 
@@ -497,16 +516,11 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
                   (item.type === 'single'
                     ? item.message.id === unreadAnchor
                     : item.messages.some((m) => m.id === unreadAnchor));
+                // NOTE: the inverted list cell is `column-reverse`, so children
+                // render bottom-to-top. Order them bubble -> unread -> day so they
+                // appear visually as day separator (top), unread, then the bubble.
                 return (
                   <>
-                    {showDay ? <DaySeparator label={dayLabel(rowDate(item), t)} /> : null}
-                    {showUnread ? (
-                      <View style={[styles.unreadDivider, { backgroundColor: theme.colors.primarySoft }]}>
-                        <AppText variant="caption" style={{ color: theme.colors.primary, fontWeight: '700' }}>
-                          {t('chat.unreadMessages')}
-                        </AppText>
-                      </View>
-                    ) : null}
                     {item.type === 'album' ? (
                       <AlbumBubble
                         messages={item.messages}
@@ -529,6 +543,14 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
                         highlighted={item.message.id === highlightId}
                       />
                     )}
+                    {showUnread ? (
+                      <View style={[styles.unreadDivider, { backgroundColor: theme.colors.primarySoft }]}>
+                        <AppText variant="caption" style={{ color: theme.colors.primary, fontWeight: '700' }}>
+                          {t('chat.unreadMessages')}
+                        </AppText>
+                      </View>
+                    ) : null}
+                    {showDay ? <DaySeparator label={dayLabel(rowDate(item), t)} /> : null}
                   </>
                 );
               }}
@@ -558,8 +580,9 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
           </GestureDetector>
         )}
 
-        {/* Floating sticky date pill (the day of the topmost visible message). */}
-        {stickyIso && messages.length > 0 && !isLoading ? (
+        {/* Floating sticky date pill (the day of the topmost visible message).
+            Hidden when an inline separator is already at the top (no duplicate). */}
+        {stickyIso && messages.length > 0 && !isLoading && !hideSticky ? (
           <View style={styles.stickyDate} pointerEvents="none">
             <View style={[styles.dayPill, styles.stickyPill, { backgroundColor: theme.colors.surface }]}>
               <AppText variant="caption" color="secondary">{dayLabel(stickyIso, t)}</AppText>
