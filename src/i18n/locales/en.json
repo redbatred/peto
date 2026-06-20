@@ -644,7 +644,10 @@
     "openInMaps": "Open in Maps",
     "readMore": "Read more",
     "readLess": "Read less",
-    "attach": "Attach"
+    "attach": "Attach",
+    "camera": "Camera",
+    "gallery": "Gallery",
+    "audio": "Audio"
   },
   "clinics": {
     "title": "Vets & Stores",

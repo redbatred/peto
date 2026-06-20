@@ -634,7 +634,10 @@
     "openInMaps": "Hap në Harta",
     "readMore": "Lexo më shumë",
     "readLess": "Lexo më pak",
-    "attach": "Bashkëngjit"
+    "attach": "Bashkëngjit",
+    "camera": "Kamera",
+    "gallery": "Galeria",
+    "audio": "Audio"
   },
   "clinics": {
     "title": "Veterinerë dhe dyqane",

@@ -6,10 +6,11 @@ import type { PickedFile } from '@/features/chat/createChatHooks';
  * name, mime type and size, or null if cancelled.
  */
 export function usePickDocument() {
-  return async function pickDocument(): Promise<PickedFile | null> {
+  return async function pickDocument(type?: string | string[]): Promise<PickedFile | null> {
     const res = await DocumentPicker.getDocumentAsync({
       copyToCacheDirectory: true,
       multiple: false,
+      type,
     });
     if (res.canceled || !res.assets?.[0]) return null;
     const a = res.assets[0];

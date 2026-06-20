@@ -634,7 +634,10 @@
     "openInMaps": "Otvori u kartama",
     "readMore": "Pročitaj više",
     "readLess": "Pročitaj manje",
-    "attach": "Priloži"
+    "attach": "Priloži",
+    "camera": "Kamera",
+    "gallery": "Galerija",
+    "audio": "Audio"
   },
   "clinics": {
     "title": "Veterinari i prodavnice",

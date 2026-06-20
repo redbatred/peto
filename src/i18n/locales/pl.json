@@ -634,7 +634,10 @@
     "openInMaps": "Otwórz w Mapach",
     "readMore": "Czytaj więcej",
     "readLess": "Pokaż mniej",
-    "attach": "Załącz"
+    "attach": "Załącz",
+    "camera": "Aparat",
+    "gallery": "Galeria",
+    "audio": "Audio"
   },
   "clinics": {
     "title": "Weterynarze i sklepy",

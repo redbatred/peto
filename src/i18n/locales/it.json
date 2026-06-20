@@ -634,7 +634,10 @@
     "openInMaps": "Apri in Mappe",
     "readMore": "Leggi tutto",
     "readLess": "Mostra meno",
-    "attach": "Allega"
+    "attach": "Allega",
+    "camera": "Fotocamera",
+    "gallery": "Galleria",
+    "audio": "Audio"
   },
   "clinics": {
     "title": "Veterinari e negozi",

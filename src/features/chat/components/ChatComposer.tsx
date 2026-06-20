@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
-import { usePickMedia } from '@/hooks/usePickMedia';
+import { usePickMedia, type PickMediaSource } from '@/hooks/usePickMedia';
 import { usePickDocument } from '@/hooks/usePickDocument';
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder';
 import { useDialog } from '@/components/feedback/DialogProvider';
@@ -97,17 +97,16 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
     setText(conversationId ? useChatDraftStore.getState().drafts[conversationId] ?? '' : '');
   }, [editing, conversationId]);
 
-  const handlePhoto = async () => {
+  // Pick a photo/video from the given source and stage it so the user can add a
+  // caption before sending (WhatsApp-style).
+  const stageMedia = async (source: PickMediaSource) => {
     if (!onSendMedia) return;
-    const picked = await pickMedia();
-    // Stage the media so the user can add a caption before sending (WhatsApp-style).
+    const picked = await pickMedia(source);
     if (picked) setPendingMedia({ uri: picked.uri, mediaType: picked.mediaType });
   };
 
-  const handleDocument = async () => {
-    if (!onSendFile) return;
-    const file = await pickDocument();
-    if (!file) return;
+  const sendPickedFile = (file: PickedFile | null) => {
+    if (!file || !onSendFile) return;
     if (file.size > MAX_DOCUMENT_BYTES) {
       void dialog.alert({
         title: t('chat.fileTooLarge'),
@@ -118,6 +117,9 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
     }
     onSendFile(file);
   };
+
+  const handleDocument = async () => { if (onSendFile) sendPickedFile(await pickDocument()); };
+  const handleAudio = async () => { if (onSendFile) sendPickedFile(await pickDocument('audio/*')); };
 
   // ── Voice recording ────────────────────────────────────────────────────────
   const pulse = useSharedValue(1);
@@ -291,12 +293,16 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             returnKeyType="send"
             blurOnSubmit={false}
           />
-          {/* One attachment button (WhatsApp-style): opens a sheet with photo /
-              video, document and location, keeping the input bar uncluttered.
+          {/* Inline attach (full grid) + camera (quick photo), WhatsApp-style.
               Hidden while editing (you can only change an existing message's text). */}
           {(onSendMedia || onSendFile || onSendLocation) && !isEditing && !pendingMedia ? (
             <Pressable onPress={() => setAttachOpen(true)} disabled={disabled} hitSlop={6} accessibilityRole="button" accessibilityLabel={t('chat.attach')} style={styles.inlineBtn}>
               <Feather name="paperclip" size={21} color={theme.colors.textSecondary} />
+            </Pressable>
+          ) : null}
+          {onSendMedia && !isEditing && !pendingMedia ? (
+            <Pressable onPress={() => void stageMedia('photo')} disabled={disabled} hitSlop={6} accessibilityRole="button" accessibilityLabel={t('chat.camera')} style={styles.inlineBtn}>
+              <Feather name="camera" size={21} color={theme.colors.textSecondary} />
             </Pressable>
           ) : null}
         </View>
@@ -337,30 +343,28 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
       {attachOpen ? (
         <BottomSheet onClose={() => setAttachOpen(false)}>
           <AppText variant="h4" style={styles.attachTitle}>{t('chat.attach')}</AppText>
-          {onSendMedia ? (
-            <AttachRow
-              icon="image"
-              tint={theme.colors.primary}
-              label={t('chat.sendPhotoOrVideo')}
-              onPress={() => { setAttachOpen(false); void handlePhoto(); }}
-            />
-          ) : null}
-          {onSendFile ? (
-            <AttachRow
-              icon="file"
-              tint={theme.colors.info}
-              label={t('chat.attachDocument')}
-              onPress={() => { setAttachOpen(false); void handleDocument(); }}
-            />
-          ) : null}
-          {onSendLocation ? (
-            <AttachRow
-              icon="map-pin"
-              tint={theme.colors.success}
-              label={t('chat.shareLocation')}
-              onPress={() => { setAttachOpen(false); setLocationOpen(true); }}
-            />
-          ) : null}
+          <View style={styles.attachGrid}>
+            {onSendMedia ? (
+              <AttachTile icon="camera" color={TILE.camera} label={t('chat.camera')}
+                onPress={() => { setAttachOpen(false); void stageMedia('camera'); }} />
+            ) : null}
+            {onSendMedia ? (
+              <AttachTile icon="image" color={TILE.gallery} label={t('chat.gallery')}
+                onPress={() => { setAttachOpen(false); void stageMedia('library'); }} />
+            ) : null}
+            {onSendFile ? (
+              <AttachTile icon="music" color={TILE.audio} label={t('chat.audio')}
+                onPress={() => { setAttachOpen(false); void handleAudio(); }} />
+            ) : null}
+            {onSendFile ? (
+              <AttachTile icon="file-text" color={TILE.document} label={t('chat.document')}
+                onPress={() => { setAttachOpen(false); void handleDocument(); }} />
+            ) : null}
+            {onSendLocation ? (
+              <AttachTile icon="map-pin" color={TILE.location} label={t('chat.location')}
+                onPress={() => { setAttachOpen(false); setLocationOpen(true); }} />
+            ) : null}
+          </View>
         </BottomSheet>
       ) : null}
 
@@ -375,28 +379,35 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   );
 };
 
-/** A single row in the attachment sheet: a tinted icon chip and a label. */
-const AttachRow: React.FC<{
+// WhatsApp-style attachment tile colours (the user asked for their layout, which
+// uses coloured round icons).
+const TILE = {
+  camera: '#EC407A',
+  gallery: '#C44CE6',
+  audio: '#ED6C30',
+  document: '#5566D6',
+  location: '#16B364',
+} as const;
+
+/** One tile in the attachment grid: a coloured round icon with a label below. */
+const AttachTile: React.FC<{
   icon: React.ComponentProps<typeof Feather>['name'];
   label: string;
-  tint: string;
+  color: string;
   onPress: () => void;
-}> = ({ icon, label, tint, onPress }) => {
-  const theme = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [styles.attachRow, { backgroundColor: pressed ? theme.colors.surface : 'transparent' }]}
-    >
-      <View style={[styles.attachIcon, { backgroundColor: tint }]}>
-        <Feather name={icon} size={20} color="#fff" />
-      </View>
-      <AppText variant="body">{label}</AppText>
-    </Pressable>
-  );
-};
+}> = ({ icon, label, color, onPress }) => (
+  <Pressable
+    onPress={onPress}
+    accessibilityRole="button"
+    accessibilityLabel={label}
+    style={({ pressed }) => [styles.attachTile, pressed ? { opacity: 0.6 } : null]}
+  >
+    <View style={[styles.attachTileIcon, { backgroundColor: color }]}>
+      <Feather name={icon} size={24} color="#fff" />
+    </View>
+    <AppText variant="caption" color="secondary" numberOfLines={1} style={{ marginTop: 6 }}>{label}</AppText>
+  </Pressable>
+);
 
 const styles = StyleSheet.create({
   container: {
@@ -457,19 +468,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingBottom: 6,
   },
-  attachTitle: { marginBottom: 8, paddingHorizontal: 4 },
-  attachRow: {
+  attachTitle: { marginBottom: 12, paddingHorizontal: 4 },
+  attachGrid: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    paddingVertical: 10,
-    paddingHorizontal: 8,
-    borderRadius: 10,
+    flexWrap: 'wrap',
+    paddingHorizontal: 4,
+    paddingBottom: 8,
   },
-  attachIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  attachTile: {
+    width: '25%',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  attachTileIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
   },

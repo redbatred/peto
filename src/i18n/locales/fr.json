@@ -634,7 +634,10 @@
     "openInMaps": "Ouvrir dans Plans",
     "readMore": "Lire la suite",
     "readLess": "Réduire",
-    "attach": "Joindre"
+    "attach": "Joindre",
+    "camera": "Appareil photo",
+    "gallery": "Galerie",
+    "audio": "Audio"
   },
   "clinics": {
     "title": "Vétérinaires et boutiques",

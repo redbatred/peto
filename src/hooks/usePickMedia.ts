@@ -12,26 +12,51 @@ export interface PickedMedia {
  * only captures stills; recording requires a video-only camera launch. Handles
  * permissions and returns the local URI + type (or null if cancelled / denied).
  */
+/**
+ * Source hint so the composer can map WhatsApp-style tiles to a specific action:
+ * `photo` snaps a still immediately (the inline camera), `camera` asks
+ * photo-or-video, `library` opens the gallery directly, and omitted shows the
+ * full chooser.
+ */
+export type PickMediaSource = 'photo' | 'camera' | 'library';
+
 export function usePickMedia() {
   const dialog = useDialog();
 
-  return async function pickMedia(): Promise<PickedMedia | null> {
-    const source = await dialog.choose({
-      title: 'Add a photo or video',
-      options: [
-        { label: 'Take Photo', value: 'photo' },
-        { label: 'Record Video', value: 'video' },
-        { label: 'Choose from Library', value: 'library' },
-      ],
-    });
-    if (!source) return null;
+  return async function pickMedia(source?: PickMediaSource): Promise<PickedMedia | null> {
+    let mode: 'photo' | 'video' | 'library' | null = null;
+    if (source === 'photo') {
+      mode = 'photo';
+    } else if (source === 'library') {
+      mode = 'library';
+    } else if (source === 'camera') {
+      const cam = await dialog.choose({
+        title: 'Camera',
+        options: [
+          { label: 'Take Photo', value: 'photo' },
+          { label: 'Record Video', value: 'video' },
+        ],
+      });
+      mode = cam === 'photo' || cam === 'video' ? cam : null;
+    } else {
+      const chosen = await dialog.choose({
+        title: 'Add a photo or video',
+        options: [
+          { label: 'Take Photo', value: 'photo' },
+          { label: 'Record Video', value: 'video' },
+          { label: 'Choose from Library', value: 'library' },
+        ],
+      });
+      mode = chosen === 'photo' || chosen === 'video' || chosen === 'library' ? chosen : null;
+    }
+    if (!mode) return null;
 
     const toMedia = (asset: ImagePicker.ImagePickerAsset): PickedMedia => ({
       uri: asset.uri,
       mediaType: asset.type === 'video' ? 'video' : 'image',
     });
 
-    if (source === 'photo' || source === 'video') {
+    if (mode === 'photo' || mode === 'video') {
       const { status } = await ImagePicker.requestCameraPermissionsAsync();
       if (status !== 'granted') {
         await dialog.alert({
@@ -42,7 +67,7 @@ export function usePickMedia() {
         return null;
       }
       const result = await ImagePicker.launchCameraAsync(
-        source === 'video'
+        mode === 'video'
           ? { mediaTypes: ['videos'], videoMaxDuration: 60, quality: 0.8 }
           : { mediaTypes: ['images'], quality: 0.8 },
       );

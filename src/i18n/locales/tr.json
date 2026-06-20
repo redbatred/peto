@@ -634,7 +634,10 @@
     "openInMaps": "Haritalarda aç",
     "readMore": "Daha fazla",
     "readLess": "Daha az",
-    "attach": "Ekle"
+    "attach": "Ekle",
+    "camera": "Kamera",
+    "gallery": "Galeri",
+    "audio": "Ses"
   },
   "clinics": {
     "title": "Veterinerler ve Mağazalar",
