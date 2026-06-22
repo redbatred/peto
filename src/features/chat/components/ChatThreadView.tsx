@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { format, isSameDay, isToday, isYesterday } from 'date-fns';
@@ -236,6 +237,13 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   // Hide the floating pill when the topmost row is itself a day boundary (its
   // inline separator is already at the top), so the date isn't shown twice.
   const [hideSticky, setHideSticky] = useState(false);
+  // Fade the floating pill in/out instead of hard-toggling it.
+  const stickyOpacity = useSharedValue(0);
+  const stickyVisible = !!stickyIso && messages.length > 0 && !isLoading && !hideSticky;
+  useEffect(() => {
+    stickyOpacity.value = withTiming(stickyVisible ? 1 : 0, { duration: 180 });
+  }, [stickyVisible, stickyOpacity]);
+  const stickyAnimStyle = useAnimatedStyle(() => ({ opacity: stickyOpacity.value }));
 
   // Snapshot the unread boundary once (server returns null after marking read).
   const [unreadAnchor, setUnreadAnchor] = useState<string | null | undefined>(undefined);
@@ -582,12 +590,12 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
 
         {/* Floating sticky date pill (the day of the topmost visible message).
             Hidden when an inline separator is already at the top (no duplicate). */}
-        {stickyIso && messages.length > 0 && !isLoading && !hideSticky ? (
-          <View style={styles.stickyDate} pointerEvents="none">
+        {stickyIso && messages.length > 0 && !isLoading ? (
+          <Animated.View style={[styles.stickyDate, stickyAnimStyle]} pointerEvents="none">
             <View style={[styles.dayPill, styles.stickyPill, { backgroundColor: theme.colors.surface }]}>
               <AppText variant="caption" color="secondary">{dayLabel(stickyIso, t)}</AppText>
             </View>
-          </View>
+          </Animated.View>
         ) : null}
 
         {/* Jump-to-latest FAB (shown when scrolled up). */}
