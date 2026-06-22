@@ -120,7 +120,7 @@ export const businessService = {
         },
       });
 
-      await sendPasswordResetEmail(user.email, code);
+      await sendPasswordResetEmail(user.email, code, 'business-forgot-password');
       if (env.NODE_ENV !== 'production') return { devCode: code };
     }
 
@@ -230,7 +230,7 @@ export const businessService = {
     await prisma.businessEmailVerification.create({
       data: { businessUserId, codeHash, expiresAt: new Date(Date.now() + 30 * 60_000) },
     });
-    await sendVerificationEmail(user.email, code);
+    await sendVerificationEmail(user.email, code, 'business-verify-email');
     if (env.NODE_ENV !== 'production') return { devCode: code };
     return {};
   },

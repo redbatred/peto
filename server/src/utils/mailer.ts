@@ -1,8 +1,37 @@
 import nodemailer, { type Transporter } from 'nodemailer';
 import { env } from '@/config/env';
 
-/** Logo shown at the top of transactional emails. Swap this URL to change it. */
-const LOGO_URL = 'https://petoo.duckdns.org/assets/logo.png';
+/**
+ * Brand assets. Served from the public landing (nginx) so they resolve in every
+ * email client without coupling to the Node /uploads dir. Swap these URLs to
+ * rebrand; every transactional email re-derives from them.
+ */
+const ASSET_BASE = 'https://petoo.duckdns.org/assets';
+/**
+ * Light-mode wordmark (dark "Peto" text). Shown on a white band so it reads
+ * cleanly in every email client; the dark-mode variant would be invisible on a
+ * light background.
+ */
+const LOGO_URL = `${ASSET_BASE}/logo.png`;
+/** Warm hero banner — gives the email a personalized, in-app feel. */
+const HERO_URL = `${ASSET_BASE}/hero.png`;
+/** Small square mark used as a compact favicon-style accent in the footer. */
+const MARK_URL = `${ASSET_BASE}/mark.png`;
+
+/**
+ * Public site origin. Email CTAs MUST be https:// links: email clients (Gmail,
+ * Outlook, Apple Mail) strip or refuse to open custom-scheme links like
+ * `peto://`, so those buttons silently do nothing. An https link to `/open`
+ * opens the app via Universal/App Links (once configured) or, as a fallback,
+ * loads a tiny page that bounces into the app's `peto://` scheme.
+ */
+const SITE = 'https://petoo.duckdns.org';
+
+/** Build an https deep link that opens the app at `path` (e.g. "verify-email"). */
+function appLink(path: string): string {
+  const p = path.replace(/^\/+/, '');
+  return p ? `${SITE}/open?to=${encodeURIComponent(p)}` : `${SITE}/open`;
+}
 
 /**
  * Transactional email. Uses SMTP when configured (env.SMTP_HOST); otherwise mail
@@ -58,66 +87,173 @@ export async function sendMail(
   }
 }
 
-/**
- * Renders a transactional "here is your code" email as matched plain-text and
- * HTML parts. A consistent, identified layout (clear purpose + a footer that
- * says who sent it and why) raises trust and lowers the spam score versus a
- * bare one-liner.
- */
-function renderCodeEmail(opts: {
+// ── Email template ────────────────────────────────────────────────────────────
+//
+// Premium, on-brand transactional layout:
+//  - table-based for maximum client compatibility (Outlook, Gmail, Apple Mail)
+//  - all styles inline (many clients drop <style>)
+//  - navy + teal brand palette (docs/brand.md)
+//  - light-mode wordmark on white, warm hero banner, large code, soft footer
+//  - CTA deep-links into the installed app (peto://)
+//  - graceful fallback when images are blocked (alt text + colored header band)
+
+interface CodeEmailOptions {
   heading: string;
   intro: string;
   code: string;
   expiry: string;
   ignore: string;
-}): { text: string; html: string } {
-  const { heading, intro, code, expiry, ignore } = opts;
+  /** Optional one-line CTA above the footer, e.g. "Open Peto". */
+  ctaLabel?: string;
+  /** Deep link or URL the CTA points to (defaults to the app deep link). */
+  ctaUrl?: string;
+}
+
+const AMP = String.fromCharCode(38) + 'amp;'; // &
+const LT = String.fromCharCode(38) + 'lt;'; // <
+const GT = String.fromCharCode(38) + 'gt;'; // >
+const QUOT = String.fromCharCode(38) + 'quot;'; // "
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, AMP)
+    .replace(/</g, LT)
+    .replace(/>/g, GT)
+    .replace(/"/g, QUOT);
+}
+
+function renderCodeEmail(opts: CodeEmailOptions): { text: string; html: string } {
+  const { heading, intro, code, expiry, ignore, ctaLabel, ctaUrl } = opts;
+
+  const codeHtml = escapeHtml(code).split('').join(' ');
+
+  const ctaBlock = ctaLabel
+    ? `<tr><td align="center" style="padding:8px 24px 0">
+          <a href="${escapeHtml(ctaUrl ?? appLink(''))}"
+             style="display:inline-block;background:#16B3A6;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:14px 36px;border-radius:12px;letter-spacing:.2px">
+            ${escapeHtml(ctaLabel)}
+          </a>
+        </td></tr>`
+    : '';
+
   const text =
     `${heading}\n\n${intro}\n\n${code}\n\n${expiry}\n${ignore}\n\n` +
     `— Peto\nThis is an automated message from Peto. Please do not reply.`;
-  const html = `<!doctype html><html><body style="margin:0;padding:0;background:#f4f6f8">
+
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="support-color-scheme" content="light only">
+<title>${escapeHtml(heading)}</title>
+</head>
+<body style="margin:0;padding:0;background:#f4f6f8;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%">
+  <!-- Preheader (hidden preview text) -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">
+    ${escapeHtml(intro)}&#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847; &#847;
+  </div>
+
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6f8">
-    <tr><td align="center" style="padding:24px 12px">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:14px;overflow:hidden;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
-        <tr><td align="center" style="padding:28px 24px 4px"><img src="${LOGO_URL}" alt="Peto" width="150" style="display:block;border:0;outline:none;width:150px;height:auto" /></td></tr>
-        <tr><td style="padding:12px 24px 8px;color:#0d1b2a">
-          <h1 style="margin:0 0 12px;font-size:18px;font-weight:700">${heading}</h1>
-          <p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:#33414f">${intro}</p>
-          <div style="font-size:30px;font-weight:700;letter-spacing:6px;color:#0d1b2a;background:#eef6f6;border-radius:10px;text-align:center;padding:16px 0">${code}</div>
-          <p style="margin:16px 0 0;font-size:13px;color:#67748a">${expiry}</p>
-          <p style="margin:6px 0 0;font-size:13px;color:#67748a">${ignore}</p>
+    <tr><td align="center" style="padding:32px 16px">
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;box-shadow:0 6px 30px rgba(13,27,42,.08)">
+
+        <!-- Brand band: white background for the light-mode (dark-text) wordmark -->
+        <tr><td style="background:#ffffff;padding:24px 24px 20px;text-align:center">
+          <img src="${LOGO_URL}" alt="Peto" width="132" style="display:inline-block;border:0;outline:none;text-decoration:none;width:132px;height:auto" />
         </td></tr>
-        <tr><td style="padding:20px 24px;border-top:1px solid #eceff3;color:#9aa6b6;font-size:12px;line-height:1.5">
-          You received this email because this address was used to sign up or sign in to Peto.
-          This is an automated message, please do not reply.<br/>Peto · firmatgroup.com
+
+        <!-- Warm personalized hero banner -->
+        <tr><td align="center" style="padding:0;font-size:0;line-height:0">
+          <img src="${HERO_URL}" alt="Peto — everything your pet needs, all in one place" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0;outline:none" />
+        </td></tr>
+
+        <!-- Content -->
+        <tr><td style="padding:32px 40px 12px;color:#0D1B2A">
+          <h1 style="margin:0 0 12px;font-size:22px;font-weight:700;letter-spacing:-.2px;line-height:1.25">${escapeHtml(heading)}</h1>
+          <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#475569">${escapeHtml(intro)}</p>
+        </td></tr>
+
+        <!-- Code -->
+        <tr><td style="padding:0 40px 8px">
+          <div style="font-family:'SF Mono',SFMono-Regular,ui-monospace,Menlo,Consolas,monospace;font-size:34px;font-weight:700;letter-spacing:10px;color:#0D1B2A;background:#E6F7F4;border:1px solid #cdeeec;border-radius:14px;text-align:center;padding:22px 8px">
+            ${codeHtml}
+          </div>
+          <p style="margin:14px 0 0;font-size:13px;line-height:1.5;color:#64748b;text-align:center">${escapeHtml(expiry)}</p>
+        </td></tr>
+
+        ${ctaBlock}
+
+        <!-- Ignore note -->
+        <tr><td style="padding:24px 40px 0">
+          <p style="margin:0;font-size:13px;line-height:1.55;color:#94a3b8">${escapeHtml(ignore)}</p>
+        </td></tr>
+
+        <!-- Divider -->
+        <tr><td style="padding:28px 40px 0">
+          <div style="height:1px;background:#eceff3;line-height:1px;font-size:1px">&nbsp;</div>
+        </td></tr>
+
+        <!-- Footer -->
+        <tr><td style="padding:20px 40px 36px">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+            <tr>
+              <td width="34" valign="top" style="padding-right:12px">
+                <img src="${MARK_URL}" alt="" width="26" height="26" style="display:block;border:0;outline:none;width:26px;height:26px;border-radius:7px" />
+              </td>
+              <td valign="middle">
+                <p style="margin:0;font-size:13px;font-weight:600;color:#0D1B2A">Peto</p>
+                <p style="margin:2px 0 0;font-size:12px;line-height:1.5;color:#94a3b8">
+                  You received this email because this address was used to sign up or sign in to Peto.<br/>
+                  This is an automated message &mdash; please do not reply. &middot; firmatgroup.com
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td></tr>
+
+      </table>
+
+      <!-- Subtle brand tagline under the card -->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+        <tr><td align="center" style="padding:18px 24px 0">
+          <p style="margin:0;font-size:12px;color:#9aa6b6;letter-spacing:.3px">
+            Your pet&rsquo;s records, always with you.
+          </p>
         </td></tr>
       </table>
+
     </td></tr>
   </table>
-  </body></html>`;
+</body>
+</html>`;
+
   return { text, html };
 }
 
-/** Sends an email-verification code. */
-export function sendVerificationEmail(to: string, code: string): Promise<boolean> {
+/** Sends an email-verification code. `appPath` is the in-app screen to open. */
+export function sendVerificationEmail(to: string, code: string, appPath = 'verify-email'): Promise<boolean> {
   const { text, html } = renderCodeEmail({
     heading: 'Confirm your email',
-    intro: 'Use the code below to confirm your email address on Peto.',
+    intro: 'Use the code below to confirm your email address and finish setting up your Peto account.',
     code,
     expiry: 'This code expires in 30 minutes.',
     ignore: "If you didn't create a Peto account, you can safely ignore this email.",
+    ctaLabel: 'Open Peto',
+    ctaUrl: appLink(appPath),
   });
   return sendMail(to, 'Confirm your Peto email', text, html);
 }
 
 /** Sends a password-reset code email (consumer or business). */
-export function sendPasswordResetEmail(to: string, code: string): Promise<boolean> {
+export function sendPasswordResetEmail(to: string, code: string, appPath = 'forgot-password'): Promise<boolean> {
   const { text, html } = renderCodeEmail({
     heading: 'Reset your password',
-    intro: 'Use the code below to reset your Peto password.',
+    intro: 'Use the code below to reset your Peto password. If you recognize this activity, no further action is needed for the code itself.',
     code,
     expiry: 'This code expires in 15 minutes.',
-    ignore: "If you didn't request a reset, you can safely ignore this email.",
+    ignore: "If you didn't request a password reset, you can safely ignore this email — your account is still secure.",
+    ctaLabel: 'Open Peto',
+    ctaUrl: appLink(appPath),
   });
   return sendMail(to, 'Your Peto password reset code', text, html);
 }

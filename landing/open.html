@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Opening Peto…</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #f4f6f8; color: #0D1B2A; padding: 24px;
+  }
+  .card {
+    width: 100%; max-width: 400px; background: #fff; border-radius: 20px; padding: 36px 28px;
+    text-align: center; box-shadow: 0 6px 30px rgba(13,27,42,.08);
+  }
+  .logo { width: 124px; height: auto; margin-bottom: 18px; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { font-size: 15px; line-height: 1.6; color: #475569; margin: 0 0 22px; }
+  .btn {
+    display: inline-block; background: #16B3A6; color: #fff; text-decoration: none;
+    font-weight: 600; font-size: 16px; padding: 14px 36px; border-radius: 12px;
+  }
+  .hint { font-size: 13px; color: #94a3b8; margin: 18px 0 0; }
+  .spin {
+    width: 26px; height: 26px; border: 3px solid #cdeeec; border-top-color: #16B3A6;
+    border-radius: 50%; margin: 0 auto 18px; animation: s .8s linear infinite;
+  }
+  @keyframes s { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img class="logo" src="/assets/logo.png" alt="Peto">
+    <div class="spin"></div>
+    <h1>Opening Peto…</h1>
+    <p>If the app doesn't open automatically, tap the button below.</p>
+    <a class="btn" id="open" href="#">Open Peto</a>
+    <p class="hint">Make sure the Peto app is installed on this device.</p>
+  </div>
+<script>
+  (function () {
+    var to = new URLSearchParams(location.search).get('to') || '';
+    var qs = to ? '?to=' + encodeURIComponent(to) : '';
+    var isAndroid = /android/i.test(navigator.userAgent || '');
+    // Route through the app's own /open handler so the https universal link and
+    // the custom scheme converge on one place.
+    var appUrl = isAndroid
+      ? 'intent://open' + qs + '#Intent;scheme=peto;package=com.peto.app;end'
+      : 'peto://open' + qs;
+
+    function openApp() { window.location.href = appUrl; }
+    document.getElementById('open').addEventListener('click', function (e) { e.preventDefault(); openApp(); });
+    // Auto-attempt shortly after load (gives the page a frame to paint).
+    setTimeout(openApp, 250);
+  })();
+</script>
+</body>
+</html>

@@ -138,6 +138,10 @@ function RouterStack() {
         options={{ animation: 'slide_from_right', headerShown: false }}
       />
       <Stack.Screen
+        name="open"
+        options={{ headerShown: false, animation: 'none' }}
+      />
+      <Stack.Screen
         name="peto-plus"
         options={{ presentation: 'modal', animation: 'slide_from_bottom', headerShown: false }}
       />
