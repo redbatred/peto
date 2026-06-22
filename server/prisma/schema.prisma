@@ -184,6 +184,8 @@ model BusinessUser {
   passwordHash String
   fullName     String
   phone        String?
+  // App language, used to localize transactional emails.
+  locale       String   @default("en")
   pushToken    String?
   /// 'ios' | 'android' for the single business device (see PushToken.platform).
   pushPlatform String?

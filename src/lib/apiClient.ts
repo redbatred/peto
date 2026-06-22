@@ -5,6 +5,7 @@
  */
 import { z } from 'zod';
 import { API_BASE_URL } from './config';
+import { getRequestLocale } from './localeRef';
 import { useAuthStore } from '@/store/authStore';
 import { useBusinessAuthStore } from '@/store/businessAuthStore';
 import type { BusinessAuthResponse } from '@/types';
@@ -138,6 +139,9 @@ async function doFetch<T>(options: RequestOptions): Promise<T> {
 
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (token) headers['Authorization'] = `Bearer ${token}`;
+  // Carry the app language so the backend can localize transactional emails
+  // (verification, password reset) for both consumers and businesses.
+  headers['Accept-Language'] = getRequestLocale();
 
   let res: Response;
   try {

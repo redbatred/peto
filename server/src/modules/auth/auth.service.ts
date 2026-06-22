@@ -4,6 +4,7 @@ import { env } from '@/config/env';
 import { HttpError } from '@/middleware/error';
 import { hashPassword, verifyPassword } from '@/utils/password';
 import { sendPasswordResetEmail, sendVerificationEmail } from '@/utils/mailer';
+import type { SupportedLocale } from '@/utils/locale';
 import {
   signAccessToken,
   signRefreshToken,
@@ -37,7 +38,7 @@ function issueSession(user: { id: string; tokenVersion?: number }) {
 }
 
 export const authService = {
-  async register(input: RegisterInput) {
+  async register(input: RegisterInput, locale: SupportedLocale = 'en') {
     const existing = await prisma.user.findUnique({
       where: { email: input.email },
     });
@@ -49,6 +50,9 @@ export const authService = {
         email: input.email,
         passwordHash,
         fullName: input.fullName,
+        // Remember the app language so transactional emails (starting with the
+        // verification email kicked off below) render in it.
+        locale,
       },
       select: publicUserSelect,
     });
@@ -68,11 +72,15 @@ export const authService = {
     return { user, ...issueSession(user) };
   },
 
-  /** Issue + email a fresh verification code for a user (no-op if already verified). */
-  async requestEmailVerification(userId: string): Promise<{ devCode?: string }> {
+  /**
+   * Issue + email a fresh verification code (no-op if already verified).
+   * `localeOverride` (the live app language from the request) wins over the
+   * stored locale so a language change since signup is respected.
+   */
+  async requestEmailVerification(userId: string, localeOverride?: SupportedLocale): Promise<{ devCode?: string }> {
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, email: true, emailVerified: true },
+      select: { id: true, email: true, emailVerified: true, locale: true },
     });
     if (!user || user.emailVerified) return {};
 
@@ -83,7 +91,7 @@ export const authService = {
       data: { userId, codeHash, expiresAt: new Date(Date.now() + 30 * 60_000) },
     });
 
-    await sendVerificationEmail(user.email, code);
+    await sendVerificationEmail(user.email, code, { locale: localeOverride ?? (user.locale as SupportedLocale) });
     if (env.NODE_ENV !== 'production') return { devCode: code };
     return {};
   },
@@ -230,7 +238,7 @@ export const authService = {
    * never reveals which addresses are registered. In a real deployment the code
    * would be emailed; here it's logged server-side (and returned in dev only).
    */
-  async requestPasswordReset(email: string): Promise<{ devCode?: string }> {
+  async requestPasswordReset(email: string, localeOverride?: SupportedLocale): Promise<{ devCode?: string }> {
     const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
 
     // Only password accounts can reset; SSO-only accounts have no password.
@@ -246,7 +254,7 @@ export const authService = {
 
       // Email the code. The mailer logs the body in dev and warns (never logging
       // the code) in prod when SMTP is unconfigured.
-      await sendPasswordResetEmail(user.email, code);
+      await sendPasswordResetEmail(user.email, code, { locale: localeOverride ?? (user.locale as SupportedLocale) });
       // Surface the code outside production so it's usable without an email provider.
       if (env.NODE_ENV !== 'production') return { devCode: code };
     }

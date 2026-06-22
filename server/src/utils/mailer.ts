@@ -1,5 +1,7 @@
 import nodemailer, { type Transporter } from 'nodemailer';
 import { env } from '@/config/env';
+import { emailMessages } from './emailMessages';
+import type { SupportedLocale } from './locale';
 
 /**
  * Brand assets. Served from the public landing (nginx) so they resolve in every
@@ -98,13 +100,13 @@ export async function sendMail(
 //  - graceful fallback when images are blocked (alt text + colored header band)
 
 interface CodeEmailOptions {
+  /** Locale for the shared chrome (CTA, footer, tagline) and the <html lang>. */
+  locale: SupportedLocale;
   heading: string;
   intro: string;
   code: string;
   expiry: string;
   ignore: string;
-  /** Optional one-line CTA above the footer, e.g. "Open Peto". */
-  ctaLabel?: string;
   /** Deep link or URL the CTA points to (defaults to the app deep link). */
   ctaUrl?: string;
 }
@@ -123,27 +125,26 @@ function escapeHtml(s: string): string {
 }
 
 export function renderCodeEmail(opts: CodeEmailOptions): { text: string; html: string } {
-  const { heading, intro, code, expiry, ignore, ctaLabel, ctaUrl } = opts;
+  const { locale, heading, intro, code, expiry, ignore, ctaUrl } = opts;
+  const m = emailMessages(locale);
 
   // Render the raw code and let CSS letter-spacing create the gaps. Injecting
   // literal spaces between digits doubled the width and let it wrap onto two
   // lines on phones; `white-space:nowrap` on the code box keeps it on one line.
   const codeHtml = escapeHtml(code);
 
-  const ctaBlock = ctaLabel
-    ? `<tr><td align="center" style="padding:8px 24px 0">
+  const ctaBlock = `<tr><td align="center" style="padding:8px 24px 0">
           <a href="${escapeHtml(ctaUrl ?? appLink(''))}"
              style="display:inline-block;background:#16B3A6;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:14px 36px;border-radius:12px;letter-spacing:.2px">
-            ${escapeHtml(ctaLabel)}
+            ${escapeHtml(m.cta)}
           </a>
-        </td></tr>`
-    : '';
+        </td></tr>`;
 
   const text =
     `${heading}\n\n${intro}\n\n${code}\n\n${expiry}\n${ignore}\n\n` +
-    `The Peto team\n\nThis is an automated message from Peto. Please do not reply.`;
+    `${m.signOff}\n\n${m.textAutomated}`;
 
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+  const html = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only">
 <meta name="support-color-scheme" content="light only">
@@ -207,8 +208,8 @@ export function renderCodeEmail(opts: CodeEmailOptions): { text: string; html: s
               <td valign="middle">
                 <p style="margin:0;font-size:13px;font-weight:600;color:#0D1B2A">Peto</p>
                 <p style="margin:2px 0 0;font-size:12px;line-height:1.5;color:#94a3b8">
-                  You received this email because this address was used to sign up or sign in to Peto.<br/>
-                  This is an automated message, please do not reply. &middot; firmatgroup.com
+                  ${escapeHtml(m.footerWhy)}<br/>
+                  ${escapeHtml(m.footerAutomated)} &middot; firmatgroup.com
                 </p>
               </td>
             </tr>
@@ -221,7 +222,7 @@ export function renderCodeEmail(opts: CodeEmailOptions): { text: string; html: s
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
         <tr><td align="center" style="padding:18px 24px 0">
           <p style="margin:0;font-size:12px;color:#9aa6b6;letter-spacing:.3px">
-            Your pet&rsquo;s records, always with you.
+            ${escapeHtml(m.tagline)}
           </p>
         </td></tr>
       </table>
@@ -234,30 +235,42 @@ export function renderCodeEmail(opts: CodeEmailOptions): { text: string; html: s
   return { text, html };
 }
 
-/** Sends an email-verification code. `appPath` is the in-app screen to open. */
-export function sendVerificationEmail(to: string, code: string, appPath = 'verify-email'): Promise<boolean> {
-  const { text, html } = renderCodeEmail({
-    heading: 'Confirm your email',
-    intro: 'Use the code below to confirm your email address and finish setting up your Peto account.',
-    code,
-    expiry: 'This code expires in 30 minutes.',
-    ignore: "If you didn't create a Peto account, you can safely ignore this email.",
-    ctaLabel: 'Open Peto',
-    ctaUrl: appLink(appPath),
-  });
-  return sendMail(to, 'Confirm your Peto email', text, html);
+/** Options for the transactional emails: which language + which app screen. */
+interface MailOptions {
+  /** App language to render in (defaults to English). */
+  locale?: SupportedLocale;
+  /** In-app screen the CTA deep-links to (consumer vs business variants). */
+  appPath?: string;
 }
 
-/** Sends a password-reset code email (consumer or business). */
-export function sendPasswordResetEmail(to: string, code: string, appPath = 'forgot-password'): Promise<boolean> {
+/** Sends an email-verification code in the recipient's app language. */
+export function sendVerificationEmail(to: string, code: string, opts: MailOptions = {}): Promise<boolean> {
+  const locale = opts.locale ?? 'en';
+  const m = emailMessages(locale);
   const { text, html } = renderCodeEmail({
-    heading: 'Reset your password',
-    intro: 'Use the code below to reset your Peto password. If you recognize this activity, no further action is needed for the code itself.',
+    locale,
+    heading: m.verify.heading,
+    intro: m.verify.intro,
     code,
-    expiry: 'This code expires in 15 minutes.',
-    ignore: "If you didn't request a password reset, you can safely ignore this email — your account is still secure.",
-    ctaLabel: 'Open Peto',
-    ctaUrl: appLink(appPath),
+    expiry: m.expiresIn.replace('{min}', '30'),
+    ignore: m.verify.ignore,
+    ctaUrl: appLink(opts.appPath ?? 'verify-email'),
   });
-  return sendMail(to, 'Your Peto password reset code', text, html);
+  return sendMail(to, m.verify.subject, text, html);
+}
+
+/** Sends a password-reset code email (consumer or business) in the app language. */
+export function sendPasswordResetEmail(to: string, code: string, opts: MailOptions = {}): Promise<boolean> {
+  const locale = opts.locale ?? 'en';
+  const m = emailMessages(locale);
+  const { text, html } = renderCodeEmail({
+    locale,
+    heading: m.reset.heading,
+    intro: m.reset.intro,
+    code,
+    expiry: m.expiresIn.replace('{min}', '15'),
+    ignore: m.reset.ignore,
+    ctaUrl: appLink(opts.appPath ?? 'forgot-password'),
+  });
+  return sendMail(to, m.reset.subject, text, html);
 }

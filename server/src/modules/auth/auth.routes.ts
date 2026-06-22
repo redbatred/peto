@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { loginLimiter, passwordResetLimiter, emailVerifyLimiter, emailConfirmLimiter } from '@/middleware/rateLimiters';
 import { requireAuth, type AuthedRequest } from '@/middleware/auth';
+import { localeFromRequest } from '@/utils/locale';
 import { authService } from './auth.service';
 import { businessService } from '@/modules/business/business.service';
 import { HttpError } from '@/middleware/error';
@@ -49,7 +50,7 @@ router.post('/signin', loginLimiter, async (req, res, next) => {
 router.post('/register', async (req, res, next) => {
   try {
     const data = registerSchema.parse(req.body);
-    const result = await authService.register(data);
+    const result = await authService.register(data, localeFromRequest(req));
     res.status(201).json(result);
   } catch (err) {
     next(err);
@@ -88,7 +89,7 @@ router.post('/google', async (req, res, next) => {
 router.post('/forgot-password', passwordResetLimiter, async (req, res, next) => {
   try {
     const { email } = forgotPasswordSchema.parse(req.body);
-    const result = await authService.requestPasswordReset(email);
+    const result = await authService.requestPasswordReset(email, localeFromRequest(req));
     res.json({ ok: true, ...result });
   } catch (err) {
     next(err);
@@ -112,7 +113,7 @@ const verifyEmailSchema = z.object({ code: z.string().min(4).max(8) });
 // Request (or re-send) a verification code to the signed-in user's email.
 router.post('/verify-email/request', requireAuth, emailVerifyLimiter, async (req: AuthedRequest, res, next) => {
   try {
-    const result = await authService.requestEmailVerification(req.userId!);
+    const result = await authService.requestEmailVerification(req.userId!, localeFromRequest(req));
     res.json({ ok: true, ...result });
   } catch (err) {
     next(err);

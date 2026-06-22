@@ -14,6 +14,7 @@ import el from './locales/el.json';
 import mk from './locales/mk.json';
 import cnr from './locales/cnr.json';
 import { LANGUAGE_CODES, type LanguageCode } from './languages';
+import { setRequestLocale } from '@/lib/localeRef';
 
 export const resources = {
   en:  { translation: en },
@@ -56,5 +57,11 @@ if (!i18n.isInitialized) {
     returnNull: false,
   });
 }
+
+// Mirror the active language into the API client's locale ref so every request
+// carries an `Accept-Language` header (lets the backend localize emails). Covers
+// the initial language plus every later change (manual pick or rehydration).
+setRequestLocale(i18n.language);
+i18n.on('languageChanged', (lng) => setRequestLocale(lng));
 
 export default i18n;

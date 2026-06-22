@@ -15,6 +15,7 @@ import {
 } from '@/modules/appointments/lifecycle';
 import { loginLimiter, passwordResetLimiter, emailVerifyLimiter, emailConfirmLimiter } from '@/middleware/rateLimiters';
 import { hashPassword } from '@/utils/password';
+import { localeFromRequest } from '@/utils/locale';
 import { audit } from '@/utils/audit';
 import { notifyUserBooking } from '@/utils/notify';
 import { emitToUser } from '@/realtime/io';
@@ -54,7 +55,7 @@ const router = Router();
 router.post('/auth/signup', async (req, res, next) => {
   try {
     const input = BusinessRegisterSchema.parse(req.body);
-    const result = await businessService.register(input);
+    const result = await businessService.register(input, localeFromRequest(req));
     res.status(201).json(result);
   } catch (err) { next(err); }
 });
@@ -78,7 +79,7 @@ router.post('/auth/refresh', async (req, res, next) => {
 router.post('/auth/forgot-password', passwordResetLimiter, async (req, res, next) => {
   try {
     const { email } = BusinessForgotPasswordSchema.parse(req.body);
-    const result = await businessService.requestPasswordReset(email);
+    const result = await businessService.requestPasswordReset(email, localeFromRequest(req));
     res.json({ ok: true, ...result });
   } catch (err) { next(err); }
 });
@@ -121,7 +122,7 @@ router.patch('/me/notifications', requireBusinessAuth, async (req: BusinessAuthe
 
 router.post('/auth/verify-email/request', requireBusinessAuth, emailVerifyLimiter, async (req: BusinessAuthedRequest, res, next) => {
   try {
-    res.json({ ok: true, ...(await businessService.requestEmailVerification(req.businessUserId!)) });
+    res.json({ ok: true, ...(await businessService.requestEmailVerification(req.businessUserId!, localeFromRequest(req))) });
   } catch (err) { next(err); }
 });
 

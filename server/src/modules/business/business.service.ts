@@ -4,6 +4,7 @@ import { env } from '@/config/env';
 import { HttpError } from '@/middleware/error';
 import { hashPassword, verifyPassword } from '@/utils/password';
 import { sendPasswordResetEmail, sendVerificationEmail } from '@/utils/mailer';
+import type { SupportedLocale } from '@/utils/locale';
 import {
   signBusinessAccessToken,
   signBusinessRefreshToken,
@@ -14,7 +15,7 @@ import { notifyAdmins } from '@/modules/admin/admin.push';
 import { audit } from '@/utils/audit';
 
 export const businessService = {
-  async register(input: BusinessRegisterInput) {
+  async register(input: BusinessRegisterInput, locale: SupportedLocale = 'en') {
     const existing = await prisma.businessUser.findUnique({
       where: { email: input.email },
     });
@@ -41,6 +42,8 @@ export const businessService = {
           fullName:     input.fullName,
           phone:        input.phone,
           clinicId:     clinic.id,
+          // Remember the app language for transactional emails.
+          locale,
         },
         select: { id: true, email: true, fullName: true, clinicId: true, emailVerified: true, notifyMessages: true, notifyBookings: true, createdAt: true },
       });
@@ -100,7 +103,7 @@ export const businessService = {
    * so it never reveals which addresses are registered. In a real deployment the
    * code would be emailed; here it's logged server-side (returned in dev only).
    */
-  async requestPasswordReset(email: string): Promise<{ devCode?: string }> {
+  async requestPasswordReset(email: string, localeOverride?: SupportedLocale): Promise<{ devCode?: string }> {
     const user = await prisma.businessUser.findUnique({
       where: { email: email.toLowerCase() },
     });
@@ -120,7 +123,10 @@ export const businessService = {
         },
       });
 
-      await sendPasswordResetEmail(user.email, code, 'business-forgot-password');
+      await sendPasswordResetEmail(user.email, code, {
+        locale: localeOverride ?? (user.locale as SupportedLocale),
+        appPath: 'business-forgot-password',
+      });
       if (env.NODE_ENV !== 'production') return { devCode: code };
     }
 
@@ -218,10 +224,10 @@ export const businessService = {
   },
 
   /** Issue + email a fresh verification code (no-op once verified). */
-  async requestEmailVerification(businessUserId: string): Promise<{ devCode?: string }> {
+  async requestEmailVerification(businessUserId: string, localeOverride?: SupportedLocale): Promise<{ devCode?: string }> {
     const user = await prisma.businessUser.findUnique({
       where: { id: businessUserId },
-      select: { id: true, email: true, emailVerified: true },
+      select: { id: true, email: true, emailVerified: true, locale: true },
     });
     if (!user || user.emailVerified) return {};
     const code = String(randomInt(100000, 1000000));
@@ -230,7 +236,10 @@ export const businessService = {
     await prisma.businessEmailVerification.create({
       data: { businessUserId, codeHash, expiresAt: new Date(Date.now() + 30 * 60_000) },
     });
-    await sendVerificationEmail(user.email, code, 'business-verify-email');
+    await sendVerificationEmail(user.email, code, {
+      locale: localeOverride ?? (user.locale as SupportedLocale),
+      appPath: 'business-verify-email',
+    });
     if (env.NODE_ENV !== 'production') return { devCode: code };
     return {};
   },
