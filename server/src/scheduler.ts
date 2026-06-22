@@ -2,6 +2,7 @@ import cron from 'node-cron';
 import { startOfDay, endOfDay, addDays } from 'date-fns';
 import { prisma } from '@/prisma/client';
 import { sendPushNotifications } from '@/utils/pushNotifications';
+import { emailBooking } from '@/utils/mailNotify';
 
 function tomorrowRange() {
   const tomorrow = addDays(new Date(), 1);
@@ -22,7 +23,12 @@ async function sendDayBeforeAlerts() {
   // Confirmed appointments starting tomorrow - join through pet to get userId.
   const appointments = await prisma.appointment.findMany({
     where:  { status: 'confirmed', startsAt: range },
-    select: { id: true, startsAt: true, pet: { select: { name: true, ownerId: true } } },
+    select: {
+      id: true, startsAt: true,
+      clinic: { select: { name: true } },
+      service: { select: { name: true } },
+      pet: { select: { name: true, ownerId: true, owner: { select: { email: true, locale: true } } } },
+    },
   });
 
   const notifications = [
@@ -42,6 +48,18 @@ async function sendDayBeforeAlerts() {
 
   if (notifications.length > 0) {
     await sendPushNotifications(notifications);
+  }
+
+  // Email reminder for each appointment starting tomorrow. The cron runs once a
+  // day for "tomorrow", so each appointment is emailed exactly once.
+  for (const a of appointments) {
+    if (a.pet.owner?.email) {
+      emailBooking('reminder', {
+        to: a.pet.owner.email, locale: a.pet.owner.locale, audience: 'consumer',
+        clinicName: a.clinic.name, serviceName: a.service.name, petName: a.pet.name,
+        startsAt: a.startsAt, appointmentId: a.id,
+      });
+    }
   }
 }
 

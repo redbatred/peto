@@ -1,6 +1,7 @@
 import { prisma } from '@/prisma/client';
 import { HttpError } from '@/middleware/error';
 import { notifyClinic } from '@/utils/notify';
+import { emailBooking } from '@/utils/mailNotify';
 import { notifyAdmins } from '@/modules/admin/admin.push';
 import { emitToClinic } from '@/realtime/io';
 import { RT } from '@/realtime/events';
@@ -67,7 +68,8 @@ export const appointmentsService = {
     if (!service) throw new HttpError(404, 'Service not found');
 
     const clinic = await prisma.clinic.findUnique({
-      where: { id: input.clinicId }, select: { autoConfirm: true },
+      where: { id: input.clinicId },
+      select: { autoConfirm: true, name: true, businessUser: { select: { email: true, locale: true } } },
     });
     if (!clinic) throw new HttpError(404, 'Clinic not found');
 
@@ -97,7 +99,10 @@ export const appointmentsService = {
     });
 
     // Notify the business owner (best-effort, non-blocking)
-    const user = await prisma.user.findUnique({ where: { id: userId }, select: { fullName: true } });
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { fullName: true, email: true, locale: true },
+    });
     void notifyClinic(
       input.clinicId,
       status === 'pending' ? 'Booking request 🐾' : 'New Booking 🐾',
@@ -116,6 +121,22 @@ export const appointmentsService = {
       tag: 'booking',
     });
 
+    // Email the customer (confirmation or pending request) and the clinic owner.
+    if (user?.email) {
+      emailBooking(status === 'confirmed' ? 'confirmed' : 'requested', {
+        to: user.email, locale: user.locale, audience: 'consumer',
+        clinicName: clinic.name, serviceName: service.name, petName: pet.name,
+        startsAt, appointmentId: appointment.id,
+      });
+    }
+    if (clinic.businessUser?.email) {
+      emailBooking('newForClinic', {
+        to: clinic.businessUser.email, locale: clinic.businessUser.locale, audience: 'business',
+        clinicName: clinic.name, customerName: user?.fullName ?? 'A customer',
+        serviceName: service.name, petName: pet.name, startsAt, appointmentId: appointment.id,
+      });
+    }
+
     return appointment;
   },
 
@@ -133,7 +154,11 @@ export const appointmentsService = {
   async rescheduleAppointment(id: string, userId: string, startsAtIso: string) {
     const existing = await prisma.appointment.findFirst({
       where:   { id, pet: { ownerId: userId } },
-      include: { service: { select: { durationMin: true, name: true } }, pet: { select: { name: true } } },
+      include: {
+        service: { select: { durationMin: true, name: true } },
+        pet: { select: { name: true } },
+        clinic: { select: { name: true } },
+      },
     });
     if (!existing) throw new HttpError(404, 'Appointment not found');
     if (!['pending', 'confirmed'].includes(existing.status)) {
@@ -168,13 +193,26 @@ export const appointmentsService = {
     );
     emitToClinic(existing.clinicId, RT.bookingUpdated, { appointmentId: id });
 
+    const owner = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, locale: true } });
+    if (owner?.email) {
+      emailBooking('rescheduled', {
+        to: owner.email, locale: owner.locale, audience: 'consumer',
+        clinicName: existing.clinic.name, serviceName: existing.service.name, petName: existing.pet.name,
+        startsAt, previousStartsAt: existing.startsAt, appointmentId: id,
+      });
+    }
+
     return updated;
   },
 
   async cancelAppointment(id: string, userId: string, reason?: string) {
     const existing = await prisma.appointment.findFirst({
       where:   { id, pet: { ownerId: userId } },
-      include: { pet: { select: { name: true } }, service: { select: { name: true } } },
+      include: {
+        pet: { select: { name: true } },
+        service: { select: { name: true } },
+        clinic: { select: { name: true } },
+      },
     });
     if (!existing) throw new HttpError(404, 'Appointment not found');
     assertTransition(existing.status as AppointmentStatus, 'canceled');
@@ -210,6 +248,15 @@ export const appointmentsService = {
       url: '/bookings',
       tag: 'booking',
     });
+
+    const owner = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, locale: true } });
+    if (owner?.email) {
+      emailBooking('cancelled', {
+        to: owner.email, locale: owner.locale, audience: 'consumer',
+        clinicName: existing.clinic.name, serviceName: existing.service.name, petName: existing.pet.name,
+        startsAt: existing.startsAt, reason, appointmentId: id,
+      });
+    }
 
     return updated;
   },

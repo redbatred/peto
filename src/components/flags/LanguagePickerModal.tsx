@@ -6,6 +6,7 @@ import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 import { useLanguageStore } from '@/i18n/languageStore';
 import { LANGUAGES, languageMeta } from '@/i18n/languages';
+import { syncAccountLocale } from '@/lib/syncLocale';
 import { Flag } from './Flag';
 
 interface LanguagePickerModalProps {
@@ -40,6 +41,7 @@ export const LanguagePickerModal: React.FC<LanguagePickerModalProps> = ({ visibl
                   key={lang.code}
                   onPress={() => {
                     setLanguage(lang.code);
+                    syncAccountLocale(lang.code);
                     onClose();
                   }}
                   accessibilityRole="button"

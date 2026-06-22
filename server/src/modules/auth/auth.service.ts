@@ -4,6 +4,7 @@ import { env } from '@/config/env';
 import { HttpError } from '@/middleware/error';
 import { hashPassword, verifyPassword } from '@/utils/password';
 import { sendPasswordResetEmail, sendVerificationEmail } from '@/utils/mailer';
+import { emailWelcome } from '@/utils/mailNotify';
 import type { SupportedLocale } from '@/utils/locale';
 import {
   signAccessToken,
@@ -98,7 +99,7 @@ export const authService = {
 
   /** Confirm a verification code and mark the email verified. */
   async confirmEmailVerification(userId: string, code: string): Promise<void> {
-    const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, emailVerified: true } });
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, emailVerified: true, email: true, locale: true } });
     if (!user) throw new HttpError(404, 'User not found');
     if (user.emailVerified) return;
 
@@ -115,6 +116,8 @@ export const authService = {
       prisma.emailVerification.update({ where: { id: record.id }, data: { usedAt: new Date() } }),
       prisma.emailVerification.deleteMany({ where: { userId, usedAt: null } }),
     ]);
+
+    emailWelcome(user.email, 'consumer', user.locale);
   },
 
   async login(input: LoginInput) {

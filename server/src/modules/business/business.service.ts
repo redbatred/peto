@@ -4,6 +4,7 @@ import { env } from '@/config/env';
 import { HttpError } from '@/middleware/error';
 import { hashPassword, verifyPassword } from '@/utils/password';
 import { sendPasswordResetEmail, sendVerificationEmail } from '@/utils/mailer';
+import { emailWelcome, emailPasswordChanged } from '@/utils/mailNotify';
 import type { SupportedLocale } from '@/utils/locale';
 import {
   signBusinessAccessToken,
@@ -195,7 +196,7 @@ export const businessService = {
   async changePassword(businessUserId: string, currentPassword: string, newPassword: string) {
     const user = await prisma.businessUser.findUnique({
       where: { id: businessUserId },
-      select: { id: true, clinicId: true, passwordHash: true },
+      select: { id: true, clinicId: true, passwordHash: true, email: true, locale: true },
     });
     if (!user) throw new HttpError(404, 'Account not found');
     const ok = await verifyPassword(currentPassword, user.passwordHash);
@@ -205,10 +206,16 @@ export const businessService = {
       data:  { passwordHash: await hashPassword(newPassword), tokenVersion: { increment: 1 } },
       select: { id: true, clinicId: true, tokenVersion: true },
     });
+    emailPasswordChanged(user.email, user.locale);
     return {
       accessToken:  signBusinessAccessToken(updated.id, updated.clinicId, updated.tokenVersion),
       refreshToken: signBusinessRefreshToken(updated.id, updated.clinicId, updated.tokenVersion),
     };
+  },
+
+  /** Persist the business user's app language (keeps transactional emails localized). */
+  async setLocale(businessUserId: string, locale: SupportedLocale) {
+    await prisma.businessUser.update({ where: { id: businessUserId }, data: { locale }, select: { id: true } });
   },
 
   /** Update this business user's per-category notification preferences. */
@@ -246,7 +253,7 @@ export const businessService = {
 
   /** Confirm a verification code and mark the business email verified. */
   async confirmEmailVerification(businessUserId: string, code: string): Promise<void> {
-    const user = await prisma.businessUser.findUnique({ where: { id: businessUserId }, select: { id: true, emailVerified: true } });
+    const user = await prisma.businessUser.findUnique({ where: { id: businessUserId }, select: { id: true, emailVerified: true, email: true, locale: true } });
     if (!user) throw new HttpError(404, 'Account not found');
     if (user.emailVerified) return;
     const record = await prisma.businessEmailVerification.findFirst({
@@ -261,5 +268,7 @@ export const businessService = {
       prisma.businessEmailVerification.update({ where: { id: record.id }, data: { usedAt: new Date() } }),
       prisma.businessEmailVerification.deleteMany({ where: { businessUserId, usedAt: null } }),
     ]);
+
+    emailWelcome(user.email, 'business', user.locale);
   },
 };

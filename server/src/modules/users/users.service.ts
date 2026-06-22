@@ -2,6 +2,7 @@ import { prisma } from '@/prisma/client';
 import { HttpError } from '@/middleware/error';
 import { hashPassword, verifyPassword } from '@/utils/password';
 import { signAccessToken, signRefreshToken } from '@/utils/jwt';
+import { emailPasswordChanged } from '@/utils/mailNotify';
 import type { UpdateProfileInput } from './users.schemas';
 
 /** Public user fields returned to the client (never includes passwordHash). */
@@ -70,7 +71,7 @@ export const usersService = {
   async changePassword(userId: string, currentPassword: string, newPassword: string) {
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, passwordHash: true },
+      select: { id: true, passwordHash: true, email: true, locale: true },
     });
     if (!user) throw new HttpError(404, 'User not found');
     if (!user.passwordHash) {
@@ -85,6 +86,7 @@ export const usersService = {
       data:  { passwordHash: await hashPassword(newPassword), tokenVersion: { increment: 1 } },
       select: { id: true, tokenVersion: true },
     });
+    emailPasswordChanged(user.email, user.locale);
     return {
       accessToken:  signAccessToken(updated.id, updated.tokenVersion),
       refreshToken: signRefreshToken(updated.id, updated.tokenVersion),

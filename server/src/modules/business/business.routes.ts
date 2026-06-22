@@ -15,7 +15,8 @@ import {
 } from '@/modules/appointments/lifecycle';
 import { loginLimiter, passwordResetLimiter, emailVerifyLimiter, emailConfirmLimiter } from '@/middleware/rateLimiters';
 import { hashPassword } from '@/utils/password';
-import { localeFromRequest } from '@/utils/locale';
+import { localeFromRequest, localeSchema } from '@/utils/locale';
+import { emailBooking, type BookingEmailKind } from '@/utils/mailNotify';
 import { audit } from '@/utils/audit';
 import { notifyUserBooking } from '@/utils/notify';
 import { emitToUser } from '@/realtime/io';
@@ -117,6 +118,15 @@ router.patch('/me/notifications', requireBusinessAuth, async (req: BusinessAuthe
   try {
     const prefs = businessNotifyPrefsSchema.parse(req.body);
     res.json(await businessService.setNotificationPrefs(req.businessUserId!, prefs));
+  } catch (err) { next(err); }
+});
+
+// Persist the chosen app language so transactional emails stay localized.
+router.patch('/me/locale', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const locale = localeSchema.parse((req.body as { locale?: unknown }).locale);
+    await businessService.setLocale(req.businessUserId!, locale);
+    res.json({ ok: true });
   } catch (err) { next(err); }
 });
 
@@ -327,10 +337,11 @@ router.post('/bookings', requireBusinessAuth, async (req: BusinessAuthedRequest,
       },
       include: {
         service: true,
+        clinic: { select: { name: true } },
         pet: {
           select: {
             id: true, name: true, species: true, breed: true, birthDate: true, photoUrl: true,
-            owner: { select: { id: true, fullName: true, email: true, phone: true } },
+            owner: { select: { id: true, fullName: true, email: true, phone: true, locale: true } },
           },
         },
       },
@@ -346,6 +357,14 @@ router.post('/bookings', requireBusinessAuth, async (req: BusinessAuthedRequest,
 
     // Live-refresh the owner's appointments.
     emitToUser(pet.ownerId, RT.bookingNew, { appointmentId: booking.id });
+
+    if (booking.pet.owner.email) {
+      emailBooking('confirmed', {
+        to: booking.pet.owner.email, locale: booking.pet.owner.locale, audience: 'consumer',
+        clinicName: booking.clinic.name, serviceName: service.name, petName: pet.name,
+        startsAt, appointmentId: booking.id,
+      });
+    }
 
     res.status(201).json(booking);
   } catch (err) { next(err); }
@@ -369,6 +388,12 @@ const STATUS_PHRASE: Record<AppointmentStatus, string> = {
   no_show:          'was marked as a no-show',
   canceled:         'was cancelled',
   expired:          'expired',
+};
+// Which status changes earn a customer email (skip no_show / awaiting_outcome).
+const STATUS_EMAIL: Partial<Record<AppointmentStatus, BookingEmailKind>> = {
+  confirmed: 'confirmed',
+  canceled:  'cancelled',
+  completed: 'completed',
 };
 
 router.patch('/bookings/:id/status', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
@@ -420,10 +445,11 @@ router.patch('/bookings/:id/status', requireBusinessAuth, async (req: BusinessAu
       },
       include: {
         service: true,
+        clinic: { select: { name: true } },
         pet: {
           select: {
             id: true, name: true, species: true, breed: true, birthDate: true, photoUrl: true,
-            owner: { select: { id: true, fullName: true, email: true, phone: true } },
+            owner: { select: { id: true, fullName: true, email: true, phone: true, locale: true } },
           },
         },
       },
@@ -439,6 +465,16 @@ router.patch('/bookings/:id/status', requireBusinessAuth, async (req: BusinessAu
 
     // Live-refresh the owner's appointments.
     emitToUser(updated.pet.owner.id, RT.bookingUpdated, { appointmentId: updated.id });
+
+    const emailKind = STATUS_EMAIL[status];
+    if (emailKind && updated.pet.owner.email) {
+      emailBooking(emailKind, {
+        to: updated.pet.owner.email, locale: updated.pet.owner.locale, audience: 'consumer',
+        clinicName: updated.clinic.name, serviceName: updated.service.name, petName: updated.pet.name,
+        startsAt: updated.startsAt, reason: emailKind === 'cancelled' ? reason : undefined,
+        appointmentId: updated.id,
+      });
+    }
 
     res.json(updated);
   } catch (err) { next(err); }
@@ -477,10 +513,11 @@ router.patch('/bookings/:id/reschedule', requireBusinessAuth, async (req: Busine
       },
       include: {
         service: true,
+        clinic: { select: { name: true } },
         pet: {
           select: {
             id: true, name: true, species: true, breed: true, birthDate: true, photoUrl: true,
-            owner: { select: { id: true, fullName: true, email: true, phone: true } },
+            owner: { select: { id: true, fullName: true, email: true, phone: true, locale: true } },
           },
         },
       },
@@ -493,6 +530,14 @@ router.patch('/bookings/:id/reschedule', requireBusinessAuth, async (req: Busine
       { screen: 'appointment', appointmentId: updated.id },
     );
     emitToUser(updated.pet.owner.id, RT.bookingUpdated, { appointmentId: updated.id });
+
+    if (updated.pet.owner.email) {
+      emailBooking('rescheduled', {
+        to: updated.pet.owner.email, locale: updated.pet.owner.locale, audience: 'consumer',
+        clinicName: updated.clinic.name, serviceName: updated.service.name, petName: updated.pet.name,
+        startsAt: updated.startsAt, previousStartsAt: existing.startsAt, appointmentId: updated.id,
+      });
+    }
 
     res.json(updated);
   } catch (err) { next(err); }
