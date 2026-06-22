@@ -122,10 +122,13 @@ function escapeHtml(s: string): string {
     .replace(/"/g, QUOT);
 }
 
-function renderCodeEmail(opts: CodeEmailOptions): { text: string; html: string } {
+export function renderCodeEmail(opts: CodeEmailOptions): { text: string; html: string } {
   const { heading, intro, code, expiry, ignore, ctaLabel, ctaUrl } = opts;
 
-  const codeHtml = escapeHtml(code).split('').join(' ');
+  // Render the raw code and let CSS letter-spacing create the gaps. Injecting
+  // literal spaces between digits doubled the width and let it wrap onto two
+  // lines on phones; `white-space:nowrap` on the code box keeps it on one line.
+  const codeHtml = escapeHtml(code);
 
   const ctaBlock = ctaLabel
     ? `<tr><td align="center" style="padding:8px 24px 0">
@@ -138,7 +141,7 @@ function renderCodeEmail(opts: CodeEmailOptions): { text: string; html: string }
 
   const text =
     `${heading}\n\n${intro}\n\n${code}\n\n${expiry}\n${ignore}\n\n` +
-    `— Peto\nThis is an automated message from Peto. Please do not reply.`;
+    `The Peto team\n\nThis is an automated message from Peto. Please do not reply.`;
 
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -164,7 +167,7 @@ function renderCodeEmail(opts: CodeEmailOptions): { text: string; html: string }
 
         <!-- Warm personalized hero banner -->
         <tr><td align="center" style="padding:0;font-size:0;line-height:0">
-          <img src="${HERO_URL}" alt="Peto — everything your pet needs, all in one place" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0;outline:none" />
+          <img src="${HERO_URL}" alt="Peto: everything your pet needs, all in one place" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0;outline:none" />
         </td></tr>
 
         <!-- Content -->
@@ -173,9 +176,10 @@ function renderCodeEmail(opts: CodeEmailOptions): { text: string; html: string }
           <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#475569">${escapeHtml(intro)}</p>
         </td></tr>
 
-        <!-- Code -->
-        <tr><td style="padding:0 40px 8px">
-          <div style="font-family:'SF Mono',SFMono-Regular,ui-monospace,Menlo,Consolas,monospace;font-size:34px;font-weight:700;letter-spacing:10px;color:#0D1B2A;background:#E6F7F4;border:1px solid #cdeeec;border-radius:14px;text-align:center;padding:22px 8px">
+        <!-- Code (single line: nowrap + letter-spacing; text-indent recenters
+             the trailing gap so the digits stay optically centered) -->
+        <tr><td style="padding:0 32px 8px">
+          <div style="font-family:'SF Mono',SFMono-Regular,ui-monospace,Menlo,Consolas,monospace;font-size:32px;font-weight:700;letter-spacing:8px;text-indent:8px;white-space:nowrap;color:#0D1B2A;background:#E6F7F4;border:1px solid #cdeeec;border-radius:14px;text-align:center;padding:20px 8px">
             ${codeHtml}
           </div>
           <p style="margin:14px 0 0;font-size:13px;line-height:1.5;color:#64748b;text-align:center">${escapeHtml(expiry)}</p>
@@ -204,7 +208,7 @@ function renderCodeEmail(opts: CodeEmailOptions): { text: string; html: string }
                 <p style="margin:0;font-size:13px;font-weight:600;color:#0D1B2A">Peto</p>
                 <p style="margin:2px 0 0;font-size:12px;line-height:1.5;color:#94a3b8">
                   You received this email because this address was used to sign up or sign in to Peto.<br/>
-                  This is an automated message &mdash; please do not reply. &middot; firmatgroup.com
+                  This is an automated message, please do not reply. &middot; firmatgroup.com
                 </p>
               </td>
             </tr>
