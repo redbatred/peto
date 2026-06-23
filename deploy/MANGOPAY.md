@@ -4,18 +4,28 @@ The customer can pay for a booking in the app with a card. It's **off by default
 and OTA-safe: until the keys below are set, the app only shows "Pay at the clinic"
 and the backend reports payments unavailable (nothing breaks).
 
-## How it works
-1. Booking confirm screen offers **Pay now (card)** vs **Pay at the clinic** (only
-   when payments are live AND the service is priced in a Mangopay currency).
-2. Pay-now creates a Mangopay **hosted card PayIn**; the app opens it with
-   `expo-web-browser` (no native build needed). The customer enters their card on
-   Mangopay's PCI page and is redirected back via the `/open` deep link.
-3. The **payment-result screen** polls our backend for the outcome (success /
-   failed / pending). The Mangopay **webhook** (`/api/webhooks/mangopay`) is the
-   source of truth.
-4. On success the booking's **commission is settled in-app** — it drops out of the
-   clinic's monthly statement instead of being billed.
-   `BookingPayment` records the charge; `Appointment.payment` links it.
+## How it works (Airbnb-style hold/capture/release)
+1. Booking confirm offers **Pay now (card)** vs **Pay at the clinic** (only when
+   payments are live AND the service is priced in a Mangopay currency).
+2. Pay-now opens an in-app **card form**; the card is tokenized **directly with
+   Mangopay** (PCI never touches our server) and a **pre-authorization** places a
+   **HOLD** for the amount (not a charge). 3DS, if required, runs via
+   `expo-web-browser` and bounces back through the `/open` deep link.
+3. Lifecycle (wired into the booking state machine):
+   - clinic **confirms** -> **capture** the hold (charge) + the commission settles
+     in-app (drops out of the clinic's monthly statement);
+   - clinic **declines** / customer **cancels a still-held** booking -> **release**
+     the hold (customer was never charged, no refund needed);
+   - a **captured** booking later cancelled -> **refund** + the commission is voided.
+   - Auto-confirm clinics capture immediately after the hold.
+4. `BookingPayment` tracks state: created -> held -> captured | released | refunded
+   | failed. Resolution after 3DS is via `GET /payments/bookings/:id/status`
+   (reads Mangopay). The webhook is a defensive backstop.
+
+**Hold validity:** a Mangopay pre-auth lasts ~7 days, so the clinic must confirm
+within that window; otherwise the hold expires and the customer is asked to pay at
+confirmation. (The visit itself can be weeks out — the 7 days is only the
+booking->confirmation gap.)
 
 ## Activate (sandbox first)
 Set on the prod server (`/root/peto/backend/.env`), then `./deploy/deploy.sh`:
