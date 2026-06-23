@@ -299,9 +299,12 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
         },
         {
           onSuccess: (appt) => {
-            // Pay-now goes straight into the hosted checkout for the new booking;
-            // pay-at-clinic shows the normal success screen.
-            if (form.paymentMethod === 'card' && canPayInApp) {
+            // Pay-now goes straight into checkout ONLY when the booking is
+            // already confirmed (auto-confirm clinics). A pending request at a
+            // manual-confirm clinic must be accepted first, so we show the normal
+            // success screen; the customer pays later from the booking once the
+            // clinic confirms (the Pay-now CTA appears there).
+            if (form.paymentMethod === 'card' && canPayInApp && appt.status === 'confirmed') {
               router.replace(`/payment-result/${appt.id}?start=1` as Href);
             } else {
               setDone(true);

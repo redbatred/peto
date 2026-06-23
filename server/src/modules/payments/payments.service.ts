@@ -6,7 +6,10 @@ import { commissionService } from '@/modules/commissions/commission.service';
 import { normalizeLocale } from '@/utils/locale';
 import { mangopay, mangopayConfigured, mangopaySupportsCurrency, MANGOPAY_CURRENCIES } from './mangopay';
 
-const PAYABLE_STATUSES = ['pending', 'confirmed'];
+// Only a CONFIRMED booking can be paid in-app. A pending request at a
+// manual-confirm clinic must be accepted first, so we never collect money for a
+// booking the clinic might decline (we don't auto-refund yet).
+const PAYABLE_STATUSES = ['confirmed'];
 
 /** Why a booking can't be paid in-app (null when it can). */
 function payableReason(args: { status: string; currency: string; priceCents: number; paymentStatus?: string | null }): string | null {
