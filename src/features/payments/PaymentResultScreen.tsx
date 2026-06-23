@@ -11,6 +11,7 @@ import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { SecondaryButton } from '@/components/buttons/SecondaryButton';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { formatMoney } from '@/utils/money';
+import { PAYMENTS_PREVIEW } from '@/lib/config';
 import {
   fetchBookingPaymentInfo,
   fetchBookingPaymentStatus,
@@ -53,6 +54,14 @@ export const PaymentResultScreen: React.FC<Props> = ({ appointmentId, autoStart 
 
   const pay = useCallback(async () => {
     setPhase('opening');
+    // Preview channel: simulate the happy path (no network, no real charge).
+    if (PAYMENTS_PREVIEW) {
+      await delay(1000);
+      setPhase('confirming');
+      await delay(1500);
+      setPhase('succeeded');
+      return;
+    }
     const outcome = await runBookingCheckout(appointmentId);
     if (outcome === 'unavailable') { setPhase('unavailable'); return; }
     await poll();
@@ -65,7 +74,7 @@ export const PaymentResultScreen: React.FC<Props> = ({ appointmentId, autoStart 
       let current: BookingPaymentInfo | null = null;
       try { current = await fetchBookingPaymentInfo(appointmentId); setInfo(current); } catch { /* ignore */ }
       if (current?.status === 'succeeded') { setPhase('succeeded'); return; }
-      if (current && !current.enabled) { setPhase('unavailable'); return; }
+      if (current && !current.enabled && !PAYMENTS_PREVIEW) { setPhase('unavailable'); return; }
       if (autoStart) await pay();
       else await poll();
     })();
@@ -116,6 +125,11 @@ export const PaymentResultScreen: React.FC<Props> = ({ appointmentId, autoStart 
             <AppText variant="body" color="secondary" align="center" style={{ marginTop: 10, maxWidth: 320 }}>
               {config[phase].body}
             </AppText>
+            {PAYMENTS_PREVIEW ? (
+              <AppText variant="caption" color="tertiary" align="center" style={{ marginTop: 12 }}>
+                Preview · no real payment was made
+              </AppText>
+            ) : null}
           </>
         )}
       </View>

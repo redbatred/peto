@@ -28,6 +28,7 @@ import { DatePickerField } from '@/components/inputs/DatePickerField';
 import { useClinicAvailability } from './hooks/useClinicAvailability';
 import { slotStatus, isClinicClosedOn } from './availability';
 import { usePaymentsConfig } from '@/features/payments/usePaymentsConfig';
+import { PAYMENTS_PREVIEW } from '@/lib/config';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { SecondaryButton } from '@/components/buttons/SecondaryButton';
 import { Card } from '@/components/cards/Card';
@@ -191,10 +192,11 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
 
   // In-app payment is offered only when Mangopay is live AND the service is
   // priced in a currency it can settle (ALL-priced services stay pay-at-clinic).
+  // The preview flag (preview channel only) shows it regardless, for review.
   const canPayInApp =
-    paymentsConfig.enabled &&
     !!form.service &&
-    paymentsConfig.currencies.includes(form.service.currency);
+    (PAYMENTS_PREVIEW ||
+      (paymentsConfig.enabled && paymentsConfig.currencies.includes(form.service.currency)));
 
   const setField = <K extends keyof BookingForm>(
     key: K,

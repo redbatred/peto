@@ -30,6 +30,14 @@ export const SERVER_BASE_URL =
 export const API_BASE_URL = SERVER_BASE_URL + '/api';
 
 /**
+ * Visual-preview flag for in-app payments. When EXPO_PUBLIC_PAYMENTS_PREVIEW=1
+ * (set only on the preview OTA channel), the payment selector + result screen
+ * are shown with a SIMULATED success so the flow can be reviewed before real
+ * Mangopay keys exist. Never set this on the production channel.
+ */
+export const PAYMENTS_PREVIEW = process.env.EXPO_PUBLIC_PAYMENTS_PREVIEW === '1';
+
+/**
  * Google Sign-In OAuth client IDs (created in Google Cloud Console).
  * Set these in your project `.env` (Expo exposes `EXPO_PUBLIC_*` to the app):
  *   EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=...apps.googleusercontent.com

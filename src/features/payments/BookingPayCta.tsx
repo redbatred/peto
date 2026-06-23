@@ -10,6 +10,7 @@ import { AppText } from '@/components/typography/AppText';
 import { Card } from '@/components/cards/Card';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { formatMoney } from '@/utils/money';
+import { PAYMENTS_PREVIEW } from '@/lib/config';
 import { fetchBookingPaymentInfo } from '@/lib/payments';
 
 /**
@@ -28,7 +29,7 @@ export const BookingPayCta: React.FC<{ appointmentId: string }> = ({ appointment
     staleTime: 30_000,
   });
 
-  if (!data || !data.enabled) return null;
+  if (!data || (!data.enabled && !PAYMENTS_PREVIEW)) return null;
 
   if (data.status === 'succeeded') {
     return (
@@ -41,7 +42,7 @@ export const BookingPayCta: React.FC<{ appointmentId: string }> = ({ appointment
     );
   }
 
-  if (!data.payable) return null;
+  if (!data.payable && !PAYMENTS_PREVIEW) return null;
 
   return (
     <Card elevated style={{ backgroundColor: theme.colors.primarySoft }}>
