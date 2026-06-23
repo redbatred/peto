@@ -27,6 +27,7 @@ export const TopTabs: React.FC<TopTabsProps> = ({
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
+      alwaysBounceHorizontal={false}
       contentContainerStyle={styles.contentContainer}
       style={[styles.scroll, style]}
     >
@@ -67,17 +68,22 @@ export const TopTabs: React.FC<TopTabsProps> = ({
 
 const styles = StyleSheet.create({
   scroll: {
+    // Never let the strip be squeezed vertically by sibling flex children, or
+    // the rounded pills clip at the top/bottom.
     flexGrow: 0,
-    flexShrink: 1,
+    flexShrink: 0,
   },
   contentContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingVertical: 4,
+    // Vertical breathing room so the pill backgrounds render fully (no clip).
+    paddingVertical: 6,
   },
   tab: {
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingVertical: 9,
+    minHeight: 38,
+    justifyContent: 'center',
   },
 });

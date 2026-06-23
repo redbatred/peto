@@ -1316,5 +1316,16 @@
     "releasedTitle": "Bloke kaldırıldı",
     "releasedBody": "Kartındaki bloke kaldırıldı, yani tahsil edilmedin.",
     "heldLabel": "Bloke {{amount}}"
+  },
+  "toast": {
+    "bookingSubtitle": "{{pet}} için {{service}}",
+    "confirmedTitle": "Randevu onaylandı",
+    "declinedTitle": "Randevu reddedildi",
+    "completedTitle": "Ziyaret tamamlandı",
+    "bookedTitle": "Randevu alındı",
+    "rescheduledTitle": "Randevu ertelendi",
+    "newBookingTitle": "Yeni rezervasyon",
+    "canceledByCustomerTitle": "Rezervasyon iptal edildi",
+    "rescheduledByCustomerTitle": "Rezervasyon ertelendi"
   }
 }

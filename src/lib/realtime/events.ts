@@ -43,6 +43,13 @@ export interface MessageDeliveredPayload {
   deliveredAt: string;
 }
 
+export type BookingToastKind =
+  | 'new' | 'confirmed' | 'declined' | 'completed' | 'cancelled' | 'rescheduled' | 'updated';
+
 export interface BookingPayload {
   appointmentId: string;
+  /** Semantic event so the client can show a localized in-app toast. */
+  kind?: BookingToastKind;
+  petName?: string;
+  serviceName?: string;
 }

@@ -112,8 +112,10 @@ export const appointmentsService = {
       { screen: 'booking', appointmentId: appointment.id },
     );
 
-    // Live-refresh the clinic's bookings list.
-    emitToClinic(input.clinicId, RT.bookingNew, { appointmentId: appointment.id });
+    // Live-refresh the clinic's bookings list + pop a real-time toast.
+    emitToClinic(input.clinicId, RT.bookingNew, {
+      appointmentId: appointment.id, kind: 'new', petName: pet.name, serviceName: service.name,
+    });
 
     void notifyAdmins({
       title: 'New booking',
@@ -201,7 +203,9 @@ export const appointmentsService = {
       `A customer moved "${existing.service.name}" for ${existing.pet.name}.`,
       { screen: 'booking', appointmentId: id },
     );
-    emitToClinic(existing.clinicId, RT.bookingUpdated, { appointmentId: id });
+    emitToClinic(existing.clinicId, RT.bookingUpdated, {
+      appointmentId: id, kind: 'rescheduled', petName: existing.pet.name, serviceName: existing.service.name,
+    });
 
     const owner = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, locale: true } });
     if (owner?.email) {
@@ -248,8 +252,10 @@ export const appointmentsService = {
       { screen: 'booking', appointmentId: id },
     );
 
-    // Live-refresh the clinic's bookings list.
-    emitToClinic(existing.clinicId, RT.bookingUpdated, { appointmentId: id });
+    // Live-refresh the clinic's bookings list + real-time toast.
+    emitToClinic(existing.clinicId, RT.bookingUpdated, {
+      appointmentId: id, kind: 'cancelled', petName: existing.pet.name, serviceName: existing.service.name,
+    });
 
     // Release the payment hold or refund a captured payment (best-effort).
     void paymentsService.onAppointmentCancelled(id).catch(() => {});

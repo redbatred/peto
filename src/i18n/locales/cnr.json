@@ -1316,5 +1316,16 @@
     "releasedTitle": "Rezervacija otpuštena",
     "releasedBody": "Rezervacija na tvojoj kartici je otpuštena pa nisi terećen.",
     "heldLabel": "Rezervisano {{amount}}"
+  },
+  "toast": {
+    "bookingSubtitle": "{{service}} za {{pet}}",
+    "confirmedTitle": "Termin potvrđen",
+    "declinedTitle": "Termin odbijen",
+    "completedTitle": "Posjeta završena",
+    "bookedTitle": "Termin rezervisan",
+    "rescheduledTitle": "Termin pomjeren",
+    "newBookingTitle": "Nova rezervacija",
+    "canceledByCustomerTitle": "Rezervacija otkazana",
+    "rescheduledByCustomerTitle": "Rezervacija pomjerena"
   }
 }

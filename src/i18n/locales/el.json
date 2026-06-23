@@ -1316,5 +1316,16 @@
     "releasedTitle": "Η δέσμευση απελευθερώθηκε",
     "releasedBody": "Η δέσμευση της κάρτας σου απελευθερώθηκε, οπότε δεν χρεώθηκες.",
     "heldLabel": "Δεσμευμένα {{amount}}"
+  },
+  "toast": {
+    "bookingSubtitle": "{{service}} για {{pet}}",
+    "confirmedTitle": "Το ραντεβού επιβεβαιώθηκε",
+    "declinedTitle": "Το ραντεβού απορρίφθηκε",
+    "completedTitle": "Η επίσκεψη ολοκληρώθηκε",
+    "bookedTitle": "Το ραντεβού κλείστηκε",
+    "rescheduledTitle": "Το ραντεβού επαναπρογραμματίστηκε",
+    "newBookingTitle": "Νέα κράτηση",
+    "canceledByCustomerTitle": "Η κράτηση ακυρώθηκε",
+    "rescheduledByCustomerTitle": "Η κράτηση επαναπρογραμματίστηκε"
   }
 }

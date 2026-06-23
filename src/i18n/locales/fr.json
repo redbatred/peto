@@ -1316,5 +1316,16 @@
     "releasedTitle": "Blocage libéré",
     "releasedBody": "Le blocage de votre carte a été libéré, vous n'avez pas été débité.",
     "heldLabel": "Bloqué {{amount}}"
+  },
+  "toast": {
+    "bookingSubtitle": "{{service}} pour {{pet}}",
+    "confirmedTitle": "Rendez-vous confirmé",
+    "declinedTitle": "Rendez-vous refusé",
+    "completedTitle": "Visite terminée",
+    "bookedTitle": "Rendez-vous réservé",
+    "rescheduledTitle": "Rendez-vous reprogrammé",
+    "newBookingTitle": "Nouvelle réservation",
+    "canceledByCustomerTitle": "Réservation annulée",
+    "rescheduledByCustomerTitle": "Réservation reprogrammée"
   }
 }

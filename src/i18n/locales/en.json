@@ -1316,5 +1316,16 @@
     "releasedTitle": "Hold released",
     "releasedBody": "Your card hold was released, so you weren't charged.",
     "heldLabel": "Held {{amount}}"
+  },
+  "toast": {
+    "bookingSubtitle": "{{service}} for {{pet}}",
+    "confirmedTitle": "Appointment confirmed",
+    "declinedTitle": "Appointment declined",
+    "completedTitle": "Visit completed",
+    "bookedTitle": "Appointment booked",
+    "rescheduledTitle": "Appointment rescheduled",
+    "newBookingTitle": "New booking",
+    "canceledByCustomerTitle": "Booking cancelled",
+    "rescheduledByCustomerTitle": "Booking rescheduled"
   }
 }

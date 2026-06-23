@@ -1316,5 +1316,16 @@
     "releasedTitle": "Retención liberada",
     "releasedBody": "Se liberó la retención de tu tarjeta, así que no se te cobró.",
     "heldLabel": "Retenido {{amount}}"
+  },
+  "toast": {
+    "bookingSubtitle": "{{service}} para {{pet}}",
+    "confirmedTitle": "Cita confirmada",
+    "declinedTitle": "Cita rechazada",
+    "completedTitle": "Visita completada",
+    "bookedTitle": "Cita reservada",
+    "rescheduledTitle": "Cita reprogramada",
+    "newBookingTitle": "Nueva reserva",
+    "canceledByCustomerTitle": "Reserva cancelada",
+    "rescheduledByCustomerTitle": "Reserva reprogramada"
   }
 }

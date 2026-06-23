@@ -10,10 +10,13 @@
 import React, { useEffect } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { router } from 'expo-router';
 
 import { SERVER_BASE_URL } from '@/lib/config';
 import { useAuthStore } from '@/store/authStore';
 import { useBusinessAuthStore } from '@/store/businessAuthStore';
+import i18n from '@/i18n';
+import { showToast, type ToastAccent } from '@/components/feedback/toastStore';
 import type { ChatThread } from '@/types';
 import {
   RT,
@@ -22,9 +25,48 @@ import {
   type MessageDeliveredPayload,
   type TypingPayload,
   type PresencePayload,
+  type BookingPayload,
 } from './events';
 import { useRealtimeStore } from './realtimeStore';
 import { registerSocket } from './socketRegistry';
+
+/**
+ * Map a real-time booking event to a localized in-app toast, shown only to the
+ * side that didn't trigger it (the server already directs each event to the
+ * other party). Tapping routes to the relevant screen.
+ */
+function bookingToast(role: Role, p: BookingPayload): void {
+  const t = i18n.t.bind(i18n);
+  const message =
+    p.serviceName && p.petName
+      ? t('toast.bookingSubtitle', { service: p.serviceName, pet: p.petName })
+      : p.serviceName ?? p.petName ?? undefined;
+  const goUser = () => router.push(`/appointment/${p.appointmentId}` as never);
+  const goBiz = () => router.push('/(business)/bookings' as never);
+
+  type Cfg = { title: string; icon: string; accent: ToastAccent; onPress: () => void };
+  let cfg: Cfg | undefined;
+
+  if (role === 'user') {
+    const map: Partial<Record<NonNullable<BookingPayload['kind']>, Cfg>> = {
+      confirmed:   { title: t('toast.confirmedTitle'),   icon: 'check-circle', accent: 'success', onPress: goUser },
+      declined:    { title: t('toast.declinedTitle'),    icon: 'x-circle',     accent: 'warning', onPress: goUser },
+      completed:   { title: t('toast.completedTitle'),   icon: 'check-circle', accent: 'success', onPress: goUser },
+      new:         { title: t('toast.bookedTitle'),      icon: 'calendar',     accent: 'primary', onPress: goUser },
+      rescheduled: { title: t('toast.rescheduledTitle'), icon: 'clock',        accent: 'primary', onPress: goUser },
+    };
+    cfg = p.kind ? map[p.kind] : undefined;
+  } else {
+    const map: Partial<Record<NonNullable<BookingPayload['kind']>, Cfg>> = {
+      new:         { title: t('toast.newBookingTitle'),         icon: 'calendar', accent: 'primary', onPress: goBiz },
+      cancelled:   { title: t('toast.canceledByCustomerTitle'), icon: 'x-circle', accent: 'warning', onPress: goBiz },
+      rescheduled: { title: t('toast.rescheduledByCustomerTitle'), icon: 'clock', accent: 'primary', onPress: goBiz },
+    };
+    cfg = p.kind ? map[p.kind] : undefined;
+  }
+  if (!cfg) return;
+  showToast({ title: cfg.title, message, icon: cfg.icon, accent: cfg.accent, onPress: cfg.onPress });
+}
 
 type Role = 'user' | 'business';
 
@@ -121,9 +163,10 @@ function connect(token: string, role: Role, qc: QueryClient): () => void {
     });
   });
 
-  const onBooking = () => {
+  const onBooking = (payload?: BookingPayload) => {
     if (role === 'user') qc.invalidateQueries({ queryKey: ['appointments'] });
     else qc.invalidateQueries({ queryKey: ['business-bookings'] });
+    if (payload) bookingToast(role, payload);
   };
   socket.on(RT.bookingNew, onBooking);
   socket.on(RT.bookingUpdated, onBooking);

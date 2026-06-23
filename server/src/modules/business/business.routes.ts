@@ -364,8 +364,10 @@ router.post('/bookings', requireBusinessAuth, async (req: BusinessAuthedRequest,
       { screen: 'appointment', appointmentId: booking.id },
     );
 
-    // Live-refresh the owner's appointments.
-    emitToUser(pet.ownerId, RT.bookingNew, { appointmentId: booking.id });
+    // Live-refresh the owner's appointments + real-time toast.
+    emitToUser(pet.ownerId, RT.bookingNew, {
+      appointmentId: booking.id, kind: 'new', petName: pet.name, serviceName: service.name,
+    });
 
     if (booking.pet.owner.email) {
       emailBooking('confirmed', {
@@ -481,8 +483,15 @@ router.patch('/bookings/:id/status', requireBusinessAuth, async (req: BusinessAu
       { screen: 'appointment', appointmentId: updated.id },
     );
 
-    // Live-refresh the owner's appointments.
-    emitToUser(updated.pet.owner.id, RT.bookingUpdated, { appointmentId: updated.id });
+    // Live-refresh the owner's appointments + real-time toast for the big moments.
+    const toastKind =
+      status === 'confirmed' ? 'confirmed'
+        : status === 'canceled' ? 'declined'
+          : status === 'completed' ? 'completed'
+            : 'updated';
+    emitToUser(updated.pet.owner.id, RT.bookingUpdated, {
+      appointmentId: updated.id, kind: toastKind, petName: updated.pet.name, serviceName: updated.service.name,
+    });
 
     const emailKind = STATUS_EMAIL[status];
     if (emailKind && updated.pet.owner.email) {
@@ -547,7 +556,9 @@ router.patch('/bookings/:id/reschedule', requireBusinessAuth, async (req: Busine
       `Your "${updated.service.name}" appointment for ${updated.pet.name} was moved to a new time.`,
       { screen: 'appointment', appointmentId: updated.id },
     );
-    emitToUser(updated.pet.owner.id, RT.bookingUpdated, { appointmentId: updated.id });
+    emitToUser(updated.pet.owner.id, RT.bookingUpdated, {
+      appointmentId: updated.id, kind: 'rescheduled', petName: updated.pet.name, serviceName: updated.service.name,
+    });
 
     if (updated.pet.owner.email) {
       emailBooking('rescheduled', {

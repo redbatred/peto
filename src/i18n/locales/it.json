@@ -1316,5 +1316,16 @@
     "releasedTitle": "Blocco rilasciato",
     "releasedBody": "Il blocco della tua carta è stato rilasciato, quindi non ti è stato addebitato nulla.",
     "heldLabel": "Bloccato {{amount}}"
+  },
+  "toast": {
+    "bookingSubtitle": "{{service}} per {{pet}}",
+    "confirmedTitle": "Appuntamento confermato",
+    "declinedTitle": "Appuntamento rifiutato",
+    "completedTitle": "Visita completata",
+    "bookedTitle": "Appuntamento prenotato",
+    "rescheduledTitle": "Appuntamento riprogrammato",
+    "newBookingTitle": "Nuova prenotazione",
+    "canceledByCustomerTitle": "Prenotazione annullata",
+    "rescheduledByCustomerTitle": "Prenotazione riprogrammata"
   }
 }

@@ -1316,5 +1316,16 @@
     "releasedTitle": "Резервацијата е ослободена",
     "releasedBody": "Резервацијата на твојата картичка е ослободена, па не беше наплатен.",
     "heldLabel": "Резервирано {{amount}}"
+  },
+  "toast": {
+    "bookingSubtitle": "{{service}} за {{pet}}",
+    "confirmedTitle": "Терминот е потврден",
+    "declinedTitle": "Терминот е одбиен",
+    "completedTitle": "Посетата е завршена",
+    "bookedTitle": "Терминот е резервиран",
+    "rescheduledTitle": "Терминот е презакажан",
+    "newBookingTitle": "Нова резервација",
+    "canceledByCustomerTitle": "Резервацијата е откажана",
+    "rescheduledByCustomerTitle": "Резервацијата е презакажана"
   }
 }

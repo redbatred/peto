@@ -1316,5 +1316,16 @@
     "releasedTitle": "Reservierung freigegeben",
     "releasedBody": "Die Reservierung deiner Karte wurde freigegeben, du wurdest nicht belastet.",
     "heldLabel": "Reserviert {{amount}}"
+  },
+  "toast": {
+    "bookingSubtitle": "{{service}} für {{pet}}",
+    "confirmedTitle": "Termin bestätigt",
+    "declinedTitle": "Termin abgelehnt",
+    "completedTitle": "Besuch abgeschlossen",
+    "bookedTitle": "Termin gebucht",
+    "rescheduledTitle": "Termin verschoben",
+    "newBookingTitle": "Neue Buchung",
+    "canceledByCustomerTitle": "Buchung storniert",
+    "rescheduledByCustomerTitle": "Buchung verschoben"
   }
 }

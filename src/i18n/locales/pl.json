@@ -1316,5 +1316,16 @@
     "releasedTitle": "Blokada zwolniona",
     "releasedBody": "Blokada Twojej karty została zwolniona, więc nie zostałeś obciążony.",
     "heldLabel": "Zablokowano {{amount}}"
+  },
+  "toast": {
+    "bookingSubtitle": "{{service}} dla {{pet}}",
+    "confirmedTitle": "Wizyta potwierdzona",
+    "declinedTitle": "Wizyta odrzucona",
+    "completedTitle": "Wizyta zakończona",
+    "bookedTitle": "Wizyta zarezerwowana",
+    "rescheduledTitle": "Wizyta przełożona",
+    "newBookingTitle": "Nowa rezerwacja",
+    "canceledByCustomerTitle": "Rezerwacja anulowana",
+    "rescheduledByCustomerTitle": "Rezerwacja przełożona"
   }
 }

@@ -17,6 +17,7 @@ import { ThemeProvider, useTheme } from '@/theme';
 import { AppErrorBoundary } from '@/components/feedback/AppErrorBoundary';
 import { OtaUpdater } from '@/components/feedback/OtaUpdater';
 import { DialogProvider } from '@/components/feedback/DialogProvider';
+import { ToastHost } from '@/components/feedback/ToastHost';
 import { RealtimeProvider } from '@/lib/realtime/RealtimeProvider';
 import { AuthPromptProvider } from '@/lib/auth/AuthPromptProvider';
 import { useHydrateUser } from '@/features/auth/hooks/useHydrateUser';
@@ -260,6 +261,7 @@ function RootLayout() {
                           <MedicalRecordsProvider>
                             <PassportProvider>
                               <RouterStack />
+                              <ToastHost />
                             </PassportProvider>
                           </MedicalRecordsProvider>
                         </RemindersProvider>

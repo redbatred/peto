@@ -1316,5 +1316,16 @@
     "releasedTitle": "Mbajtja u lirua",
     "releasedBody": "Mbajtja e kartës sate u lirua, ndaj nuk u tarifove.",
     "heldLabel": "Mbajtur {{amount}}"
+  },
+  "toast": {
+    "bookingSubtitle": "{{service}} për {{pet}}",
+    "confirmedTitle": "Termini u konfirmua",
+    "declinedTitle": "Termini u refuzua",
+    "completedTitle": "Vizita përfundoi",
+    "bookedTitle": "Termini u rezervua",
+    "rescheduledTitle": "Termini u riplanifikua",
+    "newBookingTitle": "Rezervim i ri",
+    "canceledByCustomerTitle": "Rezervimi u anulua",
+    "rescheduledByCustomerTitle": "Rezervimi u riplanifikua"
   }
 }
