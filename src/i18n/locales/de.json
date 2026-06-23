@@ -1274,5 +1274,33 @@
     "freeCta": "Weiter",
     "freeBadge": "Jetzt gratis",
     "freeUpsellSubtitle": "Begrenzte Zeit kostenlos"
+  },
+  "payment": {
+    "methodTitle": "Zahlung",
+    "payInApp": "Jetzt mit Karte zahlen",
+    "payLater": "In der Praxis zahlen",
+    "payInAppHint": "Zahle {{amount}} sicher in der App",
+    "payLaterHint": "Zahle vor Ort bei deinem Besuch",
+    "securedByMangopay": "Abgesichert durch Mangopay",
+    "openingTitle": "Sichere Zahlung wird geöffnet...",
+    "confirmingTitle": "Zahlung wird bestätigt...",
+    "confirmingBody": "Einen Moment, das dauert nur kurz.",
+    "successTitle": "Alles erledigt!",
+    "successBody": "Deine Buchung ist bezahlt. Eine Quittung kommt per E-Mail.",
+    "failedTitle": "Zahlung nicht erfolgreich",
+    "failedBody": "Es wurde nichts abgebucht. Versuche es erneut oder zahle in der Praxis.",
+    "pendingTitle": "Fast geschafft",
+    "pendingBody": "Deine Zahlung wird verarbeitet. Wir aktualisieren deine Buchung, sobald sie bestätigt ist.",
+    "unavailableTitle": "Zahlung in der App gerade nicht möglich",
+    "unavailableBody": "Kein Problem, deine Buchung ist bestätigt. Du kannst in der Praxis zahlen.",
+    "viewBooking": "Buchung ansehen",
+    "tryAgain": "Erneut versuchen",
+    "payAtClinic": "In der Praxis zahlen",
+    "checkAgain": "Erneut prüfen",
+    "done": "Fertig",
+    "payNow": "Jetzt zahlen",
+    "paidLabel": "Bezahlt {{amount}}",
+    "payCardTitle": "Bezahle deinen Besuch",
+    "payCardSubtitle": "Zahle jetzt sicher und spare es dir in der Praxis."
   }
 }

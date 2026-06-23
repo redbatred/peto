@@ -1274,5 +1274,33 @@
     "freeCta": "Nastavi",
     "freeBadge": "Sada besplatno",
     "freeUpsellSubtitle": "Besplatno na ograničeno vrijeme"
+  },
+  "payment": {
+    "methodTitle": "Plaćanje",
+    "payInApp": "Plati karticom",
+    "payLater": "Plati u ustanovi",
+    "payInAppHint": "Plati {{amount}} sigurno u aplikaciji",
+    "payLaterHint": "Plati uživo prilikom posjeta",
+    "securedByMangopay": "Osigurava Mangopay",
+    "openingTitle": "Otvaranje sigurnog plaćanja...",
+    "confirmingTitle": "Potvrđujemo tvoje plaćanje...",
+    "confirmingBody": "Trenutak, ovo traje samo kratko.",
+    "successTitle": "Sve je spremno!",
+    "successBody": "Tvoja rezervacija je plaćena. Potvrda stiže na e-poštu.",
+    "failedTitle": "Plaćanje nije uspjelo",
+    "failedBody": "Nije naplaćeno ništa. Pokušaj ponovno ili plati u ustanovi.",
+    "pendingTitle": "Skoro gotovo",
+    "pendingBody": "Plaćanje se obrađuje. Ažurirat ćemo rezervaciju čim se potvrdi.",
+    "unavailableTitle": "Plaćanje u aplikaciji trenutno nije moguće",
+    "unavailableBody": "Bez brige, rezervacija je potvrđena. Možeš platiti u ustanovi.",
+    "viewBooking": "Pogledaj rezervaciju",
+    "tryAgain": "Pokušaj ponovno",
+    "payAtClinic": "Plati u ustanovi",
+    "checkAgain": "Provjeri ponovno",
+    "done": "Gotovo",
+    "payNow": "Plati sad",
+    "paidLabel": "Plaćeno {{amount}}",
+    "payCardTitle": "Plati svoj posjet",
+    "payCardSubtitle": "Plati sigurno sad i preskoči to u ustanovi."
   }
 }

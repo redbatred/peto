@@ -1274,5 +1274,33 @@
     "freeCta": "Devam et",
     "freeBadge": "Şimdi ücretsiz",
     "freeUpsellSubtitle": "Sınırlı süre ücretsiz"
+  },
+  "payment": {
+    "methodTitle": "Ödeme",
+    "payInApp": "Kartla şimdi öde",
+    "payLater": "Klinikte öde",
+    "payInAppHint": "{{amount}} tutarını uygulamada güvenle öde",
+    "payLaterHint": "Ziyaretinde yerinde öde",
+    "securedByMangopay": "Mangopay ile güvende",
+    "openingTitle": "Güvenli ödeme açılıyor...",
+    "confirmingTitle": "Ödemen onaylanıyor...",
+    "confirmingBody": "Bir saniye, bu yalnızca biraz sürer.",
+    "successTitle": "Her şey hazır!",
+    "successBody": "Rezervasyonun ödendi. Makbuz e-postana geliyor.",
+    "failedTitle": "Ödeme tamamlanamadı",
+    "failedBody": "Herhangi bir ücret alınmadı. Tekrar deneyebilir ya da klinikte ödeyebilirsin.",
+    "pendingTitle": "Neredeyse tamam",
+    "pendingBody": "Ödemen işleniyor. Onaylandığı an rezervasyonunu güncelleyeceğiz.",
+    "unavailableTitle": "Şu an uygulamada ödenemiyor",
+    "unavailableBody": "Merak etme, rezervasyonun onaylandı. Klinikte ödeyebilirsin.",
+    "viewBooking": "Rezervasyonu gör",
+    "tryAgain": "Tekrar dene",
+    "payAtClinic": "Klinikte öde",
+    "checkAgain": "Tekrar kontrol et",
+    "done": "Bitti",
+    "payNow": "Şimdi öde",
+    "paidLabel": "Ödendi {{amount}}",
+    "payCardTitle": "Ziyaretini öde",
+    "payCardSubtitle": "Şimdi güvenle öde, klinikte uğraşma."
   }
 }

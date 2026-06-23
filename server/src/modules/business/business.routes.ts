@@ -465,7 +465,7 @@ router.patch('/bookings/:id/status', requireBusinessAuth, async (req: BusinessAu
 
     // Accrue platform commission when a booking completes (idempotent + self-
     // gating on status; the reconcile safety net covers any lost write).
-    void commissionService.accrueForAppointment(updated);
+    void commissionService.accrueForAppointment(updated).catch(() => { /* reconcile backfills */ });
 
     // Notify the pet owner of the status change (best-effort).
     void notifyUserBooking(

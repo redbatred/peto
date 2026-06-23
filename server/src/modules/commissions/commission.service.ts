@@ -64,6 +64,10 @@ export const commissionService = {
     // the unique-constraint violation rather than double-billing or throwing.
     const existing = await prisma.commissionEntry.findUnique({ where: { appointmentId: appt.id }, select: { id: true } });
     if (existing) return;
+    // If the booking was already paid in the app, the commission is collected via
+    // that payment, so it accrues as already-settled (kept out of statements).
+    const payment = await prisma.bookingPayment.findUnique({ where: { appointmentId: appt.id }, select: { status: true } });
+    const status = payment?.status === 'succeeded' ? 'settled_in_app' : 'pending';
     try {
       await prisma.commissionEntry.create({
         data: {
@@ -73,7 +77,7 @@ export const commissionService = {
           pct: commissionPct,
           amountCents,
           currency: appt.service.currency,
-          status: 'pending',
+          status,
         },
       });
     } catch (err) {
@@ -184,6 +188,19 @@ export const commissionService = {
       created.push({ id: statement.id, currency, totalCents });
     }
     return { statements: created };
+  },
+
+  /**
+   * Mark a booking's commission as collected in-app, so it drops out of the
+   * clinic's monthly statement. If the entry doesn't exist yet (booking not
+   * completed), `accrueForAppointment` will later create it already-settled
+   * because a succeeded payment exists. Idempotent.
+   */
+  async settleInAppForAppointment(appointmentId: string): Promise<void> {
+    await prisma.commissionEntry.updateMany({
+      where: { appointmentId, status: 'pending' },
+      data: { status: 'settled_in_app' },
+    });
   },
 
   /** Mark a statement as paid (Phase 1: manual / out-of-band settlement). */

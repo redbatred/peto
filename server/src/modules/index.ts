@@ -20,6 +20,8 @@ import businessModerationRoutes from './moderation/business-moderation.routes';
 import adminRoutes              from './admin/admin.routes';
 import waitlistRoutes           from './waitlist/waitlist.routes';
 import configRoutes             from './config/config.routes';
+import paymentsRoutes           from './payments/payments.routes';
+import webhooksRoutes           from './payments/webhooks.routes';
 
 const api = Router();
 
@@ -46,5 +48,7 @@ api.use('/business',        businessRoutes);
 api.use('/admin',           adminRoutes);
 api.use('/waitlist',        waitlistRoutes);
 api.use('/config',          configRoutes);
+api.use('/payments',        paymentsRoutes);
+api.use('/webhooks',        webhooksRoutes);
 
 export default api;

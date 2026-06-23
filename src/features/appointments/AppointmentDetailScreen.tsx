@@ -32,6 +32,7 @@ import { useClinicAvailability } from '@/features/bookAppointment/hooks/useClini
 import { STATUS_META, isReschedulable } from './status';
 import { AppText } from '@/components/typography/AppText';
 import { Card } from '@/components/cards/Card';
+import { BookingPayCta } from '@/features/payments/BookingPayCta';
 import { Badge } from '@/components/feedback/Badge';
 import { TextAreaField } from '@/components/inputs/TextAreaField';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
@@ -177,6 +178,9 @@ export const AppointmentDetailScreen: React.FC<AppointmentDetailScreenProps> = (
             </View>
           </View>
         </Card>
+
+        {/* ── In-app payment (only shows when enabled + payable) ── */}
+        <BookingPayCta appointmentId={id} />
 
         {/* ── 3. Pet row ── */}
         <Card padded>

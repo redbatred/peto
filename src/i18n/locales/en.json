@@ -1274,5 +1274,33 @@
     "freeCta": "Continue",
     "freeBadge": "Free now",
     "freeUpsellSubtitle": "Free for a limited time"
+  },
+  "payment": {
+    "methodTitle": "Payment",
+    "payInApp": "Pay now with card",
+    "payLater": "Pay at the clinic",
+    "payInAppHint": "Pay {{amount}} securely in the app",
+    "payLaterHint": "Pay in person when you visit",
+    "securedByMangopay": "Secured by Mangopay",
+    "openingTitle": "Opening secure checkout...",
+    "confirmingTitle": "Confirming your payment...",
+    "confirmingBody": "Hang tight, this only takes a moment.",
+    "successTitle": "You're all set!",
+    "successBody": "Your booking is paid. A receipt is on its way to your email.",
+    "failedTitle": "Payment didn't go through",
+    "failedBody": "No charge was made. You can try again or just pay at the clinic.",
+    "pendingTitle": "Almost there",
+    "pendingBody": "Your payment is processing. We'll update your booking the moment it confirms.",
+    "unavailableTitle": "Can't pay in the app right now",
+    "unavailableBody": "No worries, your booking is confirmed. You can pay at the clinic.",
+    "viewBooking": "View booking",
+    "tryAgain": "Try again",
+    "payAtClinic": "Pay at the clinic",
+    "checkAgain": "Check again",
+    "done": "Done",
+    "payNow": "Pay now",
+    "paidLabel": "Paid {{amount}}",
+    "payCardTitle": "Pay for your visit",
+    "payCardSubtitle": "Pay securely now and skip it at the clinic."
   }
 }

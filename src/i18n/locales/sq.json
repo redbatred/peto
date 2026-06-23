@@ -1274,5 +1274,33 @@
     "freeCta": "Vazhdo",
     "freeBadge": "Falas tani",
     "freeUpsellSubtitle": "Falas për një kohë të kufizuar"
+  },
+  "payment": {
+    "methodTitle": "Pagesa",
+    "payInApp": "Paguaj me kartë tani",
+    "payLater": "Paguaj në klinikë",
+    "payInAppHint": "Paguaj {{amount}} në mënyrë të sigurt në aplikacion",
+    "payLaterHint": "Paguaj në vend gjatë vizitës",
+    "securedByMangopay": "Siguruar nga Mangopay",
+    "openingTitle": "Po hapet pagesa e sigurt...",
+    "confirmingTitle": "Po konfirmojmë pagesën tënde...",
+    "confirmingBody": "Një moment, kjo zgjat vetëm pak.",
+    "successTitle": "Gjithçka gati!",
+    "successBody": "Rezervimi yt është paguar. Fatura po të vjen në email.",
+    "failedTitle": "Pagesa nuk u krye",
+    "failedBody": "Nuk u bë asnjë tarifim. Mund të provosh sërish ose të paguash në klinikë.",
+    "pendingTitle": "Gati sa s'u krye",
+    "pendingBody": "Pagesa po procesohet. Do ta përditësojmë rezervimin sapo të konfirmohet.",
+    "unavailableTitle": "Tani s'mund të paguash në aplikacion",
+    "unavailableBody": "Pa merak, rezervimi yt është konfirmuar. Mund të paguash në klinikë.",
+    "viewBooking": "Shiko rezervimin",
+    "tryAgain": "Provo sërish",
+    "payAtClinic": "Paguaj në klinikë",
+    "checkAgain": "Kontrollo sërish",
+    "done": "U krye",
+    "payNow": "Paguaj tani",
+    "paidLabel": "Paguar {{amount}}",
+    "payCardTitle": "Paguaj vizitën tënde",
+    "payCardSubtitle": "Paguaj me siguri tani dhe shmange në klinikë."
   }
 }

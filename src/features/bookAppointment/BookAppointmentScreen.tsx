@@ -27,6 +27,7 @@ import { AppText } from '@/components/typography/AppText';
 import { DatePickerField } from '@/components/inputs/DatePickerField';
 import { useClinicAvailability } from './hooks/useClinicAvailability';
 import { slotStatus, isClinicClosedOn } from './availability';
+import { usePaymentsConfig } from '@/features/payments/usePaymentsConfig';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { SecondaryButton } from '@/components/buttons/SecondaryButton';
 import { Card } from '@/components/cards/Card';
@@ -57,6 +58,7 @@ interface BookingForm {
   clinic: Clinic | null;
   date: Date | undefined;
   timeSlot: string | null;
+  paymentMethod: 'card' | 'clinic';
 }
 
 interface BookingErrors {
@@ -165,6 +167,7 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
   const { clinics }                          = useClinics();
   const { services }                         = useServices();
   const { createAppointment, isPending, error: bookingError } = useCreateAppointment();
+  const paymentsConfig = usePaymentsConfig();
 
   const [step, setStep] = React.useState<Step>(0);
   const [forward, setForward] = React.useState(true);
@@ -183,7 +186,15 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
     clinic: initialClinicId ? (clinics.find((c) => c.id === initialClinicId) ?? null) : null,
     date: undefined,
     timeSlot: null,
+    paymentMethod: 'clinic',
   }));
+
+  // In-app payment is offered only when Mangopay is live AND the service is
+  // priced in a currency it can settle (ALL-priced services stay pay-at-clinic).
+  const canPayInApp =
+    paymentsConfig.enabled &&
+    !!form.service &&
+    paymentsConfig.currencies.includes(form.service.currency);
 
   const setField = <K extends keyof BookingForm>(
     key: K,
@@ -284,7 +295,17 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
           type:      apptType,
           startsAt:  startsAt.toISOString(),
         },
-        { onSuccess: () => setDone(true) },
+        {
+          onSuccess: (appt) => {
+            // Pay-now goes straight into the hosted checkout for the new booking;
+            // pay-at-clinic shows the normal success screen.
+            if (form.paymentMethod === 'card' && canPayInApp) {
+              router.replace(`/payment-result/${appt.id}?start=1` as Href);
+            } else {
+              setDone(true);
+            }
+          },
+        },
       );
       return;
     }
@@ -868,6 +889,48 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
             {errors.timeSlot}
           </AppText>
         ) : null}
+
+        {canPayInApp ? (
+          <View style={{ marginTop: 22 }}>
+            <AppText variant="label" style={{ marginBottom: 10 }}>{t('payment.methodTitle')}</AppText>
+            {(['card', 'clinic'] as const).map((m) => {
+              const active = form.paymentMethod === m;
+              return (
+                <Pressable
+                  key={m}
+                  onPress={() => setField('paymentMethod', m)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  style={[
+                    styles.payOption,
+                    {
+                      borderColor: active ? theme.colors.primary : theme.colors.border,
+                      backgroundColor: active ? theme.colors.primarySoft : theme.colors.card,
+                    },
+                  ]}
+                >
+                  <Feather name={m === 'card' ? 'credit-card' : 'home'} size={18} color={active ? theme.colors.primary : theme.colors.textSecondary} />
+                  <View style={{ flex: 1 }}>
+                    <AppText variant="body" numberOfLines={1} style={{ fontWeight: '600' }}>
+                      {m === 'card' ? t('payment.payInApp') : t('payment.payLater')}
+                    </AppText>
+                    <AppText variant="caption" color="secondary" numberOfLines={1}>
+                      {m === 'card'
+                        ? t('payment.payInAppHint', { amount: formatPrice(service.priceCents, service.currency) })
+                        : t('payment.payLaterHint')}
+                    </AppText>
+                  </View>
+                  <View style={[styles.payRadio, { borderColor: active ? theme.colors.primary : theme.colors.border }]}>
+                    {active ? <View style={[styles.payRadioDot, { backgroundColor: theme.colors.primary }]} /> : null}
+                  </View>
+                </Pressable>
+              );
+            })}
+            <AppText variant="caption" color="tertiary" style={{ marginTop: 8, textAlign: 'center' }}>
+              {t('payment.securedByMangopay')}
+            </AppText>
+          </View>
+        ) : null}
       </Animated.View>
     );
   };
@@ -1348,6 +1411,25 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderWidth: 1.5,
   },
+  // Payment method selector
+  payOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    marginBottom: 10,
+  },
+  payRadio: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  payRadioDot: { width: 10, height: 10, borderRadius: 5 },
   // Done state
   doneWrap: {
     flex: 1,

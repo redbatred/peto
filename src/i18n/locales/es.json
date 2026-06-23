@@ -1274,5 +1274,33 @@
     "freeCta": "Continuar",
     "freeBadge": "Gratis ahora",
     "freeUpsellSubtitle": "Gratis por tiempo limitado"
+  },
+  "payment": {
+    "methodTitle": "Pago",
+    "payInApp": "Pagar ahora con tarjeta",
+    "payLater": "Pagar en la clínica",
+    "payInAppHint": "Paga {{amount}} de forma segura en la app",
+    "payLaterHint": "Paga en persona en tu visita",
+    "securedByMangopay": "Protegido por Mangopay",
+    "openingTitle": "Abriendo el pago seguro...",
+    "confirmingTitle": "Confirmando tu pago...",
+    "confirmingBody": "Un momento, esto tarda solo unos segundos.",
+    "successTitle": "¡Todo listo!",
+    "successBody": "Tu reserva está pagada. Te enviamos el recibo por correo.",
+    "failedTitle": "El pago no se realizó",
+    "failedBody": "No se hizo ningún cargo. Puedes intentarlo de nuevo o pagar en la clínica.",
+    "pendingTitle": "Casi listo",
+    "pendingBody": "Tu pago se está procesando. Actualizaremos tu reserva en cuanto se confirme.",
+    "unavailableTitle": "Ahora no se puede pagar en la app",
+    "unavailableBody": "Tranquilo, tu reserva está confirmada. Puedes pagar en la clínica.",
+    "viewBooking": "Ver reserva",
+    "tryAgain": "Reintentar",
+    "payAtClinic": "Pagar en la clínica",
+    "checkAgain": "Comprobar de nuevo",
+    "done": "Listo",
+    "payNow": "Pagar ahora",
+    "paidLabel": "Pagado {{amount}}",
+    "payCardTitle": "Paga tu visita",
+    "payCardSubtitle": "Paga de forma segura ahora y olvídate en la clínica."
   }
 }

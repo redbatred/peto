@@ -19,6 +19,8 @@ model User {
   phone        String?
   avatarUrl    String?
   locale       String   @default("en")
+  // Mangopay payer id, created lazily on the first in-app payment.
+  mangopayUserId String?
   // Email verification (soft / non-blocking). Google sign-ups are pre-verified.
   emailVerified Boolean @default(false)
   // Per-category push preferences (the app still needs OS permission + a token).
@@ -156,6 +158,11 @@ model Clinic {
   // it starts `pending` and the clinic must accept it before it's confirmed.
   autoConfirm  Boolean  @default(true)
 
+  // Mangopay user + wallet for receiving in-app booking payments and payouts
+  // (created during clinic onboarding; nullable until set up).
+  mangopayUserId   String?
+  mangopayWalletId String?
+
   services     Service[]
   appointments Appointment[]
   reviews      Review[]
@@ -290,10 +297,37 @@ model Appointment {
 
   events    AppointmentEvent[]
   commissionEntry CommissionEntry?
+  payment   BookingPayment?
 
   @@index([petId, startsAt])
   @@index([clinicId, status])
   @@index([status, startsAt])
+}
+
+/// An in-app booking payment (Mangopay hosted card PayIn). One per appointment.
+/// status: created -> pending (redirected to the hosted page) -> succeeded |
+/// failed. When it succeeds the booking's commission is settled in-app (so it is
+/// excluded from the clinic's monthly statement) instead of billed.
+model BookingPayment {
+  id              String      @id @default(cuid())
+  appointmentId   String      @unique
+  appointment     Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  clinicId        String
+  userId          String      // payer (the pet owner)
+  amountCents     Int         // full booking price charged to the customer
+  commissionCents Int         // platform commission inside that amount
+  currency        String
+  status          String      @default("created") // created | pending | succeeded | failed
+  provider        String      @default("mangopay")
+  providerPayInId String?     // Mangopay PayIn id
+  redirectUrl     String?     // hosted-checkout URL the app opens
+  failureReason   String?
+  paidAt          DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([status])
+  @@index([clinicId])
 }
 
 /// Immutable per-appointment history powering the status timeline. One row per

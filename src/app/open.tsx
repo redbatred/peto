@@ -22,6 +22,7 @@ const ALLOWED = new Set([
   'clinic',
   'peto-plus',
   'peto-pro',
+  'payment-result',
 ]);
 
 export default function OpenRoute() {

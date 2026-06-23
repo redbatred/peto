@@ -48,6 +48,19 @@ const schema = z.object({
   // exists. 'bank_vpos' (BKT/Raiffeisen Virtual POS, bill the business) or
   // 'mangopay' (in-app collect + split) are wired once their keys are set.
   PAYMENT_PROVIDER: z.enum(['none', 'bank_vpos', 'mangopay']).default('none'),
+
+  // Mangopay (Phase 2 in-app booking payments). In-app pay is only offered when
+  // PAYMENT_PROVIDER=mangopay AND the client id + key are set; otherwise the app
+  // shows pay-at-clinic only (nothing breaks). Base URL defaults to the sandbox.
+  MANGOPAY_CLIENT_ID: z.string().optional(),
+  MANGOPAY_API_KEY: z.string().optional(),
+  MANGOPAY_BASE_URL: z.string().default('https://api.sandbox.mangopay.com'),
+  // Peto's platform wallet (collects funds + the commission split). Required for
+  // live payments; without it checkout reports unavailable.
+  MANGOPAY_WALLET_ID: z.string().optional(),
+  // Public origin used to build the hosted-checkout return URL (bounces back into
+  // the app via the /open deep link). Defaults to the live site.
+  PUBLIC_WEB_URL: z.string().default('https://petoo.duckdns.org'),
 });
 
 const parsed = schema.safeParse(process.env);

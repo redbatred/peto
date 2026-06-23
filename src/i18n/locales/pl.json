@@ -1274,5 +1274,33 @@
     "freeCta": "Kontynuuj",
     "freeBadge": "Teraz za darmo",
     "freeUpsellSubtitle": "Za darmo przez ograniczony czas"
+  },
+  "payment": {
+    "methodTitle": "Płatność",
+    "payInApp": "Zapłać teraz kartą",
+    "payLater": "Zapłać w klinice",
+    "payInAppHint": "Zapłać {{amount}} bezpiecznie w aplikacji",
+    "payLaterHint": "Zapłać osobiście podczas wizyty",
+    "securedByMangopay": "Zabezpieczone przez Mangopay",
+    "openingTitle": "Otwieranie bezpiecznej płatności...",
+    "confirmingTitle": "Potwierdzanie płatności...",
+    "confirmingBody": "Chwila, to potrwa tylko moment.",
+    "successTitle": "Gotowe!",
+    "successBody": "Twoja rezerwacja jest opłacona. Potwierdzenie wyślemy e-mailem.",
+    "failedTitle": "Płatność nie powiodła się",
+    "failedBody": "Nie pobrano żadnej opłaty. Spróbuj ponownie lub zapłać w klinice.",
+    "pendingTitle": "Już prawie",
+    "pendingBody": "Płatność jest przetwarzana. Zaktualizujemy rezerwację, gdy tylko się potwierdzi.",
+    "unavailableTitle": "Płatność w aplikacji chwilowo niedostępna",
+    "unavailableBody": "Bez obaw, rezerwacja jest potwierdzona. Możesz zapłacić w klinice.",
+    "viewBooking": "Zobacz rezerwację",
+    "tryAgain": "Spróbuj ponownie",
+    "payAtClinic": "Zapłać w klinice",
+    "checkAgain": "Sprawdź ponownie",
+    "done": "Gotowe",
+    "payNow": "Zapłać teraz",
+    "paidLabel": "Opłacono {{amount}}",
+    "payCardTitle": "Opłać swoją wizytę",
+    "payCardSubtitle": "Zapłać bezpiecznie teraz i nie martw się w klinice."
   }
 }
