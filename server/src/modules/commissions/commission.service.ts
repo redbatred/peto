@@ -203,6 +203,17 @@ export const commissionService = {
     });
   },
 
+  /**
+   * Reverse a booking's commission when its in-app payment is refunded: void any
+   * entry that hasn't already been issued on a statement. Idempotent.
+   */
+  async voidForAppointment(appointmentId: string): Promise<void> {
+    await prisma.commissionEntry.updateMany({
+      where: { appointmentId, status: { in: ['pending', 'settled_in_app'] } },
+      data: { status: 'void' },
+    });
+  },
+
   /** Mark a statement as paid (Phase 1: manual / out-of-band settlement). */
   async markStatementPaid(statementId: string, note?: string) {
     const st = await prisma.statement.findUnique({ where: { id: statementId } });

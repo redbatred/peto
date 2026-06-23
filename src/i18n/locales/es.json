@@ -1301,6 +1301,20 @@
     "payNow": "Pagar ahora",
     "paidLabel": "Pagado {{amount}}",
     "payCardTitle": "Paga tu visita",
-    "payCardSubtitle": "Paga de forma segura ahora y olvídate en la clínica."
+    "payCardSubtitle": "Paga de forma segura ahora y olvídate en la clínica.",
+    "cardTitle": "Datos de la tarjeta",
+    "cardHoldNote": "Tu tarjeta se retiene ahora y solo se cobra cuando la clínica confirme la reserva.",
+    "cardChargeNote": "Se te cobrará ahora para confirmar tu reserva.",
+    "fieldNumber": "Número de tarjeta",
+    "fieldExpiry": "Caducidad",
+    "fieldCvc": "CVC",
+    "holdAmount": "Retener {{amount}}",
+    "payAmount": "Pagar {{amount}}",
+    "cardError": "Esa tarjeta no funcionó. Revisa los datos e inténtalo de nuevo.",
+    "heldTitle": "Tarjeta retenida",
+    "heldBody": "No se te cobró. Cobraremos {{amount}} solo cuando la clínica confirme, y liberaremos la retención si no lo hace.",
+    "releasedTitle": "Retención liberada",
+    "releasedBody": "Se liberó la retención de tu tarjeta, así que no se te cobró.",
+    "heldLabel": "Retenido {{amount}}"
   }
 }

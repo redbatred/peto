@@ -1301,6 +1301,20 @@
     "payNow": "Paga ora",
     "paidLabel": "Pagato {{amount}}",
     "payCardTitle": "Paga la tua visita",
-    "payCardSubtitle": "Paga ora in sicurezza e dimenticalo in clinica."
+    "payCardSubtitle": "Paga ora in sicurezza e dimenticalo in clinica.",
+    "cardTitle": "Dati della carta",
+    "cardHoldNote": "La tua carta viene bloccata ora e addebitata solo quando la struttura conferma la prenotazione.",
+    "cardChargeNote": "Ti addebiteremo ora per confermare la prenotazione.",
+    "fieldNumber": "Numero della carta",
+    "fieldExpiry": "Scadenza",
+    "fieldCvc": "CVC",
+    "holdAmount": "Blocca {{amount}}",
+    "payAmount": "Paga {{amount}}",
+    "cardError": "Questa carta non ha funzionato. Controlla i dati e riprova.",
+    "heldTitle": "Carta bloccata",
+    "heldBody": "Non ti è stato addebitato nulla. Addebiteremo {{amount}} solo quando la struttura conferma, e rilasceremo il blocco in caso contrario.",
+    "releasedTitle": "Blocco rilasciato",
+    "releasedBody": "Il blocco della tua carta è stato rilasciato, quindi non ti è stato addebitato nulla.",
+    "heldLabel": "Bloccato {{amount}}"
   }
 }

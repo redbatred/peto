@@ -31,9 +31,9 @@ describe('payments (gated)', () => {
     expect(res.body.reason).toBe('not_configured');
   });
 
-  it('fails the checkout closed (503) when in-app payments are unavailable', async () => {
+  it('fails card registration closed (503) when in-app payments are unavailable', async () => {
     const { userToken, appointmentId } = await bookScenario('paycheckout');
-    const res = await api.post(`/api/payments/bookings/${appointmentId}/checkout`).set(bearer(userToken));
+    const res = await api.post(`/api/payments/bookings/${appointmentId}/card-registration`).set(bearer(userToken));
     expect(res.status).toBe(503);
   });
 
@@ -45,7 +45,7 @@ describe('payments (gated)', () => {
   });
 
   it('ignores an unknown Mangopay webhook without erroring', async () => {
-    const res = await api.get('/api/webhooks/mangopay').query({ EventType: 'PAYIN_NORMAL_SUCCEEDED', RessourceId: 'nope' });
+    const res = await api.get('/api/webhooks/mangopay').query({ EventType: 'PREAUTHORIZATION_CREATED', RessourceId: 'nope' });
     expect(res.status).toBe(200);
     expect(res.body.ok).toBe(true);
   });

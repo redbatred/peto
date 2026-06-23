@@ -1301,6 +1301,20 @@
     "payNow": "Pay now",
     "paidLabel": "Paid {{amount}}",
     "payCardTitle": "Pay for your visit",
-    "payCardSubtitle": "Pay securely now and skip it at the clinic."
+    "payCardSubtitle": "Pay securely now and skip it at the clinic.",
+    "cardTitle": "Card details",
+    "cardHoldNote": "Your card is held now and only charged once the clinic confirms your booking.",
+    "cardChargeNote": "You'll be charged now to confirm your booking.",
+    "fieldNumber": "Card number",
+    "fieldExpiry": "Expiry",
+    "fieldCvc": "CVC",
+    "holdAmount": "Hold {{amount}}",
+    "payAmount": "Pay {{amount}}",
+    "cardError": "That card didn't work. Check the details and try again.",
+    "heldTitle": "Card held",
+    "heldBody": "You weren't charged. We'll charge {{amount}} only when the clinic confirms, and release the hold if they don't.",
+    "releasedTitle": "Hold released",
+    "releasedBody": "Your card hold was released, so you weren't charged.",
+    "heldLabel": "Held {{amount}}"
   }
 }

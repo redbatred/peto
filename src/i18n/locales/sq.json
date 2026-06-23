@@ -1301,6 +1301,20 @@
     "payNow": "Paguaj tani",
     "paidLabel": "Paguar {{amount}}",
     "payCardTitle": "Paguaj vizitën tënde",
-    "payCardSubtitle": "Paguaj me siguri tani dhe shmange në klinikë."
+    "payCardSubtitle": "Paguaj me siguri tani dhe shmange në klinikë.",
+    "cardTitle": "Të dhënat e kartës",
+    "cardHoldNote": "Karta jote mbahet tani dhe tarifohet vetëm kur klinika konfirmon rezervimin.",
+    "cardChargeNote": "Do të tarifohesh tani për të konfirmuar rezervimin.",
+    "fieldNumber": "Numri i kartës",
+    "fieldExpiry": "Skadimi",
+    "fieldCvc": "CVC",
+    "holdAmount": "Mbaj {{amount}}",
+    "payAmount": "Paguaj {{amount}}",
+    "cardError": "Kjo kartë nuk funksionoi. Kontrollo të dhënat dhe provo sërish.",
+    "heldTitle": "Karta u mbajt",
+    "heldBody": "Nuk u tarifove. Do të tarifojmë {{amount}} vetëm kur klinika të konfirmojë, dhe e lirojmë mbajtjen nëse jo.",
+    "releasedTitle": "Mbajtja u lirua",
+    "releasedBody": "Mbajtja e kartës sate u lirua, ndaj nuk u tarifove.",
+    "heldLabel": "Mbajtur {{amount}}"
   }
 }

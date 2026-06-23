@@ -1301,6 +1301,20 @@
     "payNow": "Jetzt zahlen",
     "paidLabel": "Bezahlt {{amount}}",
     "payCardTitle": "Bezahle deinen Besuch",
-    "payCardSubtitle": "Zahle jetzt sicher und spare es dir in der Praxis."
+    "payCardSubtitle": "Zahle jetzt sicher und spare es dir in der Praxis.",
+    "cardTitle": "Kartendaten",
+    "cardHoldNote": "Deine Karte wird jetzt reserviert und erst belastet, wenn der Anbieter die Buchung bestätigt.",
+    "cardChargeNote": "Du wirst jetzt belastet, um deine Buchung zu bestätigen.",
+    "fieldNumber": "Kartennummer",
+    "fieldExpiry": "Gültig bis",
+    "fieldCvc": "CVC",
+    "holdAmount": "{{amount}} reservieren",
+    "payAmount": "{{amount}} zahlen",
+    "cardError": "Diese Karte hat nicht funktioniert. Prüfe die Daten und versuche es erneut.",
+    "heldTitle": "Karte reserviert",
+    "heldBody": "Du wurdest nicht belastet. Wir belasten {{amount}} erst, wenn der Anbieter bestätigt, und geben die Reservierung sonst frei.",
+    "releasedTitle": "Reservierung freigegeben",
+    "releasedBody": "Die Reservierung deiner Karte wurde freigegeben, du wurdest nicht belastet.",
+    "heldLabel": "Reserviert {{amount}}"
   }
 }

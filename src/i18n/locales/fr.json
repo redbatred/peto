@@ -1301,6 +1301,20 @@
     "payNow": "Payer maintenant",
     "paidLabel": "Payé {{amount}}",
     "payCardTitle": "Réglez votre visite",
-    "payCardSubtitle": "Payez en sécurité maintenant et n'y pensez plus à la clinique."
+    "payCardSubtitle": "Payez en sécurité maintenant et n'y pensez plus à la clinique.",
+    "cardTitle": "Détails de la carte",
+    "cardHoldNote": "Votre carte est bloquée maintenant et débitée uniquement quand l'établissement confirme la réservation.",
+    "cardChargeNote": "Vous serez débité maintenant pour confirmer votre réservation.",
+    "fieldNumber": "Numéro de carte",
+    "fieldExpiry": "Expiration",
+    "fieldCvc": "CVC",
+    "holdAmount": "Bloquer {{amount}}",
+    "payAmount": "Payer {{amount}}",
+    "cardError": "Cette carte n'a pas fonctionné. Vérifiez les informations et réessayez.",
+    "heldTitle": "Carte bloquée",
+    "heldBody": "Vous n'avez pas été débité. Nous débiterons {{amount}} uniquement quand l'établissement confirme, et libérerons le blocage sinon.",
+    "releasedTitle": "Blocage libéré",
+    "releasedBody": "Le blocage de votre carte a été libéré, vous n'avez pas été débité.",
+    "heldLabel": "Bloqué {{amount}}"
   }
 }

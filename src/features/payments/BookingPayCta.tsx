@@ -31,12 +31,23 @@ export const BookingPayCta: React.FC<{ appointmentId: string }> = ({ appointment
 
   if (!data || (!data.enabled && !PAYMENTS_PREVIEW)) return null;
 
-  if (data.status === 'succeeded') {
+  if (data.status === 'captured') {
     return (
       <View style={[styles.paidPill, { backgroundColor: theme.colors.success + '1A' }]}>
         <Feather name="check-circle" size={16} color={theme.colors.success} />
         <AppText variant="bodySm" style={{ color: theme.colors.success, fontWeight: '700' }}>
           {t('payment.paidLabel', { amount: formatMoney(data.amountCents, data.currency) })}
+        </AppText>
+      </View>
+    );
+  }
+
+  if (data.status === 'held') {
+    return (
+      <View style={[styles.paidPill, { backgroundColor: theme.colors.primary + '1A' }]}>
+        <Feather name="shield" size={16} color={theme.colors.primary} />
+        <AppText variant="bodySm" style={{ color: theme.colors.primary, fontWeight: '700' }}>
+          {t('payment.heldLabel', { amount: formatMoney(data.amountCents, data.currency) })}
         </AppText>
       </View>
     );

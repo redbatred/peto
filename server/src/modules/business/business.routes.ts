@@ -18,6 +18,7 @@ import { hashPassword } from '@/utils/password';
 import { localeFromRequest, localeSchema } from '@/utils/locale';
 import { emailBooking, type BookingEmailKind } from '@/utils/mailNotify';
 import { commissionService } from '@/modules/commissions/commission.service';
+import { paymentsService } from '@/modules/payments/payments.service';
 import { audit } from '@/utils/audit';
 import { notifyUserBooking } from '@/utils/notify';
 import { emitToUser } from '@/realtime/io';
@@ -466,6 +467,11 @@ router.patch('/bookings/:id/status', requireBusinessAuth, async (req: BusinessAu
     // Accrue platform commission when a booking completes (idempotent + self-
     // gating on status; the reconcile safety net covers any lost write).
     void commissionService.accrueForAppointment(updated).catch(() => { /* reconcile backfills */ });
+
+    // Payment hold lifecycle: capture the held funds on confirm, release the hold
+    // (or refund a captured payment) on cancel. Self-gating + best-effort.
+    if (status === 'confirmed') void paymentsService.captureForAppointment(updated.id).catch(() => {});
+    else if (status === 'canceled') void paymentsService.onAppointmentCancelled(updated.id).catch(() => {});
 
     // Notify the pet owner of the status change (best-effort).
     void notifyUserBooking(

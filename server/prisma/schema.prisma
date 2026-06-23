@@ -304,27 +304,36 @@ model Appointment {
   @@index([status, startsAt])
 }
 
-/// An in-app booking payment (Mangopay hosted card PayIn). One per appointment.
-/// status: created -> pending (redirected to the hosted page) -> succeeded |
-/// failed. When it succeeds the booking's commission is settled in-app (so it is
-/// excluded from the clinic's monthly statement) instead of billed.
+/// An in-app booking payment (Mangopay pre-authorization, Airbnb-style). One per
+/// appointment. Lifecycle:
+///   created -> held       (card authorised at booking, funds HELD not charged)
+///   held    -> captured   (clinic confirmed -> charged; commission settles)
+///   held    -> released   (clinic declined / hold expired -> never charged)
+///   captured-> refunded   (a paid booking was later cancelled)
+///   *       -> failed      (auth/3DS failed)
 model BookingPayment {
-  id              String      @id @default(cuid())
-  appointmentId   String      @unique
-  appointment     Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
-  clinicId        String
-  userId          String      // payer (the pet owner)
-  amountCents     Int         // full booking price charged to the customer
-  commissionCents Int         // platform commission inside that amount
-  currency        String
-  status          String      @default("created") // created | pending | succeeded | failed
-  provider        String      @default("mangopay")
-  providerPayInId String?     // Mangopay PayIn id
-  redirectUrl     String?     // hosted-checkout URL the app opens
-  failureReason   String?
-  paidAt          DateTime?
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  id               String      @id @default(cuid())
+  appointmentId    String      @unique
+  appointment      Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  clinicId         String
+  userId           String      // payer (the pet owner)
+  amountCents      Int         // full booking price held / charged to the customer
+  commissionCents  Int         // platform commission inside that amount
+  currency         String
+  status           String      @default("created") // created|held|captured|released|refunded|failed
+  provider         String      @default("mangopay")
+  providerPreauthId String?    // Mangopay PreAuthorization id (the hold)
+  providerCardId   String?     // tokenized card id
+  providerPayInId  String?     // Mangopay PayIn id (the capture)
+  providerRefundId String?     // Mangopay Refund id
+  redirectUrl      String?     // 3DS SecureMode redirect URL when required
+  failureReason    String?
+  heldAt           DateTime?
+  capturedAt       DateTime?
+  releasedAt       DateTime?
+  refundedAt       DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
 
   @@index([status])
   @@index([clinicId])

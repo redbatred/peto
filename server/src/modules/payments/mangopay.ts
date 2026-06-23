@@ -70,6 +70,27 @@ export interface MangopayPayIn {
   ExecutionDetails?: { RedirectURL?: string };
 }
 
+export interface MangopayCardRegistration {
+  Id: string;
+  AccessKey: string;
+  PreregistrationData: string;
+  CardRegistrationURL: string;
+  CardId?: string;
+  Status: string;
+  ResultCode?: string;
+  ResultMessage?: string;
+}
+
+export interface MangopayPreauth {
+  Id: string;
+  Status: 'CREATED' | 'SUCCEEDED' | 'FAILED';
+  PaymentStatus: 'WAITING' | 'CANCELED' | 'EXPIRED' | 'VALIDATED';
+  SecureModeNeeded?: boolean;
+  SecureModeRedirectURL?: string;
+  ResultCode?: string;
+  ResultMessage?: string;
+}
+
 // Mangopay-supported UI cultures; anything else falls back to EN.
 const CULTURES = new Set(['EN', 'FR', 'DE', 'ES', 'IT', 'PL', 'NL', 'PT', 'CS', 'DA', 'FI', 'NO', 'SK', 'SV']);
 function toCulture(locale?: string): string {
@@ -136,5 +157,61 @@ export const mangopay = {
 
   async getPayIn(id: string): Promise<MangopayPayIn> {
     return call<MangopayPayIn>('GET', `/payins/${id}`);
+  },
+
+  // ── Pre-authorization (Airbnb-style hold) ───────────────────────────────────
+
+  /** Step 1: create a card registration so the app can tokenize the card. */
+  async createCardRegistration(p: { userId: string; currency: string }): Promise<MangopayCardRegistration> {
+    return call<MangopayCardRegistration>('POST', '/cardregistrations', {
+      UserId: p.userId,
+      Currency: p.currency,
+      CardType: 'CB_VISA_MASTERCARD',
+    });
+  },
+
+  /** Step 2: finalize the registration with the tokenized data -> a CardId. */
+  async updateCardRegistration(id: string, registrationData: string): Promise<MangopayCardRegistration> {
+    return call<MangopayCardRegistration>('PUT', `/cardregistrations/${id}`, { RegistrationData: registrationData });
+  },
+
+  /** Step 3: place the HOLD (authorise without charging). */
+  async createPreAuthorization(p: {
+    authorId: string; cardId: string; amountCents: number; currency: string; secureModeReturnUrl: string;
+  }): Promise<MangopayPreauth> {
+    return call<MangopayPreauth>('POST', '/preauthorizations/card/direct', {
+      AuthorId: p.authorId,
+      DebitedFunds: { Currency: p.currency, Amount: p.amountCents },
+      SecureMode: 'DEFAULT',
+      CardId: p.cardId,
+      SecureModeReturnURL: p.secureModeReturnUrl,
+    });
+  },
+
+  async getPreAuthorization(id: string): Promise<MangopayPreauth> {
+    return call<MangopayPreauth>('GET', `/preauthorizations/${id}`);
+  },
+
+  /** Release the hold (clinic declined / expired) — never charges the customer. */
+  async cancelPreAuthorization(id: string): Promise<MangopayPreauth> {
+    return call<MangopayPreauth>('PUT', `/preauthorizations/${id}`, { PaymentStatus: 'CANCELED' });
+  },
+
+  /** Capture the held funds into Peto's wallet (clinic confirmed). */
+  async capturePreauthorized(p: {
+    authorId: string; preauthId: string; amountCents: number; currency: string;
+  }): Promise<MangopayPayIn> {
+    return call<MangopayPayIn>('POST', '/payins/preauthorized/direct', {
+      AuthorId: p.authorId,
+      DebitedFunds: { Currency: p.currency, Amount: p.amountCents },
+      Fees: { Currency: p.currency, Amount: 0 },
+      CreditedWalletId: env.MANGOPAY_WALLET_ID,
+      PreauthorizationId: p.preauthId,
+    });
+  },
+
+  /** Refund a captured PayIn (a paid booking was later cancelled). */
+  async refundPayIn(p: { payInId: string; authorId: string }): Promise<{ Id: string; Status: string }> {
+    return call('POST', `/payins/${p.payInId}/refunds`, { AuthorId: p.authorId });
   },
 };

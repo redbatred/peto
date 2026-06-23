@@ -2,6 +2,7 @@ import { prisma } from '@/prisma/client';
 import { HttpError } from '@/middleware/error';
 import { notifyClinic } from '@/utils/notify';
 import { emailBooking } from '@/utils/mailNotify';
+import { paymentsService } from '@/modules/payments/payments.service';
 import type { SupportedLocale } from '@/utils/locale';
 import { notifyAdmins } from '@/modules/admin/admin.push';
 import { emitToClinic } from '@/realtime/io';
@@ -249,6 +250,9 @@ export const appointmentsService = {
 
     // Live-refresh the clinic's bookings list.
     emitToClinic(existing.clinicId, RT.bookingUpdated, { appointmentId: id });
+
+    // Release the payment hold or refund a captured payment (best-effort).
+    void paymentsService.onAppointmentCancelled(id).catch(() => {});
 
     void notifyAdmins({
       title: 'Booking cancelled',

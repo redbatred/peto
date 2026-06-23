@@ -1301,6 +1301,20 @@
     "payNow": "Şimdi öde",
     "paidLabel": "Ödendi {{amount}}",
     "payCardTitle": "Ziyaretini öde",
-    "payCardSubtitle": "Şimdi güvenle öde, klinikte uğraşma."
+    "payCardSubtitle": "Şimdi güvenle öde, klinikte uğraşma.",
+    "cardTitle": "Kart bilgileri",
+    "cardHoldNote": "Kartın şimdi bloke edilir ve yalnızca işletme rezervasyonu onayladığında tahsil edilir.",
+    "cardChargeNote": "Rezervasyonunu onaylamak için şimdi tahsil edilecek.",
+    "fieldNumber": "Kart numarası",
+    "fieldExpiry": "Son kullanma",
+    "fieldCvc": "CVC",
+    "holdAmount": "{{amount}} bloke et",
+    "payAmount": "{{amount}} öde",
+    "cardError": "Bu kart çalışmadı. Bilgileri kontrol edip tekrar dene.",
+    "heldTitle": "Kart bloke edildi",
+    "heldBody": "Tahsil edilmedin. {{amount}} tutarını yalnızca işletme onayladığında tahsil ederiz, onaylamazsa blokeyi kaldırırız.",
+    "releasedTitle": "Bloke kaldırıldı",
+    "releasedBody": "Kartındaki bloke kaldırıldı, yani tahsil edilmedin.",
+    "heldLabel": "Bloke {{amount}}"
   }
 }

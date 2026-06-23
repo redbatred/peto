@@ -1301,6 +1301,20 @@
     "payNow": "Zapłać teraz",
     "paidLabel": "Opłacono {{amount}}",
     "payCardTitle": "Opłać swoją wizytę",
-    "payCardSubtitle": "Zapłać bezpiecznie teraz i nie martw się w klinice."
+    "payCardSubtitle": "Zapłać bezpiecznie teraz i nie martw się w klinice.",
+    "cardTitle": "Dane karty",
+    "cardHoldNote": "Twoja karta jest teraz blokowana i obciążana dopiero, gdy placówka potwierdzi rezerwację.",
+    "cardChargeNote": "Obciążymy Cię teraz, aby potwierdzić rezerwację.",
+    "fieldNumber": "Numer karty",
+    "fieldExpiry": "Ważność",
+    "fieldCvc": "CVC",
+    "holdAmount": "Zablokuj {{amount}}",
+    "payAmount": "Zapłać {{amount}}",
+    "cardError": "Ta karta nie zadziałała. Sprawdź dane i spróbuj ponownie.",
+    "heldTitle": "Karta zablokowana",
+    "heldBody": "Nie obciążyliśmy Cię. Obciążymy {{amount}} dopiero, gdy placówka potwierdzi, a w przeciwnym razie zwolnimy blokadę.",
+    "releasedTitle": "Blokada zwolniona",
+    "releasedBody": "Blokada Twojej karty została zwolniona, więc nie zostałeś obciążony.",
+    "heldLabel": "Zablokowano {{amount}}"
   }
 }

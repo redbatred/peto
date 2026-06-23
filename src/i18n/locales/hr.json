@@ -1301,6 +1301,20 @@
     "payNow": "Plati sad",
     "paidLabel": "Plaćeno {{amount}}",
     "payCardTitle": "Plati svoj posjet",
-    "payCardSubtitle": "Plati sigurno sad i preskoči to u ustanovi."
+    "payCardSubtitle": "Plati sigurno sad i preskoči to u ustanovi.",
+    "cardTitle": "Podaci o kartici",
+    "cardHoldNote": "Tvoja kartica se sada rezervira i tereti tek kad ustanova potvrdi rezervaciju.",
+    "cardChargeNote": "Teretit ćemo te sada da potvrdiš rezervaciju.",
+    "fieldNumber": "Broj kartice",
+    "fieldExpiry": "Vrijedi do",
+    "fieldCvc": "CVC",
+    "holdAmount": "Rezerviraj {{amount}}",
+    "payAmount": "Plati {{amount}}",
+    "cardError": "Ova kartica nije radila. Provjeri podatke i pokušaj ponovno.",
+    "heldTitle": "Kartica rezervirana",
+    "heldBody": "Nismo te teretili. Teretit ćemo {{amount}} tek kad ustanova potvrdi, a inače otpuštamo rezervaciju.",
+    "releasedTitle": "Rezervacija otpuštena",
+    "releasedBody": "Rezervacija na tvojoj kartici je otpuštena pa nisi terećen.",
+    "heldLabel": "Rezervirano {{amount}}"
   }
 }
