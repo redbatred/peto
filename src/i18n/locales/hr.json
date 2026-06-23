@@ -1326,6 +1326,8 @@
     "rescheduledTitle": "Termin pomaknut",
     "newBookingTitle": "Nova rezervacija",
     "canceledByCustomerTitle": "Rezervacija otkazana",
-    "rescheduledByCustomerTitle": "Rezervacija pomaknuta"
+    "rescheduledByCustomerTitle": "Rezervacija pomaknuta",
+    "selfBookingSent": "Rezervacija poslana",
+    "noShowTitle": "Označeno kao nedolazak"
   }
 }

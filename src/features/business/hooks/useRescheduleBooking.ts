@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { bizApi, ApiError } from '@/lib/apiClient';
+import { notifyBookingAction } from '@/lib/bookingToasts';
 import type { BusinessBooking } from '@/types';
 
 interface RescheduleVars {
@@ -12,8 +13,9 @@ export function useRescheduleBooking() {
   const mutation = useMutation<BusinessBooking, ApiError, RescheduleVars>({
     mutationFn: ({ id, startsAt }) =>
       bizApi.patch<BusinessBooking>(`/business/bookings/${id}/reschedule`, { startsAt }),
-    onSuccess: () => {
+    onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: ['business-bookings'] });
+      notifyBookingAction('rescheduled', { service: data.service?.name, pet: data.pet?.name });
     },
   });
   return { reschedule: mutation.mutate, isPending: mutation.isPending, error: mutation.error?.message ?? null };

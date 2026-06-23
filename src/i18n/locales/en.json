@@ -1326,6 +1326,8 @@
     "rescheduledTitle": "Appointment rescheduled",
     "newBookingTitle": "New booking",
     "canceledByCustomerTitle": "Booking cancelled",
-    "rescheduledByCustomerTitle": "Booking rescheduled"
+    "rescheduledByCustomerTitle": "Booking rescheduled",
+    "selfBookingSent": "Booking sent",
+    "noShowTitle": "Marked as no-show"
   }
 }

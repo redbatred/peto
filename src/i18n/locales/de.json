@@ -1326,6 +1326,8 @@
     "rescheduledTitle": "Termin verschoben",
     "newBookingTitle": "Neue Buchung",
     "canceledByCustomerTitle": "Buchung storniert",
-    "rescheduledByCustomerTitle": "Buchung verschoben"
+    "rescheduledByCustomerTitle": "Buchung verschoben",
+    "selfBookingSent": "Buchung gesendet",
+    "noShowTitle": "Als Nichterscheinen markiert"
   }
 }

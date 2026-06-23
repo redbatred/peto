@@ -1326,6 +1326,8 @@
     "rescheduledTitle": "Rendez-vous reprogrammé",
     "newBookingTitle": "Nouvelle réservation",
     "canceledByCustomerTitle": "Réservation annulée",
-    "rescheduledByCustomerTitle": "Réservation reprogrammée"
+    "rescheduledByCustomerTitle": "Réservation reprogrammée",
+    "selfBookingSent": "Réservation envoyée",
+    "noShowTitle": "Marqué comme absent"
   }
 }

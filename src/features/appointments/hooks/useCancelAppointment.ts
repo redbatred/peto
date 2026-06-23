@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '@/lib/apiClient';
+import { notifyBookingAction } from '@/lib/bookingToasts';
 import type { Appointment } from '@/types';
 
 interface CancelVars {
@@ -17,6 +18,7 @@ export function useCancelAppointment() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      notifyBookingAction('cancelled');
     },
   });
 

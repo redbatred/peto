@@ -1326,6 +1326,8 @@
     "rescheduledTitle": "Randevu ertelendi",
     "newBookingTitle": "Yeni rezervasyon",
     "canceledByCustomerTitle": "Rezervasyon iptal edildi",
-    "rescheduledByCustomerTitle": "Rezervasyon ertelendi"
+    "rescheduledByCustomerTitle": "Rezervasyon ertelendi",
+    "selfBookingSent": "Rezervasyon gönderildi",
+    "noShowTitle": "Gelmedi olarak işaretlendi"
   }
 }

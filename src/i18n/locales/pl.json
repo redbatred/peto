@@ -1326,6 +1326,8 @@
     "rescheduledTitle": "Wizyta przełożona",
     "newBookingTitle": "Nowa rezerwacja",
     "canceledByCustomerTitle": "Rezerwacja anulowana",
-    "rescheduledByCustomerTitle": "Rezerwacja przełożona"
+    "rescheduledByCustomerTitle": "Rezerwacja przełożona",
+    "selfBookingSent": "Rezerwacja wysłana",
+    "noShowTitle": "Oznaczono jako nieobecność"
   }
 }

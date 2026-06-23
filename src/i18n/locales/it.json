@@ -1326,6 +1326,8 @@
     "rescheduledTitle": "Appuntamento riprogrammato",
     "newBookingTitle": "Nuova prenotazione",
     "canceledByCustomerTitle": "Prenotazione annullata",
-    "rescheduledByCustomerTitle": "Prenotazione riprogrammata"
+    "rescheduledByCustomerTitle": "Prenotazione riprogrammata",
+    "selfBookingSent": "Prenotazione inviata",
+    "noShowTitle": "Segnato come assente"
   }
 }

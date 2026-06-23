@@ -1326,6 +1326,8 @@
     "rescheduledTitle": "Терминот е презакажан",
     "newBookingTitle": "Нова резервација",
     "canceledByCustomerTitle": "Резервацијата е откажана",
-    "rescheduledByCustomerTitle": "Резервацијата е презакажана"
+    "rescheduledByCustomerTitle": "Резервацијата е презакажана",
+    "selfBookingSent": "Резервацијата е испратена",
+    "noShowTitle": "Означено како непојавување"
   }
 }

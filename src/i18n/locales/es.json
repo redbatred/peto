@@ -1326,6 +1326,8 @@
     "rescheduledTitle": "Cita reprogramada",
     "newBookingTitle": "Nueva reserva",
     "canceledByCustomerTitle": "Reserva cancelada",
-    "rescheduledByCustomerTitle": "Reserva reprogramada"
+    "rescheduledByCustomerTitle": "Reserva reprogramada",
+    "selfBookingSent": "Reserva enviada",
+    "noShowTitle": "Marcado como no asistió"
   }
 }

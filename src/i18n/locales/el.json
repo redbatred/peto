@@ -1326,6 +1326,8 @@
     "rescheduledTitle": "Το ραντεβού επαναπρογραμματίστηκε",
     "newBookingTitle": "Νέα κράτηση",
     "canceledByCustomerTitle": "Η κράτηση ακυρώθηκε",
-    "rescheduledByCustomerTitle": "Η κράτηση επαναπρογραμματίστηκε"
+    "rescheduledByCustomerTitle": "Η κράτηση επαναπρογραμματίστηκε",
+    "selfBookingSent": "Η κράτηση στάλθηκε",
+    "noShowTitle": "Σημειώθηκε ως μη εμφάνιση"
   }
 }

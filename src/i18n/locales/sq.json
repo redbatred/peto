@@ -1326,6 +1326,8 @@
     "rescheduledTitle": "Termini u riplanifikua",
     "newBookingTitle": "Rezervim i ri",
     "canceledByCustomerTitle": "Rezervimi u anulua",
-    "rescheduledByCustomerTitle": "Rezervimi u riplanifikua"
+    "rescheduledByCustomerTitle": "Rezervimi u riplanifikua",
+    "selfBookingSent": "Rezervimi u dërgua",
+    "noShowTitle": "Shënuar si mosparaqitje"
   }
 }

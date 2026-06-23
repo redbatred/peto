@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { bizApi, ApiError } from '@/lib/apiClient';
+import { notifyBookingAction } from '@/lib/bookingToasts';
 import type { AppointmentType, BusinessBooking } from '@/types';
 
 export interface CreateBookingVars {
@@ -15,11 +16,12 @@ export function useCreateBusinessBooking() {
 
   const mutation = useMutation<BusinessBooking, ApiError, CreateBookingVars>({
     mutationFn: (vars) => bizApi.post<BusinessBooking>('/business/bookings', vars),
-    onSuccess: () => {
+    onSuccess: (data) => {
       // The new booking affects the bookings list, pet history, and customer stats.
       queryClient.invalidateQueries({ queryKey: ['business-bookings'] });
       queryClient.invalidateQueries({ queryKey: ['business-pets'] });
       queryClient.invalidateQueries({ queryKey: ['business-customers'] });
+      notifyBookingAction('created', { service: data.service?.name, pet: data.pet?.name });
     },
   });
 

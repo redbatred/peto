@@ -4,6 +4,7 @@
  * never persisted.
  */
 import { create } from 'zustand';
+import { playToastSound } from '@/lib/toastSound';
 
 export type ToastAccent = 'primary' | 'success' | 'warning' | 'danger';
 
@@ -16,6 +17,8 @@ export interface ToastInput {
   durationMs?: number;
   /** Tapping the toast runs this, then dismisses. */
   onPress?: () => void;
+  /** Suppress the arrival chime for this toast. */
+  silent?: boolean;
 }
 
 export interface Toast extends ToastInput {
@@ -38,6 +41,7 @@ export const useToastStore = create<ToastState>((set) => ({
   show: (t) => {
     const id = `toast-${++seq}`;
     const toast: Toast = { accent: 'primary', durationMs: 4200, ...t, id };
+    if (!toast.silent) playToastSound();
     set((s) => ({ toasts: [...s.toasts, toast].slice(-MAX_VISIBLE) }));
     return id;
   },

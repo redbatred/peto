@@ -29,6 +29,7 @@ import { useClinicAvailability } from './hooks/useClinicAvailability';
 import { slotStatus, isClinicClosedOn } from './availability';
 import { usePaymentsConfig } from '@/features/payments/usePaymentsConfig';
 import { PAYMENTS_PREVIEW } from '@/lib/config';
+import { notifyBookingAction } from '@/lib/bookingToasts';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { SecondaryButton } from '@/components/buttons/SecondaryButton';
 import { Card } from '@/components/cards/Card';
@@ -299,6 +300,12 @@ export const BookAppointmentScreen: React.FC<BookAppointmentScreenProps> = ({
         },
         {
           onSuccess: (appt) => {
+            // Instant local feedback: "Booking sent" (pending) or "Confirmed"
+            // (auto-confirm clinics), with the satisfying chime.
+            notifyBookingAction(appt.status === 'confirmed' ? 'confirmed' : 'sent', {
+              service: service.name,
+              pet: pet.name,
+            });
             // Pay-now goes into the card flow. With the hold model this works for
             // pending bookings too: the card is HELD (not charged) and only
             // captured once the clinic confirms (released if they decline).
