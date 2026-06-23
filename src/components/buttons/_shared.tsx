@@ -50,7 +50,7 @@ export const ButtonBody: React.FC<{
   return (
     <>
       {leftIcon ? <View>{leftIcon}</View> : null}
-      <AppText variant="button" style={{ color: textColor }}>
+      <AppText variant="button" numberOfLines={1} adjustsFontSizeToFit style={{ color: textColor, flexShrink: 1 }}>
         {label}
       </AppText>
       {rightIcon ? <View>{rightIcon}</View> : null}

@@ -337,8 +337,8 @@ export const BusinessDashboardScreen: React.FC = () => {
           {/* Service Performance */}
           <Card padded>
             <View style={styles.rowBetween}>
-              <AppText variant="h4" style={{ flex: 1 }}>{t('business.dashboardServicePerformance')}</AppText>
-              <AppText variant="caption" color="secondary">{t('business.dashboardThisMonth')} ∨</AppText>
+              <AppText variant="h4" numberOfLines={1} style={{ flex: 1, marginRight: 8 }}>{t('business.dashboardServicePerformance')}</AppText>
+              <AppText variant="caption" color="secondary" numberOfLines={1}>{t('business.dashboardThisMonth')} ∨</AppText>
             </View>
             <View style={{ alignItems: 'center', marginVertical: 12 }}>
               <DonutChart slices={donutSlices} totalLabel={formatRevenue(revTotalCents)} />
@@ -346,8 +346,8 @@ export const BusinessDashboardScreen: React.FC = () => {
             {groupRevenue.map((g) => (
               <View key={g.label} style={styles.legendRow}>
                 <View style={[styles.dot, { backgroundColor: g.color }]} />
-                <AppText variant="caption" style={{ flex: 1 }}>{g.label}</AppText>
-                <AppText variant="caption" color="secondary">{formatRevenue(g.cents)}</AppText>
+                <AppText variant="caption" numberOfLines={1} style={{ flex: 1, marginRight: 8 }}>{g.label}</AppText>
+                <AppText variant="caption" color="secondary" numberOfLines={1}>{formatRevenue(g.cents)}</AppText>
               </View>
             ))}
           </Card>

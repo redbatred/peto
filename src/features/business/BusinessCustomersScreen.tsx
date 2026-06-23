@@ -94,7 +94,7 @@ function AvatarBadge({
   if (status === 'new') {
     return (
       <View style={[styles.avatarBadge, { backgroundColor: theme.colors.success }]}>
-        <AppText style={{ color: 'white', fontSize: 7, fontWeight: '700' }}>NEW</AppText>
+        <Feather name="star" size={9} color="white" />
       </View>
     );
   }
@@ -175,7 +175,7 @@ function CustomerCard({
         {/* Avatar + status badge overlay */}
         <View style={{ position: 'relative' }}>
           <View style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}>
-            <AppText variant="h4" color="brand">{customerInitials(customer.fullName)}</AppText>
+            <AppText variant="h4" color="brand" style={{ includeFontPadding: false, textAlign: 'center' }}>{customerInitials(customer.fullName)}</AppText>
           </View>
           <AvatarBadge status={customer.status} theme={theme} />
         </View>

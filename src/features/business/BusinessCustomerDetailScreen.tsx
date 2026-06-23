@@ -29,6 +29,7 @@ import { EmptyState } from '@/components/feedback/EmptyState';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { SecondaryButton } from '@/components/buttons/SecondaryButton';
 import { BusinessHeader } from './components/BusinessHeader';
+import { BusinessStatCard } from './components/BusinessStatCard';
 import type { BusinessCustomer, BusinessBooking, CustomerStatus } from '@/types';
 
 // ── Constants ──────────────────────────────────────────────────────────────────
@@ -170,7 +171,7 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
     if (status === 'new') {
       return (
         <View style={[styles.statusDot, { backgroundColor: theme.colors.success }]}>
-          <AppText style={{ color: 'white', fontSize: 7, fontWeight: '700' }}>NEW</AppText>
+          <Feather name="star" size={10} color="white" />
         </View>
       );
     }
@@ -203,14 +204,14 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
           <View style={styles.heroRow}>
             <View style={styles.avatarWrap}>
               <View style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}>
-                <AppText variant="h2" color="brand">{customerInitials(customer.fullName)}</AppText>
+                <AppText variant="h2" color="brand" style={{ includeFontPadding: false, textAlign: 'center' }}>{customerInitials(customer.fullName)}</AppText>
               </View>
               {statusBadgeOverlay(customer.status)}
             </View>
 
             <View style={styles.heroInfo}>
               <View style={styles.heroNameRow}>
-                <AppText variant="h2">{customer.fullName}</AppText>
+                <AppText variant="h2" numberOfLines={1} style={{ flexShrink: 1 }}>{customer.fullName}</AppText>
                 <Feather
                   name="check-circle"
                   size={14}
@@ -219,9 +220,9 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
                 />
               </View>
 
-              <AppText variant="bodySm" color="secondary">{petDescriptor(customer, t)}</AppText>
+              <AppText variant="bodySm" color="secondary" numberOfLines={1}>{petDescriptor(customer, t)}</AppText>
 
-              <AppText variant="caption" color="secondary">
+              <AppText variant="caption" color="secondary" numberOfLines={1}>
                 {t('business.customerDetailSince', { date: format(new Date(customer.firstBookingAt), 'MMMM yyyy') })}
               </AppText>
 
@@ -229,7 +230,8 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
                 <Feather name="star" size={12} color={VIP_GOLD} />
                 <AppText
                   variant="caption"
-                  style={{ color: VIP_GOLD, marginLeft: 4, fontWeight: '700' }}
+                  numberOfLines={1}
+                  style={{ color: VIP_GOLD, marginLeft: 4, fontWeight: '700', flexShrink: 1 }}
                 >
                   {t('business.customerDetailPts', { count: customer.loyaltyPoints })}
                 </AppText>
@@ -247,16 +249,11 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
             gap: 10,
             paddingBottom: 4,
             marginBottom: theme.spacing.lg,
+            alignItems: 'flex-start',
           }}
         >
           {STATS.map((s) => (
-            <Card key={s.label} style={styles.statCard}>
-              <View style={styles.statIconBox}>
-                <Feather name={s.icon} size={16} color={s.toneColor} />
-              </View>
-              <AppText variant="h3" style={{ color: s.toneColor, marginTop: 8 }}>{s.value}</AppText>
-              <AppText variant="caption" color="secondary">{s.label}</AppText>
-            </Card>
+            <BusinessStatCard key={s.label} icon={s.icon} color={s.toneColor} value={s.value} label={s.label} width={150} />
           ))}
         </ScrollView>
 
@@ -308,11 +305,11 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
                       <FontAwesome5 name="paw" size={20} color={theme.colors.primary} />
                     </View>
                   )}
-                  <AppText variant="h4" style={{ textAlign: 'center' }}>{pet.name}</AppText>
-                  <AppText variant="caption" color="secondary" style={{ textTransform: 'capitalize' }}>
+                  <AppText variant="h4" numberOfLines={1} style={{ textAlign: 'center' }}>{pet.name}</AppText>
+                  <AppText variant="caption" color="secondary" numberOfLines={1} style={{ textTransform: 'capitalize' }}>
                     {pet.species}
                   </AppText>
-                  <AppText variant="caption" color="secondary">
+                  <AppText variant="caption" color="secondary" numberOfLines={1}>
                     {t('business.customerDetailVisits', { count: petVisitCount(pet.id) })}
                   </AppText>
                 </Card>
@@ -349,11 +346,11 @@ export const BusinessCustomerDetailScreen: React.FC = () => {
                     </View>
 
                     <View style={styles.bookingInfo}>
-                      <AppText variant="h4">{b.service.name}</AppText>
-                      <AppText variant="caption" color="secondary">
+                      <AppText variant="h4" numberOfLines={1}>{b.service.name}</AppText>
+                      <AppText variant="caption" color="secondary" numberOfLines={1}>
                         {b.pet.name} · {format(new Date(b.startsAt), 'dd MMM yyyy')}
                       </AppText>
-                      <AppText variant="caption" color="secondary">
+                      <AppText variant="caption" color="secondary" numberOfLines={1}>
                         {b.service.currency} {(b.service.priceCents / 100).toFixed(0)}
                       </AppText>
                     </View>

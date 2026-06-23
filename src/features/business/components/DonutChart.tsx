@@ -22,6 +22,9 @@ const STROKE = 18;
 const RADIUS = (SIZE - STROKE) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 const CENTER = SIZE / 2;
+// Usable width of the hole in the middle of the ring; the center label is
+// clamped to this so it can never paint on top of the donut.
+const INNER = SIZE - STROKE * 2 - 4;
 
 export const DonutChart: React.FC<DonutChartProps> = ({ slices, totalLabel, style }) => {
   const theme = useTheme();
@@ -76,19 +79,32 @@ export const DonutChart: React.FC<DonutChartProps> = ({ slices, totalLabel, styl
           </G>
         </Svg>
 
-        {/* Center label */}
+        {/* Center label. Clamped to the inner hole and auto-scaled so long
+            localized text never spills onto the ring. */}
         <View
           style={{
             position: 'absolute',
             inset: 0,
             alignItems: 'center',
             justifyContent: 'center',
+            paddingHorizontal: 4,
           }}
         >
-          <AppText variant="label" style={{ fontSize: 11, textAlign: 'center' }}>
+          <AppText
+            variant="label"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            style={{ fontSize: 11, textAlign: 'center', maxWidth: INNER }}
+          >
             {totalLabel}
           </AppText>
-          <AppText variant="caption" color="secondary" style={{ textAlign: 'center', fontSize: 9 }}>
+          <AppText
+            variant="caption"
+            color="secondary"
+            numberOfLines={2}
+            adjustsFontSizeToFit
+            style={{ textAlign: 'center', fontSize: 9, maxWidth: INNER }}
+          >
             {t('business.totalRevenue')}
           </AppText>
         </View>
