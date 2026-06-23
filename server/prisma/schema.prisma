@@ -163,6 +163,8 @@ model Clinic {
   conversations Conversation[]
   blocks        Block[]
   favoritedBy   Favorite[]
+  commissionEntries CommissionEntry[]
+  statements        Statement[]
 }
 
 // A pet owner's saved/bookmarked clinic.
@@ -287,6 +289,7 @@ model Appointment {
   updatedAt DateTime @updatedAt
 
   events    AppointmentEvent[]
+  commissionEntry CommissionEntry?
 
   @@index([petId, startsAt])
   @@index([clinicId, status])
@@ -527,4 +530,50 @@ model AppConfig {
   freeMode      Boolean  @default(false)
   commissionPct Float    @default(10)
   updatedAt     DateTime @updatedAt
+}
+
+/// Platform commission owed on a completed booking. Exactly one per appointment
+/// (idempotent accrual). `pct`/`basisCents`/`currency` are snapshotted at accrual
+/// so later config changes never rewrite history. Collection path is the status:
+/// pending (owed, will be billed) -> billed (rolled into a Statement) or
+/// settled_in_app (auto-collected via the in-app payment split) -> void.
+model CommissionEntry {
+  id            String      @id @default(cuid())
+  clinicId      String
+  clinic        Clinic      @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  appointmentId String      @unique
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  basisCents    Int         // booking price the commission was computed on
+  pct           Float       // commission rate snapshot at accrual time
+  amountCents   Int         // commission owed = round(basisCents * pct / 100)
+  currency      String      // snapshot of the service currency (ALL | EUR | ...)
+  status        String      @default("pending") // pending | settled_in_app | billed | void
+  statementId   String?
+  statement     Statement?  @relation(fields: [statementId], references: [id], onDelete: SetNull)
+  createdAt     DateTime    @default(now())
+
+  @@index([clinicId, status])
+  @@index([statementId])
+}
+
+/// A monthly, per-currency billing statement for one clinic. Pending commission
+/// entries for the period roll into it when issued; the admin then marks it paid
+/// (Phase 1: manual / out-of-band; Phase 2: auto-charged via the payment provider).
+model Statement {
+  id          String   @id @default(cuid())
+  clinicId    String
+  clinic      Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  periodStart DateTime
+  periodEnd   DateTime
+  currency    String
+  totalCents  Int      @default(0)
+  status      String   @default("issued") // issued | paid | void
+  issuedAt    DateTime @default(now())
+  paidAt      DateTime?
+  paidNote    String?  // free-text: how it was settled (bank transfer ref, etc.)
+  createdAt   DateTime @default(now())
+
+  entries     CommissionEntry[]
+
+  @@index([clinicId, status])
 }

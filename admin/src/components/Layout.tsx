@@ -15,6 +15,7 @@ const NAV: { to: string; label: string; icon: (p: { size?: number }) => React.Re
   { to: '/waitlist', label: 'Waitlist', icon: Icons.mail, section: 'waitlist' },
   { to: '/audit', label: 'Audit', icon: Icons.shield },
   { to: '/live', label: 'Live', icon: Icons.pulse },
+  { to: '/commissions', label: 'Commissions', icon: Icons.download },
   { to: '/settings', label: 'Pricing', icon: Icons.star },
 ];
 

@@ -11,6 +11,7 @@ import { adminService } from './admin.service';
 import { isAdminPushConfigured, notifyAdmins } from './admin.push';
 import { waitlistService } from '@/modules/waitlist/waitlist.service';
 import { configService } from '@/modules/config/config.service';
+import { commissionService } from '@/modules/commissions/commission.service';
 import { audit } from '@/utils/audit';
 
 const router = Router();
@@ -273,6 +274,42 @@ router.patch('/config', async (req: AdminRequest, res, next) => {
       action: 'admin.config_update', metadata: patch, ip: req.ip,
     });
     res.json(config);
+  } catch (err) { next(err); }
+});
+
+// ── Commissions: per-clinic ledger + statement issuance / settlement ──────────
+router.get('/commissions', async (_req: AdminRequest, res, next) => {
+  try { res.json(await commissionService.adminOverview()); } catch (err) { next(err); }
+});
+
+router.get('/commissions/:clinicId', async (req: AdminRequest, res, next) => {
+  try { res.json(await commissionService.adminClinicLedger(req.params.clinicId)); } catch (err) { next(err); }
+});
+
+// Roll the clinic's pending commission into per-currency statements.
+router.post('/commissions/:clinicId/issue', async (req: AdminRequest, res, next) => {
+  try {
+    const result = await commissionService.issueForClinic(req.params.clinicId);
+    void audit({
+      actorType: 'admin', actorId: req.adminId, actorLabel: await adminLabel(req.adminId),
+      action: 'admin.commission_issue', targetType: 'clinic', targetId: req.params.clinicId,
+      metadata: { statements: result.statements.length }, ip: req.ip,
+    });
+    res.json(result);
+  } catch (err) { next(err); }
+});
+
+// Mark a statement settled (Phase 1: manual / out-of-band).
+router.post('/statements/:id/pay', async (req: AdminRequest, res, next) => {
+  try {
+    const note = typeof (req.body as { note?: unknown }).note === 'string' ? (req.body as { note: string }).note : undefined;
+    const statement = await commissionService.markStatementPaid(req.params.id, note);
+    void audit({
+      actorType: 'admin', actorId: req.adminId, actorLabel: await adminLabel(req.adminId),
+      action: 'admin.statement_paid', targetType: 'statement', targetId: req.params.id,
+      metadata: { note }, ip: req.ip,
+    });
+    res.json(statement);
   } catch (err) { next(err); }
 });
 

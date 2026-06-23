@@ -17,6 +17,7 @@ import { loginLimiter, passwordResetLimiter, emailVerifyLimiter, emailConfirmLim
 import { hashPassword } from '@/utils/password';
 import { localeFromRequest, localeSchema } from '@/utils/locale';
 import { emailBooking, type BookingEmailKind } from '@/utils/mailNotify';
+import { commissionService } from '@/modules/commissions/commission.service';
 import { audit } from '@/utils/audit';
 import { notifyUserBooking } from '@/utils/notify';
 import { emitToUser } from '@/realtime/io';
@@ -127,6 +128,13 @@ router.patch('/me/locale', requireBusinessAuth, async (req: BusinessAuthedReques
     const locale = localeSchema.parse((req.body as { locale?: unknown }).locale);
     await businessService.setLocale(req.businessUserId!, locale);
     res.json({ ok: true });
+  } catch (err) { next(err); }
+});
+
+// Earnings / billing: this clinic's commission owed, statements, recent entries.
+router.get('/commissions/summary', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    res.json(await commissionService.clinicSummary(req.clinicId!));
   } catch (err) { next(err); }
 });
 
@@ -454,6 +462,10 @@ router.patch('/bookings/:id/status', requireBusinessAuth, async (req: BusinessAu
         },
       },
     });
+
+    // Accrue platform commission when a booking completes (idempotent + self-
+    // gating on status; the reconcile safety net covers any lost write).
+    void commissionService.accrueForAppointment(updated);
 
     // Notify the pet owner of the status change (best-effort).
     void notifyUserBooking(

@@ -541,7 +541,19 @@ export const BusinessProfileScreen: React.FC = () => {
 
   const DangerZone = () => (
     <Card style={{ marginHorizontal: H_PAD, marginTop: theme.spacing.xl, marginBottom: theme.spacing.sm }}>
-      <AppText variant="label" color="secondary" style={{ marginBottom: 12 }}>{t('business.profileLegal')}</AppText>
+      <AppText variant="label" color="secondary" style={{ marginBottom: 12 }}>{t('business.profileBilling')}</AppText>
+      <Pressable
+        onPress={() => router.push('/business-earnings' as any)}
+        style={({ pressed }) => [styles.dangerRow, pressed && { opacity: 0.7 }]}
+      >
+        <View style={[styles.menuIconBox, { borderRadius: theme.radii.md }]}>
+          <Feather name="dollar-sign" size={18} color={theme.colors.primary} />
+        </View>
+        <AppText variant="body" style={{ flex: 1 }}>{t('business.earningsTitle')}</AppText>
+        <Feather name="chevron-right" size={16} color={theme.colors.textTertiary} />
+      </Pressable>
+
+      <AppText variant="label" color="secondary" style={{ marginBottom: 12, marginTop: 20 }}>{t('business.profileLegal')}</AppText>
       <Pressable
         onPress={() => router.push('/legal?doc=privacy' as any)}
         style={({ pressed }) => [styles.dangerRow, pressed && { opacity: 0.7 }]}

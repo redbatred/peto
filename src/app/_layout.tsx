@@ -218,6 +218,10 @@ function RouterStack() {
         options={{ animation: 'slide_from_right', headerShown: false }}
       />
       <Stack.Screen
+        name="business-earnings"
+        options={{ animation: 'slide_from_right', headerShown: false }}
+      />
+      <Stack.Screen
         name="business-sign-up"
         options={{ headerShown: false, animation: 'slide_from_right' }}
       />
