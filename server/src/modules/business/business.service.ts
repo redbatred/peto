@@ -193,7 +193,7 @@ export const businessService = {
   },
 
   /** Change a business user's password: revokes other sessions, re-issues this one. */
-  async changePassword(businessUserId: string, currentPassword: string, newPassword: string) {
+  async changePassword(businessUserId: string, currentPassword: string, newPassword: string, locale?: SupportedLocale) {
     const user = await prisma.businessUser.findUnique({
       where: { id: businessUserId },
       select: { id: true, clinicId: true, passwordHash: true, email: true, locale: true },
@@ -206,7 +206,7 @@ export const businessService = {
       data:  { passwordHash: await hashPassword(newPassword), tokenVersion: { increment: 1 } },
       select: { id: true, clinicId: true, tokenVersion: true },
     });
-    emailPasswordChanged(user.email, user.locale);
+    emailPasswordChanged(user.email, locale ?? user.locale);
     return {
       accessToken:  signBusinessAccessToken(updated.id, updated.clinicId, updated.tokenVersion),
       refreshToken: signBusinessRefreshToken(updated.id, updated.clinicId, updated.tokenVersion),
@@ -252,7 +252,7 @@ export const businessService = {
   },
 
   /** Confirm a verification code and mark the business email verified. */
-  async confirmEmailVerification(businessUserId: string, code: string): Promise<void> {
+  async confirmEmailVerification(businessUserId: string, code: string, locale?: SupportedLocale): Promise<void> {
     const user = await prisma.businessUser.findUnique({ where: { id: businessUserId }, select: { id: true, emailVerified: true, email: true, locale: true } });
     if (!user) throw new HttpError(404, 'Account not found');
     if (user.emailVerified) return;
@@ -269,6 +269,6 @@ export const businessService = {
       prisma.businessEmailVerification.deleteMany({ where: { businessUserId, usedAt: null } }),
     ]);
 
-    emailWelcome(user.email, 'business', user.locale);
+    emailWelcome(user.email, 'business', locale ?? user.locale);
   },
 };

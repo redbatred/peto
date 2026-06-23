@@ -124,7 +124,7 @@ router.post('/verify-email/request', requireAuth, emailVerifyLimiter, async (req
 router.post('/verify-email/confirm', requireAuth, emailConfirmLimiter, async (req: AuthedRequest, res, next) => {
   try {
     const { code } = verifyEmailSchema.parse(req.body);
-    await authService.confirmEmailVerification(req.userId!, code);
+    await authService.confirmEmailVerification(req.userId!, code, localeFromRequest(req));
     res.json({ ok: true });
   } catch (err) {
     next(err);

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { prisma } from '@/prisma/client';
 import { requireAuth, type AuthedRequest } from '@/middleware/auth';
+import { localeFromRequest } from '@/utils/locale';
 import { appointmentsService } from './appointments.service';
 import {
   createAppointmentSchema,
@@ -23,7 +24,7 @@ router.get('/', async (req: AuthedRequest, res, next) => {
 router.post('/', async (req: AuthedRequest, res, next) => {
   try {
     const data = createAppointmentSchema.parse(req.body);
-    const appointment = await appointmentsService.createAppointment(req.userId!, data);
+    const appointment = await appointmentsService.createAppointment(req.userId!, data, localeFromRequest(req));
     res.status(201).json(appointment);
   } catch (err) { next(err); }
 });
@@ -40,7 +41,7 @@ router.patch('/:id/notes', async (req: AuthedRequest, res, next) => {
 router.patch('/:id/reschedule', async (req: AuthedRequest, res, next) => {
   try {
     const { startsAt } = rescheduleAppointmentSchema.parse(req.body);
-    const appointment = await appointmentsService.rescheduleAppointment(req.params.id, req.userId!, startsAt);
+    const appointment = await appointmentsService.rescheduleAppointment(req.params.id, req.userId!, startsAt, localeFromRequest(req));
     res.json(appointment);
   } catch (err) { next(err); }
 });
@@ -48,7 +49,7 @@ router.patch('/:id/reschedule', async (req: AuthedRequest, res, next) => {
 router.patch('/:id/cancel', async (req: AuthedRequest, res, next) => {
   try {
     const { reason } = cancelAppointmentSchema.parse(req.body ?? {});
-    const appointment = await appointmentsService.cancelAppointment(req.params.id, req.userId!, reason);
+    const appointment = await appointmentsService.cancelAppointment(req.params.id, req.userId!, reason, localeFromRequest(req));
     res.json(appointment);
   } catch (err) { next(err); }
 });

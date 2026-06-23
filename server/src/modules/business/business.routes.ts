@@ -108,7 +108,7 @@ const businessNotifyPrefsSchema = z.object({
 router.patch('/me/password', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
   try {
     const { currentPassword, newPassword } = businessChangePasswordSchema.parse(req.body);
-    const tokens = await businessService.changePassword(req.businessUserId!, currentPassword, newPassword);
+    const tokens = await businessService.changePassword(req.businessUserId!, currentPassword, newPassword, localeFromRequest(req));
     void audit({ actorType: 'business', actorId: req.businessUserId, action: 'account.password_change', targetType: 'business', targetId: req.businessUserId, ip: req.ip });
     res.json(tokens);
   } catch (err) { next(err); }
@@ -139,7 +139,7 @@ router.post('/auth/verify-email/request', requireBusinessAuth, emailVerifyLimite
 router.post('/auth/verify-email/confirm', requireBusinessAuth, emailConfirmLimiter, async (req: BusinessAuthedRequest, res, next) => {
   try {
     const { code } = businessVerifyEmailSchema.parse(req.body);
-    await businessService.confirmEmailVerification(req.businessUserId!, code);
+    await businessService.confirmEmailVerification(req.businessUserId!, code, localeFromRequest(req));
     res.json({ ok: true });
   } catch (err) { next(err); }
 });

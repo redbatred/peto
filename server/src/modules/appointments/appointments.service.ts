@@ -2,6 +2,7 @@ import { prisma } from '@/prisma/client';
 import { HttpError } from '@/middleware/error';
 import { notifyClinic } from '@/utils/notify';
 import { emailBooking } from '@/utils/mailNotify';
+import type { SupportedLocale } from '@/utils/locale';
 import { notifyAdmins } from '@/modules/admin/admin.push';
 import { emitToClinic } from '@/realtime/io';
 import { RT } from '@/realtime/events';
@@ -60,7 +61,7 @@ export const appointmentsService = {
     });
   },
 
-  async createAppointment(userId: string, input: CreateAppointmentInput) {
+  async createAppointment(userId: string, input: CreateAppointmentInput, locale?: SupportedLocale) {
     const pet = await prisma.pet.findFirst({ where: { id: input.petId, ownerId: userId } });
     if (!pet) throw new HttpError(404, 'Pet not found');
 
@@ -121,10 +122,18 @@ export const appointmentsService = {
       tag: 'booking',
     });
 
+    // The booking request carries the customer's live app language; prefer it
+    // over the stored locale and refresh the stored value so the day-before
+    // reminder (sent without a request) matches too.
+    const customerLocale = locale ?? user?.locale;
+    if (locale && user && user.locale !== locale) {
+      void prisma.user.update({ where: { id: userId }, data: { locale } }).catch(() => {});
+    }
+
     // Email the customer (confirmation or pending request) and the clinic owner.
     if (user?.email) {
       emailBooking(status === 'confirmed' ? 'confirmed' : 'requested', {
-        to: user.email, locale: user.locale, audience: 'consumer',
+        to: user.email, locale: customerLocale, audience: 'consumer',
         clinicName: clinic.name, serviceName: service.name, petName: pet.name,
         startsAt, appointmentId: appointment.id,
       });
@@ -151,7 +160,7 @@ export const appointmentsService = {
   },
 
   /** Move an upcoming (pending/confirmed) appointment to a new time. */
-  async rescheduleAppointment(id: string, userId: string, startsAtIso: string) {
+  async rescheduleAppointment(id: string, userId: string, startsAtIso: string, locale?: SupportedLocale) {
     const existing = await prisma.appointment.findFirst({
       where:   { id, pet: { ownerId: userId } },
       include: {
@@ -196,7 +205,7 @@ export const appointmentsService = {
     const owner = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, locale: true } });
     if (owner?.email) {
       emailBooking('rescheduled', {
-        to: owner.email, locale: owner.locale, audience: 'consumer',
+        to: owner.email, locale: locale ?? owner.locale, audience: 'consumer',
         clinicName: existing.clinic.name, serviceName: existing.service.name, petName: existing.pet.name,
         startsAt, previousStartsAt: existing.startsAt, appointmentId: id,
       });
@@ -205,7 +214,7 @@ export const appointmentsService = {
     return updated;
   },
 
-  async cancelAppointment(id: string, userId: string, reason?: string) {
+  async cancelAppointment(id: string, userId: string, reason?: string, locale?: SupportedLocale) {
     const existing = await prisma.appointment.findFirst({
       where:   { id, pet: { ownerId: userId } },
       include: {
@@ -252,7 +261,7 @@ export const appointmentsService = {
     const owner = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, locale: true } });
     if (owner?.email) {
       emailBooking('cancelled', {
-        to: owner.email, locale: owner.locale, audience: 'consumer',
+        to: owner.email, locale: locale ?? owner.locale, audience: 'consumer',
         clinicName: existing.clinic.name, serviceName: existing.service.name, petName: existing.pet.name,
         startsAt: existing.startsAt, reason, appointmentId: id,
       });

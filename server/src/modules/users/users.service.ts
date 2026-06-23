@@ -3,6 +3,7 @@ import { HttpError } from '@/middleware/error';
 import { hashPassword, verifyPassword } from '@/utils/password';
 import { signAccessToken, signRefreshToken } from '@/utils/jwt';
 import { emailPasswordChanged } from '@/utils/mailNotify';
+import type { SupportedLocale } from '@/utils/locale';
 import type { UpdateProfileInput } from './users.schemas';
 
 /** Public user fields returned to the client (never includes passwordHash). */
@@ -68,7 +69,7 @@ export const usersService = {
   },
 
   /** Change a password-account's password (verifies the current one first). */
-  async changePassword(userId: string, currentPassword: string, newPassword: string) {
+  async changePassword(userId: string, currentPassword: string, newPassword: string, locale?: SupportedLocale) {
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: { id: true, passwordHash: true, email: true, locale: true },
@@ -86,7 +87,7 @@ export const usersService = {
       data:  { passwordHash: await hashPassword(newPassword), tokenVersion: { increment: 1 } },
       select: { id: true, tokenVersion: true },
     });
-    emailPasswordChanged(user.email, user.locale);
+    emailPasswordChanged(user.email, locale ?? user.locale);
     return {
       accessToken:  signAccessToken(updated.id, updated.tokenVersion),
       refreshToken: signRefreshToken(updated.id, updated.tokenVersion),

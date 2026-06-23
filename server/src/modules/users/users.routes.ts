@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { requireAuth, type AuthedRequest } from '@/middleware/auth';
 import { updateProfileSchema, changePasswordSchema } from './users.schemas';
 import { usersService } from './users.service';
+import { localeFromRequest } from '@/utils/locale';
 import { audit } from '@/utils/audit';
 
 const router = Router();
@@ -28,7 +29,7 @@ router.patch('/me', requireAuth, async (req: AuthedRequest, res, next) => {
 router.patch('/me/password', requireAuth, async (req: AuthedRequest, res, next) => {
   try {
     const { currentPassword, newPassword } = changePasswordSchema.parse(req.body);
-    const tokens = await usersService.changePassword(req.userId!, currentPassword, newPassword);
+    const tokens = await usersService.changePassword(req.userId!, currentPassword, newPassword, localeFromRequest(req));
     void audit({ actorType: 'user', actorId: req.userId, action: 'account.password_change', targetType: 'user', targetId: req.userId, ip: req.ip });
     res.json(tokens);
   } catch (err) {

@@ -98,7 +98,7 @@ export const authService = {
   },
 
   /** Confirm a verification code and mark the email verified. */
-  async confirmEmailVerification(userId: string, code: string): Promise<void> {
+  async confirmEmailVerification(userId: string, code: string, locale?: SupportedLocale): Promise<void> {
     const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, emailVerified: true, email: true, locale: true } });
     if (!user) throw new HttpError(404, 'User not found');
     if (user.emailVerified) return;
@@ -117,7 +117,7 @@ export const authService = {
       prisma.emailVerification.deleteMany({ where: { userId, usedAt: null } }),
     ]);
 
-    emailWelcome(user.email, 'consumer', user.locale);
+    emailWelcome(user.email, 'consumer', locale ?? user.locale);
   },
 
   async login(input: LoginInput) {
