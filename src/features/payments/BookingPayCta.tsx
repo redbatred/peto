@@ -53,6 +53,11 @@ export const BookingPayCta: React.FC<{ appointmentId: string }> = ({ appointment
     );
   }
 
+  // Offer pay-by-card on the detail only for a CONFIRMED, not-yet-paid booking:
+  // the customer chose pay-at-clinic and can switch to card before the visit.
+  // (Card chosen at booking already holds it -> a chip above; a still-pending
+  // request shows nothing here until the clinic accepts it.)
+  if (!data.bookingConfirmed) return null;
   if (!data.payable && !PAYMENTS_PREVIEW) return null;
 
   return (
