@@ -183,7 +183,7 @@ function CustomerCard({
         {/* Center: name, descriptor, meta */}
         <View style={styles.infoCol}>
           <View style={styles.nameRow}>
-            <AppText variant="h4">{customer.fullName}</AppText>
+            <AppText variant="h4" numberOfLines={1} style={{ flexShrink: 1 }}>{customer.fullName}</AppText>
             <Feather
               name="check-circle"
               size={13}
@@ -192,7 +192,7 @@ function CustomerCard({
             />
           </View>
 
-          <AppText variant="caption" color="secondary">
+          <AppText variant="caption" color="secondary" numberOfLines={1}>
             {customer.pets.length} {customer.pets.length === 1 ? t('business.customersPet') : t('business.customersPets')} · {petDescriptor(customer, t)}
           </AppText>
 
@@ -200,8 +200,8 @@ function CustomerCard({
             {customer.nextBookingAt && (
               <>
                 <Feather name="calendar" size={11} color={theme.colors.textSecondary} />
-                <AppText variant="caption" color="secondary" style={{ marginLeft: 4, marginRight: 10 }}>
-                  {t('business.customersNext')}: {format(new Date(customer.nextBookingAt), 'MMM d, yyyy')}
+                <AppText variant="caption" color="secondary" numberOfLines={1} style={{ marginLeft: 4, marginRight: 10 }}>
+                  {t('business.customersNext')}: {format(new Date(customer.nextBookingAt), 'd MMM')}
                 </AppText>
               </>
             )}
@@ -450,7 +450,7 @@ export const BusinessCustomersScreen: React.FC = () => {
 const styles = StyleSheet.create({
   heroBanner:   { position: 'relative', justifyContent: 'center', padding: 20, minHeight: 158 },
   heroIllustration: { position: 'absolute', right: -14, bottom: -30, width: 224, height: 178, zIndex: 0 },
-  heroText:     { zIndex: 1, alignSelf: 'flex-start' },
+  heroText:     { zIndex: 1, alignSelf: 'flex-start', maxWidth: '64%' },
   statCard:     { width: 160, paddingTop: 12, paddingBottom: 12, paddingHorizontal: 12 },
   statRow:      { flexDirection: 'row', alignItems: 'center' },
   statIconBox:  { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },

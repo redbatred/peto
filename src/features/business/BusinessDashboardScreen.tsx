@@ -196,7 +196,7 @@ export const BusinessDashboardScreen: React.FC = () => {
         {/* ── Greeting ─────────────────────────────────────────────────────── */}
         <View style={{ paddingHorizontal: H_PAD, marginTop: 20, marginBottom: 24 }}>
           <AppText variant="h1">{greeting(t)}</AppText>
-          <AppText variant="h1">{clinic?.name ?? t('business.dashboardYourBusiness')}</AppText>
+          <AppText variant="h1" numberOfLines={2}>{clinic?.name ?? t('business.dashboardYourBusiness')}</AppText>
           <AppText variant="body" color="secondary" style={{ marginTop: 4 }}>
             {t('business.dashboardSubtitle')}
           </AppText>
@@ -250,10 +250,10 @@ export const BusinessDashboardScreen: React.FC = () => {
         <View style={{ paddingHorizontal: H_PAD, marginTop: 24 }}>
           <Card elevated padded>
             <View style={styles.rowBetween}>
-              <AppText variant="h3">{t('business.dashboardRevenueOverview')}</AppText>
-              <AppText variant="bodySm" color="secondary">{t('business.dashboardThisWeek')} ∨</AppText>
+              <AppText variant="h3" numberOfLines={1} style={{ flexShrink: 1, marginRight: 8 }}>{t('business.dashboardRevenueOverview')}</AppText>
+              <AppText variant="bodySm" color="secondary" numberOfLines={1}>{t('business.dashboardThisWeek')} ∨</AppText>
             </View>
-            <AppText variant="h1" style={{ marginTop: 4 }}>{formatRevenue(revTotalCents)}</AppText>
+            <AppText variant="h1" numberOfLines={1} adjustsFontSizeToFit style={{ marginTop: 4 }}>{formatRevenue(revTotalCents)}</AppText>
             <AppText variant="bodySm" color="success" style={{ marginBottom: 16 }}>
               {t('business.dashboardVsLastWeek', { pct: '+0%' })}
             </AppText>

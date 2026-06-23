@@ -44,7 +44,15 @@ export const BusinessStatCard: React.FC<BusinessStatCardProps> = ({
         <View style={styles.iconBox}>
           <Feather name={icon} size={16} color={color} />
         </View>
-        <AppText variant="h3" style={{ color, marginLeft: 10 }}>
+        {/* Shrink + auto-scale so large/long amounts stay inside the card instead
+            of overflowing its width. */}
+        <AppText
+          variant="h3"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.6}
+          style={{ color, marginLeft: 10, flexShrink: 1 }}
+        >
           {value}
         </AppText>
       </View>
@@ -52,7 +60,7 @@ export const BusinessStatCard: React.FC<BusinessStatCardProps> = ({
         {label}
       </AppText>
       {sub ? (
-        <AppText variant="caption" color="secondary">
+        <AppText variant="caption" color="secondary" numberOfLines={1}>
           {sub}
         </AppText>
       ) : null}
