@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Dimensions, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { PawPrintIcon } from 'phosphor-react-native';
@@ -11,6 +12,8 @@ import { AppText } from '@/components/typography/AppText';
 import { Card } from '@/components/cards/Card';
 import { Badge, type BadgeTone } from '@/components/feedback/Badge';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { ErrorState } from '@/components/feedback/ErrorState';
+import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { BusinessHeader } from './components/BusinessHeader';
 import { BusinessStatCard } from './components/BusinessStatCard';
 import { SectionHeader } from '@/components/layout/SectionHeader';
@@ -37,7 +40,8 @@ export const BusinessEarningsScreen: React.FC = () => {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
-  const { summary, isLoading, refetch } = useCommissionSummary();
+  const insets = useSafeAreaInsets();
+  const { summary, isLoading, isError, refetch } = useCommissionSummary();
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = async () => {
@@ -62,14 +66,16 @@ export const BusinessEarningsScreen: React.FC = () => {
           : t('business.commissionPending');
 
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+    <ScreenContainer padded={false} bottomSafe={false}>
       <BusinessHeader title={t('business.earningsTitle')} backMode onLeftPress={() => router.back()} />
 
       {isLoading && !summary ? (
         <View style={styles.center}><ActivityIndicator color={theme.colors.primary} /></View>
+      ) : isError && !summary ? (
+        <View style={styles.center}><ErrorState onRetry={refetch} /></View>
       ) : (
         <ScrollView
-          contentContainerStyle={{ padding: H_PAD, paddingBottom: 40 }}
+          contentContainerStyle={{ paddingHorizontal: H_PAD, paddingTop: 8, paddingBottom: insets.bottom + 24 }}
           showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.primary} />}
         >
@@ -153,7 +159,7 @@ export const BusinessEarningsScreen: React.FC = () => {
                     <View style={{ flex: 1 }}>
                       <AppText variant="body" style={styles.amount}>{formatMoney(s.totalCents, s.currency)}</AppText>
                       <AppText variant="caption" color="secondary">
-                        {t('business.earningsIssuedOn', { date: format(new Date(s.issuedAt), 'MMM d, yyyy') })}
+                        {t('business.earningsIssuedOn', { date: format(new Date(s.issuedAt), 'd MMM yyyy') })}
                       </AppText>
                     </View>
                     <Badge tone={STATEMENT_TONE[s.status]} label={statementStatusLabel(s.status)} />
@@ -176,7 +182,7 @@ export const BusinessEarningsScreen: React.FC = () => {
                         {e.petName ? ` · ${e.petName}` : ''}
                       </AppText>
                       <AppText variant="caption" color="secondary">
-                        {e.startsAt ? format(new Date(e.startsAt), 'MMM d, yyyy') : ''}
+                        {e.startsAt ? format(new Date(e.startsAt), 'd MMM yyyy') : ''}
                       </AppText>
                     </View>
                     <View style={{ alignItems: 'flex-end', gap: 4 }}>
@@ -190,7 +196,7 @@ export const BusinessEarningsScreen: React.FC = () => {
           ) : null}
         </ScrollView>
       )}
-    </View>
+    </ScreenContainer>
   );
 };
 
