@@ -92,6 +92,26 @@ export const mangopay = {
     return u.Id;
   },
 
+  /** Create a wallet owned by `ownerId` (used for Peto's platform wallet). */
+  async createWallet(p: { ownerId: string; currency: string; description?: string }): Promise<string> {
+    const w = await call<{ Id: string }>('POST', '/wallets', {
+      Owners: [p.ownerId],
+      Description: p.description ?? 'Peto platform wallet',
+      Currency: p.currency,
+    });
+    return w.Id;
+  },
+
+  async listHooks(): Promise<Array<{ Id: string; EventType: string; Url: string; Status: string }>> {
+    return call('GET', '/hooks');
+  },
+  async createHook(p: { eventType: string; url: string }): Promise<{ Id: string }> {
+    return call('POST', '/hooks', { EventType: p.eventType, Url: p.url });
+  },
+  async updateHook(id: string, p: { url?: string; status?: string }): Promise<unknown> {
+    return call('PUT', `/hooks/${id}`, { Url: p.url, Status: p.status });
+  },
+
   /** Hosted card PayIn: returns the URL the app opens for the customer to pay. */
   async createCardWebPayIn(p: {
     authorId: string;
