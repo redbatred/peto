@@ -382,6 +382,7 @@ export interface BusinessCustomer {
   lastBooking: ISODateString;
   firstBookingAt: ISODateString;
   totalBookings: number;
+  totalOrders?: number;
   nextBookingAt: ISODateString | null;
   loyaltyPoints: number;
   status: CustomerStatus;

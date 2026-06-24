@@ -39,19 +39,20 @@ import {
 
 type CustomerStatus = 'vip' | 'new' | 'active' | 'follow_up' | 'inactive';
 
+// Categorise by COMPLETED interactions (completed bookings + fulfilled orders):
+// a first completion makes them "new", a second makes them "active" (returning),
+// many makes them "vip"; dormant customers fall to follow_up / inactive.
 function computeStatus(
-  totalBookings: number,
-  firstBookingAt: string,
-  lastBooking: string,
+  completedCount: number,
+  lastInteraction: string,
   nextBookingAt: string | null,
 ): CustomerStatus {
-  const now = new Date();
-  if (totalBookings >= 8) return 'vip';
-  if (differenceInDays(now, new Date(firstBookingAt)) <= 30) return 'new';
-  const daysSinceLast = differenceInDays(now, new Date(lastBooking));
-  if (!nextBookingAt && daysSinceLast > 90) return 'inactive';
-  if (!nextBookingAt && daysSinceLast > 30) return 'follow_up';
-  return 'active';
+  if (completedCount >= 8) return 'vip';
+  const daysSinceLast = differenceInDays(new Date(), new Date(lastInteraction));
+  if (!nextBookingAt && completedCount >= 1 && daysSinceLast > 90) return 'inactive';
+  if (!nextBookingAt && completedCount >= 1 && daysSinceLast > 30) return 'follow_up';
+  if (completedCount >= 2) return 'active';
+  return 'new';
 }
 
 const router = Router();
@@ -294,6 +295,9 @@ router.post('/listings', requireBusinessAuth, async (req: BusinessAuthedRequest,
     const listing = await prisma.listing.create({
       data: { ...data, category: (data.category ?? '').trim(), clinicId: req.clinicId! },
     });
+    // A business that lists a product sells products — keep the flag in sync so
+    // store mode + the consumer storefront reflect reality.
+    await prisma.clinic.updateMany({ where: { id: req.clinicId!, sellsProducts: false }, data: { sellsProducts: true } });
     res.status(201).json(listing);
   } catch (err) { next(err); }
 });
@@ -764,11 +768,12 @@ router.get('/customers', requireBusinessAuth, async (req: BusinessAuthedRequest,
   try {
     const now = new Date();
 
-    const [rows, upcomingRows] = await Promise.all([
+    // A customer is anyone who has BOOKED or ORDERED from this business.
+    const [appts, orders, upcomingRows] = await Promise.all([
       prisma.appointment.findMany({
         where:   { clinicId: req.clinicId! },
         select: {
-          startsAt: true,
+          startsAt: true, status: true,
           pet: {
             select: {
               id: true, name: true, species: true, photoUrl: true,
@@ -778,67 +783,70 @@ router.get('/customers', requireBusinessAuth, async (req: BusinessAuthedRequest,
         },
         orderBy: { startsAt: 'desc' },
       }),
+      prisma.order.findMany({
+        where:   { clinicId: req.clinicId!, userId: { not: null } },
+        select: { createdAt: true, status: true, user: { select: { id: true, fullName: true, email: true, phone: true } } },
+        orderBy: { createdAt: 'desc' },
+      }),
       prisma.appointment.findMany({
         where:   { clinicId: req.clinicId!, startsAt: { gt: now } },
-        select: {
-          startsAt: true,
-          pet: { select: { owner: { select: { id: true } } } },
-        },
+        select: { startsAt: true, pet: { select: { owner: { select: { id: true } } } } },
         orderBy: { startsAt: 'asc' },
       }),
     ]);
 
-    // Build nextBookingAt per owner (earliest upcoming)
     const nextByOwner = new Map<string, string>();
     for (const a of upcomingRows) {
       const ownerId = a.pet.owner.id;
       if (!nextByOwner.has(ownerId)) nextByOwner.set(ownerId, a.startsAt.toISOString());
     }
 
-    const ownerMap = new Map<string, {
-      owner: { id: string; fullName: string; email: string; phone: string | null };
-      pets: Map<string, { id: string; name: string; species: string; photoUrl: string | null }>;
-      lastBooking: string;
-      firstBooking: string;
-      totalBookings: number;
-    }>();
+    type User = { id: string; fullName: string; email: string; phone: string | null };
+    type Pet = { id: string; name: string; species: string; photoUrl: string | null };
+    type Entry = {
+      user: User; pets: Map<string, Pet>;
+      firstAt: string; lastAt: string;
+      totalBookings: number; totalOrders: number; completed: number;
+    };
+    const map = new Map<string, Entry>();
+    const touch = (user: User, iso: string): Entry => {
+      let e = map.get(user.id);
+      if (!e) { e = { user, pets: new Map(), firstAt: iso, lastAt: iso, totalBookings: 0, totalOrders: 0, completed: 0 }; map.set(user.id, e); }
+      if (iso < e.firstAt) e.firstAt = iso;
+      if (iso > e.lastAt) e.lastAt = iso;
+      return e;
+    };
 
-    for (const row of rows) {
-      const { owner, ...pet } = row.pet;
-      const iso = row.startsAt.toISOString();
-      const entry = ownerMap.get(owner.id);
-      if (!entry) {
-        ownerMap.set(owner.id, {
-          owner,
-          pets: new Map([[pet.id, pet]]),
-          lastBooking:   iso,
-          firstBooking:  iso,
-          totalBookings: 1,
-        });
-      } else {
-        entry.pets.set(pet.id, pet);
-        entry.totalBookings++;
-        if (iso < entry.firstBooking) entry.firstBooking = iso;
-      }
+    for (const a of appts) {
+      const { owner, ...pet } = a.pet;
+      const e = touch(owner, a.startsAt.toISOString());
+      e.pets.set(pet.id, pet);
+      e.totalBookings++;
+      if (a.status === 'completed') e.completed++;
+    }
+    for (const o of orders) {
+      if (!o.user) continue;
+      const e = touch(o.user, o.createdAt.toISOString());
+      e.totalOrders++;
+      if (o.status === 'fulfilled') e.completed++;
     }
 
-    const customers = Array.from(ownerMap.values()).map(
-      ({ owner, pets, lastBooking, firstBooking, totalBookings }) => {
-        const nextBookingAt = nextByOwner.get(owner.id) ?? null;
-        const loyaltyPoints = totalBookings * 250;
-        const status = computeStatus(totalBookings, firstBooking, lastBooking, nextBookingAt);
+    const customers = Array.from(map.values())
+      .map((e) => {
+        const nextBookingAt = nextByOwner.get(e.user.id) ?? null;
         return {
-          ...owner,
-          pets: Array.from(pets.values()),
-          lastBooking,
-          firstBookingAt: firstBooking,
-          totalBookings,
+          ...e.user,
+          pets: Array.from(e.pets.values()),
+          lastBooking: e.lastAt,
+          firstBookingAt: e.firstAt,
+          totalBookings: e.totalBookings,
+          totalOrders: e.totalOrders,
           nextBookingAt,
-          loyaltyPoints,
-          status,
+          loyaltyPoints: e.completed * 250,
+          status: computeStatus(e.completed, e.lastAt, nextBookingAt),
         };
-      },
-    );
+      })
+      .sort((a, b) => b.lastBooking.localeCompare(a.lastBooking));
 
     res.json(customers);
   } catch (err) { next(err); }

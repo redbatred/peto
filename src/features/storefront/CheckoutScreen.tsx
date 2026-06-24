@@ -63,8 +63,9 @@ export const CheckoutScreen: React.FC = () => {
           showToast({ title: t('storefront.orderPlacedTitle'), message: t('storefront.orderPlacedBody'), icon: 'check-circle', accent: 'success' });
           router.replace(`/order/${order.id}` as never);
         },
-        onError: () => {
-          showToast({ title: t('storefront.orderFailed'), icon: 'x-circle', accent: 'danger' });
+        onError: (err: unknown) => {
+          const msg = err instanceof Error && err.message ? err.message : t('storefront.orderFailed');
+          showToast({ title: t('storefront.orderFailed'), message: msg, icon: 'x-circle', accent: 'danger' });
         },
       },
     );

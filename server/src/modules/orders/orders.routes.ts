@@ -31,12 +31,11 @@ const PlaceOrderSchema = z.object({
 router.post('/', requireAuth, async (req: AuthedRequest, res, next) => {
   try {
     const { clinicId, items, note, fulfillment, deliveryAddress, deliveryLat, deliveryLng, paymentMethod } = PlaceOrderSchema.parse(req.body);
-    const clinic = await prisma.clinic.findUnique({
-      where: { id: clinicId }, select: { id: true, name: true, sellsProducts: true },
-    });
-    if (!clinic || !clinic.sellsProducts) throw new HttpError(404, 'Store not found');
+    const clinic = await prisma.clinic.findUnique({ where: { id: clinicId }, select: { id: true, name: true } });
+    if (!clinic) throw new HttpError(404, 'Store not found');
 
-    // Price the order from the live listings (never trust client prices).
+    // Price the order from the live listings (never trust client prices). The
+    // products existing + available here is what proves the store sells.
     const ids = [...new Set(items.map((i) => i.listingId))];
     const listings = await prisma.listing.findMany({ where: { id: { in: ids }, clinicId, available: true } });
     if (listings.length !== ids.length) throw new HttpError(400, 'Some products are no longer available');

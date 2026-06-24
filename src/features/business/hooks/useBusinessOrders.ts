@@ -13,7 +13,12 @@ export function useBusinessOrders() {
   const setStatus = useMutation({
     mutationFn: ({ id, status }: { id: string; status: OrderStatus }) =>
       bizApi.patch<Order>(`/business/orders/${id}/status`, { status }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['business-orders'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['business-orders'] });
+      // A fulfilled/cancelled order changes the customer's standing + stock.
+      qc.invalidateQueries({ queryKey: ['business-customers'] });
+      qc.invalidateQueries({ queryKey: ['business-listings'] });
+    },
   });
 
   const setPaid = useMutation({

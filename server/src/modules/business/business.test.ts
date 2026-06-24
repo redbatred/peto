@@ -359,4 +359,27 @@ describe('business', () => {
     const profile = await api.get('/api/business/profile').set(bearer(token));
     expect(profile.body).toMatchObject({ takesBookings: true, sellsProducts: false });
   });
+
+  it('adds order customers to the list: new on first completion, returning (active) on the second', async () => {
+    const { token: bizToken, clinic } = await registerBusiness('cust-store@test.dev');
+    const listing = await api.post('/api/business/listings').set(bearer(bizToken)).send({ name: 'Treats', type: 'food', priceCents: 300, currency: 'EUR' });
+    const { token: userToken } = await registerUser('cust-buyer@test.dev');
+    const find = (body: unknown) => (body as Array<{ email: string; status: string; totalOrders?: number }>).find((c) => c.email === 'cust-buyer@test.dev');
+
+    // First order, fulfilled -> the buyer becomes a "new" customer.
+    const o1 = await api.post('/api/orders').set(bearer(userToken)).send({ clinicId: clinic.id, items: [{ listingId: listing.body.id, qty: 1 }] });
+    expect(o1.status).toBe(201);
+    await api.patch(`/api/business/orders/${o1.body.id}/status`).set(bearer(bizToken)).send({ status: 'fulfilled' });
+
+    let cust = find((await api.get('/api/business/customers').set(bearer(bizToken))).body);
+    expect(cust).toBeTruthy();
+    expect(cust).toMatchObject({ status: 'new', totalOrders: 1 });
+
+    // Second fulfilled order -> they move to "active" (returning).
+    const o2 = await api.post('/api/orders').set(bearer(userToken)).send({ clinicId: clinic.id, items: [{ listingId: listing.body.id, qty: 1 }] });
+    await api.patch(`/api/business/orders/${o2.body.id}/status`).set(bearer(bizToken)).send({ status: 'fulfilled' });
+
+    cust = find((await api.get('/api/business/customers').set(bearer(bizToken))).body);
+    expect(cust).toMatchObject({ status: 'active', totalOrders: 2 });
+  });
 });
