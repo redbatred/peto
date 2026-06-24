@@ -1511,6 +1511,7 @@
     "actionReady": "Shëno gati",
     "actionOutForDelivery": "Në dorëzim",
     "actionPickedUp": "Shëno të marrë",
-    "actionDelivered": "Shëno të dorëzuar"
+    "actionDelivered": "Shëno të dorëzuar",
+    "directions": "Drejtime"
   }
 }

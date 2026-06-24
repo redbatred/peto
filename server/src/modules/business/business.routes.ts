@@ -20,6 +20,7 @@ import { emailBooking, type BookingEmailKind } from '@/utils/mailNotify';
 import { commissionService } from '@/modules/commissions/commission.service';
 import { paymentsService } from '@/modules/payments/payments.service';
 import { ORDER_STATUSES } from '@/modules/orders/orderFlow';
+import { restoreOrderStock } from '@/modules/orders/stock';
 import { audit } from '@/utils/audit';
 import { notifyUserBooking } from '@/utils/notify';
 import { emitToUser } from '@/realtime/io';
@@ -339,6 +340,8 @@ router.patch('/orders/:id/status', requireBusinessAuth, async (req: BusinessAuth
     const existing = await prisma.order.findFirst({ where: { id: req.params.id, clinicId: req.clinicId! } });
     if (!existing) return res.status(404).json({ error: 'Order not found' });
     const order = await prisma.order.update({ where: { id: req.params.id }, data: { status } });
+    // Return reserved stock if the store cancels an order that wasn't already cancelled.
+    if (status === 'canceled' && existing.status !== 'canceled') await restoreOrderStock(existing.items);
     // Let the customer know live (toast + refresh) when their order moves.
     if (existing.userId) emitToUser(existing.userId, RT.orderUpdated, { orderId: order.id, kind: status });
     res.json(order);

@@ -1511,6 +1511,7 @@
     "actionReady": "Означи подготвена",
     "actionOutForDelivery": "Во достава",
     "actionPickedUp": "Означи подигната",
-    "actionDelivered": "Означи доставена"
+    "actionDelivered": "Означи доставена",
+    "directions": "Насоки"
   }
 }

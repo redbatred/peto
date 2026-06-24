@@ -1511,6 +1511,7 @@
     "actionReady": "Marquer prête",
     "actionOutForDelivery": "En livraison",
     "actionPickedUp": "Marquer récupérée",
-    "actionDelivered": "Marquer livrée"
+    "actionDelivered": "Marquer livrée",
+    "directions": "Itinéraire"
   }
 }

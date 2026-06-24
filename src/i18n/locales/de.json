@@ -1511,6 +1511,7 @@
     "actionReady": "Als bereit markieren",
     "actionOutForDelivery": "Unterwegs",
     "actionPickedUp": "Als abgeholt markieren",
-    "actionDelivered": "Als geliefert markieren"
+    "actionDelivered": "Als geliefert markieren",
+    "directions": "Route"
   }
 }

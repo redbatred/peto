@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Feather } from '@expo/vector-icons';
 import { ReceiptIcon } from 'phosphor-react-native';
@@ -17,6 +17,7 @@ import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { SecondaryButton } from '@/components/buttons/SecondaryButton';
 import { formatMoney } from '@/utils/money';
 import { nextStatus, advanceLabelKey } from '@/features/storefront/orderFlow';
+import { openDirections } from '@/lib/openDirections';
 import type { Order, OrderStatus } from '@/types';
 
 const H_PAD = 20;
@@ -142,10 +143,20 @@ const OrderCard: React.FC<{ order: Order; onStatus: (s: OrderStatus) => void; on
       {/* Fulfilment + payment */}
       <View style={[styles.infoRow, { borderTopColor: theme.colors.divider }]}>
         {order.fulfillment === 'delivery' && order.deliveryAddress ? (
-          <View style={styles.infoLine}>
+          <Pressable
+            style={styles.infoLine}
+            disabled={order.deliveryLat == null}
+            onPress={() => order.deliveryLat != null && openDirections(order.deliveryLat, order.deliveryLng!)}
+          >
             <Feather name="map-pin" size={13} color={theme.colors.textSecondary} />
             <AppText variant="caption" color="secondary" numberOfLines={2} style={{ flex: 1 }}>{order.deliveryAddress}</AppText>
-          </View>
+            {order.deliveryLat != null ? (
+              <View style={styles.dirBtn}>
+                <Feather name="navigation" size={12} color={theme.colors.primary} />
+                <AppText variant="caption" style={{ color: theme.colors.primary, fontWeight: '700' }}>{t('tracking.directions')}</AppText>
+              </View>
+            ) : null}
+          </Pressable>
         ) : null}
         <View style={styles.infoLine}>
           <Feather name={order.paymentMethod === 'card' ? 'credit-card' : 'dollar-sign'} size={13} color={order.paid ? theme.colors.success : theme.colors.textSecondary} />
@@ -186,4 +197,5 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
   infoRow: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, gap: 6 },
   infoLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  dirBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
 });

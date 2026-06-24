@@ -1511,6 +1511,7 @@
     "actionReady": "Segna pronto",
     "actionOutForDelivery": "In consegna",
     "actionPickedUp": "Segna ritirato",
-    "actionDelivered": "Segna consegnato"
+    "actionDelivered": "Segna consegnato",
+    "directions": "Indicazioni"
   }
 }

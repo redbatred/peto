@@ -1511,6 +1511,7 @@
     "actionReady": "Mark ready",
     "actionOutForDelivery": "Out for delivery",
     "actionPickedUp": "Mark picked up",
-    "actionDelivered": "Mark delivered"
+    "actionDelivered": "Mark delivered",
+    "directions": "Directions"
   }
 }

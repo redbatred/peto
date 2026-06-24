@@ -1511,6 +1511,7 @@
     "actionReady": "Σήμανση έτοιμη",
     "actionOutForDelivery": "Σε παράδοση",
     "actionPickedUp": "Σήμανση παραλήφθηκε",
-    "actionDelivered": "Σήμανση παραδόθηκε"
+    "actionDelivered": "Σήμανση παραδόθηκε",
+    "directions": "Οδηγίες"
   }
 }

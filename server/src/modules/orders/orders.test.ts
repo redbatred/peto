@@ -123,6 +123,28 @@ describe('orders (storefront)', () => {
     expect((await api.delete(`/api/addresses/${addr.body.id}`).set(bearer(userToken))).status).toBe(204);
   });
 
+  it('decrements stock on order, auto-sells-out at zero, and restores on cancel', async () => {
+    const { token: storeToken, clinicId } = await registerStore('stock-store@test.dev');
+    const listing = await api.post('/api/business/listings').set(bearer(storeToken)).send({ name: 'Collar', type: 'item', priceCents: 500, currency: 'EUR', stock: 2 });
+    const id = listing.body.id as string;
+    const { token: userToken } = await registerUser('stock-buyer@test.dev');
+
+    // Buy all 2 -> stock 0 -> auto sold out (drops off the public storefront).
+    const order = await api.post('/api/orders').set(bearer(userToken)).send({ clinicId, items: [{ listingId: id, qty: 2 }] });
+    expect(order.status).toBe(201);
+    expect((await api.get(`/api/clinics/${clinicId}/listings`)).body as Array<{ id: string }>).not.toContainEqual(expect.objectContaining({ id }));
+    const sold = (await api.get('/api/business/listings').set(bearer(storeToken))).body as Array<{ id: string; stock: number; available: boolean }>;
+    expect(sold.find((l) => l.id === id)).toMatchObject({ stock: 0, available: false });
+
+    // A further order can't be placed (sold out).
+    expect((await api.post('/api/orders').set(bearer(userToken)).send({ clinicId, items: [{ listingId: id, qty: 1 }] })).status).toBe(400);
+
+    // Cancel -> stock returns + available again.
+    await api.patch(`/api/orders/${order.body.id}/cancel`).set(bearer(userToken));
+    const back = (await api.get('/api/business/listings').set(bearer(storeToken))).body as Array<{ id: string; stock: number; available: boolean }>;
+    expect(back.find((l) => l.id === id)).toMatchObject({ stock: 2, available: true });
+  });
+
   it('rejects ordering from a non-store clinic and unknown products', async () => {
     const { token: storeToken, clinicId } = await registerStore('order-store2@test.dev');
     await api.post('/api/business/listings').set(bearer(storeToken)).send({ name: 'Toy', type: 'item', priceCents: 500, currency: 'EUR' });

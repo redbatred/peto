@@ -1511,6 +1511,7 @@
     "actionReady": "Marcar listo",
     "actionOutForDelivery": "En reparto",
     "actionPickedUp": "Marcar recogido",
-    "actionDelivered": "Marcar entregado"
+    "actionDelivered": "Marcar entregado",
+    "directions": "Indicaciones"
   }
 }

@@ -1511,6 +1511,7 @@
     "actionReady": "Oznacz gotowe",
     "actionOutForDelivery": "W dostawie",
     "actionPickedUp": "Oznacz odebrane",
-    "actionDelivered": "Oznacz dostarczone"
+    "actionDelivered": "Oznacz dostarczone",
+    "directions": "Trasa"
   }
 }

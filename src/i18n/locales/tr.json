@@ -1511,6 +1511,7 @@
     "actionReady": "Hazır olarak işaretle",
     "actionOutForDelivery": "Yolda",
     "actionPickedUp": "Teslim alındı işaretle",
-    "actionDelivered": "Teslim edildi işaretle"
+    "actionDelivered": "Teslim edildi işaretle",
+    "directions": "Yol tarifi"
   }
 }

@@ -1511,6 +1511,7 @@
     "actionReady": "Označi spremnom",
     "actionOutForDelivery": "U dostavi",
     "actionPickedUp": "Označi preuzetom",
-    "actionDelivered": "Označi dostavljenom"
+    "actionDelivered": "Označi dostavljenom",
+    "directions": "Upute"
   }
 }

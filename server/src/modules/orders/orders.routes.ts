@@ -7,6 +7,7 @@ import { notifyClinic } from '@/utils/notify';
 import { emitToClinic } from '@/realtime/io';
 import { RT } from '@/realtime/events';
 import { OPEN_STATUSES } from './orderFlow';
+import { restoreOrderStock } from './stock';
 
 const router = Router();
 
@@ -47,15 +48,28 @@ router.post('/', requireAuth, async (req: AuthedRequest, res, next) => {
     });
     const totalCents = lineItems.reduce((s, i) => s + i.priceCents * i.qty, 0);
 
-    const order = await prisma.order.create({
-      data: {
-        clinicId, userId: req.userId!, status: 'pending',
-        fulfillment, deliveryAddress: fulfillment === 'delivery' ? deliveryAddress?.trim() : null,
-        deliveryLat: fulfillment === 'delivery' ? deliveryLat ?? null : null,
-        deliveryLng: fulfillment === 'delivery' ? deliveryLng ?? null : null,
-        paymentMethod,
-        totalCents, currency: listings[0].currency, items: lineItems, note,
-      },
+    // Reserve stock + create the order atomically. Listings that track stock are
+    // decremented with a guarded update (no overselling under concurrency); when
+    // stock hits zero the product auto-flips to sold out.
+    const order = await prisma.$transaction(async (tx) => {
+      for (const it of lineItems) {
+        const l = byId.get(it.listingId)!;
+        if (l.stock != null) {
+          const dec = await tx.listing.updateMany({ where: { id: l.id, stock: { gte: it.qty } }, data: { stock: { decrement: it.qty } } });
+          if (dec.count === 0) throw new HttpError(400, `Not enough stock for ${l.name}`);
+          await tx.listing.updateMany({ where: { id: l.id, stock: { lte: 0 } }, data: { available: false } });
+        }
+      }
+      return tx.order.create({
+        data: {
+          clinicId, userId: req.userId!, status: 'pending',
+          fulfillment, deliveryAddress: fulfillment === 'delivery' ? deliveryAddress?.trim() : null,
+          deliveryLat: fulfillment === 'delivery' ? deliveryLat ?? null : null,
+          deliveryLng: fulfillment === 'delivery' ? deliveryLng ?? null : null,
+          paymentMethod,
+          totalCents, currency: listings[0].currency, items: lineItems, note,
+        },
+      });
     });
 
     const count = lineItems.reduce((s, i) => s + i.qty, 0);
@@ -100,6 +114,7 @@ router.patch('/:id/cancel', requireAuth, async (req: AuthedRequest, res, next) =
       throw new HttpError(400, 'This order can no longer be cancelled');
     }
     const order = await prisma.order.update({ where: { id: req.params.id }, data: { status: 'canceled' } });
+    await restoreOrderStock(existing.items);
     emitToClinic(existing.clinicId, RT.orderUpdated, { orderId: order.id, kind: 'canceled' });
     res.json(order);
   } catch (err) { next(err); }
