@@ -617,7 +617,18 @@
     "storeDashSubtitle": "Еве како оди твојата продавница.",
     "storeDashPending": "Нарачки во исчекување",
     "storeDashRevenue": "Приход",
-    "storeDashRecentOrders": "Неодамнешни нарачки"
+    "storeDashRecentOrders": "Неодамнешни нарачки",
+    "salesTitle": "Продажби",
+    "salesTotalLabel": "Вкупни продажби",
+    "salesTotalSub": "Од исполнети нарачки",
+    "salesThisMonth": "Овој месец",
+    "salesOrdersFulfilled": "Исполнети нарачки",
+    "salesAvgOrder": "Просечна нарачка",
+    "salesByMonth": "По месец",
+    "salesEmptyTitle": "Сè уште нема продажби",
+    "salesEmptyBody": "Твоите исполнети нарачки и приходи ќе се појават тука.",
+    "storeDashOrdersToday": "Нарачки денес",
+    "storeDashOutOfStock": "Распродадено"
   },
   "chat": {
     "messagesTitle": "Пораки",

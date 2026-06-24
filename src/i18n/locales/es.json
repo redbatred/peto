@@ -617,7 +617,18 @@
     "storeDashSubtitle": "Así va tu tienda.",
     "storeDashPending": "Pedidos pendientes",
     "storeDashRevenue": "Ingresos",
-    "storeDashRecentOrders": "Pedidos recientes"
+    "storeDashRecentOrders": "Pedidos recientes",
+    "salesTitle": "Ventas",
+    "salesTotalLabel": "Ventas totales",
+    "salesTotalSub": "De pedidos completados",
+    "salesThisMonth": "Este mes",
+    "salesOrdersFulfilled": "Pedidos completados",
+    "salesAvgOrder": "Pedido medio",
+    "salesByMonth": "Por mes",
+    "salesEmptyTitle": "Aún no hay ventas",
+    "salesEmptyBody": "Tus pedidos completados e ingresos aparecerán aquí.",
+    "storeDashOrdersToday": "Pedidos hoy",
+    "storeDashOutOfStock": "Agotados"
   },
   "chat": {
     "messagesTitle": "Mensajes",

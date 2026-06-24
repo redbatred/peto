@@ -19,6 +19,9 @@ import { BusinessStatCard } from './components/BusinessStatCard';
 import { SectionHeader } from '@/components/layout/SectionHeader';
 import { formatMoney, formatMoneyList } from '@/utils/money';
 import { useCommissionSummary, type CommissionStatement, type CommissionEntryDTO } from './hooks/useCommissionSummary';
+import { useBusinessAuthStore } from '@/store/businessAuthStore';
+import { isStoreOnly } from '@/features/business/businessMode';
+import { BusinessStoreEarnings } from './BusinessStoreEarnings';
 
 const H_PAD = 20;
 const SCREEN_W = Dimensions.get('window').width;
@@ -43,6 +46,7 @@ export const BusinessEarningsScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const { summary, isLoading, isError, refetch } = useCommissionSummary();
   const [refreshing, setRefreshing] = useState(false);
+  const storeMode = isStoreOnly(useBusinessAuthStore((s) => s.clinic));
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -64,6 +68,9 @@ export const BusinessEarningsScreen: React.FC = () => {
       : s === 'billed' ? t('business.commissionBilled')
         : s === 'void' ? t('business.statusVoid')
           : t('business.commissionPending');
+
+  // Stores earn from product sales, not booking commission — show Sales instead.
+  if (storeMode) return <BusinessStoreEarnings />;
 
   return (
     <ScreenContainer padded={false} bottomSafe={false}>

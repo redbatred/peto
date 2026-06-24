@@ -617,7 +617,18 @@
     "storeDashSubtitle": "Ja si po shkon dyqani yt.",
     "storeDashPending": "Porosi në pritje",
     "storeDashRevenue": "Të ardhurat",
-    "storeDashRecentOrders": "Porositë e fundit"
+    "storeDashRecentOrders": "Porositë e fundit",
+    "salesTitle": "Shitjet",
+    "salesTotalLabel": "Shitjet totale",
+    "salesTotalSub": "Nga porositë e përmbushura",
+    "salesThisMonth": "Këtë muaj",
+    "salesOrdersFulfilled": "Porosi të përmbushura",
+    "salesAvgOrder": "Porosia mesatare",
+    "salesByMonth": "Sipas muajit",
+    "salesEmptyTitle": "Ende pa shitje",
+    "salesEmptyBody": "Porositë e përmbushura dhe të ardhurat do të shfaqen këtu.",
+    "storeDashOrdersToday": "Porosi sot",
+    "storeDashOutOfStock": "Mbaruan"
   },
   "chat": {
     "messagesTitle": "Mesazhet",

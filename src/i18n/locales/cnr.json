@@ -617,7 +617,18 @@
     "storeDashSubtitle": "Evo kako ide tvoja prodavnica.",
     "storeDashPending": "Narudžbe na čekanju",
     "storeDashRevenue": "Prihod",
-    "storeDashRecentOrders": "Nedavne narudžbe"
+    "storeDashRecentOrders": "Nedavne narudžbe",
+    "salesTitle": "Prodaja",
+    "salesTotalLabel": "Ukupna prodaja",
+    "salesTotalSub": "Iz ispunjenih narudžbi",
+    "salesThisMonth": "Ovaj mjesec",
+    "salesOrdersFulfilled": "Ispunjene narudžbe",
+    "salesAvgOrder": "Pros. narudžba",
+    "salesByMonth": "Po mjesecu",
+    "salesEmptyTitle": "Još nema prodaje",
+    "salesEmptyBody": "Tvoje ispunjene narudžbe i prihod pojaviće se ovdje.",
+    "storeDashOrdersToday": "Narudžbe danas",
+    "storeDashOutOfStock": "Rasprodato"
   },
   "chat": {
     "messagesTitle": "Poruke",

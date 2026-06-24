@@ -617,7 +617,18 @@
     "storeDashSubtitle": "Oto jak radzi sobie Twój sklep.",
     "storeDashPending": "Oczekujące zamówienia",
     "storeDashRevenue": "Przychód",
-    "storeDashRecentOrders": "Ostatnie zamówienia"
+    "storeDashRecentOrders": "Ostatnie zamówienia",
+    "salesTitle": "Sprzedaż",
+    "salesTotalLabel": "Łączna sprzedaż",
+    "salesTotalSub": "Ze zrealizowanych zamówień",
+    "salesThisMonth": "W tym miesiącu",
+    "salesOrdersFulfilled": "Zrealizowane zamówienia",
+    "salesAvgOrder": "Śr. zamówienie",
+    "salesByMonth": "Miesięcznie",
+    "salesEmptyTitle": "Brak sprzedaży",
+    "salesEmptyBody": "Twoje zrealizowane zamówienia i przychody pojawią się tutaj.",
+    "storeDashOrdersToday": "Zamówienia dziś",
+    "storeDashOutOfStock": "Wyprzedane"
   },
   "chat": {
     "messagesTitle": "Wiadomości",

@@ -617,7 +617,18 @@
     "storeDashSubtitle": "So läuft dein Shop.",
     "storeDashPending": "Offene Bestellungen",
     "storeDashRevenue": "Umsatz",
-    "storeDashRecentOrders": "Neueste Bestellungen"
+    "storeDashRecentOrders": "Neueste Bestellungen",
+    "salesTitle": "Verkäufe",
+    "salesTotalLabel": "Gesamtumsatz",
+    "salesTotalSub": "Aus erfüllten Bestellungen",
+    "salesThisMonth": "Diesen Monat",
+    "salesOrdersFulfilled": "Erfüllte Bestellungen",
+    "salesAvgOrder": "Ø Bestellung",
+    "salesByMonth": "Nach Monat",
+    "salesEmptyTitle": "Noch keine Verkäufe",
+    "salesEmptyBody": "Deine erfüllten Bestellungen und Umsätze erscheinen hier.",
+    "storeDashOrdersToday": "Bestellungen heute",
+    "storeDashOutOfStock": "Ausverkauft"
   },
   "chat": {
     "messagesTitle": "Nachrichten",

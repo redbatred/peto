@@ -50,12 +50,13 @@ export const BusinessStoreDashboard: React.FC = () => {
   const onRefresh = async () => { setRefreshing(true); await Promise.all([refetchListings(), refetchOrders()]); setRefreshing(false); };
 
   const available = listings.filter((l) => l.available).length;
+  const outOfStock = listings.length - available;
   const pending = orders.filter((o) => o.status === 'pending').length;
+  const today = new Date().toDateString();
+  const ordersToday = orders.filter((o) => new Date(o.createdAt).toDateString() === today).length;
   const revenue = orders.filter((o) => o.status === 'fulfilled').reduce((s, o) => s + o.totalCents, 0);
   const currency = orders[0]?.currency ?? listings[0]?.currency ?? 'ALL';
   const recent = orders.slice(0, 4);
-
-  const tileWidth = `${100 / ACTIONS.length}%` as const;
 
   return (
     <ScreenContainer padded={false}>
@@ -73,10 +74,11 @@ export const BusinessStoreDashboard: React.FC = () => {
 
         {/* Stats */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: H_PAD, gap: 12, paddingBottom: 4 }}>
-          <BusinessStatCard icon="shopping-bag" color={theme.colors.primary} value={`${listings.length}`} label={t('business.listingsStatProducts')} width={150} />
-          <BusinessStatCard icon="check-circle" color={theme.colors.success} value={`${available}`} label={t('business.listingsStatAvailable')} width={150} />
+          <BusinessStatCard icon="dollar-sign"  color={theme.colors.success} value={formatMoney(revenue, currency)} label={t('business.storeDashRevenue')} width={160} />
           <BusinessStatCard icon="clock"        color={theme.colors.warning} value={`${pending}`}   label={t('business.storeDashPending')} width={150} />
-          <BusinessStatCard icon="dollar-sign"  color={theme.colors.success} value={formatMoney(revenue, currency)} label={t('business.storeDashRevenue')} width={150} />
+          <BusinessStatCard icon="shopping-cart" color={theme.colors.primary} value={`${ordersToday}`} label={t('business.storeDashOrdersToday')} width={150} />
+          <BusinessStatCard icon="shopping-bag" color={theme.colors.primary} value={`${listings.length}`} label={t('business.listingsStatProducts')} width={150} />
+          <BusinessStatCard icon="alert-circle" color={outOfStock > 0 ? theme.colors.danger : theme.colors.textTertiary} value={`${outOfStock}`} label={t('business.storeDashOutOfStock')} width={150} />
         </ScrollView>
 
         {/* Quick actions */}
@@ -91,7 +93,6 @@ export const BusinessStoreDashboard: React.FC = () => {
                   label={t(a.labelKey)}
                   tone={a.tone}
                   onPress={() => router.push(a.route as never)}
-                  style={{ width: tileWidth }}
                   icon={<Feather name={a.icon} size={22} color={fg} />}
                 />
               );

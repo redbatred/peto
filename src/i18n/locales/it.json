@@ -617,7 +617,18 @@
     "storeDashSubtitle": "Ecco come va il tuo negozio.",
     "storeDashPending": "Ordini in attesa",
     "storeDashRevenue": "Ricavi",
-    "storeDashRecentOrders": "Ordini recenti"
+    "storeDashRecentOrders": "Ordini recenti",
+    "salesTitle": "Vendite",
+    "salesTotalLabel": "Vendite totali",
+    "salesTotalSub": "Da ordini evasi",
+    "salesThisMonth": "Questo mese",
+    "salesOrdersFulfilled": "Ordini evasi",
+    "salesAvgOrder": "Ordine medio",
+    "salesByMonth": "Per mese",
+    "salesEmptyTitle": "Ancora nessuna vendita",
+    "salesEmptyBody": "I tuoi ordini evasi e ricavi appariranno qui.",
+    "storeDashOrdersToday": "Ordini oggi",
+    "storeDashOutOfStock": "Esauriti"
   },
   "chat": {
     "messagesTitle": "Messaggi",

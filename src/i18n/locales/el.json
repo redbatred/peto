@@ -617,7 +617,18 @@
     "storeDashSubtitle": "Δες πώς πάει το κατάστημά σου.",
     "storeDashPending": "Εκκρεμείς παραγγελίες",
     "storeDashRevenue": "Έσοδα",
-    "storeDashRecentOrders": "Πρόσφατες παραγγελίες"
+    "storeDashRecentOrders": "Πρόσφατες παραγγελίες",
+    "salesTitle": "Πωλήσεις",
+    "salesTotalLabel": "Συνολικές πωλήσεις",
+    "salesTotalSub": "Από ολοκληρωμένες παραγγελίες",
+    "salesThisMonth": "Αυτόν τον μήνα",
+    "salesOrdersFulfilled": "Ολοκληρωμένες παραγγελίες",
+    "salesAvgOrder": "Μέση παραγγελία",
+    "salesByMonth": "Ανά μήνα",
+    "salesEmptyTitle": "Δεν υπάρχουν πωλήσεις",
+    "salesEmptyBody": "Οι ολοκληρωμένες παραγγελίες και τα έσοδά σου θα εμφανίζονται εδώ.",
+    "storeDashOrdersToday": "Παραγγελίες σήμερα",
+    "storeDashOutOfStock": "Εξαντλημένα"
   },
   "chat": {
     "messagesTitle": "Μηνύματα",

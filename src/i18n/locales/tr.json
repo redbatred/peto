@@ -617,7 +617,18 @@
     "storeDashSubtitle": "Mağazanın durumu.",
     "storeDashPending": "Bekleyen siparişler",
     "storeDashRevenue": "Gelir",
-    "storeDashRecentOrders": "Son siparişler"
+    "storeDashRecentOrders": "Son siparişler",
+    "salesTitle": "Satışlar",
+    "salesTotalLabel": "Toplam satış",
+    "salesTotalSub": "Tamamlanan siparişlerden",
+    "salesThisMonth": "Bu ay",
+    "salesOrdersFulfilled": "Tamamlanan siparişler",
+    "salesAvgOrder": "Ort. sipariş",
+    "salesByMonth": "Aylık",
+    "salesEmptyTitle": "Henüz satış yok",
+    "salesEmptyBody": "Tamamlanan siparişlerin ve gelirin burada görünür.",
+    "storeDashOrdersToday": "Bugünkü siparişler",
+    "storeDashOutOfStock": "Tükendi"
   },
   "chat": {
     "messagesTitle": "Mesajlar",

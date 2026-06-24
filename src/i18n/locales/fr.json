@@ -617,7 +617,18 @@
     "storeDashSubtitle": "Voici comment va votre boutique.",
     "storeDashPending": "Commandes en attente",
     "storeDashRevenue": "Revenus",
-    "storeDashRecentOrders": "Commandes récentes"
+    "storeDashRecentOrders": "Commandes récentes",
+    "salesTitle": "Ventes",
+    "salesTotalLabel": "Ventes totales",
+    "salesTotalSub": "Des commandes honorées",
+    "salesThisMonth": "Ce mois-ci",
+    "salesOrdersFulfilled": "Commandes honorées",
+    "salesAvgOrder": "Commande moyenne",
+    "salesByMonth": "Par mois",
+    "salesEmptyTitle": "Aucune vente",
+    "salesEmptyBody": "Vos commandes honorées et revenus apparaîtront ici.",
+    "storeDashOrdersToday": "Commandes aujourd'hui",
+    "storeDashOutOfStock": "En rupture"
   },
   "chat": {
     "messagesTitle": "Messages",

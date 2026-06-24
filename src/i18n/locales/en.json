@@ -627,7 +627,18 @@
     "storeDashSubtitle": "Here's how your shop is doing.",
     "storeDashPending": "Pending orders",
     "storeDashRevenue": "Revenue",
-    "storeDashRecentOrders": "Recent orders"
+    "storeDashRecentOrders": "Recent orders",
+    "salesTitle": "Sales",
+    "salesTotalLabel": "Total sales",
+    "salesTotalSub": "From fulfilled orders",
+    "salesThisMonth": "This month",
+    "salesOrdersFulfilled": "Orders fulfilled",
+    "salesAvgOrder": "Avg order",
+    "salesByMonth": "By month",
+    "salesEmptyTitle": "No sales yet",
+    "salesEmptyBody": "Your fulfilled orders and revenue will appear here.",
+    "storeDashOrdersToday": "Orders today",
+    "storeDashOutOfStock": "Out of stock"
   },
   "chat": {
     "messagesTitle": "Messages",

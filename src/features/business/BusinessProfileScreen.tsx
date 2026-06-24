@@ -552,7 +552,7 @@ export const BusinessProfileScreen: React.FC = () => {
         <View style={[styles.menuIconBox, { borderRadius: theme.radii.md }]}>
           <Feather name="dollar-sign" size={18} color={theme.colors.primary} />
         </View>
-        <AppText variant="body" style={{ flex: 1 }}>{t('business.earningsTitle')}</AppText>
+        <AppText variant="body" style={{ flex: 1 }}>{t(storeMode ? 'business.salesTitle' : 'business.earningsTitle')}</AppText>
         <Feather name="chevron-right" size={16} color={theme.colors.textTertiary} />
       </Pressable>
 
