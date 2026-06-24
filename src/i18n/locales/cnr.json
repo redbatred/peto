@@ -29,7 +29,7 @@
   "tabs": {
     "home": "Početna",
     "visits": "Posjete",
-    "vets": "Veterinari",
+    "vets": "Otkrij",
     "care": "Njega",
     "profile": "Profil"
   },
@@ -759,7 +759,7 @@
     "audio": "Audio"
   },
   "clinics": {
-    "title": "Veterinari i prodavnice",
+    "title": "Otkrij",
     "subtitle": "Pronađite kliniku, frizera ili prodavnicu u blizini.",
     "searchPlaceholder": "Pretraži po nazivu ili gradu…",
     "sortRating": "Najbolje ocijenjeni",

@@ -29,7 +29,7 @@
   "tabs": {
     "home": "Start",
     "visits": "Termine",
-    "vets": "Tierärzte",
+    "vets": "Entdecken",
     "care": "Pflege",
     "profile": "Profil"
   },
@@ -759,7 +759,7 @@
     "audio": "Audio"
   },
   "clinics": {
-    "title": "Tierärzte & Shops",
+    "title": "Entdecken",
     "subtitle": "Finde eine Klinik, Pflegesalon oder Shop in deiner Nähe.",
     "searchPlaceholder": "Nach Name oder Stadt suchen…",
     "sortRating": "Top bewertet",

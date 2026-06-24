@@ -29,7 +29,7 @@
   "tabs": {
     "home": "Inicio",
     "visits": "Visitas",
-    "vets": "Veterinarios",
+    "vets": "Descubrir",
     "care": "Cuidado",
     "profile": "Perfil"
   },
@@ -759,7 +759,7 @@
     "audio": "Audio"
   },
   "clinics": {
-    "title": "Veterinarios y tiendas",
+    "title": "Descubrir",
     "subtitle": "Encuentra una clínica, peluquería o tienda cerca de ti.",
     "searchPlaceholder": "Busca por nombre o ciudad…",
     "sortRating": "Mejor valorados",

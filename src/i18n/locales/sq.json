@@ -29,7 +29,7 @@
   "tabs": {
     "home": "Kreu",
     "visits": "Vizitat",
-    "vets": "Veterinerët",
+    "vets": "Zbulo",
     "care": "Kujdesi",
     "profile": "Profili"
   },
@@ -759,7 +759,7 @@
     "audio": "Audio"
   },
   "clinics": {
-    "title": "Veterinerë dhe dyqane",
+    "title": "Zbulo",
     "subtitle": "Gjeni një klinikë, parukier ose dyqan pranë jush.",
     "searchPlaceholder": "Kërko sipas emrit ose qytetit…",
     "sortRating": "Më të vlerësuarit",

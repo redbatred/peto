@@ -39,7 +39,7 @@
   "tabs": {
     "home": "Home",
     "visits": "Visits",
-    "vets": "Vets",
+    "vets": "Discover",
     "care": "Care",
     "profile": "Profile"
   },
@@ -769,7 +769,7 @@
     "audio": "Audio"
   },
   "clinics": {
-    "title": "Vets & Stores",
+    "title": "Discover",
     "subtitle": "Find a clinic, groomer or store near you.",
     "searchPlaceholder": "Search by name or city…",
     "sortRating": "Top rated",

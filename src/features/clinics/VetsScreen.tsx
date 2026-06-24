@@ -235,25 +235,7 @@ export const VetsScreen: React.FC = () => {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.kindChips}
           >
-            {/* Product categories: Food, Pet essentials, Pets (tap to browse) */}
-            {PRODUCT_PILLS.map((p) => {
-              const active = productType === p.type;
-              return (
-                <Pressable
-                  key={p.type}
-                  onPress={() => setProductType(active ? null : p.type)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  style={[styles.chip, { backgroundColor: active ? theme.colors.primary : theme.colors.surface, borderColor: active ? theme.colors.primary : theme.colors.border }]}
-                >
-                  <AppText variant="caption" style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
-                    {t(p.labelKey)}
-                  </AppText>
-                </Pressable>
-              );
-            })}
-
-            {/* Clinic filters only when browsing clinics, not products */}
+            {/* Clinic filters first, when browsing clinics (not products) */}
             {!productType ? (
               <>
                 <Pressable
@@ -289,6 +271,24 @@ export const VetsScreen: React.FC = () => {
                 })}
               </>
             ) : null}
+
+            {/* Product categories last: Food, Pet essentials, Pets (tap to browse) */}
+            {PRODUCT_PILLS.map((p) => {
+              const active = productType === p.type;
+              return (
+                <Pressable
+                  key={p.type}
+                  onPress={() => setProductType(active ? null : p.type)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  style={[styles.chip, { backgroundColor: active ? theme.colors.primary : theme.colors.surface, borderColor: active ? theme.colors.primary : theme.colors.border }]}
+                >
+                  <AppText variant="caption" style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
+                    {t(p.labelKey)}
+                  </AppText>
+                </Pressable>
+              );
+            })}
           </ScrollView>
         ) : null}
       </View>

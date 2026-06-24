@@ -29,7 +29,7 @@
   "tabs": {
     "home": "Accueil",
     "visits": "Visites",
-    "vets": "Vétérinaires",
+    "vets": "Découvrir",
     "care": "Soins",
     "profile": "Profil"
   },
@@ -759,7 +759,7 @@
     "audio": "Audio"
   },
   "clinics": {
-    "title": "Vétérinaires et boutiques",
+    "title": "Découvrir",
     "subtitle": "Trouvez une clinique, un toiletteur ou une boutique près de chez vous.",
     "searchPlaceholder": "Rechercher par nom ou ville…",
     "sortRating": "Mieux notés",

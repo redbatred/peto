@@ -29,7 +29,7 @@
   "tabs": {
     "home": "Ana sayfa",
     "visits": "Ziyaretler",
-    "vets": "Veterinerler",
+    "vets": "Keşfet",
     "care": "Bakım",
     "profile": "Profil"
   },
@@ -759,7 +759,7 @@
     "audio": "Ses"
   },
   "clinics": {
-    "title": "Veterinerler ve Mağazalar",
+    "title": "Keşfet",
     "subtitle": "Yakınınızda bir klinik, kuaför veya mağaza bulun.",
     "searchPlaceholder": "İsme veya şehre göre ara…",
     "sortRating": "En yüksek puanlı",

@@ -29,7 +29,7 @@
   "tabs": {
     "home": "Home",
     "visits": "Visite",
-    "vets": "Veterinari",
+    "vets": "Scopri",
     "care": "Cura",
     "profile": "Profilo"
   },
@@ -759,7 +759,7 @@
     "audio": "Audio"
   },
   "clinics": {
-    "title": "Veterinari e negozi",
+    "title": "Scopri",
     "subtitle": "Trova una clinica, un toelettatore o un negozio vicino a te.",
     "searchPlaceholder": "Cerca per nome o città…",
     "sortRating": "Più votati",
