@@ -6,6 +6,7 @@ import { HttpError } from '@/middleware/error';
 import { notifyClinic } from '@/utils/notify';
 import { emitToClinic } from '@/realtime/io';
 import { RT } from '@/realtime/events';
+import { OPEN_STATUSES } from './orderFlow';
 
 const router = Router();
 
@@ -15,13 +16,18 @@ const PlaceOrderSchema = z.object({
     listingId: z.string().min(1),
     qty: z.number().int().min(1).max(99),
   })).min(1).max(50),
+  fulfillment: z.enum(['pickup', 'delivery']).default('pickup'),
+  deliveryAddress: z.string().max(300).optional(),
+  paymentMethod: z.enum(['cash', 'card']).default('cash'),
   note: z.string().max(500).optional(),
+}).refine((d) => d.fulfillment !== 'delivery' || (d.deliveryAddress && d.deliveryAddress.trim().length > 3), {
+  message: 'A delivery address is required for delivery orders.', path: ['deliveryAddress'],
 });
 
 // POST /orders — place an order for a store's products.
 router.post('/', requireAuth, async (req: AuthedRequest, res, next) => {
   try {
-    const { clinicId, items, note } = PlaceOrderSchema.parse(req.body);
+    const { clinicId, items, note, fulfillment, deliveryAddress, paymentMethod } = PlaceOrderSchema.parse(req.body);
     const clinic = await prisma.clinic.findUnique({
       where: { id: clinicId }, select: { id: true, name: true, sellsProducts: true },
     });
@@ -42,6 +48,8 @@ router.post('/', requireAuth, async (req: AuthedRequest, res, next) => {
     const order = await prisma.order.create({
       data: {
         clinicId, userId: req.userId!, status: 'pending',
+        fulfillment, deliveryAddress: fulfillment === 'delivery' ? deliveryAddress?.trim() : null,
+        paymentMethod,
         totalCents, currency: listings[0].currency, items: lineItems, note,
       },
     });
@@ -66,12 +74,25 @@ router.get('/', requireAuth, async (req: AuthedRequest, res, next) => {
   } catch (err) { next(err); }
 });
 
+// GET /orders/:id — one of the customer's orders (for live tracking).
+router.get('/:id', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    const order = await prisma.order.findFirst({
+      where: { id: req.params.id, userId: req.userId! },
+      include: { clinic: { select: { id: true, name: true, imageUrl: true } } },
+    });
+    if (!order) throw new HttpError(404, 'Order not found');
+    res.json(order);
+  } catch (err) { next(err); }
+});
+
 // PATCH /orders/:id/cancel — customer cancels their own (still-open) order.
 router.patch('/:id/cancel', requireAuth, async (req: AuthedRequest, res, next) => {
   try {
     const existing = await prisma.order.findFirst({ where: { id: req.params.id, userId: req.userId! } });
     if (!existing) throw new HttpError(404, 'Order not found');
-    if (existing.status !== 'pending' && existing.status !== 'confirmed') {
+    // Customers can cancel until it's out for delivery / picked up.
+    if (!(['pending', 'confirmed', 'preparing'] as string[]).includes(existing.status)) {
       throw new HttpError(400, 'This order can no longer be cancelled');
     }
     const order = await prisma.order.update({ where: { id: req.params.id }, data: { status: 'canceled' } });

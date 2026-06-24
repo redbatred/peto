@@ -628,7 +628,8 @@
     "salesEmptyTitle": "Δεν υπάρχουν πωλήσεις",
     "salesEmptyBody": "Οι ολοκληρωμένες παραγγελίες και τα έσοδά σου θα εμφανίζονται εδώ.",
     "storeDashOrdersToday": "Παραγγελίες σήμερα",
-    "storeDashOutOfStock": "Εξαντλημένα"
+    "storeDashOutOfStock": "Εξαντλημένα",
+    "ordersTabActive": "Ενεργές"
   },
   "chat": {
     "messagesTitle": "Μηνύματα",
@@ -1424,7 +1425,10 @@
     "orderCanceledByCustomer": "Η παραγγελία ακυρώθηκε",
     "orderConfirmedTitle": "Η παραγγελία επιβεβαιώθηκε",
     "orderFulfilledTitle": "Η παραγγελία είναι έτοιμη",
-    "orderCanceledTitle": "Η παραγγελία ακυρώθηκε"
+    "orderCanceledTitle": "Η παραγγελία ακυρώθηκε",
+    "orderPreparingTitle": "Η παραγγελία προετοιμάζεται",
+    "orderReadyTitle": "Η παραγγελία είναι έτοιμη για παραλαβή",
+    "orderOutForDeliveryTitle": "Η παραγγελία είναι σε παράδοση"
   },
   "storefront": {
     "shop": "Κατάστημα",
@@ -1454,6 +1458,45 @@
     "catEssentials": "Είδη για κατοικίδια",
     "catPets": "Κατοικίδια",
     "feedEmptyTitle": "Δεν υπάρχει τίποτα ακόμη",
-    "feedEmptyBody": "Δεν υπάρχουν προϊόντα σε αυτή την κατηγορία. Έλεγξε ξανά σύντομα."
+    "feedEmptyBody": "Δεν υπάρχουν προϊόντα σε αυτή την κατηγορία. Έλεγξε ξανά σύντομα.",
+    "howToGet": "Πώς το θέλεις;",
+    "pickup": "Παραλαβή",
+    "delivery": "Παράδοση",
+    "deliveryAddress": "Διεύθυνση παράδοσης",
+    "deliveryAddressPlaceholder": "Οδός, κτίριο, πόλη",
+    "addressRequired": "Εισάγετε διεύθυνση παράδοσης",
+    "payment": "Πληρωμή",
+    "cash": "Μετρητά",
+    "card": "Κάρτα",
+    "payOnPickup": "Θα πληρώσεις κατά την παραλαβή της παραγγελίας.",
+    "payOnDelivery": "Θα πληρώσεις κατά την παράδοση της παραγγελίας.",
+    "unpaid": "Απλήρωτο"
+  },
+  "tracking": {
+    "title": "Παραγγελία",
+    "placed": "Η παραγγελία καταχωρήθηκε",
+    "confirmed": "Επιβεβαιωμένη",
+    "preparing": "Προετοιμασία",
+    "ready": "Έτοιμη για παραλαβή",
+    "outForDelivery": "Σε παράδοση",
+    "pickedUp": "Παραλήφθηκε",
+    "delivered": "Παραδόθηκε",
+    "canceled": "Η παραγγελία ακυρώθηκε",
+    "canceledBody": "Αυτή η παραγγελία ακυρώθηκε.",
+    "estimateNote": "Θα σε ενημερώνουμε για την πρόοδο της παραγγελίας.",
+    "orderDetails": "Στοιχεία παραγγελίας",
+    "pickupAt": "Παραλαβή από",
+    "deliverTo": "Παράδοση σε",
+    "payment": "Πληρωμή",
+    "paid": "Πληρωμένο",
+    "payOnPickup": "πληρωμή κατά την παραλαβή",
+    "payOnDelivery": "πληρωμή κατά την παράδοση",
+    "markPaid": "Σήμανση ως πληρωμένο",
+    "actionConfirm": "Αποδοχή παραγγελίας",
+    "actionPrepare": "Έναρξη προετοιμασίας",
+    "actionReady": "Σήμανση έτοιμη",
+    "actionOutForDelivery": "Σε παράδοση",
+    "actionPickedUp": "Σήμανση παραλήφθηκε",
+    "actionDelivered": "Σήμανση παραδόθηκε"
   }
 }

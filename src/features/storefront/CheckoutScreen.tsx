@@ -12,6 +12,8 @@ import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { TextAreaField } from '@/components/inputs/TextAreaField';
+import { TextInputField } from '@/components/inputs/TextInputField';
+import { SegmentedSelector } from './components/SegmentedSelector';
 import { showToast } from '@/components/feedback/toastStore';
 import { formatMoney } from '@/utils/money';
 import { useCartStore, cartTotal } from './cartStore';
@@ -30,18 +32,33 @@ export const CheckoutScreen: React.FC = () => {
   const placeOrder = usePlaceOrder();
 
   const [note, setNote] = useState('');
+  const [fulfillment, setFulfillment] = useState<'pickup' | 'delivery'>('pickup');
+  const [address, setAddress] = useState('');
+  const [payment, setPayment] = useState<'cash' | 'card'>('cash');
+  const [addressError, setAddressError] = useState<string | undefined>();
   const entries = Object.values(lines);
   const currency = entries[0]?.listing.currency ?? 'ALL';
 
   const submit = () => {
     if (!clinicId || entries.length === 0) return;
+    if (fulfillment === 'delivery' && address.trim().length < 4) {
+      setAddressError(t('storefront.addressRequired'));
+      return;
+    }
     placeOrder.mutate(
-      { clinicId, items: entries.map((l) => ({ listingId: l.listing.id, qty: l.qty })), note: note.trim() || undefined },
       {
-        onSuccess: () => {
+        clinicId,
+        items: entries.map((l) => ({ listingId: l.listing.id, qty: l.qty })),
+        fulfillment,
+        deliveryAddress: fulfillment === 'delivery' ? address.trim() : undefined,
+        paymentMethod: payment,
+        note: note.trim() || undefined,
+      },
+      {
+        onSuccess: (order) => {
           clear();
           showToast({ title: t('storefront.orderPlacedTitle'), message: t('storefront.orderPlacedBody'), icon: 'check-circle', accent: 'success' });
-          router.replace('/orders' as never);
+          router.replace(`/order/${order.id}` as never);
         },
         onError: () => {
           showToast({ title: t('storefront.orderFailed'), icon: 'x-circle', accent: 'danger' });
@@ -88,16 +105,51 @@ export const CheckoutScreen: React.FC = () => {
               </Card>
             ))}
 
+            {/* Pickup or delivery */}
+            <View style={{ marginTop: 6 }}>
+              <AppText variant="label" style={{ marginBottom: 8 }}>{t('storefront.howToGet')}</AppText>
+              <SegmentedSelector
+                value={fulfillment}
+                onChange={(v) => { setFulfillment(v); setAddressError(undefined); }}
+                options={[
+                  { value: 'pickup', label: t('storefront.pickup'), icon: 'shopping-bag' },
+                  { value: 'delivery', label: t('storefront.delivery'), icon: 'truck' },
+                ]}
+              />
+            </View>
+
+            {fulfillment === 'delivery' ? (
+              <TextInputField
+                label={t('storefront.deliveryAddress')}
+                placeholder={t('storefront.deliveryAddressPlaceholder')}
+                value={address}
+                onChangeText={(v) => { setAddress(v); setAddressError(undefined); }}
+                error={addressError}
+              />
+            ) : null}
+
+            {/* How they'll pay (settled in person on handover) */}
+            <View style={{ marginTop: 6 }}>
+              <AppText variant="label" style={{ marginBottom: 8 }}>{t('storefront.payment')}</AppText>
+              <SegmentedSelector
+                value={payment}
+                onChange={setPayment}
+                options={[
+                  { value: 'cash', label: t('storefront.cash'), icon: 'dollar-sign' },
+                  { value: 'card', label: t('storefront.card'), icon: 'credit-card' },
+                ]}
+              />
+              <AppText variant="caption" color="tertiary" style={{ marginTop: 6 }}>
+                {fulfillment === 'delivery' ? t('storefront.payOnDelivery') : t('storefront.payOnPickup')}
+              </AppText>
+            </View>
+
             <TextAreaField
               label={t('storefront.noteLabel')}
               placeholder={t('storefront.notePlaceholder')}
               value={note}
               onChangeText={setNote}
             />
-
-            <AppText variant="caption" color="tertiary" align="center" style={{ marginTop: 4 }}>
-              {t('storefront.payAtStoreHint')}
-            </AppText>
           </ScrollView>
 
           <View style={[styles.footer, { borderTopColor: theme.colors.border }]}>

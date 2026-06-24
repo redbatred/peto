@@ -83,13 +83,16 @@ function orderToast(role: Role, p: OrderPayload): void {
     return;
   }
   const map: Record<string, { title: string; accent: ToastAccent }> = {
-    confirmed: { title: t('toast.orderConfirmedTitle'), accent: 'success' },
-    fulfilled: { title: t('toast.orderFulfilledTitle'), accent: 'success' },
-    canceled:  { title: t('toast.orderCanceledTitle'),  accent: 'warning' },
+    confirmed:        { title: t('toast.orderConfirmedTitle'),    accent: 'success' },
+    preparing:        { title: t('toast.orderPreparingTitle'),    accent: 'primary' },
+    ready:            { title: t('toast.orderReadyTitle'),        accent: 'success' },
+    out_for_delivery: { title: t('toast.orderOutForDeliveryTitle'), accent: 'primary' },
+    fulfilled:        { title: t('toast.orderFulfilledTitle'),    accent: 'success' },
+    canceled:         { title: t('toast.orderCanceledTitle'),     accent: 'warning' },
   };
   const cfg = p.kind ? map[p.kind] : undefined;
   if (!cfg) return;
-  showToast({ title: cfg.title, icon: 'shopping-bag', accent: cfg.accent, onPress: () => router.push('/orders' as never) });
+  showToast({ title: cfg.title, icon: 'shopping-bag', accent: cfg.accent, onPress: () => router.push(`/order/${p.orderId}` as never) });
 }
 
 type Role = 'user' | 'business';
@@ -200,8 +203,12 @@ function connect(token: string, role: Role, qc: QueryClient): () => void {
     if (payload) orderToast(role, payload);
   });
   socket.on(RT.orderUpdated, (payload?: OrderPayload) => {
-    if (role === 'business') qc.invalidateQueries({ queryKey: ['business-orders'] });
-    else qc.invalidateQueries({ queryKey: ['orders'] });
+    if (role === 'business') {
+      qc.invalidateQueries({ queryKey: ['business-orders'] });
+    } else {
+      qc.invalidateQueries({ queryKey: ['orders'] });
+      if (payload?.orderId) qc.invalidateQueries({ queryKey: ['order', payload.orderId] });
+    }
     if (payload) orderToast(role, payload);
   });
 

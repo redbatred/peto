@@ -628,7 +628,8 @@
     "salesEmptyTitle": "Henüz satış yok",
     "salesEmptyBody": "Tamamlanan siparişlerin ve gelirin burada görünür.",
     "storeDashOrdersToday": "Bugünkü siparişler",
-    "storeDashOutOfStock": "Tükendi"
+    "storeDashOutOfStock": "Tükendi",
+    "ordersTabActive": "Aktif"
   },
   "chat": {
     "messagesTitle": "Mesajlar",
@@ -1424,7 +1425,10 @@
     "orderCanceledByCustomer": "Sipariş iptal edildi",
     "orderConfirmedTitle": "Sipariş onaylandı",
     "orderFulfilledTitle": "Sipariş hazır",
-    "orderCanceledTitle": "Sipariş iptal edildi"
+    "orderCanceledTitle": "Sipariş iptal edildi",
+    "orderPreparingTitle": "Sipariş hazırlanıyor",
+    "orderReadyTitle": "Sipariş teslim almaya hazır",
+    "orderOutForDeliveryTitle": "Sipariş yolda"
   },
   "storefront": {
     "shop": "Mağaza",
@@ -1454,6 +1458,45 @@
     "catEssentials": "Evcil hayvan ihtiyaçları",
     "catPets": "Evcil hayvanlar",
     "feedEmptyTitle": "Henüz burada bir şey yok",
-    "feedEmptyBody": "Bu kategoride henüz ürün yok. Yakında tekrar bak."
+    "feedEmptyBody": "Bu kategoride henüz ürün yok. Yakında tekrar bak.",
+    "howToGet": "Nasıl istersin?",
+    "pickup": "Teslim alma",
+    "delivery": "Teslimat",
+    "deliveryAddress": "Teslimat adresi",
+    "deliveryAddressPlaceholder": "Sokak, bina, şehir",
+    "addressRequired": "Bir teslimat adresi gir",
+    "payment": "Ödeme",
+    "cash": "Nakit",
+    "card": "Kart",
+    "payOnPickup": "Siparişini teslim alırken ödeyeceksin.",
+    "payOnDelivery": "Siparişin geldiğinde ödeyeceksin.",
+    "unpaid": "Ödenmedi"
+  },
+  "tracking": {
+    "title": "Sipariş",
+    "placed": "Sipariş verildi",
+    "confirmed": "Onaylandı",
+    "preparing": "Hazırlanıyor",
+    "ready": "Teslim almaya hazır",
+    "outForDelivery": "Yolda",
+    "pickedUp": "Teslim alındı",
+    "delivered": "Teslim edildi",
+    "canceled": "Sipariş iptal edildi",
+    "canceledBody": "Bu sipariş iptal edildi.",
+    "estimateNote": "Siparişin ilerledikçe seni haberdar edeceğiz.",
+    "orderDetails": "Sipariş ayrıntıları",
+    "pickupAt": "Şuradan al",
+    "deliverTo": "Şuraya teslim et",
+    "payment": "Ödeme",
+    "paid": "Ödendi",
+    "payOnPickup": "teslim alırken ödeme",
+    "payOnDelivery": "teslimatta ödeme",
+    "markPaid": "Ödendi olarak işaretle",
+    "actionConfirm": "Siparişi kabul et",
+    "actionPrepare": "Hazırlamaya başla",
+    "actionReady": "Hazır olarak işaretle",
+    "actionOutForDelivery": "Yolda",
+    "actionPickedUp": "Teslim alındı işaretle",
+    "actionDelivered": "Teslim edildi işaretle"
   }
 }

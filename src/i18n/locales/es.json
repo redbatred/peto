@@ -628,7 +628,8 @@
     "salesEmptyTitle": "Aún no hay ventas",
     "salesEmptyBody": "Tus pedidos completados e ingresos aparecerán aquí.",
     "storeDashOrdersToday": "Pedidos hoy",
-    "storeDashOutOfStock": "Agotados"
+    "storeDashOutOfStock": "Agotados",
+    "ordersTabActive": "Activos"
   },
   "chat": {
     "messagesTitle": "Mensajes",
@@ -1424,7 +1425,10 @@
     "orderCanceledByCustomer": "Pedido cancelado",
     "orderConfirmedTitle": "Pedido confirmado",
     "orderFulfilledTitle": "Pedido listo",
-    "orderCanceledTitle": "Pedido cancelado"
+    "orderCanceledTitle": "Pedido cancelado",
+    "orderPreparingTitle": "Preparando el pedido",
+    "orderReadyTitle": "Pedido listo para recoger",
+    "orderOutForDeliveryTitle": "Pedido en reparto"
   },
   "storefront": {
     "shop": "Tienda",
@@ -1454,6 +1458,45 @@
     "catEssentials": "Esenciales para mascotas",
     "catPets": "Mascotas",
     "feedEmptyTitle": "Aún no hay nada aquí",
-    "feedEmptyBody": "Aún no hay productos en esta categoría. Vuelve pronto."
+    "feedEmptyBody": "Aún no hay productos en esta categoría. Vuelve pronto.",
+    "howToGet": "¿Cómo lo quieres?",
+    "pickup": "Recogida",
+    "delivery": "Entrega",
+    "deliveryAddress": "Dirección de entrega",
+    "deliveryAddressPlaceholder": "Calle, edificio, ciudad",
+    "addressRequired": "Introduce una dirección de entrega",
+    "payment": "Pago",
+    "cash": "Efectivo",
+    "card": "Tarjeta",
+    "payOnPickup": "Pagarás cuando recojas tu pedido.",
+    "payOnDelivery": "Pagarás cuando llegue tu pedido.",
+    "unpaid": "Sin pagar"
+  },
+  "tracking": {
+    "title": "Pedido",
+    "placed": "Pedido realizado",
+    "confirmed": "Confirmado",
+    "preparing": "Preparando",
+    "ready": "Listo para recoger",
+    "outForDelivery": "En reparto",
+    "pickedUp": "Recogido",
+    "delivered": "Entregado",
+    "canceled": "Pedido cancelado",
+    "canceledBody": "Este pedido fue cancelado.",
+    "estimateNote": "Te mantendremos al día sobre tu pedido.",
+    "orderDetails": "Detalles del pedido",
+    "pickupAt": "Recoger en",
+    "deliverTo": "Entregar a",
+    "payment": "Pago",
+    "paid": "Pagado",
+    "payOnPickup": "pago al recoger",
+    "payOnDelivery": "pago en la entrega",
+    "markPaid": "Marcar como pagado",
+    "actionConfirm": "Aceptar pedido",
+    "actionPrepare": "Empezar a preparar",
+    "actionReady": "Marcar listo",
+    "actionOutForDelivery": "En reparto",
+    "actionPickedUp": "Marcar recogido",
+    "actionDelivered": "Marcar entregado"
   }
 }

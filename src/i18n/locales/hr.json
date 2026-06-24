@@ -628,7 +628,8 @@
     "salesEmptyTitle": "Još nema prodaje",
     "salesEmptyBody": "Tvoje ispunjene narudžbe i prihod pojavit će se ovdje.",
     "storeDashOrdersToday": "Narudžbe danas",
-    "storeDashOutOfStock": "Rasprodano"
+    "storeDashOutOfStock": "Rasprodano",
+    "ordersTabActive": "Aktivne"
   },
   "chat": {
     "messagesTitle": "Poruke",
@@ -1424,7 +1425,10 @@
     "orderCanceledByCustomer": "Narudžba otkazana",
     "orderConfirmedTitle": "Narudžba potvrđena",
     "orderFulfilledTitle": "Narudžba spremna",
-    "orderCanceledTitle": "Narudžba otkazana"
+    "orderCanceledTitle": "Narudžba otkazana",
+    "orderPreparingTitle": "Narudžba u pripremi",
+    "orderReadyTitle": "Narudžba spremna za preuzimanje",
+    "orderOutForDeliveryTitle": "Narudžba u dostavi"
   },
   "storefront": {
     "shop": "Trgovina",
@@ -1454,6 +1458,45 @@
     "catEssentials": "Potrepštine za ljubimce",
     "catPets": "Ljubimci",
     "feedEmptyTitle": "Ovdje još nema ničega",
-    "feedEmptyBody": "Još nema proizvoda u ovoj kategoriji. Navrati uskoro."
+    "feedEmptyBody": "Još nema proizvoda u ovoj kategoriji. Navrati uskoro.",
+    "howToGet": "Kako želiš?",
+    "pickup": "Preuzimanje",
+    "delivery": "Dostava",
+    "deliveryAddress": "Adresa dostave",
+    "deliveryAddressPlaceholder": "Ulica, zgrada, grad",
+    "addressRequired": "Unesi adresu dostave",
+    "payment": "Plaćanje",
+    "cash": "Gotovina",
+    "card": "Kartica",
+    "payOnPickup": "Platit ćeš pri preuzimanju narudžbe.",
+    "payOnDelivery": "Platit ćeš pri dostavi narudžbe.",
+    "unpaid": "Neplaćeno"
+  },
+  "tracking": {
+    "title": "Narudžba",
+    "placed": "Narudžba poslana",
+    "confirmed": "Potvrđeno",
+    "preparing": "U pripremi",
+    "ready": "Spremno za preuzimanje",
+    "outForDelivery": "U dostavi",
+    "pickedUp": "Preuzeto",
+    "delivered": "Dostavljeno",
+    "canceled": "Narudžba otkazana",
+    "canceledBody": "Ova narudžba je otkazana.",
+    "estimateNote": "Obavještavat ćemo te o napretku narudžbe.",
+    "orderDetails": "Detalji narudžbe",
+    "pickupAt": "Preuzmi na",
+    "deliverTo": "Dostavi na",
+    "payment": "Plaćanje",
+    "paid": "Plaćeno",
+    "payOnPickup": "plaćanje pri preuzimanju",
+    "payOnDelivery": "plaćanje pri dostavi",
+    "markPaid": "Označi plaćenom",
+    "actionConfirm": "Prihvati narudžbu",
+    "actionPrepare": "Počni pripremu",
+    "actionReady": "Označi spremnom",
+    "actionOutForDelivery": "U dostavi",
+    "actionPickedUp": "Označi preuzetom",
+    "actionDelivered": "Označi dostavljenom"
   }
 }

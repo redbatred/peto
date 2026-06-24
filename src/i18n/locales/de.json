@@ -628,7 +628,8 @@
     "salesEmptyTitle": "Noch keine Verkäufe",
     "salesEmptyBody": "Deine erfüllten Bestellungen und Umsätze erscheinen hier.",
     "storeDashOrdersToday": "Bestellungen heute",
-    "storeDashOutOfStock": "Ausverkauft"
+    "storeDashOutOfStock": "Ausverkauft",
+    "ordersTabActive": "Aktiv"
   },
   "chat": {
     "messagesTitle": "Nachrichten",
@@ -1424,7 +1425,10 @@
     "orderCanceledByCustomer": "Bestellung storniert",
     "orderConfirmedTitle": "Bestellung bestätigt",
     "orderFulfilledTitle": "Bestellung bereit",
-    "orderCanceledTitle": "Bestellung storniert"
+    "orderCanceledTitle": "Bestellung storniert",
+    "orderPreparingTitle": "Bestellung wird vorbereitet",
+    "orderReadyTitle": "Bestellung abholbereit",
+    "orderOutForDeliveryTitle": "Bestellung unterwegs"
   },
   "storefront": {
     "shop": "Shop",
@@ -1454,6 +1458,45 @@
     "catEssentials": "Tierbedarf",
     "catPets": "Tiere",
     "feedEmptyTitle": "Noch nichts hier",
-    "feedEmptyBody": "Noch keine Produkte in dieser Kategorie. Schau bald wieder vorbei."
+    "feedEmptyBody": "Noch keine Produkte in dieser Kategorie. Schau bald wieder vorbei.",
+    "howToGet": "Wie möchtest du es?",
+    "pickup": "Abholung",
+    "delivery": "Lieferung",
+    "deliveryAddress": "Lieferadresse",
+    "deliveryAddressPlaceholder": "Straße, Gebäude, Stadt",
+    "addressRequired": "Bitte gib eine Lieferadresse ein",
+    "payment": "Zahlung",
+    "cash": "Bar",
+    "card": "Karte",
+    "payOnPickup": "Du zahlst bei der Abholung deiner Bestellung.",
+    "payOnDelivery": "Du zahlst bei Lieferung deiner Bestellung.",
+    "unpaid": "Unbezahlt"
+  },
+  "tracking": {
+    "title": "Bestellung",
+    "placed": "Bestellung aufgegeben",
+    "confirmed": "Bestätigt",
+    "preparing": "Wird vorbereitet",
+    "ready": "Abholbereit",
+    "outForDelivery": "Unterwegs",
+    "pickedUp": "Abgeholt",
+    "delivered": "Geliefert",
+    "canceled": "Bestellung storniert",
+    "canceledBody": "Diese Bestellung wurde storniert.",
+    "estimateNote": "Wir halten dich über deine Bestellung auf dem Laufenden.",
+    "orderDetails": "Bestelldetails",
+    "pickupAt": "Abholen bei",
+    "deliverTo": "Liefern an",
+    "payment": "Zahlung",
+    "paid": "Bezahlt",
+    "payOnPickup": "Zahlung bei Abholung",
+    "payOnDelivery": "Zahlung bei Lieferung",
+    "markPaid": "Als bezahlt markieren",
+    "actionConfirm": "Bestellung annehmen",
+    "actionPrepare": "Vorbereitung starten",
+    "actionReady": "Als bereit markieren",
+    "actionOutForDelivery": "Unterwegs",
+    "actionPickedUp": "Als abgeholt markieren",
+    "actionDelivered": "Als geliefert markieren"
   }
 }

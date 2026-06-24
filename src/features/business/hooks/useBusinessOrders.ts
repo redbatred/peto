@@ -16,12 +16,19 @@ export function useBusinessOrders() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['business-orders'] }),
   });
 
+  const setPaid = useMutation({
+    mutationFn: ({ id, paid }: { id: string; paid: boolean }) =>
+      bizApi.patch<Order>(`/business/orders/${id}/paid`, { paid }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['business-orders'] }),
+  });
+
   return {
     orders: data ?? [],
     isLoading,
     isError,
     refetch,
     setStatus: setStatus.mutate,
-    isUpdating: setStatus.isPending,
+    setPaid: setPaid.mutate,
+    isUpdating: setStatus.isPending || setPaid.isPending,
   };
 }

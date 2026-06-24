@@ -31,9 +31,22 @@ export function useMyOrders() {
   });
 }
 
+/** A single order, for live tracking. */
+export function useOrder(id: string) {
+  return useQuery<Order>({
+    queryKey: ['order', id],
+    queryFn:  () => api.get<Order>(`/orders/${id}`),
+    enabled:  !!id,
+    staleTime: 10_000,
+  });
+}
+
 export interface PlaceOrderInput {
   clinicId: string;
   items: Array<{ listingId: string; qty: number }>;
+  fulfillment: 'pickup' | 'delivery';
+  deliveryAddress?: string;
+  paymentMethod: 'cash' | 'card';
   note?: string;
 }
 

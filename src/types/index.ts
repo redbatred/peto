@@ -167,7 +167,10 @@ export interface MarketplaceListing extends Listing {
 }
 
 // ---------- Order (store) ----------
-export type OrderStatus = 'pending' | 'confirmed' | 'fulfilled' | 'canceled';
+export type OrderStatus =
+  | 'pending' | 'confirmed' | 'preparing' | 'ready' | 'out_for_delivery' | 'fulfilled' | 'canceled';
+export type OrderFulfillment = 'pickup' | 'delivery';
+export type OrderPaymentMethod = 'cash' | 'card';
 
 export interface OrderItem {
   listingId: ID;
@@ -183,6 +186,10 @@ export interface Order {
   user?: { id: ID; fullName: string } | null;
   clinic?: { id: ID; name: string; imageUrl?: string | null } | null;
   status: OrderStatus;
+  fulfillment: OrderFulfillment;
+  deliveryAddress?: string | null;
+  paymentMethod: OrderPaymentMethod;
+  paid: boolean;
   totalCents: number;
   currency: string;
   items: OrderItem[];

@@ -628,7 +628,8 @@
     "salesEmptyTitle": "Сè уште нема продажби",
     "salesEmptyBody": "Твоите исполнети нарачки и приходи ќе се појават тука.",
     "storeDashOrdersToday": "Нарачки денес",
-    "storeDashOutOfStock": "Распродадено"
+    "storeDashOutOfStock": "Распродадено",
+    "ordersTabActive": "Активни"
   },
   "chat": {
     "messagesTitle": "Пораки",
@@ -1424,7 +1425,10 @@
     "orderCanceledByCustomer": "Нарачката е откажана",
     "orderConfirmedTitle": "Нарачката е потврдена",
     "orderFulfilledTitle": "Нарачката е готова",
-    "orderCanceledTitle": "Нарачката е откажана"
+    "orderCanceledTitle": "Нарачката е откажана",
+    "orderPreparingTitle": "Нарачката се подготвува",
+    "orderReadyTitle": "Нарачката е подготвена за подигнување",
+    "orderOutForDeliveryTitle": "Нарачката е во достава"
   },
   "storefront": {
     "shop": "Продавница",
@@ -1454,6 +1458,45 @@
     "catEssentials": "Потрепштини за миленици",
     "catPets": "Миленици",
     "feedEmptyTitle": "Сè уште нема ништо тука",
-    "feedEmptyBody": "Сè уште нема производи во оваа категорија. Врати се наскоро."
+    "feedEmptyBody": "Сè уште нема производи во оваа категорија. Врати се наскоро.",
+    "howToGet": "Како го сакаш?",
+    "pickup": "Подигнување",
+    "delivery": "Достава",
+    "deliveryAddress": "Адреса за достава",
+    "deliveryAddressPlaceholder": "Улица, зграда, град",
+    "addressRequired": "Внеси адреса за достава",
+    "payment": "Плаќање",
+    "cash": "Готовина",
+    "card": "Картичка",
+    "payOnPickup": "Ќе платиш при подигнување на нарачката.",
+    "payOnDelivery": "Ќе платиш при достава на нарачката.",
+    "unpaid": "Неплатено"
+  },
+  "tracking": {
+    "title": "Нарачка",
+    "placed": "Нарачката е направена",
+    "confirmed": "Потврдена",
+    "preparing": "Се подготвува",
+    "ready": "Подготвена за подигнување",
+    "outForDelivery": "Во достава",
+    "pickedUp": "Подигната",
+    "delivered": "Доставена",
+    "canceled": "Нарачката е откажана",
+    "canceledBody": "Оваа нарачка е откажана.",
+    "estimateNote": "Ќе те известуваме за напредокот на нарачката.",
+    "orderDetails": "Детали за нарачката",
+    "pickupAt": "Подигни на",
+    "deliverTo": "Достави на",
+    "payment": "Плаќање",
+    "paid": "Платено",
+    "payOnPickup": "плаќање при подигнување",
+    "payOnDelivery": "плаќање при достава",
+    "markPaid": "Означи како платено",
+    "actionConfirm": "Прифати нарачка",
+    "actionPrepare": "Започни подготовка",
+    "actionReady": "Означи подготвена",
+    "actionOutForDelivery": "Во достава",
+    "actionPickedUp": "Означи подигната",
+    "actionDelivered": "Означи доставена"
   }
 }

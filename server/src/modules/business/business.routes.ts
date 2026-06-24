@@ -19,6 +19,7 @@ import { localeFromRequest, localeSchema } from '@/utils/locale';
 import { emailBooking, type BookingEmailKind } from '@/utils/mailNotify';
 import { commissionService } from '@/modules/commissions/commission.service';
 import { paymentsService } from '@/modules/payments/payments.service';
+import { ORDER_STATUSES } from '@/modules/orders/orderFlow';
 import { audit } from '@/utils/audit';
 import { notifyUserBooking } from '@/utils/notify';
 import { emitToUser } from '@/realtime/io';
@@ -319,9 +320,7 @@ router.delete('/listings/:id', requireBusinessAuth, async (req: BusinessAuthedRe
   } catch (err) { next(err); }
 });
 
-// ── Orders (store side; consumers place them via the storefront, landing next) ──
-
-const ORDER_STATUSES = ['pending', 'confirmed', 'fulfilled', 'canceled'] as const;
+// ── Orders (store side; customers place them via the storefront) ─────────────────
 
 router.get('/orders', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
   try {
@@ -342,6 +341,18 @@ router.patch('/orders/:id/status', requireBusinessAuth, async (req: BusinessAuth
     const order = await prisma.order.update({ where: { id: req.params.id }, data: { status } });
     // Let the customer know live (toast + refresh) when their order moves.
     if (existing.userId) emitToUser(existing.userId, RT.orderUpdated, { orderId: order.id, kind: status });
+    res.json(order);
+  } catch (err) { next(err); }
+});
+
+// Store marks the order paid (cash/card settled in person on handover).
+router.patch('/orders/:id/paid', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const paid = z.boolean().parse((req.body as { paid?: boolean }).paid);
+    const existing = await prisma.order.findFirst({ where: { id: req.params.id, clinicId: req.clinicId! } });
+    if (!existing) return res.status(404).json({ error: 'Order not found' });
+    const order = await prisma.order.update({ where: { id: req.params.id }, data: { paid } });
+    if (existing.userId) emitToUser(existing.userId, RT.orderUpdated, { orderId: order.id, kind: 'paid' });
     res.json(order);
   } catch (err) { next(err); }
 });

@@ -638,7 +638,8 @@
     "salesEmptyTitle": "No sales yet",
     "salesEmptyBody": "Your fulfilled orders and revenue will appear here.",
     "storeDashOrdersToday": "Orders today",
-    "storeDashOutOfStock": "Out of stock"
+    "storeDashOutOfStock": "Out of stock",
+    "ordersTabActive": "Active"
   },
   "chat": {
     "messagesTitle": "Messages",
@@ -1424,7 +1425,10 @@
     "orderCanceledByCustomer": "Order cancelled",
     "orderConfirmedTitle": "Order confirmed",
     "orderFulfilledTitle": "Order ready",
-    "orderCanceledTitle": "Order cancelled"
+    "orderCanceledTitle": "Order cancelled",
+    "orderPreparingTitle": "Order being prepared",
+    "orderReadyTitle": "Order ready for pickup",
+    "orderOutForDeliveryTitle": "Order out for delivery"
   },
   "storefront": {
     "shop": "Shop",
@@ -1454,6 +1458,45 @@
     "catEssentials": "Pet essentials",
     "catPets": "Pets",
     "feedEmptyTitle": "Nothing here yet",
-    "feedEmptyBody": "No products in this category yet. Check back soon."
+    "feedEmptyBody": "No products in this category yet. Check back soon.",
+    "howToGet": "How would you like it?",
+    "pickup": "Pickup",
+    "delivery": "Delivery",
+    "deliveryAddress": "Delivery address",
+    "deliveryAddressPlaceholder": "Street, building, city",
+    "addressRequired": "Please enter a delivery address",
+    "payment": "Payment",
+    "cash": "Cash",
+    "card": "Card",
+    "payOnPickup": "You'll pay when you collect your order.",
+    "payOnDelivery": "You'll pay when your order arrives.",
+    "unpaid": "Unpaid"
+  },
+  "tracking": {
+    "title": "Order",
+    "placed": "Order placed",
+    "confirmed": "Confirmed",
+    "preparing": "Preparing",
+    "ready": "Ready for pickup",
+    "outForDelivery": "Out for delivery",
+    "pickedUp": "Picked up",
+    "delivered": "Delivered",
+    "canceled": "Order canceled",
+    "canceledBody": "This order was canceled.",
+    "estimateNote": "We'll keep you posted as your order moves along.",
+    "orderDetails": "Order details",
+    "pickupAt": "Pick up at",
+    "deliverTo": "Deliver to",
+    "payment": "Payment",
+    "paid": "Paid",
+    "payOnPickup": "pay on pickup",
+    "payOnDelivery": "pay on delivery",
+    "markPaid": "Mark as paid",
+    "actionConfirm": "Accept order",
+    "actionPrepare": "Start preparing",
+    "actionReady": "Mark ready",
+    "actionOutForDelivery": "Out for delivery",
+    "actionPickedUp": "Mark picked up",
+    "actionDelivered": "Mark delivered"
   }
 }

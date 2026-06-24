@@ -31,10 +31,12 @@ const ACTIONS: Array<{ labelKey: string; icon: React.ComponentProps<typeof Feath
 ];
 
 const STATUS_TONE: Record<OrderStatus, 'warning' | 'primary' | 'success' | 'danger'> = {
-  pending: 'warning', confirmed: 'primary', fulfilled: 'success', canceled: 'danger',
+  pending: 'warning', confirmed: 'primary', preparing: 'primary', ready: 'success',
+  out_for_delivery: 'primary', fulfilled: 'success', canceled: 'danger',
 };
 const STATUS_LABEL: Record<OrderStatus, string> = {
   pending: 'business.ordersStatusPending', confirmed: 'business.ordersStatusConfirmed',
+  preparing: 'tracking.preparing', ready: 'tracking.ready', out_for_delivery: 'tracking.outForDelivery',
   fulfilled: 'business.ordersStatusFulfilled', canceled: 'business.ordersStatusCanceled',
 };
 

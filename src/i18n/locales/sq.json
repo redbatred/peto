@@ -628,7 +628,8 @@
     "salesEmptyTitle": "Ende pa shitje",
     "salesEmptyBody": "Porositë e përmbushura dhe të ardhurat do të shfaqen këtu.",
     "storeDashOrdersToday": "Porosi sot",
-    "storeDashOutOfStock": "Mbaruan"
+    "storeDashOutOfStock": "Mbaruan",
+    "ordersTabActive": "Aktive"
   },
   "chat": {
     "messagesTitle": "Mesazhet",
@@ -1424,7 +1425,10 @@
     "orderCanceledByCustomer": "Porosia u anulua",
     "orderConfirmedTitle": "Porosia u konfirmua",
     "orderFulfilledTitle": "Porosia është gati",
-    "orderCanceledTitle": "Porosia u anulua"
+    "orderCanceledTitle": "Porosia u anulua",
+    "orderPreparingTitle": "Porosia po përgatitet",
+    "orderReadyTitle": "Porosia gati për marrje",
+    "orderOutForDeliveryTitle": "Porosia në dorëzim"
   },
   "storefront": {
     "shop": "Dyqani",
@@ -1454,6 +1458,45 @@
     "catEssentials": "Të nevojshme për kafshë",
     "catPets": "Kafshë",
     "feedEmptyTitle": "Ende asgjë këtu",
-    "feedEmptyBody": "Ende pa produkte në këtë kategori. Kthehu së shpejti."
+    "feedEmptyBody": "Ende pa produkte në këtë kategori. Kthehu së shpejti.",
+    "howToGet": "Si e dëshiron?",
+    "pickup": "Marrje",
+    "delivery": "Dorëzim",
+    "deliveryAddress": "Adresa e dorëzimit",
+    "deliveryAddressPlaceholder": "Rruga, ndërtesa, qyteti",
+    "addressRequired": "Fut një adresë dorëzimi",
+    "payment": "Pagesa",
+    "cash": "Para",
+    "card": "Kartë",
+    "payOnPickup": "Do të paguash kur ta marrësh porosinë.",
+    "payOnDelivery": "Do të paguash kur të mbërrijë porosia.",
+    "unpaid": "Pa paguar"
+  },
+  "tracking": {
+    "title": "Porosia",
+    "placed": "Porosia u bë",
+    "confirmed": "Konfirmuar",
+    "preparing": "Po përgatitet",
+    "ready": "Gati për marrje",
+    "outForDelivery": "Në dorëzim",
+    "pickedUp": "U mor",
+    "delivered": "U dorëzua",
+    "canceled": "Porosia u anulua",
+    "canceledBody": "Kjo porosi u anulua.",
+    "estimateNote": "Do të të mbajmë në dijeni për porosinë.",
+    "orderDetails": "Detajet e porosisë",
+    "pickupAt": "Merre te",
+    "deliverTo": "Dorëzo te",
+    "payment": "Pagesa",
+    "paid": "Paguar",
+    "payOnPickup": "pagesë në marrje",
+    "payOnDelivery": "pagesë në dorëzim",
+    "markPaid": "Shëno si të paguar",
+    "actionConfirm": "Prano porosinë",
+    "actionPrepare": "Fillo përgatitjen",
+    "actionReady": "Shëno gati",
+    "actionOutForDelivery": "Në dorëzim",
+    "actionPickedUp": "Shëno të marrë",
+    "actionDelivered": "Shëno të dorëzuar"
   }
 }

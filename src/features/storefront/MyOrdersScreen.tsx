@@ -20,10 +20,12 @@ import { useMyOrders, useCancelOrder } from './hooks';
 import type { Order, OrderStatus } from '@/types';
 
 const STATUS_TONE: Record<OrderStatus, 'warning' | 'primary' | 'success' | 'danger'> = {
-  pending: 'warning', confirmed: 'primary', fulfilled: 'success', canceled: 'danger',
+  pending: 'warning', confirmed: 'primary', preparing: 'primary', ready: 'success',
+  out_for_delivery: 'primary', fulfilled: 'success', canceled: 'danger',
 };
 const STATUS_LABEL: Record<OrderStatus, string> = {
   pending: 'business.ordersStatusPending', confirmed: 'business.ordersStatusConfirmed',
+  preparing: 'tracking.preparing', ready: 'tracking.ready', out_for_delivery: 'tracking.outForDelivery',
   fulfilled: 'business.ordersStatusFulfilled', canceled: 'business.ordersStatusCanceled',
 };
 
@@ -71,7 +73,7 @@ export const MyOrdersScreen: React.FC = () => {
             const count = o.items.reduce((s, i) => s + i.qty, 0);
             const canCancel = o.status === 'pending' || o.status === 'confirmed';
             return (
-              <Card key={o.id}>
+              <Card key={o.id} onPress={() => router.push(`/order/${o.id}` as never)}>
                 <View style={styles.top}>
                   <View style={{ flex: 1 }}>
                     <AppText variant="h4" numberOfLines={1}>{o.clinic?.name ?? t('storefront.store')}</AppText>

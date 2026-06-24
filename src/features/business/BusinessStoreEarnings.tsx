@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Dimensions, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,6 +19,7 @@ import { SectionHeader } from '@/components/layout/SectionHeader';
 import { formatMoney } from '@/utils/money';
 
 const H_PAD = 20;
+const STAT_W = (Dimensions.get('window').width - H_PAD * 2 - 12) / 2;
 
 export const BusinessStoreEarnings: React.FC = () => {
   const { t } = useTranslation();
@@ -65,13 +66,13 @@ export const BusinessStoreEarnings: React.FC = () => {
           <AppText variant="body" color="secondary" style={{ marginTop: 6 }}>{t('business.salesTotalSub')}</AppText>
         </Card>
 
-        {/* Quick stats */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingVertical: 16 }}>
-          <BusinessStatCard icon="calendar"     color={theme.colors.primary} value={formatMoney(thisMonthSales, currency)} label={t('business.salesThisMonth')} width={160} />
-          <BusinessStatCard icon="check-circle" color={theme.colors.success} value={`${fulfilled.length}`} label={t('business.salesOrdersFulfilled')} width={150} />
-          <BusinessStatCard icon="clock"        color={theme.colors.warning} value={`${pending}`} label={t('business.storeDashPending')} width={150} />
-          <BusinessStatCard icon="shopping-bag" color={theme.colors.primary} value={formatMoney(avgOrder, currency)} label={t('business.salesAvgOrder')} width={150} />
-        </ScrollView>
+        {/* Quick stats: the same 2-up grid used on the Earnings screen */}
+        <View style={styles.statGrid}>
+          <BusinessStatCard icon="calendar"     color={theme.colors.primary} value={formatMoney(thisMonthSales, currency)} label={t('business.salesThisMonth')} width={STAT_W} />
+          <BusinessStatCard icon="check-circle" color={theme.colors.success} value={`${fulfilled.length}`} label={t('business.salesOrdersFulfilled')} width={STAT_W} />
+          <BusinessStatCard icon="clock"        color={theme.colors.warning} value={`${pending}`} label={t('business.storeDashPending')} width={STAT_W} />
+          <BusinessStatCard icon="shopping-bag" color={theme.colors.primary} value={formatMoney(avgOrder, currency)} label={t('business.salesAvgOrder')} width={STAT_W} />
+        </View>
 
         {/* By month */}
         {months.length === 0 ? (
@@ -99,6 +100,7 @@ export const BusinessStoreEarnings: React.FC = () => {
 
 const styles = StyleSheet.create({
   pawAccent: { position: 'absolute', right: -14, bottom: -22, opacity: 0.12 },
+  statGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginVertical: 16 },
   monthRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14 },
   divider: { height: 1, marginHorizontal: 16 },
 });

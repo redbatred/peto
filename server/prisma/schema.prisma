@@ -190,7 +190,12 @@ model Order {
   clinic     Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
   userId     String?
   user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  status     String   @default("pending") // pending | confirmed | fulfilled | canceled
+  // pending | confirmed | preparing | ready | out_for_delivery | fulfilled | canceled
+  status     String   @default("pending")
+  fulfillment String  @default("pickup") // pickup | delivery
+  deliveryAddress String?               // required when fulfillment = delivery
+  paymentMethod   String @default("cash") // cash | card (settled in person on handover)
+  paid       Boolean  @default(false)    // the store marks it paid on collection/delivery
   totalCents Int
   currency   String   @default("ALL")
   items      Json     // [{ listingId, name, priceCents, qty }]

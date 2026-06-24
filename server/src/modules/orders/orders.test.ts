@@ -68,6 +68,41 @@ describe('orders (storefront)', () => {
     expect((pets.body as Array<{ name: string }>).some((l) => l.name === 'Salmon kibble')).toBe(false);
   });
 
+  it('handles delivery + payment + the full status flow', async () => {
+    const { token: storeToken, clinicId } = await registerStore('flow-store@test.dev');
+    const listing = await api.post('/api/business/listings').set(bearer(storeToken)).send({ name: 'Leash', type: 'item', priceCents: 800, currency: 'EUR' });
+    const listingId = listing.body.id as string;
+    const { token: userToken } = await registerUser('flow-buyer@test.dev');
+
+    // Delivery requires an address
+    const noAddr = await api.post('/api/orders').set(bearer(userToken)).send({ clinicId, items: [{ listingId, qty: 1 }], fulfillment: 'delivery' });
+    expect(noAddr.status).toBe(400);
+
+    const placed = await api.post('/api/orders').set(bearer(userToken)).send({
+      clinicId, items: [{ listingId, qty: 2 }], fulfillment: 'delivery', deliveryAddress: 'Rruga 5, Tirana', paymentMethod: 'card',
+    });
+    expect(placed.status).toBe(201);
+    expect(placed.body).toMatchObject({ fulfillment: 'delivery', deliveryAddress: 'Rruga 5, Tirana', paymentMethod: 'card', paid: false });
+    const orderId = placed.body.id as string;
+
+    // The store advances it through the delivery flow.
+    for (const status of ['confirmed', 'preparing', 'out_for_delivery', 'fulfilled']) {
+      const r = await api.patch(`/api/business/orders/${orderId}/status`).set(bearer(storeToken)).send({ status });
+      expect(r.status).toBe(200);
+      expect(r.body.status).toBe(status);
+    }
+
+    // Mark it paid (settled on delivery)
+    const paid = await api.patch(`/api/business/orders/${orderId}/paid`).set(bearer(storeToken)).send({ paid: true });
+    expect(paid.status).toBe(200);
+    expect(paid.body.paid).toBe(true);
+
+    // The customer can fetch the single order for tracking
+    const one = await api.get(`/api/orders/${orderId}`).set(bearer(userToken));
+    expect(one.status).toBe(200);
+    expect(one.body).toMatchObject({ status: 'fulfilled', paid: true });
+  });
+
   it('rejects ordering from a non-store clinic and unknown products', async () => {
     const { token: storeToken, clinicId } = await registerStore('order-store2@test.dev');
     await api.post('/api/business/listings').set(bearer(storeToken)).send({ name: 'Toy', type: 'item', priceCents: 500, currency: 'EUR' });

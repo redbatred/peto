@@ -628,7 +628,8 @@
     "salesEmptyTitle": "Brak sprzedaży",
     "salesEmptyBody": "Twoje zrealizowane zamówienia i przychody pojawią się tutaj.",
     "storeDashOrdersToday": "Zamówienia dziś",
-    "storeDashOutOfStock": "Wyprzedane"
+    "storeDashOutOfStock": "Wyprzedane",
+    "ordersTabActive": "Aktywne"
   },
   "chat": {
     "messagesTitle": "Wiadomości",
@@ -1424,7 +1425,10 @@
     "orderCanceledByCustomer": "Zamówienie anulowane",
     "orderConfirmedTitle": "Zamówienie potwierdzone",
     "orderFulfilledTitle": "Zamówienie gotowe",
-    "orderCanceledTitle": "Zamówienie anulowane"
+    "orderCanceledTitle": "Zamówienie anulowane",
+    "orderPreparingTitle": "Zamówienie w przygotowaniu",
+    "orderReadyTitle": "Zamówienie gotowe do odbioru",
+    "orderOutForDeliveryTitle": "Zamówienie w dostawie"
   },
   "storefront": {
     "shop": "Sklep",
@@ -1454,6 +1458,45 @@
     "catEssentials": "Akcesoria dla zwierząt",
     "catPets": "Zwierzęta",
     "feedEmptyTitle": "Jeszcze nic tu nie ma",
-    "feedEmptyBody": "Brak produktów w tej kategorii. Zajrzyj wkrótce."
+    "feedEmptyBody": "Brak produktów w tej kategorii. Zajrzyj wkrótce.",
+    "howToGet": "Jak chcesz odebrać?",
+    "pickup": "Odbiór",
+    "delivery": "Dostawa",
+    "deliveryAddress": "Adres dostawy",
+    "deliveryAddressPlaceholder": "Ulica, budynek, miasto",
+    "addressRequired": "Podaj adres dostawy",
+    "payment": "Płatność",
+    "cash": "Gotówka",
+    "card": "Karta",
+    "payOnPickup": "Zapłacisz przy odbiorze zamówienia.",
+    "payOnDelivery": "Zapłacisz przy dostawie zamówienia.",
+    "unpaid": "Nieopłacone"
+  },
+  "tracking": {
+    "title": "Zamówienie",
+    "placed": "Zamówienie złożone",
+    "confirmed": "Potwierdzone",
+    "preparing": "W przygotowaniu",
+    "ready": "Gotowe do odbioru",
+    "outForDelivery": "W dostawie",
+    "pickedUp": "Odebrane",
+    "delivered": "Dostarczone",
+    "canceled": "Zamówienie anulowane",
+    "canceledBody": "To zamówienie zostało anulowane.",
+    "estimateNote": "Będziemy informować o postępie zamówienia.",
+    "orderDetails": "Szczegóły zamówienia",
+    "pickupAt": "Odbiór w",
+    "deliverTo": "Dostawa do",
+    "payment": "Płatność",
+    "paid": "Opłacone",
+    "payOnPickup": "płatność przy odbiorze",
+    "payOnDelivery": "płatność przy dostawie",
+    "markPaid": "Oznacz jako opłacone",
+    "actionConfirm": "Przyjmij zamówienie",
+    "actionPrepare": "Rozpocznij przygotowanie",
+    "actionReady": "Oznacz gotowe",
+    "actionOutForDelivery": "W dostawie",
+    "actionPickedUp": "Oznacz odebrane",
+    "actionDelivered": "Oznacz dostarczone"
   }
 }

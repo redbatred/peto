@@ -628,7 +628,8 @@
     "salesEmptyTitle": "Aucune vente",
     "salesEmptyBody": "Vos commandes honorées et revenus apparaîtront ici.",
     "storeDashOrdersToday": "Commandes aujourd'hui",
-    "storeDashOutOfStock": "En rupture"
+    "storeDashOutOfStock": "En rupture",
+    "ordersTabActive": "Actives"
   },
   "chat": {
     "messagesTitle": "Messages",
@@ -1424,7 +1425,10 @@
     "orderCanceledByCustomer": "Commande annulée",
     "orderConfirmedTitle": "Commande confirmée",
     "orderFulfilledTitle": "Commande prête",
-    "orderCanceledTitle": "Commande annulée"
+    "orderCanceledTitle": "Commande annulée",
+    "orderPreparingTitle": "Commande en préparation",
+    "orderReadyTitle": "Commande prête à récupérer",
+    "orderOutForDeliveryTitle": "Commande en livraison"
   },
   "storefront": {
     "shop": "Boutique",
@@ -1454,6 +1458,45 @@
     "catEssentials": "Essentiels pour animaux",
     "catPets": "Animaux",
     "feedEmptyTitle": "Rien ici pour l'instant",
-    "feedEmptyBody": "Aucun produit dans cette catégorie. Revenez bientôt."
+    "feedEmptyBody": "Aucun produit dans cette catégorie. Revenez bientôt.",
+    "howToGet": "Comment le voulez-vous ?",
+    "pickup": "Retrait",
+    "delivery": "Livraison",
+    "deliveryAddress": "Adresse de livraison",
+    "deliveryAddressPlaceholder": "Rue, bâtiment, ville",
+    "addressRequired": "Saisissez une adresse de livraison",
+    "payment": "Paiement",
+    "cash": "Espèces",
+    "card": "Carte",
+    "payOnPickup": "Vous paierez à la récupération de votre commande.",
+    "payOnDelivery": "Vous paierez à la livraison de votre commande.",
+    "unpaid": "Non payé"
+  },
+  "tracking": {
+    "title": "Commande",
+    "placed": "Commande passée",
+    "confirmed": "Confirmée",
+    "preparing": "En préparation",
+    "ready": "Prête à récupérer",
+    "outForDelivery": "En livraison",
+    "pickedUp": "Récupérée",
+    "delivered": "Livrée",
+    "canceled": "Commande annulée",
+    "canceledBody": "Cette commande a été annulée.",
+    "estimateNote": "Nous vous tiendrons informé de l'avancement de votre commande.",
+    "orderDetails": "Détails de la commande",
+    "pickupAt": "Récupérer à",
+    "deliverTo": "Livrer à",
+    "payment": "Paiement",
+    "paid": "Payé",
+    "payOnPickup": "paiement au retrait",
+    "payOnDelivery": "paiement à la livraison",
+    "markPaid": "Marquer payé",
+    "actionConfirm": "Accepter la commande",
+    "actionPrepare": "Commencer la préparation",
+    "actionReady": "Marquer prête",
+    "actionOutForDelivery": "En livraison",
+    "actionPickedUp": "Marquer récupérée",
+    "actionDelivered": "Marquer livrée"
   }
 }
