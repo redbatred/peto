@@ -630,7 +630,12 @@
     "storeDashOrdersToday": "Нарачки денес",
     "storeDashOutOfStock": "Распродадено",
     "ordersTabActive": "Активни",
-    "fieldWhatYouSellOptional": "Што продаваш? (опционално)"
+    "fieldWhatYouSellOptional": "Што продаваш? (опционално)",
+    "deliverySettingsTitle": "Достава",
+    "deliverySettingsHint": "Се прикажува на клиентите при наплата. Оставете празно за бесплатна достава или без минимум.",
+    "deliveryFeeLabel": "Цена за достава",
+    "minOrderLabel": "Минимална нарачка",
+    "deliveryEtaLabel": "Време на достава (минути)"
   },
   "chat": {
     "messagesTitle": "Пораки",
@@ -1506,7 +1511,13 @@
     "submitReview": "Испрати",
     "productsReviewCount": "{{count}} рецензии",
     "reviewThanks": "Ви благодариме за рецензијата!",
-    "reviewFailed": "Рецензијата не е испратена"
+    "reviewFailed": "Рецензијата не е испратена",
+    "subtotal": "Меѓузбир",
+    "deliveryFee": "Достава",
+    "freeDelivery": "Бесплатна достава",
+    "minOrderShort": "Мин. {{amount}}",
+    "deliveryEtaLine": "~{{count}} min",
+    "minOrderNotMet": "Минимална нарачка е {{amount}}"
   },
   "tracking": {
     "title": "Нарачка",

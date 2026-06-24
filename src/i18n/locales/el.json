@@ -630,7 +630,12 @@
     "storeDashOrdersToday": "Παραγγελίες σήμερα",
     "storeDashOutOfStock": "Εξαντλημένα",
     "ordersTabActive": "Ενεργές",
-    "fieldWhatYouSellOptional": "Τι πουλάς; (προαιρετικό)"
+    "fieldWhatYouSellOptional": "Τι πουλάς; (προαιρετικό)",
+    "deliverySettingsTitle": "Παράδοση",
+    "deliverySettingsHint": "Εμφανίζεται στους πελάτες στο ταμείο. Αφήστε κενό για δωρεάν παράδοση ή χωρίς ελάχιστο.",
+    "deliveryFeeLabel": "Έξοδα παράδοσης",
+    "minOrderLabel": "Ελάχιστη παραγγελία",
+    "deliveryEtaLabel": "Χρόνος παράδοσης (λεπτά)"
   },
   "chat": {
     "messagesTitle": "Μηνύματα",
@@ -1506,7 +1511,13 @@
     "submitReview": "Υποβολή",
     "productsReviewCount": "{{count}} κριτικές",
     "reviewThanks": "Ευχαριστούμε για την κριτική!",
-    "reviewFailed": "Αδυναμία υποβολής κριτικής"
+    "reviewFailed": "Αδυναμία υποβολής κριτικής",
+    "subtotal": "Υποσύνολο",
+    "deliveryFee": "Έξοδα παράδοσης",
+    "freeDelivery": "Δωρεάν παράδοση",
+    "minOrderShort": "Ελάχ. {{amount}}",
+    "deliveryEtaLine": "~{{count}} min",
+    "minOrderNotMet": "Ελάχιστη παραγγελία: {{amount}}"
   },
   "tracking": {
     "title": "Παραγγελία",

@@ -31,7 +31,7 @@ const PlaceOrderSchema = z.object({
 router.post('/', requireAuth, async (req: AuthedRequest, res, next) => {
   try {
     const { clinicId, items, note, fulfillment, deliveryAddress, deliveryLat, deliveryLng, paymentMethod } = PlaceOrderSchema.parse(req.body);
-    const clinic = await prisma.clinic.findUnique({ where: { id: clinicId }, select: { id: true, name: true } });
+    const clinic = await prisma.clinic.findUnique({ where: { id: clinicId }, select: { id: true, name: true, deliveryFeeCents: true, minOrderCents: true } });
     if (!clinic) throw new HttpError(404, 'Store not found');
 
     // Price the order from the live listings (never trust client prices). The
@@ -45,7 +45,15 @@ router.post('/', requireAuth, async (req: AuthedRequest, res, next) => {
       const l = byId.get(i.listingId)!;
       return { listingId: l.id, name: l.name, priceCents: l.priceCents, qty: i.qty };
     });
-    const totalCents = lineItems.reduce((s, i) => s + i.priceCents * i.qty, 0);
+    const subtotalCents = lineItems.reduce((s, i) => s + i.priceCents * i.qty, 0);
+
+    // Delivery orders honour the store's minimum order + delivery fee.
+    const isDelivery = fulfillment === 'delivery';
+    if (isDelivery && clinic.minOrderCents != null && subtotalCents < clinic.minOrderCents) {
+      throw new HttpError(400, `Minimum order for delivery is not met.`);
+    }
+    const deliveryFeeCents = isDelivery ? (clinic.deliveryFeeCents ?? 0) : 0;
+    const totalCents = subtotalCents + deliveryFeeCents;
 
     // Reserve stock + create the order atomically. Listings that track stock are
     // decremented with a guarded update (no overselling under concurrency); when
@@ -65,7 +73,7 @@ router.post('/', requireAuth, async (req: AuthedRequest, res, next) => {
           fulfillment, deliveryAddress: fulfillment === 'delivery' ? deliveryAddress?.trim() : null,
           deliveryLat: fulfillment === 'delivery' ? deliveryLat ?? null : null,
           deliveryLng: fulfillment === 'delivery' ? deliveryLng ?? null : null,
-          paymentMethod,
+          paymentMethod, deliveryFeeCents,
           totalCents, currency: listings[0].currency, items: lineItems, note,
         },
       });

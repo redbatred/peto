@@ -18,6 +18,7 @@ import type { SavedAddress } from '@/types';
 import { showToast } from '@/components/feedback/toastStore';
 import { formatMoney } from '@/utils/money';
 import { useCartStore, cartTotal } from './cartStore';
+import { useClinic } from '@/features/clinics/hooks/useClinic';
 import { usePlaceOrder } from './hooks';
 
 export const CheckoutScreen: React.FC = () => {
@@ -30,6 +31,7 @@ export const CheckoutScreen: React.FC = () => {
   const setQty = useCartStore((s) => s.setQty);
   const clear = useCartStore((s) => s.clear);
   const total = useCartStore(cartTotal);
+  const { clinic: store } = useClinic(clinicId ?? '');
   const placeOrder = usePlaceOrder();
 
   const [note, setNote] = useState('');
@@ -40,8 +42,16 @@ export const CheckoutScreen: React.FC = () => {
   const entries = Object.values(lines);
   const currency = entries[0]?.listing.currency ?? 'ALL';
 
+  // Store delivery settings (only apply to delivery orders).
+  const isDelivery = fulfillment === 'delivery';
+  const deliveryFee = isDelivery ? (store?.deliveryFeeCents ?? 0) : 0;
+  const minOrder = store?.minOrderCents ?? 0;
+  const eta = store?.deliveryEtaMinutes ?? 0;
+  const belowMin = isDelivery && minOrder > 0 && total < minOrder;
+  const grandTotal = total + deliveryFee;
+
   const submit = () => {
-    if (!clinicId || entries.length === 0) return;
+    if (!clinicId || entries.length === 0 || belowMin) return;
     if (fulfillment === 'delivery' && !deliveryAddr) {
       setAddressError(t('storefront.addressRequired'));
       return;
@@ -137,6 +147,13 @@ export const CheckoutScreen: React.FC = () => {
               />
             ) : null}
 
+            {isDelivery && eta > 0 ? (
+              <View style={styles.etaRow}>
+                <Feather name="clock" size={14} color={theme.colors.textSecondary} />
+                <AppText variant="caption" color="secondary">{t('storefront.deliveryEtaLine', { count: eta })}</AppText>
+              </View>
+            ) : null}
+
             {/* How they'll pay (settled in person on handover) */}
             <View style={{ marginTop: 6 }}>
               <AppText variant="label" style={{ marginBottom: 8 }}>{t('storefront.payment')}</AppText>
@@ -162,11 +179,28 @@ export const CheckoutScreen: React.FC = () => {
           </ScrollView>
 
           <View style={[styles.footer, { borderTopColor: theme.colors.border }]}>
+            {isDelivery && deliveryFee > 0 ? (
+              <>
+                <View style={styles.summaryLine}>
+                  <AppText variant="bodySm" color="secondary">{t('storefront.subtotal')}</AppText>
+                  <AppText variant="bodySm">{formatMoney(total, currency)}</AppText>
+                </View>
+                <View style={styles.summaryLine}>
+                  <AppText variant="bodySm" color="secondary">{t('storefront.deliveryFee')}</AppText>
+                  <AppText variant="bodySm">{formatMoney(deliveryFee, currency)}</AppText>
+                </View>
+              </>
+            ) : null}
             <View style={styles.totalRow}>
               <AppText variant="body" color="secondary">{t('storefront.total')}</AppText>
-              <AppText variant="h3" style={{ color: theme.colors.primary }}>{formatMoney(total, currency)}</AppText>
+              <AppText variant="h3" style={{ color: theme.colors.primary }}>{formatMoney(grandTotal, currency)}</AppText>
             </View>
-            <PrimaryButton label={t('storefront.placeOrder')} fullWidth loading={placeOrder.isPending} onPress={submit} />
+            {belowMin ? (
+              <AppText variant="caption" color="danger" style={{ marginTop: -4 }}>
+                {t('storefront.minOrderNotMet', { amount: formatMoney(minOrder, currency) })}
+              </AppText>
+            ) : null}
+            <PrimaryButton label={t('storefront.placeOrder')} fullWidth loading={placeOrder.isPending} disabled={belowMin} onPress={submit} />
           </View>
         </>
       )}
@@ -183,4 +217,6 @@ const styles = StyleSheet.create({
   stepBtn: { width: 24, height: 34, alignItems: 'center', justifyContent: 'center' },
   footer: { padding: 20, borderTopWidth: 1, gap: 12 },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  summaryLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: -4 },
+  etaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
 });

@@ -630,7 +630,12 @@
     "storeDashOrdersToday": "Bestellungen heute",
     "storeDashOutOfStock": "Ausverkauft",
     "ordersTabActive": "Aktiv",
-    "fieldWhatYouSellOptional": "Was verkaufst du? (optional)"
+    "fieldWhatYouSellOptional": "Was verkaufst du? (optional)",
+    "deliverySettingsTitle": "Lieferung",
+    "deliverySettingsHint": "Wird Kunden an der Kasse angezeigt. Leer lassen für Gratis-Lieferung oder ohne Mindestbestellung.",
+    "deliveryFeeLabel": "Liefergebühr",
+    "minOrderLabel": "Mindestbestellung",
+    "deliveryEtaLabel": "Lieferzeit (Minuten)"
   },
   "chat": {
     "messagesTitle": "Nachrichten",
@@ -1506,7 +1511,13 @@
     "submitReview": "Senden",
     "productsReviewCount": "{{count}} Bewertungen",
     "reviewThanks": "Danke für deine Bewertung!",
-    "reviewFailed": "Bewertung konnte nicht gesendet werden"
+    "reviewFailed": "Bewertung konnte nicht gesendet werden",
+    "subtotal": "Zwischensumme",
+    "deliveryFee": "Liefergebühr",
+    "freeDelivery": "Gratis Lieferung",
+    "minOrderShort": "Min. {{amount}}",
+    "deliveryEtaLine": "~{{count}} min",
+    "minOrderNotMet": "Mindestbestellung: {{amount}}"
   },
   "tracking": {
     "title": "Bestellung",

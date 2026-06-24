@@ -159,6 +159,27 @@ describe('orders (storefront)', () => {
     expect(anon.status).toBe(401);
   });
 
+  it('delivery orders honour the store minimum order and add the delivery fee', async () => {
+    const { token: storeToken, clinicId } = await registerStore('deliv-store@test.dev');
+    const listing = await api.post('/api/business/listings').set(bearer(storeToken)).send({ name: 'Bag', type: 'food', priceCents: 500, currency: 'EUR' });
+    const id = listing.body.id as string;
+    await api.patch('/api/business/profile').set(bearer(storeToken)).send({ deliveryFeeCents: 200, minOrderCents: 1000 });
+    const { token: buyer } = await registerUser('deliv-buyer@test.dev');
+    const deliv = { fulfillment: 'delivery', deliveryAddress: 'Rruga Test 5, Tirana', deliveryLat: 41.3, deliveryLng: 19.8 };
+
+    // Below the minimum (500 < 1000) -> rejected.
+    expect((await api.post('/api/orders').set(bearer(buyer)).send({ clinicId, items: [{ listingId: id, qty: 1 }], ...deliv })).status).toBe(400);
+
+    // At/above the minimum (1500) -> fee added: total = 1500 + 200.
+    const ok = await api.post('/api/orders').set(bearer(buyer)).send({ clinicId, items: [{ listingId: id, qty: 3 }], ...deliv });
+    expect(ok.status).toBe(201);
+    expect(ok.body).toMatchObject({ deliveryFeeCents: 200, totalCents: 1700 });
+
+    // Pickup ignores both the fee and the minimum.
+    const pick = await api.post('/api/orders').set(bearer(buyer)).send({ clinicId, items: [{ listingId: id, qty: 1 }], fulfillment: 'pickup' });
+    expect(pick.body).toMatchObject({ deliveryFeeCents: 0, totalCents: 500 });
+  });
+
   it('gates product reviews to fulfilled-order buyers and aggregates the rating', async () => {
     const { token: storeToken, clinicId } = await registerStore('rev-store@test.dev');
     const listing = await api.post('/api/business/listings').set(bearer(storeToken)).send({ name: 'Kibble', type: 'food', priceCents: 700, currency: 'EUR' });

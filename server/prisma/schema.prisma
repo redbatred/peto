@@ -164,6 +164,10 @@ model Clinic {
   takesBookings Boolean @default(true)
   sellsProducts Boolean @default(false)
   productTypes  Json?   // string[] of what a store sells: 'food' | 'item' | 'pet'
+  // Store delivery settings (all optional; null = not set / free).
+  deliveryFeeCents   Int?
+  minOrderCents      Int?
+  deliveryEtaMinutes Int?
   rating       Float    @default(0)
   reviewCount  Int      @default(0)
   addressLine  String
@@ -215,7 +219,8 @@ model Order {
   deliveryLng     Float?
   paymentMethod   String @default("cash") // cash | card (settled in person on handover)
   paid       Boolean  @default(false)    // the store marks it paid on collection/delivery
-  totalCents Int
+  deliveryFeeCents Int @default(0)        // store delivery fee added on delivery orders
+  totalCents Int                          // subtotal + deliveryFeeCents
   currency   String   @default("ALL")
   items      Json     // [{ listingId, name, priceCents, qty }]
   note       String?

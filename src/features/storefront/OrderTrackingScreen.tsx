@@ -92,6 +92,12 @@ export const OrderTrackingScreen: React.FC = () => {
               <AppText variant="bodySm" color="secondary">{formatMoney(it.priceCents * it.qty, order.currency)}</AppText>
             </View>
           ))}
+          {order.deliveryFeeCents ? (
+            <View style={styles.itemRow}>
+              <AppText variant="bodySm" color="secondary" style={{ flex: 1 }}>{t('storefront.deliveryFee')}</AppText>
+              <AppText variant="bodySm" color="secondary">{formatMoney(order.deliveryFeeCents, order.currency)}</AppText>
+            </View>
+          ) : null}
           <View style={[styles.totalRow, { borderTopColor: theme.colors.divider }]}>
             <AppText variant="body" style={{ fontWeight: '700' }}>{t('storefront.total')}</AppText>
             <AppText variant="body" style={{ fontWeight: '700', color: theme.colors.primary }}>{formatMoney(order.totalCents, order.currency)}</AppText>

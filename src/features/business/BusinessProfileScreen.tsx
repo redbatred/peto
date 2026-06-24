@@ -49,6 +49,14 @@ import type { OpeningHourSlot, ClinicMedia } from '@/types';
 const H_PAD = 20;
 const STAR_YELLOW = '#F59E0B';
 
+/** A money input string -> cents. Empty clears (null); invalid is skipped (undefined). */
+const moneyToCents = (v: string): number | null | undefined => {
+  const s = v.trim();
+  if (s === '') return null;
+  const n = parseFloat(s.replace(',', '.'));
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : undefined;
+};
+
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const KIND_OPTIONS = [
@@ -194,6 +202,9 @@ export const BusinessProfileScreen: React.FC = () => {
   const [email,       setEmail]       = useState(clinic?.email       ?? '');
   const [websiteUrl,  setWebsiteUrl]  = useState(clinic?.websiteUrl  ?? '');
   const [description, setDescription] = useState(clinic?.description ?? '');
+  const [deliveryFee, setDeliveryFee] = useState(clinic?.deliveryFeeCents != null ? String(clinic.deliveryFeeCents / 100) : '');
+  const [minOrder,    setMinOrder]    = useState(clinic?.minOrderCents != null ? String(clinic.minOrderCents / 100) : '');
+  const [deliveryEta, setDeliveryEta] = useState(clinic?.deliveryEtaMinutes != null ? String(clinic.deliveryEtaMinutes) : '');
   const [kind,        setKind]        = useState(clinic?.kind        ?? '');
 
   const [gallery, setGallery] = useState<ClinicMedia[]>(clinic?.gallery ?? []);
@@ -261,6 +272,12 @@ export const BusinessProfileScreen: React.FC = () => {
       websiteUrl: site, description: description.trim() || undefined,
       kind: kind as 'vet' | 'grooming' | 'both' | 'petshop' | 'walker' | undefined,
       gallery,
+      // Delivery settings (stores only): empty clears (null), numbers -> cents/minutes.
+      ...(clinic?.sellsProducts ? {
+        deliveryFeeCents:   moneyToCents(deliveryFee),
+        minOrderCents:      moneyToCents(minOrder),
+        deliveryEtaMinutes: deliveryEta.trim() === '' ? null : (Number.isFinite(parseInt(deliveryEta, 10)) ? parseInt(deliveryEta, 10) : undefined),
+      } : {}),
     }, saveFeedback);
   };
 
@@ -400,6 +417,17 @@ export const BusinessProfileScreen: React.FC = () => {
           style={styles.field}
         />
       </Card>
+
+      {/* Delivery settings (stores only) */}
+      {clinic?.sellsProducts ? (
+        <Card style={{ marginBottom: 12 }}>
+          <AppText variant="body" style={{ fontWeight: '700', marginBottom: 2 }}>{t('business.deliverySettingsTitle')}</AppText>
+          <AppText variant="bodySm" color="secondary" style={{ marginBottom: 12 }}>{t('business.deliverySettingsHint')}</AppText>
+          <TextInputField label={t('business.deliveryFeeLabel')} value={deliveryFee} onChangeText={setDeliveryFee} keyboardType="decimal-pad" placeholder="0" style={styles.field} />
+          <TextInputField label={t('business.minOrderLabel')} value={minOrder} onChangeText={setMinOrder} keyboardType="decimal-pad" placeholder="0" style={styles.field} />
+          <TextInputField label={t('business.deliveryEtaLabel')} value={deliveryEta} onChangeText={setDeliveryEta} keyboardType="number-pad" placeholder="30" style={styles.field} />
+        </Card>
+      ) : null}
 
       {/* Booking confirmation preference */}
       <Card style={{ marginBottom: 12 }}>

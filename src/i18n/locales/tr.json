@@ -630,7 +630,12 @@
     "storeDashOrdersToday": "Bugünkü siparişler",
     "storeDashOutOfStock": "Tükendi",
     "ordersTabActive": "Aktif",
-    "fieldWhatYouSellOptional": "Ne satıyorsun? (isteğe bağlı)"
+    "fieldWhatYouSellOptional": "Ne satıyorsun? (isteğe bağlı)",
+    "deliverySettingsTitle": "Teslimat",
+    "deliverySettingsHint": "Ödeme sırasında müşterilere gösterilir. Ücretsiz teslimat veya minimum yok için boş bırakın.",
+    "deliveryFeeLabel": "Teslimat ücreti",
+    "minOrderLabel": "Minimum sipariş",
+    "deliveryEtaLabel": "Teslimat süresi (dakika)"
   },
   "chat": {
     "messagesTitle": "Mesajlar",
@@ -1506,7 +1511,13 @@
     "submitReview": "Gönder",
     "productsReviewCount": "{{count}} değerlendirme",
     "reviewThanks": "Değerlendirmen için teşekkürler!",
-    "reviewFailed": "Değerlendirme gönderilemedi"
+    "reviewFailed": "Değerlendirme gönderilemedi",
+    "subtotal": "Ara toplam",
+    "deliveryFee": "Teslimat ücreti",
+    "freeDelivery": "Ücretsiz teslimat",
+    "minOrderShort": "Min. {{amount}}",
+    "deliveryEtaLine": "~{{count}} min",
+    "minOrderNotMet": "Minimum sipariş: {{amount}}"
   },
   "tracking": {
     "title": "Sipariş",

@@ -630,7 +630,12 @@
     "storeDashOrdersToday": "Zamówienia dziś",
     "storeDashOutOfStock": "Wyprzedane",
     "ordersTabActive": "Aktywne",
-    "fieldWhatYouSellOptional": "Co sprzedajesz? (opcjonalnie)"
+    "fieldWhatYouSellOptional": "Co sprzedajesz? (opcjonalnie)",
+    "deliverySettingsTitle": "Dostawa",
+    "deliverySettingsHint": "Wyświetlane klientom przy płatności. Pozostaw puste dla darmowej dostawy lub bez minimum.",
+    "deliveryFeeLabel": "Opłata za dostawę",
+    "minOrderLabel": "Minimalne zamówienie",
+    "deliveryEtaLabel": "Czas dostawy (minuty)"
   },
   "chat": {
     "messagesTitle": "Wiadomości",
@@ -1506,7 +1511,13 @@
     "submitReview": "Wyślij",
     "productsReviewCount": "{{count}} opinii",
     "reviewThanks": "Dziękujemy za opinię!",
-    "reviewFailed": "Nie udało się wysłać opinii"
+    "reviewFailed": "Nie udało się wysłać opinii",
+    "subtotal": "Suma częściowa",
+    "deliveryFee": "Opłata za dostawę",
+    "freeDelivery": "Darmowa dostawa",
+    "minOrderShort": "Min. {{amount}}",
+    "deliveryEtaLine": "~{{count}} min",
+    "minOrderNotMet": "Minimalne zamówienie to {{amount}}"
   },
   "tracking": {
     "title": "Zamówienie",

@@ -640,7 +640,12 @@
     "storeDashOrdersToday": "Orders today",
     "storeDashOutOfStock": "Out of stock",
     "ordersTabActive": "Active",
-    "fieldWhatYouSellOptional": "What do you sell? (optional)"
+    "fieldWhatYouSellOptional": "What do you sell? (optional)",
+    "deliverySettingsTitle": "Delivery",
+    "deliverySettingsHint": "Shown to customers at checkout. Leave blank for free delivery or no minimum.",
+    "deliveryFeeLabel": "Delivery fee",
+    "minOrderLabel": "Minimum order",
+    "deliveryEtaLabel": "Delivery time (minutes)"
   },
   "chat": {
     "messagesTitle": "Messages",
@@ -1506,7 +1511,13 @@
     "submitReview": "Submit",
     "productsReviewCount": "{{count}} reviews",
     "reviewThanks": "Thanks for your review!",
-    "reviewFailed": "Couldn't submit your review"
+    "reviewFailed": "Couldn't submit your review",
+    "subtotal": "Subtotal",
+    "deliveryFee": "Delivery fee",
+    "freeDelivery": "Free delivery",
+    "minOrderShort": "Min. {{amount}}",
+    "deliveryEtaLine": "~{{count}} min",
+    "minOrderNotMet": "Minimum order is {{amount}}"
   },
   "tracking": {
     "title": "Order",

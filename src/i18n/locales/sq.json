@@ -630,7 +630,12 @@
     "storeDashOrdersToday": "Porosi sot",
     "storeDashOutOfStock": "Mbaruan",
     "ordersTabActive": "Aktive",
-    "fieldWhatYouSellOptional": "Çfarë shet? (opsionale)"
+    "fieldWhatYouSellOptional": "Çfarë shet? (opsionale)",
+    "deliverySettingsTitle": "Dorëzimi",
+    "deliverySettingsHint": "Shfaqet te klientët gjatë pagesës. Lëre bosh për dorëzim falas ose pa minimum.",
+    "deliveryFeeLabel": "Tarifa e dorëzimit",
+    "minOrderLabel": "Porosia minimale",
+    "deliveryEtaLabel": "Koha e dorëzimit (minuta)"
   },
   "chat": {
     "messagesTitle": "Mesazhet",
@@ -1506,7 +1511,13 @@
     "submitReview": "Dërgo",
     "productsReviewCount": "{{count}} vlerësime",
     "reviewThanks": "Faleminderit për vlerësimin!",
-    "reviewFailed": "Vlerësimi nuk u dërgua"
+    "reviewFailed": "Vlerësimi nuk u dërgua",
+    "subtotal": "Nëntotali",
+    "deliveryFee": "Tarifa e dorëzimit",
+    "freeDelivery": "Dorëzim falas",
+    "minOrderShort": "Min. {{amount}}",
+    "deliveryEtaLine": "~{{count}} min",
+    "minOrderNotMet": "Porosia minimale është {{amount}}"
   },
   "tracking": {
     "title": "Porosia",

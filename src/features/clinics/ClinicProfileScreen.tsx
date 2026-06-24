@@ -20,6 +20,7 @@ import { useClinic } from './hooks/useClinic';
 import { useClinicReviews } from './hooks/useClinicReviews';
 import { useClinicListings } from '@/features/storefront/hooks';
 import { ProductCatalog } from '@/features/storefront/components/ProductCatalog';
+import { formatMoney } from '@/utils/money';
 import { CartBar } from '@/features/storefront/components/CartBar';
 import { useAppointments } from '@/features/appointments/hooks/useAppointments';
 import { useStartConversation, useReport } from '@/features/chat/hooks';
@@ -580,6 +581,23 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
         {(listings ?? []).length > 0 ? (
           <View style={{ paddingHorizontal: theme.spacing.lg, marginTop: theme.spacing.xl }}>
             <SectionHeader title={t('storefront.shop')} />
+            {(() => {
+              const cur = (listings ?? [])[0]?.currency ?? 'EUR';
+              const items: { icon: React.ComponentProps<typeof Feather>['name']; text: string }[] = [];
+              if (clinic.deliveryFeeCents != null) items.push({ icon: 'truck', text: clinic.deliveryFeeCents === 0 ? t('storefront.freeDelivery') : formatMoney(clinic.deliveryFeeCents, cur) });
+              if (clinic.minOrderCents) items.push({ icon: 'shopping-bag', text: t('storefront.minOrderShort', { amount: formatMoney(clinic.minOrderCents, cur) }) });
+              if (clinic.deliveryEtaMinutes) items.push({ icon: 'clock', text: t('storefront.deliveryEtaLine', { count: clinic.deliveryEtaMinutes }) });
+              return items.length ? (
+                <View style={styles.deliveryRow}>
+                  {items.map((it, i) => (
+                    <View key={i} style={styles.deliveryItem}>
+                      <Feather name={it.icon} size={13} color={theme.colors.textSecondary} />
+                      <AppText variant="caption" color="secondary">{it.text}</AppText>
+                    </View>
+                  ))}
+                </View>
+              ) : null;
+            })()}
             <ProductCatalog
               listings={listings ?? []}
               onOpen={(l) => router.push(`/product/${l.id}` as never)}
@@ -802,6 +820,8 @@ const styles = StyleSheet.create({
     top: 16,
     right: 16,
   },
+  deliveryRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginBottom: 12, marginTop: -2 },
+  deliveryItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   identitySection: {
     paddingTop: 16,
     paddingBottom: 8,

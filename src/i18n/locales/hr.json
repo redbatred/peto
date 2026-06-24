@@ -630,7 +630,12 @@
     "storeDashOrdersToday": "Narudžbe danas",
     "storeDashOutOfStock": "Rasprodano",
     "ordersTabActive": "Aktivne",
-    "fieldWhatYouSellOptional": "Što prodaješ? (neobavezno)"
+    "fieldWhatYouSellOptional": "Što prodaješ? (neobavezno)",
+    "deliverySettingsTitle": "Dostava",
+    "deliverySettingsHint": "Prikazuje se kupcima na naplati. Ostavite prazno za besplatnu dostavu ili bez minimuma.",
+    "deliveryFeeLabel": "Naknada za dostavu",
+    "minOrderLabel": "Minimalna narudžba",
+    "deliveryEtaLabel": "Vrijeme dostave (minute)"
   },
   "chat": {
     "messagesTitle": "Poruke",
@@ -1506,7 +1511,13 @@
     "submitReview": "Pošalji",
     "productsReviewCount": "{{count}} recenzija",
     "reviewThanks": "Hvala na recenziji!",
-    "reviewFailed": "Recenzija nije poslana"
+    "reviewFailed": "Recenzija nije poslana",
+    "subtotal": "Međuzbroj",
+    "deliveryFee": "Dostava",
+    "freeDelivery": "Besplatna dostava",
+    "minOrderShort": "Min. {{amount}}",
+    "deliveryEtaLine": "~{{count}} min",
+    "minOrderNotMet": "Minimalna narudžba je {{amount}}"
   },
   "tracking": {
     "title": "Narudžba",

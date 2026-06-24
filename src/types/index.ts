@@ -118,6 +118,10 @@ export interface Clinic {
   sellsProducts?: boolean;
   /** What a store sells. */
   productTypes?: ListingType[];
+  // ── Store delivery settings ──
+  deliveryFeeCents?: number | null;
+  minOrderCents?: number | null;
+  deliveryEtaMinutes?: number | null;
 }
 
 // ---------- Service ----------
@@ -215,6 +219,7 @@ export interface Order {
   deliveryLng?: number | null;
   paymentMethod: OrderPaymentMethod;
   paid: boolean;
+  deliveryFeeCents?: number;
   totalCents: number;
   currency: string;
   items: OrderItem[];
