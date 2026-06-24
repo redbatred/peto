@@ -639,7 +639,8 @@
     "salesEmptyBody": "Your fulfilled orders and revenue will appear here.",
     "storeDashOrdersToday": "Orders today",
     "storeDashOutOfStock": "Out of stock",
-    "ordersTabActive": "Active"
+    "ordersTabActive": "Active",
+    "fieldWhatYouSellOptional": "What do you sell? (optional)"
   },
   "chat": {
     "messagesTitle": "Messages",
@@ -1476,7 +1477,14 @@
     "details": "Details",
     "addToCartCta": "Add to cart",
     "added": "Added to cart",
-    "fromStore": "From {{store}}"
+    "fromStore": "From {{store}}",
+    "addAddress": "Add an address",
+    "nameAddressTitle": "Name this address",
+    "addressLabel": "Label",
+    "addressLabelPlaceholder": "e.g. Home, Work",
+    "labelHome": "Home",
+    "labelWork": "Work",
+    "saveAddressBtn": "Save address"
   },
   "tracking": {
     "title": "Order",

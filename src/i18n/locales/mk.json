@@ -629,7 +629,8 @@
     "salesEmptyBody": "Твоите исполнети нарачки и приходи ќе се појават тука.",
     "storeDashOrdersToday": "Нарачки денес",
     "storeDashOutOfStock": "Распродадено",
-    "ordersTabActive": "Активни"
+    "ordersTabActive": "Активни",
+    "fieldWhatYouSellOptional": "Што продаваш? (опционално)"
   },
   "chat": {
     "messagesTitle": "Пораки",
@@ -1476,7 +1477,14 @@
     "details": "Детали",
     "addToCartCta": "Додај во кошничка",
     "added": "Додадено во кошничка",
-    "fromStore": "Од {{store}}"
+    "fromStore": "Од {{store}}",
+    "addAddress": "Додај адреса",
+    "nameAddressTitle": "Именувај ја оваа адреса",
+    "addressLabel": "Ознака",
+    "addressLabelPlaceholder": "пр. Дома, Работа",
+    "labelHome": "Дома",
+    "labelWork": "Работа",
+    "saveAddressBtn": "Зачувај адреса"
   },
   "tracking": {
     "title": "Нарачка",

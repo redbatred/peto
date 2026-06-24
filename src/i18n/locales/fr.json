@@ -629,7 +629,8 @@
     "salesEmptyBody": "Vos commandes honorées et revenus apparaîtront ici.",
     "storeDashOrdersToday": "Commandes aujourd'hui",
     "storeDashOutOfStock": "En rupture",
-    "ordersTabActive": "Actives"
+    "ordersTabActive": "Actives",
+    "fieldWhatYouSellOptional": "Que vendez-vous ? (facultatif)"
   },
   "chat": {
     "messagesTitle": "Messages",
@@ -1476,7 +1477,14 @@
     "details": "Détails",
     "addToCartCta": "Ajouter au panier",
     "added": "Ajouté au panier",
-    "fromStore": "De {{store}}"
+    "fromStore": "De {{store}}",
+    "addAddress": "Ajouter une adresse",
+    "nameAddressTitle": "Nommez cette adresse",
+    "addressLabel": "Libellé",
+    "addressLabelPlaceholder": "ex. Maison, Travail",
+    "labelHome": "Maison",
+    "labelWork": "Travail",
+    "saveAddressBtn": "Enregistrer l'adresse"
   },
   "tracking": {
     "title": "Commande",

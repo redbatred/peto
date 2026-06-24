@@ -629,7 +629,8 @@
     "salesEmptyBody": "Twoje zrealizowane zamówienia i przychody pojawią się tutaj.",
     "storeDashOrdersToday": "Zamówienia dziś",
     "storeDashOutOfStock": "Wyprzedane",
-    "ordersTabActive": "Aktywne"
+    "ordersTabActive": "Aktywne",
+    "fieldWhatYouSellOptional": "Co sprzedajesz? (opcjonalnie)"
   },
   "chat": {
     "messagesTitle": "Wiadomości",
@@ -1476,7 +1477,14 @@
     "details": "Szczegóły",
     "addToCartCta": "Dodaj do koszyka",
     "added": "Dodano do koszyka",
-    "fromStore": "Od {{store}}"
+    "fromStore": "Od {{store}}",
+    "addAddress": "Dodaj adres",
+    "nameAddressTitle": "Nazwij ten adres",
+    "addressLabel": "Etykieta",
+    "addressLabelPlaceholder": "np. Dom, Praca",
+    "labelHome": "Dom",
+    "labelWork": "Praca",
+    "saveAddressBtn": "Zapisz adres"
   },
   "tracking": {
     "title": "Zamówienie",

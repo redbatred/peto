@@ -103,6 +103,26 @@ describe('orders (storefront)', () => {
     expect(one.body).toMatchObject({ status: 'fulfilled', paid: true });
   });
 
+  it('saves a delivery address and places an order with map coordinates', async () => {
+    const { token: storeToken, clinicId } = await registerStore('addr-store@test.dev');
+    const listing = await api.post('/api/business/listings').set(bearer(storeToken)).send({ name: 'Bed', type: 'item', priceCents: 2000, currency: 'EUR' });
+    const { token: userToken } = await registerUser('addr-buyer@test.dev');
+
+    const addr = await api.post('/api/addresses').set(bearer(userToken)).send({ label: 'Home', addressLine: 'Rruga 1', city: 'Tirana', latitude: 41.3, longitude: 19.8 });
+    expect(addr.status).toBe(201);
+    const list = await api.get('/api/addresses').set(bearer(userToken));
+    expect((list.body as Array<{ id: string }>).some((a) => a.id === addr.body.id)).toBe(true);
+
+    const order = await api.post('/api/orders').set(bearer(userToken)).send({
+      clinicId, items: [{ listingId: listing.body.id, qty: 1 }], fulfillment: 'delivery',
+      deliveryAddress: 'Rruga 1, Tirana', deliveryLat: 41.3, deliveryLng: 19.8,
+    });
+    expect(order.status).toBe(201);
+    expect(order.body).toMatchObject({ deliveryLat: 41.3, deliveryLng: 19.8 });
+
+    expect((await api.delete(`/api/addresses/${addr.body.id}`).set(bearer(userToken))).status).toBe(204);
+  });
+
   it('rejects ordering from a non-store clinic and unknown products', async () => {
     const { token: storeToken, clinicId } = await registerStore('order-store2@test.dev');
     await api.post('/api/business/listings').set(bearer(storeToken)).send({ name: 'Toy', type: 'item', priceCents: 500, currency: 'EUR' });

@@ -40,6 +40,22 @@ model User {
   blocks         Block[]
   favorites      Favorite[]
   orders         Order[]
+  savedAddresses SavedAddress[]
+}
+
+// A customer's reusable, named delivery address (picked on the map).
+model SavedAddress {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label       String   // "Home", "Work", or a custom name
+  addressLine String
+  city        String?
+  latitude    Float
+  longitude   Float
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
 }
 
 // Short-lived email-verification codes (hashed), one outstanding per user.
@@ -194,6 +210,8 @@ model Order {
   status     String   @default("pending")
   fulfillment String  @default("pickup") // pickup | delivery
   deliveryAddress String?               // required when fulfillment = delivery
+  deliveryLat     Float?                // map-picked coordinates for the courier
+  deliveryLng     Float?
   paymentMethod   String @default("cash") // cash | card (settled in person on handover)
   paid       Boolean  @default(false)    // the store marks it paid on collection/delivery
   totalCents Int

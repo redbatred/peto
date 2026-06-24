@@ -629,7 +629,8 @@
     "salesEmptyBody": "I tuoi ordini evasi e ricavi appariranno qui.",
     "storeDashOrdersToday": "Ordini oggi",
     "storeDashOutOfStock": "Esauriti",
-    "ordersTabActive": "Attivi"
+    "ordersTabActive": "Attivi",
+    "fieldWhatYouSellOptional": "Cosa vendi? (facoltativo)"
   },
   "chat": {
     "messagesTitle": "Messaggi",
@@ -1476,7 +1477,14 @@
     "details": "Dettagli",
     "addToCartCta": "Aggiungi al carrello",
     "added": "Aggiunto al carrello",
-    "fromStore": "Da {{store}}"
+    "fromStore": "Da {{store}}",
+    "addAddress": "Aggiungi un indirizzo",
+    "nameAddressTitle": "Dai un nome a questo indirizzo",
+    "addressLabel": "Etichetta",
+    "addressLabelPlaceholder": "es. Casa, Lavoro",
+    "labelHome": "Casa",
+    "labelWork": "Lavoro",
+    "saveAddressBtn": "Salva indirizzo"
   },
   "tracking": {
     "title": "Ordine",

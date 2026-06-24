@@ -629,7 +629,8 @@
     "salesEmptyBody": "Tvoje ispunjene narudžbe i prihod pojaviće se ovdje.",
     "storeDashOrdersToday": "Narudžbe danas",
     "storeDashOutOfStock": "Rasprodato",
-    "ordersTabActive": "Aktivne"
+    "ordersTabActive": "Aktivne",
+    "fieldWhatYouSellOptional": "Šta prodaješ? (opciono)"
   },
   "chat": {
     "messagesTitle": "Poruke",
@@ -1476,7 +1477,14 @@
     "details": "Detalji",
     "addToCartCta": "Dodaj u korpu",
     "added": "Dodato u korpu",
-    "fromStore": "Iz {{store}}"
+    "fromStore": "Iz {{store}}",
+    "addAddress": "Dodaj adresu",
+    "nameAddressTitle": "Imenuj ovu adresu",
+    "addressLabel": "Oznaka",
+    "addressLabelPlaceholder": "npr. Kuća, Posao",
+    "labelHome": "Kuća",
+    "labelWork": "Posao",
+    "saveAddressBtn": "Sačuvaj adresu"
   },
   "tracking": {
     "title": "Narudžba",

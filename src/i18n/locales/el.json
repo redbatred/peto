@@ -629,7 +629,8 @@
     "salesEmptyBody": "Οι ολοκληρωμένες παραγγελίες και τα έσοδά σου θα εμφανίζονται εδώ.",
     "storeDashOrdersToday": "Παραγγελίες σήμερα",
     "storeDashOutOfStock": "Εξαντλημένα",
-    "ordersTabActive": "Ενεργές"
+    "ordersTabActive": "Ενεργές",
+    "fieldWhatYouSellOptional": "Τι πουλάς; (προαιρετικό)"
   },
   "chat": {
     "messagesTitle": "Μηνύματα",
@@ -1476,7 +1477,14 @@
     "details": "Λεπτομέρειες",
     "addToCartCta": "Προσθήκη στο καλάθι",
     "added": "Προστέθηκε στο καλάθι",
-    "fromStore": "Από {{store}}"
+    "fromStore": "Από {{store}}",
+    "addAddress": "Προσθήκη διεύθυνσης",
+    "nameAddressTitle": "Ονόμασε αυτή τη διεύθυνση",
+    "addressLabel": "Ετικέτα",
+    "addressLabelPlaceholder": "π.χ. Σπίτι, Δουλειά",
+    "labelHome": "Σπίτι",
+    "labelWork": "Δουλειά",
+    "saveAddressBtn": "Αποθήκευση διεύθυνσης"
   },
   "tracking": {
     "title": "Παραγγελία",

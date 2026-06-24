@@ -18,6 +18,8 @@ const PlaceOrderSchema = z.object({
   })).min(1).max(50),
   fulfillment: z.enum(['pickup', 'delivery']).default('pickup'),
   deliveryAddress: z.string().max(300).optional(),
+  deliveryLat: z.number().min(-90).max(90).optional(),
+  deliveryLng: z.number().min(-180).max(180).optional(),
   paymentMethod: z.enum(['cash', 'card']).default('cash'),
   note: z.string().max(500).optional(),
 }).refine((d) => d.fulfillment !== 'delivery' || (d.deliveryAddress && d.deliveryAddress.trim().length > 3), {
@@ -27,7 +29,7 @@ const PlaceOrderSchema = z.object({
 // POST /orders — place an order for a store's products.
 router.post('/', requireAuth, async (req: AuthedRequest, res, next) => {
   try {
-    const { clinicId, items, note, fulfillment, deliveryAddress, paymentMethod } = PlaceOrderSchema.parse(req.body);
+    const { clinicId, items, note, fulfillment, deliveryAddress, deliveryLat, deliveryLng, paymentMethod } = PlaceOrderSchema.parse(req.body);
     const clinic = await prisma.clinic.findUnique({
       where: { id: clinicId }, select: { id: true, name: true, sellsProducts: true },
     });
@@ -49,6 +51,8 @@ router.post('/', requireAuth, async (req: AuthedRequest, res, next) => {
       data: {
         clinicId, userId: req.userId!, status: 'pending',
         fulfillment, deliveryAddress: fulfillment === 'delivery' ? deliveryAddress?.trim() : null,
+        deliveryLat: fulfillment === 'delivery' ? deliveryLat ?? null : null,
+        deliveryLng: fulfillment === 'delivery' ? deliveryLng ?? null : null,
         paymentMethod,
         totalCents, currency: listings[0].currency, items: lineItems, note,
       },

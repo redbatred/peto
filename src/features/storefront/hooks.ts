@@ -1,6 +1,39 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/apiClient';
-import type { Listing, MarketplaceListing, Order, ListingType } from '@/types';
+import type { Listing, MarketplaceListing, Order, ListingType, SavedAddress } from '@/types';
+
+export interface NewAddress {
+  label: string;
+  addressLine: string;
+  city?: string;
+  latitude: number;
+  longitude: number;
+}
+
+/** The customer's saved delivery addresses (+ save / delete). */
+export function useSavedAddresses() {
+  const qc = useQueryClient();
+  const query = useQuery<SavedAddress[]>({
+    queryKey: ['addresses'],
+    queryFn:  () => api.get<SavedAddress[]>('/addresses'),
+    staleTime: 60_000,
+  });
+  const save = useMutation({
+    mutationFn: (a: NewAddress) => api.post<SavedAddress>('/addresses', a),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['addresses'] }),
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => api.delete<void>(`/addresses/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['addresses'] }),
+  });
+  return {
+    addresses: query.data ?? [],
+    isLoading: query.isLoading,
+    saveAddress: save.mutateAsync,
+    isSaving: save.isPending,
+    deleteAddress: remove.mutate,
+  };
+}
 
 /** A store's public, available products. */
 export function useClinicListings(clinicId: string) {
@@ -56,6 +89,8 @@ export interface PlaceOrderInput {
   items: Array<{ listingId: string; qty: number }>;
   fulfillment: 'pickup' | 'delivery';
   deliveryAddress?: string;
+  deliveryLat?: number;
+  deliveryLng?: number;
   paymentMethod: 'cash' | 'card';
   note?: string;
 }

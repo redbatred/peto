@@ -629,7 +629,8 @@
     "salesEmptyBody": "Porositë e përmbushura dhe të ardhurat do të shfaqen këtu.",
     "storeDashOrdersToday": "Porosi sot",
     "storeDashOutOfStock": "Mbaruan",
-    "ordersTabActive": "Aktive"
+    "ordersTabActive": "Aktive",
+    "fieldWhatYouSellOptional": "Çfarë shet? (opsionale)"
   },
   "chat": {
     "messagesTitle": "Mesazhet",
@@ -1476,7 +1477,14 @@
     "details": "Detaje",
     "addToCartCta": "Shto në shportë",
     "added": "U shtua në shportë",
-    "fromStore": "Nga {{store}}"
+    "fromStore": "Nga {{store}}",
+    "addAddress": "Shto një adresë",
+    "nameAddressTitle": "Emërto këtë adresë",
+    "addressLabel": "Etiketa",
+    "addressLabelPlaceholder": "p.sh. Shtëpi, Punë",
+    "labelHome": "Shtëpi",
+    "labelWork": "Punë",
+    "saveAddressBtn": "Ruaj adresën"
   },
   "tracking": {
     "title": "Porosia",

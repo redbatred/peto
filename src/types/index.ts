@@ -166,6 +166,17 @@ export interface MarketplaceListing extends Listing {
   clinic?: { id: ID; name: string; imageUrl?: string | null; city?: string };
 }
 
+// ---------- Saved delivery address ----------
+export interface SavedAddress {
+  id: ID;
+  label: string;
+  addressLine: string;
+  city?: string | null;
+  latitude: number;
+  longitude: number;
+  createdAt?: string;
+}
+
 // ---------- Order (store) ----------
 export type OrderStatus =
   | 'pending' | 'confirmed' | 'preparing' | 'ready' | 'out_for_delivery' | 'fulfilled' | 'canceled';
@@ -188,6 +199,8 @@ export interface Order {
   status: OrderStatus;
   fulfillment: OrderFulfillment;
   deliveryAddress?: string | null;
+  deliveryLat?: number | null;
+  deliveryLng?: number | null;
   paymentMethod: OrderPaymentMethod;
   paid: boolean;
   totalCents: number;

@@ -12,8 +12,9 @@ import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { TextAreaField } from '@/components/inputs/TextAreaField';
-import { TextInputField } from '@/components/inputs/TextInputField';
 import { SegmentedSelector } from './components/SegmentedSelector';
+import { DeliveryAddressPicker, addressLine } from './components/DeliveryAddressPicker';
+import type { SavedAddress } from '@/types';
 import { showToast } from '@/components/feedback/toastStore';
 import { formatMoney } from '@/utils/money';
 import { useCartStore, cartTotal } from './cartStore';
@@ -33,7 +34,7 @@ export const CheckoutScreen: React.FC = () => {
 
   const [note, setNote] = useState('');
   const [fulfillment, setFulfillment] = useState<'pickup' | 'delivery'>('pickup');
-  const [address, setAddress] = useState('');
+  const [deliveryAddr, setDeliveryAddr] = useState<SavedAddress | null>(null);
   const [payment, setPayment] = useState<'cash' | 'card'>('cash');
   const [addressError, setAddressError] = useState<string | undefined>();
   const entries = Object.values(lines);
@@ -41,7 +42,7 @@ export const CheckoutScreen: React.FC = () => {
 
   const submit = () => {
     if (!clinicId || entries.length === 0) return;
-    if (fulfillment === 'delivery' && address.trim().length < 4) {
+    if (fulfillment === 'delivery' && !deliveryAddr) {
       setAddressError(t('storefront.addressRequired'));
       return;
     }
@@ -50,7 +51,9 @@ export const CheckoutScreen: React.FC = () => {
         clinicId,
         items: entries.map((l) => ({ listingId: l.listing.id, qty: l.qty })),
         fulfillment,
-        deliveryAddress: fulfillment === 'delivery' ? address.trim() : undefined,
+        deliveryAddress: fulfillment === 'delivery' && deliveryAddr ? addressLine(deliveryAddr) : undefined,
+        deliveryLat: fulfillment === 'delivery' ? deliveryAddr?.latitude : undefined,
+        deliveryLng: fulfillment === 'delivery' ? deliveryAddr?.longitude : undefined,
         paymentMethod: payment,
         note: note.trim() || undefined,
       },
@@ -126,11 +129,9 @@ export const CheckoutScreen: React.FC = () => {
             </View>
 
             {fulfillment === 'delivery' ? (
-              <TextInputField
-                label={t('storefront.deliveryAddress')}
-                placeholder={t('storefront.deliveryAddressPlaceholder')}
-                value={address}
-                onChangeText={(v) => { setAddress(v); setAddressError(undefined); }}
+              <DeliveryAddressPicker
+                value={deliveryAddr}
+                onChange={(a) => { setDeliveryAddr(a); setAddressError(undefined); }}
                 error={addressError}
               />
             ) : null}

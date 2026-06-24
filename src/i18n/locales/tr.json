@@ -629,7 +629,8 @@
     "salesEmptyBody": "Tamamlanan siparişlerin ve gelirin burada görünür.",
     "storeDashOrdersToday": "Bugünkü siparişler",
     "storeDashOutOfStock": "Tükendi",
-    "ordersTabActive": "Aktif"
+    "ordersTabActive": "Aktif",
+    "fieldWhatYouSellOptional": "Ne satıyorsun? (isteğe bağlı)"
   },
   "chat": {
     "messagesTitle": "Mesajlar",
@@ -1476,7 +1477,14 @@
     "details": "Ayrıntılar",
     "addToCartCta": "Sepete ekle",
     "added": "Sepete eklendi",
-    "fromStore": "{{store}} mağazasından"
+    "fromStore": "{{store}} mağazasından",
+    "addAddress": "Adres ekle",
+    "nameAddressTitle": "Bu adresi adlandır",
+    "addressLabel": "Etiket",
+    "addressLabelPlaceholder": "ör. Ev, İş",
+    "labelHome": "Ev",
+    "labelWork": "İş",
+    "saveAddressBtn": "Adresi kaydet"
   },
   "tracking": {
     "title": "Sipariş",

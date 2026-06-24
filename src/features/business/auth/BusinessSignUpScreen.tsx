@@ -112,7 +112,7 @@ export const BusinessSignUpScreen: React.FC = () => {
     if (!s1.clinicName.trim()) e.clinicName = t('business.errBusinessNameRequired');
     if (!focus) e.focus = t('business.errSelectFocus');
     if (needsKind && !s1.kind) e.kind = t('business.errSelectType');
-    if (needsProducts && productTypes.length === 0) e.productTypes = t('business.errSelectProducts');
+    // Product types are optional — a store can sell anything and refine later.
     if (!s1.addressLine.trim()) e.addressLine = t('business.errAddressRequired');
     if (!s1.city.trim()) e.city = t('business.errCityRequired');
     setE1(e);
@@ -235,7 +235,7 @@ export const BusinessSignUpScreen: React.FC = () => {
 
                 {needsProducts ? (
                   <View style={styles.field}>
-                    <AppText variant="label" style={{ marginBottom: 8 }}>{t('business.fieldWhatYouSell')}</AppText>
+                    <AppText variant="label" style={{ marginBottom: 8 }}>{t('business.fieldWhatYouSellOptional')}</AppText>
                     <View style={styles.productRow}>
                       {PRODUCT_TYPE_OPTIONS.map((opt) => {
                         const active = productTypes.includes(opt.value);
