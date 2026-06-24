@@ -1517,7 +1517,11 @@
     "freeDelivery": "Бесплатна достава",
     "minOrderShort": "Мин. {{amount}}",
     "deliveryEtaLine": "~{{count}} min",
-    "minOrderNotMet": "Минимална нарачка е {{amount}}"
+    "minOrderNotMet": "Минимална нарачка е {{amount}}",
+    "rateOrderTitle": "Како беше нарачката?",
+    "rateOrderBody": "Оцени го тоа што го доби од {{store}}",
+    "rateOrderReminderTitle": "Оцени ја нарачката",
+    "rateOrderReminderBody": "Како беше нарачката од {{store}}? Допри за оцена."
   },
   "tracking": {
     "title": "Нарачка",
@@ -1545,6 +1549,7 @@
     "actionOutForDelivery": "Во достава",
     "actionPickedUp": "Означи подигната",
     "actionDelivered": "Означи доставена",
-    "directions": "Насоки"
+    "directions": "Насоки",
+    "tapToTrack": "Допри за следење"
   }
 }

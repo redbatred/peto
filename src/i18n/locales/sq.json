@@ -1517,7 +1517,11 @@
     "freeDelivery": "Dorëzim falas",
     "minOrderShort": "Min. {{amount}}",
     "deliveryEtaLine": "~{{count}} min",
-    "minOrderNotMet": "Porosia minimale është {{amount}}"
+    "minOrderNotMet": "Porosia minimale është {{amount}}",
+    "rateOrderTitle": "Si ishte porosia jote?",
+    "rateOrderBody": "Vlerëso atë që more nga {{store}}",
+    "rateOrderReminderTitle": "Vlerëso porosinë",
+    "rateOrderReminderBody": "Si ishte porosia nga {{store}}? Prek për të vlerësuar."
   },
   "tracking": {
     "title": "Porosia",
@@ -1545,6 +1549,7 @@
     "actionOutForDelivery": "Në dorëzim",
     "actionPickedUp": "Shëno të marrë",
     "actionDelivered": "Shëno të dorëzuar",
-    "directions": "Drejtime"
+    "directions": "Drejtime",
+    "tapToTrack": "Prek për të ndjekur"
   }
 }

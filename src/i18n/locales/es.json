@@ -1517,7 +1517,11 @@
     "freeDelivery": "Envío gratis",
     "minOrderShort": "Mín. {{amount}}",
     "deliveryEtaLine": "~{{count}} min",
-    "minOrderNotMet": "El pedido mínimo es {{amount}}"
+    "minOrderNotMet": "El pedido mínimo es {{amount}}",
+    "rateOrderTitle": "¿Qué tal tu pedido?",
+    "rateOrderBody": "Valora lo que recibiste de {{store}}",
+    "rateOrderReminderTitle": "Valora tu pedido",
+    "rateOrderReminderBody": "¿Qué tal tu pedido de {{store}}? Toca para valorar."
   },
   "tracking": {
     "title": "Pedido",
@@ -1545,6 +1549,7 @@
     "actionOutForDelivery": "En reparto",
     "actionPickedUp": "Marcar recogido",
     "actionDelivered": "Marcar entregado",
-    "directions": "Indicaciones"
+    "directions": "Indicaciones",
+    "tapToTrack": "Toca para seguir"
   }
 }

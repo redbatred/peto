@@ -1517,7 +1517,11 @@
     "freeDelivery": "Ücretsiz teslimat",
     "minOrderShort": "Min. {{amount}}",
     "deliveryEtaLine": "~{{count}} min",
-    "minOrderNotMet": "Minimum sipariş: {{amount}}"
+    "minOrderNotMet": "Minimum sipariş: {{amount}}",
+    "rateOrderTitle": "Siparişin nasıldı?",
+    "rateOrderBody": "{{store}} mağazasından aldıklarını değerlendir",
+    "rateOrderReminderTitle": "Siparişini değerlendir",
+    "rateOrderReminderBody": "{{store}} siparişin nasıldı? Değerlendirmek için dokun."
   },
   "tracking": {
     "title": "Sipariş",
@@ -1545,6 +1549,7 @@
     "actionOutForDelivery": "Yolda",
     "actionPickedUp": "Teslim alındı işaretle",
     "actionDelivered": "Teslim edildi işaretle",
-    "directions": "Yol tarifi"
+    "directions": "Yol tarifi",
+    "tapToTrack": "Takip için dokun"
   }
 }
