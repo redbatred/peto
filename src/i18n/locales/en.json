@@ -1485,7 +1485,16 @@
     "addressLabelPlaceholder": "e.g. Home, Work",
     "labelHome": "Home",
     "labelWork": "Work",
-    "saveAddressBtn": "Save address"
+    "saveAddressBtn": "Save address",
+    "searchProducts": "Search products",
+    "sortRecommended": "Recommended",
+    "sortPriceLow": "Price: low",
+    "sortPriceHigh": "Price: high",
+    "sortNameAz": "A-Z",
+    "allStores": "All stores",
+    "productsCount": "{{count}} products",
+    "onlyLeft": "Only {{count}} left",
+    "feedFilteredEmpty": "No products match your filters"
   },
   "tracking": {
     "title": "Order",

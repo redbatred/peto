@@ -1485,7 +1485,16 @@
     "addressLabelPlaceholder": "π.χ. Σπίτι, Δουλειά",
     "labelHome": "Σπίτι",
     "labelWork": "Δουλειά",
-    "saveAddressBtn": "Αποθήκευση διεύθυνσης"
+    "saveAddressBtn": "Αποθήκευση διεύθυνσης",
+    "searchProducts": "Αναζήτηση προϊόντων",
+    "sortRecommended": "Προτεινόμενα",
+    "sortPriceLow": "Τιμή: χαμηλή",
+    "sortPriceHigh": "Τιμή: υψηλή",
+    "sortNameAz": "A-Z",
+    "allStores": "Όλα τα καταστήματα",
+    "productsCount": "{{count}} προϊόντα",
+    "onlyLeft": "Μόνο {{count}} ακόμα",
+    "feedFilteredEmpty": "Κανένα προϊόν δεν ταιριάζει με τα φίλτρα"
   },
   "tracking": {
     "title": "Παραγγελία",

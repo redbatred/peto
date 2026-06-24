@@ -1485,7 +1485,16 @@
     "addressLabelPlaceholder": "ex. Maison, Travail",
     "labelHome": "Maison",
     "labelWork": "Travail",
-    "saveAddressBtn": "Enregistrer l'adresse"
+    "saveAddressBtn": "Enregistrer l'adresse",
+    "searchProducts": "Rechercher des produits",
+    "sortRecommended": "Recommandé",
+    "sortPriceLow": "Prix : bas",
+    "sortPriceHigh": "Prix : élevé",
+    "sortNameAz": "A-Z",
+    "allStores": "Tous les magasins",
+    "productsCount": "{{count}} produits",
+    "onlyLeft": "Plus que {{count}}",
+    "feedFilteredEmpty": "Aucun produit ne correspond à vos filtres"
   },
   "tracking": {
     "title": "Commande",

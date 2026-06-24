@@ -1485,7 +1485,16 @@
     "addressLabelPlaceholder": "пр. Дома, Работа",
     "labelHome": "Дома",
     "labelWork": "Работа",
-    "saveAddressBtn": "Зачувај адреса"
+    "saveAddressBtn": "Зачувај адреса",
+    "searchProducts": "Пребарај производи",
+    "sortRecommended": "Препорачано",
+    "sortPriceLow": "Цена: ниска",
+    "sortPriceHigh": "Цена: висока",
+    "sortNameAz": "A-Z",
+    "allStores": "Сите продавници",
+    "productsCount": "{{count}} производи",
+    "onlyLeft": "Само {{count}} преостанати",
+    "feedFilteredEmpty": "Нема производи што одговараат на филтрите"
   },
   "tracking": {
     "title": "Нарачка",

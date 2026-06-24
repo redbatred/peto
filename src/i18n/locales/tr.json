@@ -1485,7 +1485,16 @@
     "addressLabelPlaceholder": "ör. Ev, İş",
     "labelHome": "Ev",
     "labelWork": "İş",
-    "saveAddressBtn": "Adresi kaydet"
+    "saveAddressBtn": "Adresi kaydet",
+    "searchProducts": "Ürün ara",
+    "sortRecommended": "Önerilen",
+    "sortPriceLow": "Fiyat: düşük",
+    "sortPriceHigh": "Fiyat: yüksek",
+    "sortNameAz": "A-Z",
+    "allStores": "Tüm mağazalar",
+    "productsCount": "{{count}} ürün",
+    "onlyLeft": "Sadece {{count}} kaldı",
+    "feedFilteredEmpty": "Filtrelerinize uygun ürün yok"
   },
   "tracking": {
     "title": "Sipariş",

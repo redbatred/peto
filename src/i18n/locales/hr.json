@@ -1485,7 +1485,16 @@
     "addressLabelPlaceholder": "npr. Kuća, Posao",
     "labelHome": "Kuća",
     "labelWork": "Posao",
-    "saveAddressBtn": "Spremi adresu"
+    "saveAddressBtn": "Spremi adresu",
+    "searchProducts": "Pretraži proizvode",
+    "sortRecommended": "Preporučeno",
+    "sortPriceLow": "Cijena: niska",
+    "sortPriceHigh": "Cijena: visoka",
+    "sortNameAz": "A-Z",
+    "allStores": "Sve trgovine",
+    "productsCount": "{{count}} proizvoda",
+    "onlyLeft": "Još samo {{count}}",
+    "feedFilteredEmpty": "Nema proizvoda koji odgovaraju filtrima"
   },
   "tracking": {
     "title": "Narudžba",

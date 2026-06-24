@@ -1485,7 +1485,16 @@
     "addressLabelPlaceholder": "p.sh. Shtëpi, Punë",
     "labelHome": "Shtëpi",
     "labelWork": "Punë",
-    "saveAddressBtn": "Ruaj adresën"
+    "saveAddressBtn": "Ruaj adresën",
+    "searchProducts": "Kërko produkte",
+    "sortRecommended": "Të rekomanduara",
+    "sortPriceLow": "Çmimi: i ulët",
+    "sortPriceHigh": "Çmimi: i lartë",
+    "sortNameAz": "A-Z",
+    "allStores": "Të gjitha dyqanet",
+    "productsCount": "{{count}} produkte",
+    "onlyLeft": "Vetëm {{count}} të mbetura",
+    "feedFilteredEmpty": "Asnjë produkt nuk përputhet me filtrat"
   },
   "tracking": {
     "title": "Porosia",

@@ -56,9 +56,16 @@ export const MarketplaceProductCard: React.FC<{ listing: MarketplaceListing; onP
               </AppText>
             </View>
           ) : null}
-          <AppText variant="bodySm" style={{ marginTop: 2, fontWeight: '700', color: theme.colors.primary }}>
-            {formatMoney(listing.priceCents, listing.currency)}
-          </AppText>
+          <View style={styles.priceRow}>
+            <AppText variant="bodySm" style={{ fontWeight: '700', color: theme.colors.primary }}>
+              {formatMoney(listing.priceCents, listing.currency)}
+            </AppText>
+            {listing.stock != null && listing.stock > 0 && listing.stock <= 3 ? (
+              <AppText variant="caption" style={{ color: theme.colors.warning, fontWeight: '700' }}>
+                {t('storefront.onlyLeft', { count: listing.stock })}
+              </AppText>
+            ) : null}
+          </View>
         </View>
 
         {/* Quick add right on the list, no need to open the product */}
@@ -94,6 +101,7 @@ const styles = StyleSheet.create({
   thumbPlaceholder: { width: 60, height: 60, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   info: { flex: 1, gap: 2 },
   storeRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2, flexWrap: 'wrap' },
   addBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 999, paddingHorizontal: 6, height: 36 },
   stepBtn: { width: 26, height: 36, alignItems: 'center', justifyContent: 'center' },

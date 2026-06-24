@@ -1485,7 +1485,16 @@
     "addressLabelPlaceholder": "es. Casa, Lavoro",
     "labelHome": "Casa",
     "labelWork": "Lavoro",
-    "saveAddressBtn": "Salva indirizzo"
+    "saveAddressBtn": "Salva indirizzo",
+    "searchProducts": "Cerca prodotti",
+    "sortRecommended": "Consigliati",
+    "sortPriceLow": "Prezzo: basso",
+    "sortPriceHigh": "Prezzo: alto",
+    "sortNameAz": "A-Z",
+    "allStores": "Tutti i negozi",
+    "productsCount": "{{count}} prodotti",
+    "onlyLeft": "Solo {{count}} rimasti",
+    "feedFilteredEmpty": "Nessun prodotto corrisponde ai filtri"
   },
   "tracking": {
     "title": "Ordine",
