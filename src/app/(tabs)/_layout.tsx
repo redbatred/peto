@@ -19,6 +19,7 @@ import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { useTabBarBackHandler } from '@/hooks/useTabBarBackHandler';
 import { useReminders } from '@/store/RemindersContext';
 import { ReviewPromptHost } from '@/features/reviews/ReviewPromptHost';
+import { CartBar } from '@/features/storefront/components/CartBar';
 import { useConsumerUnreadBadge } from '@/features/chat/useUnreadBadge';
 
 export default function TabLayout() {
@@ -114,6 +115,8 @@ export default function TabLayout() {
           <Slot />
         </View>
       </SafeAreaInsetsContext.Provider>
+      {/* Persistent cart access on any tab, sitting just above the tab bar. */}
+      <CartBar docked onPress={() => router.push('/checkout' as never)} />
       <BottomTabBar
         tabs={tabs}
         activeKey={activeKey}
