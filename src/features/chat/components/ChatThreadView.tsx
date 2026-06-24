@@ -18,6 +18,7 @@ import { Feather } from '@expo/vector-icons';
 import { format, isSameDay, isToday, isYesterday } from 'date-fns';
 
 import * as ImagePicker from 'expo-image-picker';
+import { useRouter } from 'expo-router';
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 import { EmptyState } from '@/components/feedback/EmptyState';
@@ -158,7 +159,7 @@ interface ChatThreadViewProps {
     edit: (messageId: string, body: string) => void;
     remove: (messageId: string, scope: DeleteScope) => void;
     star: (messageId: string, starred: boolean) => void;
-    forward: (messageId: string, targetConversationId: string) => void;
+    forward: (messageId: string, targetConversationId: string) => void | Promise<void>;
   };
   /** Load the next older page (infinite scroll up). */
   onLoadOlder?: () => void;
@@ -166,6 +167,8 @@ interface ChatThreadViewProps {
   hasMore?: boolean;
   /** Conversations this message can be forwarded into. */
   forwardTargets?: ForwardTarget[];
+  /** Route prefix used to jump to the target chat after forwarding (per side). */
+  chatRoutePrefix?: string;
   /** Search the thread server-side. */
   onSearch?: (q: string) => Promise<ChatMessage[]>;
   /** Load this side's starred messages (enables the "Starred messages" view). */
@@ -200,12 +203,14 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   onLoadOlder,
   hasMore = false,
   forwardTargets = [],
+  chatRoutePrefix = '/chat',
   onSearch,
   onLoadStarred,
   firstUnreadId,
 }) => {
   const { t } = useTranslation();
   const theme = useTheme();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const dialog = useDialog();
   const setCustomWallpaper = useChatWallpaper((s) => s.setCustom);
@@ -675,12 +680,25 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
         />
       ) : null}
 
-      {/* Forward picker */}
+      {/* Forward picker: send, then jump straight into the target chat so the
+          freshly forwarded message is right there, live. */}
       {forwardMsg && actions ? (
         <ForwardSheet
           targets={forwardTargets}
           onClose={() => setForwardMsg(null)}
-          onPick={(targetId) => actions.forward(forwardMsg.id, targetId)}
+          onPick={async (targetId) => {
+            const msgId = forwardMsg.id;
+            setForwardMsg(null);
+            if (targetId === conversationId) {
+              await actions.forward(msgId, targetId);
+              return; // already here; the thread updates in place
+            }
+            try {
+              await actions.forward(msgId, targetId);
+            } finally {
+              router.push(`${chatRoutePrefix}/${targetId}` as never);
+            }
+          }}
         />
       ) : null}
 

@@ -109,6 +109,7 @@ export const BusinessChatScreen: React.FC = () => {
       onLoadOlder={loadOlder}
       hasMore={data?.hasMore}
       forwardTargets={forwardTargets}
+      chatRoutePrefix="/business-chat"
       onLoadStarred={loadStarred}
       firstUnreadId={data?.firstUnreadId}
     />
