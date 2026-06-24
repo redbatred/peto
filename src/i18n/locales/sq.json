@@ -613,7 +613,11 @@
     "errSelectProducts": "Zgjidh të paktën një gjë që shet",
     "manageShopProHint": "Shit produkte me Peto Pro",
     "dashboardActionShop": "Dyqani",
-    "dashboardActionOrders": "Porositë"
+    "dashboardActionOrders": "Porositë",
+    "storeDashSubtitle": "Ja si po shkon dyqani yt.",
+    "storeDashPending": "Porosi në pritje",
+    "storeDashRevenue": "Të ardhurat",
+    "storeDashRecentOrders": "Porositë e fundit"
   },
   "chat": {
     "messagesTitle": "Mesazhet",

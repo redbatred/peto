@@ -613,7 +613,11 @@
     "errSelectProducts": "Odaberi barem jednu stvar koju prodaješ",
     "manageShopProHint": "Prodaji proizvode uz Peto Pro",
     "dashboardActionShop": "Trgovina",
-    "dashboardActionOrders": "Narudžbe"
+    "dashboardActionOrders": "Narudžbe",
+    "storeDashSubtitle": "Evo kako ide tvoja trgovina.",
+    "storeDashPending": "Narudžbe na čekanju",
+    "storeDashRevenue": "Prihod",
+    "storeDashRecentOrders": "Nedavne narudžbe"
   },
   "chat": {
     "messagesTitle": "Poruke",

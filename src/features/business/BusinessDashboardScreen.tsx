@@ -16,6 +16,7 @@ import { format, formatDistanceToNow } from 'date-fns';
 import { useTheme } from '@/theme';
 import { useBusinessAuthStore } from '@/store/businessAuthStore';
 import { isStoreOnly } from '@/features/business/businessMode';
+import { BusinessStoreDashboard } from './BusinessStoreDashboard';
 import { useBusinessBookings } from './hooks/useBusinessBookings';
 import { useBusinessCustomers } from './hooks/useBusinessCustomers';
 import { useBusinessConversations } from '@/features/chat/hooks';
@@ -175,6 +176,9 @@ export const BusinessDashboardScreen: React.FC = () => {
     .toUpperCase();
 
   const quickTileWidth = (SCREEN_WIDTH - H_PAD * 2 - 12 * 3) / 4;
+
+  // A store doesn't take bookings — show the shop-focused home instead.
+  if (storeMode) return <BusinessStoreDashboard />;
 
   return (
     <ScreenContainer padded={false}>

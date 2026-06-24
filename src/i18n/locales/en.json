@@ -623,7 +623,11 @@
     "errSelectProducts": "Pick at least one thing you sell",
     "manageShopProHint": "Sell products with Peto Pro",
     "dashboardActionShop": "Shop",
-    "dashboardActionOrders": "Orders"
+    "dashboardActionOrders": "Orders",
+    "storeDashSubtitle": "Here's how your shop is doing.",
+    "storeDashPending": "Pending orders",
+    "storeDashRevenue": "Revenue",
+    "storeDashRecentOrders": "Recent orders"
   },
   "chat": {
     "messagesTitle": "Messages",

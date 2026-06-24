@@ -5,6 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import { BowlFoodIcon, PackageIcon, PawPrintIcon, type IconProps } from 'phosphor-react-native';
 
 import { useTheme } from '@/theme';
+import { useBusinessAuthStore } from '@/store/businessAuthStore';
 import { useBusinessListings } from './hooks/useBusinessListings';
 import { BusinessHeader } from './components/BusinessHeader';
 import { BusinessStatCard } from './components/BusinessStatCard';
@@ -64,6 +65,9 @@ export const BusinessListingsScreen: React.FC = () => {
   const theme = useTheme();
   const dialog = useDialog();
   const { listings, isLoading, createListing, updateListing, deleteListing, isCreating, isUpdating } = useBusinessListings();
+  // Restrict to what this store chose to sell at sign-up (fallback: all).
+  const storeProductTypes = useBusinessAuthStore((s) => s.clinic?.productTypes) as ListingType[] | undefined;
+  const allowedTypes: ListingType[] = storeProductTypes && storeProductTypes.length ? storeProductTypes : TYPE_ORDER;
   const isMutating = isCreating || isUpdating;
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -83,7 +87,7 @@ export const BusinessListingsScreen: React.FC = () => {
 
   const openAdd = () => {
     setEditing(null);
-    setFormState(EMPTY_FORM);
+    setFormState({ ...EMPTY_FORM, type: allowedTypes[0] });
     setMedia([]); setAttributes([]); setErrors({});
     setNewCategory(''); setAddingCategory(false);
     setModalVisible(true);
@@ -192,15 +196,15 @@ export const BusinessListingsScreen: React.FC = () => {
             ))}
           </ScrollView>
 
-          {/* Type filter */}
-          {listings.length > 0 ? (
+          {/* Type filter (only when the store sells more than one type) */}
+          {listings.length > 0 && allowedTypes.length > 1 ? (
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ paddingHorizontal: H_PAD, gap: 8, marginBottom: theme.spacing.lg }}
             >
               {([{ key: 'all' as const, label: t('business.listingsFilterAll') },
-                 ...TYPE_ORDER.map((ty) => ({ key: ty, label: t(TYPE_META[ty].labelKey) }))]).map((chip) => {
+                 ...allowedTypes.map((ty) => ({ key: ty, label: t(TYPE_META[ty].labelKey) }))]).map((chip) => {
                 const isActive = activeFilter === chip.key;
                 return (
                   <Pressable
@@ -300,11 +304,12 @@ export const BusinessListingsScreen: React.FC = () => {
 
             <TextInputField label={t('business.listingsFieldName')} placeholder={t('business.listingsFieldNamePlaceholder')} value={form.name} onChangeText={(v) => setField('name', v)} error={errors.name} />
 
-            {/* Type selector */}
+            {/* Type selector (only when the store sells more than one type) */}
+            {allowedTypes.length > 1 ? (
             <View>
               <AppText variant="label" style={{ marginBottom: 6 }}>{t('business.listingsFieldType')}</AppText>
               <View style={styles.typeRow}>
-                {TYPE_ORDER.map((ty) => {
+                {[...new Set([...allowedTypes, form.type])].map((ty) => {
                   const active = form.type === ty;
                   const Icon = TYPE_META[ty].Icon;
                   return (
@@ -327,6 +332,7 @@ export const BusinessListingsScreen: React.FC = () => {
                 })}
               </View>
             </View>
+            ) : null}
 
             {/* Category (emergent + inline new) */}
             <View>

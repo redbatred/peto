@@ -613,7 +613,11 @@
     "errSelectProducts": "Sattığın en az bir şey seç",
     "manageShopProHint": "Peto Pro ile ürün sat",
     "dashboardActionShop": "Mağaza",
-    "dashboardActionOrders": "Siparişler"
+    "dashboardActionOrders": "Siparişler",
+    "storeDashSubtitle": "Mağazanın durumu.",
+    "storeDashPending": "Bekleyen siparişler",
+    "storeDashRevenue": "Gelir",
+    "storeDashRecentOrders": "Son siparişler"
   },
   "chat": {
     "messagesTitle": "Mesajlar",

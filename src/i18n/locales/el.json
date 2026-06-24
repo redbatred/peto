@@ -613,7 +613,11 @@
     "errSelectProducts": "Διάλεξε τουλάχιστον ένα πράγμα που πουλάς",
     "manageShopProHint": "Πούλα προϊόντα με το Peto Pro",
     "dashboardActionShop": "Κατάστημα",
-    "dashboardActionOrders": "Παραγγελίες"
+    "dashboardActionOrders": "Παραγγελίες",
+    "storeDashSubtitle": "Δες πώς πάει το κατάστημά σου.",
+    "storeDashPending": "Εκκρεμείς παραγγελίες",
+    "storeDashRevenue": "Έσοδα",
+    "storeDashRecentOrders": "Πρόσφατες παραγγελίες"
   },
   "chat": {
     "messagesTitle": "Μηνύματα",

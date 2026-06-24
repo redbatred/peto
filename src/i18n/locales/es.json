@@ -613,7 +613,11 @@
     "errSelectProducts": "Elige al menos algo que vendas",
     "manageShopProHint": "Vende productos con Peto Pro",
     "dashboardActionShop": "Tienda",
-    "dashboardActionOrders": "Pedidos"
+    "dashboardActionOrders": "Pedidos",
+    "storeDashSubtitle": "Así va tu tienda.",
+    "storeDashPending": "Pedidos pendientes",
+    "storeDashRevenue": "Ingresos",
+    "storeDashRecentOrders": "Pedidos recientes"
   },
   "chat": {
     "messagesTitle": "Mensajes",
