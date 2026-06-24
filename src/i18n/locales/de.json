@@ -1449,6 +1449,11 @@
     "cancelOrder": "Bestellung stornieren",
     "cancelOrderTitle": "Diese Bestellung stornieren?",
     "cancelOrderMessage": "Der Shop wird benachrichtigt.",
-    "cancelOrderConfirm": "Stornieren"
+    "cancelOrderConfirm": "Stornieren",
+    "catFood": "Futter",
+    "catEssentials": "Tierbedarf",
+    "catPets": "Tiere",
+    "feedEmptyTitle": "Noch nichts hier",
+    "feedEmptyBody": "Noch keine Produkte in dieser Kategorie. Schau bald wieder vorbei."
   }
 }

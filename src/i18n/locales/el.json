@@ -1449,6 +1449,11 @@
     "cancelOrder": "Ακύρωση παραγγελίας",
     "cancelOrderTitle": "Ακύρωση αυτής της παραγγελίας;",
     "cancelOrderMessage": "Το κατάστημα θα ειδοποιηθεί.",
-    "cancelOrderConfirm": "Ακύρωση παραγγελίας"
+    "cancelOrderConfirm": "Ακύρωση παραγγελίας",
+    "catFood": "Τροφή",
+    "catEssentials": "Είδη για κατοικίδια",
+    "catPets": "Κατοικίδια",
+    "feedEmptyTitle": "Δεν υπάρχει τίποτα ακόμη",
+    "feedEmptyBody": "Δεν υπάρχουν προϊόντα σε αυτή την κατηγορία. Έλεγξε ξανά σύντομα."
   }
 }

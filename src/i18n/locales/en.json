@@ -1449,6 +1449,11 @@
     "cancelOrder": "Cancel order",
     "cancelOrderTitle": "Cancel this order?",
     "cancelOrderMessage": "The store will be notified.",
-    "cancelOrderConfirm": "Cancel order"
+    "cancelOrderConfirm": "Cancel order",
+    "catFood": "Food",
+    "catEssentials": "Pet essentials",
+    "catPets": "Pets",
+    "feedEmptyTitle": "Nothing here yet",
+    "feedEmptyBody": "No products in this category yet. Check back soon."
   }
 }

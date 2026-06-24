@@ -1449,6 +1449,11 @@
     "cancelOrder": "Откажи нарачка",
     "cancelOrderTitle": "Да се откаже оваа нарачка?",
     "cancelOrderMessage": "Продавницата ќе биде известена.",
-    "cancelOrderConfirm": "Откажи нарачка"
+    "cancelOrderConfirm": "Откажи нарачка",
+    "catFood": "Храна",
+    "catEssentials": "Потрепштини за миленици",
+    "catPets": "Миленици",
+    "feedEmptyTitle": "Сè уште нема ништо тука",
+    "feedEmptyBody": "Сè уште нема производи во оваа категорија. Врати се наскоро."
   }
 }

@@ -1449,6 +1449,11 @@
     "cancelOrder": "Otkaži narudžbu",
     "cancelOrderTitle": "Otkazati ovu narudžbu?",
     "cancelOrderMessage": "Trgovina će biti obaviještena.",
-    "cancelOrderConfirm": "Otkaži narudžbu"
+    "cancelOrderConfirm": "Otkaži narudžbu",
+    "catFood": "Hrana",
+    "catEssentials": "Potrepštine za ljubimce",
+    "catPets": "Ljubimci",
+    "feedEmptyTitle": "Ovdje još nema ničega",
+    "feedEmptyBody": "Još nema proizvoda u ovoj kategoriji. Navrati uskoro."
   }
 }

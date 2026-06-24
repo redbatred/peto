@@ -53,6 +53,21 @@ describe('orders (storefront)', () => {
     expect(cancel.body.status).toBe('canceled');
   });
 
+  it('lists products in the public marketplace by type, with the store', async () => {
+    const { token } = await registerStore('mkt-store@test.dev');
+    await api.post('/api/business/listings').set(bearer(token)).send({ name: 'Salmon kibble', type: 'food', priceCents: 1500, currency: 'EUR' });
+
+    const food = await api.get('/api/listings?type=food');
+    expect(food.status).toBe(200);
+    const row = (food.body as Array<{ name: string; clinic?: { name: string } }>).find((l) => l.name === 'Salmon kibble');
+    expect(row).toBeTruthy();
+    expect(row?.clinic?.name).toBe('Paws Shop');
+
+    // A different type filter excludes it.
+    const pets = await api.get('/api/listings?type=pet');
+    expect((pets.body as Array<{ name: string }>).some((l) => l.name === 'Salmon kibble')).toBe(false);
+  });
+
   it('rejects ordering from a non-store clinic and unknown products', async () => {
     const { token: storeToken, clinicId } = await registerStore('order-store2@test.dev');
     await api.post('/api/business/listings').set(bearer(storeToken)).send({ name: 'Toy', type: 'item', priceCents: 500, currency: 'EUR' });

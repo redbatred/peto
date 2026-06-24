@@ -161,6 +161,11 @@ export interface Listing {
   createdAt?: string;
 }
 
+/** A listing in the public marketplace feed, with the store it belongs to. */
+export interface MarketplaceListing extends Listing {
+  clinic?: { id: ID; name: string; imageUrl?: string | null; city?: string };
+}
+
 // ---------- Order (store) ----------
 export type OrderStatus = 'pending' | 'confirmed' | 'fulfilled' | 'canceled';
 

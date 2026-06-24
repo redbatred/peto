@@ -1449,6 +1449,11 @@
     "cancelOrder": "Anuluj zamówienie",
     "cancelOrderTitle": "Anulować to zamówienie?",
     "cancelOrderMessage": "Sklep zostanie powiadomiony.",
-    "cancelOrderConfirm": "Anuluj zamówienie"
+    "cancelOrderConfirm": "Anuluj zamówienie",
+    "catFood": "Karma",
+    "catEssentials": "Akcesoria dla zwierząt",
+    "catPets": "Zwierzęta",
+    "feedEmptyTitle": "Jeszcze nic tu nie ma",
+    "feedEmptyBody": "Brak produktów w tej kategorii. Zajrzyj wkrótce."
   }
 }

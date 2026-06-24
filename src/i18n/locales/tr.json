@@ -1449,6 +1449,11 @@
     "cancelOrder": "Siparişi iptal et",
     "cancelOrderTitle": "Bu sipariş iptal edilsin mi?",
     "cancelOrderMessage": "Mağaza bilgilendirilecek.",
-    "cancelOrderConfirm": "Siparişi iptal et"
+    "cancelOrderConfirm": "Siparişi iptal et",
+    "catFood": "Mama",
+    "catEssentials": "Evcil hayvan ihtiyaçları",
+    "catPets": "Evcil hayvanlar",
+    "feedEmptyTitle": "Henüz burada bir şey yok",
+    "feedEmptyBody": "Bu kategoride henüz ürün yok. Yakında tekrar bak."
   }
 }

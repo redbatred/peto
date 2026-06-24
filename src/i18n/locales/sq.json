@@ -1449,6 +1449,11 @@
     "cancelOrder": "Anulo porosinë",
     "cancelOrderTitle": "Të anulohet kjo porosi?",
     "cancelOrderMessage": "Dyqani do të njoftohet.",
-    "cancelOrderConfirm": "Anulo porosinë"
+    "cancelOrderConfirm": "Anulo porosinë",
+    "catFood": "Ushqim",
+    "catEssentials": "Të nevojshme për kafshë",
+    "catPets": "Kafshë",
+    "feedEmptyTitle": "Ende asgjë këtu",
+    "feedEmptyBody": "Ende pa produkte në këtë kategori. Kthehu së shpejti."
   }
 }

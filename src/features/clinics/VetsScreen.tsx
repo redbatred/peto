@@ -19,11 +19,19 @@ import { MapListSheet, type MapListSheetHandle, type SheetDetent } from './compo
 import { ClinicFiltersSheet } from './components/ClinicFiltersSheet';
 import { SearchSuggestions } from './components/SearchSuggestions';
 import type { GeoPlace } from '@/lib/maps/geocoding';
-import type { Clinic } from '@/types';
+import type { Clinic, ClinicKind, ListingType } from '@/types';
 import { useTheme } from '@/theme';
 import { useClinics } from './hooks/useClinics';
 import { filterAndSortClinics, CLINIC_KIND_FILTERS, type ClinicSort } from './clinicFilter';
-import type { ClinicKind } from '@/types';
+import { MarketplaceFeed } from '@/features/storefront/MarketplaceFeed';
+
+// Product-category pills for browsing the marketplace (food first, per the
+// catalog-forward design). Tapping a product opens its store.
+const PRODUCT_PILLS: { type: ListingType; labelKey: string }[] = [
+  { type: 'food', labelKey: 'storefront.catFood' },
+  { type: 'item', labelKey: 'storefront.catEssentials' },
+  { type: 'pet',  labelKey: 'storefront.catPets' },
+];
 
 const PEEK_HEIGHT = 132;
 
@@ -56,6 +64,8 @@ export const VetsScreen: React.FC = () => {
   const [savedOnly, setSavedOnly] = useState(false);
   const [kindFilter, setKindFilter] = useState<ClinicKind | 'all'>('all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // When set, the screen browses marketplace products of this type instead of clinics.
+  const [productType, setProductType] = useState<ListingType | null>(null);
 
   const [near, setNear] = useState<Coords | null>(null); // user centre, for distance + sort
   const [bounds, setBounds] = useState<MapBounds | null>(null); // currently visible map box
@@ -70,15 +80,8 @@ export const VetsScreen: React.FC = () => {
   const { clinics, isLoading, isError, refetch } = useClinics(near);
 
   // Near Me is the default: centre on the user as soon as we get a fix.
-  const bootstrapped = useRef(false);
-  useEffect(() => {
-    if (bootstrapped.current) return;
-    bootstrapped.current = true;
-    void (async () => {
-      const c = await requestLocation();
-      if (c) setNear(c);
-    })();
-  }, [requestLocation]);
+  // Near Me is opt-in: it only turns on when the user taps the chip (no
+  // auto-enable on mount, so the list isn't location-filtered by default).
 
   // When a centre is set, distance wins; otherwise honour the chosen sort.
   const effectiveSort: ClinicSort = near ? 'distance' : sort;
@@ -170,21 +173,23 @@ export const VetsScreen: React.FC = () => {
           <View style={{ flex: 1 }}>
             <AppText variant="h1">{t('clinics.title')}</AppText>
           </View>
-          <Pressable
-            onPress={toggleView}
-            accessibilityRole="button"
-            accessibilityLabel={showingMap ? t('clinics.viewList') : t('clinics.viewMap')}
-            style={[styles.toggleBtn, { backgroundColor: theme.colors.primary }]}
-          >
-            <Feather
-              name={showingMap ? 'list' : 'map'}
-              size={15}
-              color={theme.colors.textOnPrimary}
-            />
-            <AppText variant="caption" style={{ color: theme.colors.textOnPrimary, fontWeight: '700' }}>
-              {showingMap ? t('clinics.viewList') : t('clinics.viewMap')}
-            </AppText>
-          </Pressable>
+          {!productType ? (
+            <Pressable
+              onPress={toggleView}
+              accessibilityRole="button"
+              accessibilityLabel={showingMap ? t('clinics.viewList') : t('clinics.viewMap')}
+              style={[styles.toggleBtn, { backgroundColor: theme.colors.primary }]}
+            >
+              <Feather
+                name={showingMap ? 'list' : 'map'}
+                size={15}
+                color={theme.colors.textOnPrimary}
+              />
+              <AppText variant="caption" style={{ color: theme.colors.textOnPrimary, fontWeight: '700' }}>
+                {showingMap ? t('clinics.viewList') : t('clinics.viewMap')}
+              </AppText>
+            </Pressable>
+          ) : null}
         </View>
 
         {/* Search + a filter icon to its right (Cancel while searching). */}
@@ -221,54 +226,66 @@ export const VetsScreen: React.FC = () => {
 
         {/* Near me + the primary category chips (sort/saved live in the sheet). */}
         {!searching ? (
-          <View style={styles.filterRow}>
-            <Pressable
-              onPress={toggleNearMe}
-              accessibilityRole="button"
-              accessibilityState={{ selected: !!near }}
-              style={[
-                styles.chip,
-                styles.nearChip,
-                { backgroundColor: near ? theme.colors.primary : theme.colors.surface, borderColor: near ? theme.colors.primary : theme.colors.border },
-              ]}
-            >
-              {locating ? (
-                <ActivityIndicator size="small" color={near ? theme.colors.textOnPrimary : theme.colors.primary} />
-              ) : (
-                <Feather name="navigation" size={13} color={near ? theme.colors.textOnPrimary : theme.colors.primary} />
-              )}
-              <AppText variant="caption" style={{ color: near ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
-                {t('clinics.nearMe', 'Near me')}
-              </AppText>
-            </Pressable>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.kindChips}
+          >
+            {/* Product categories: Food, Pet essentials, Pets (tap to browse) */}
+            {PRODUCT_PILLS.map((p) => {
+              const active = productType === p.type;
+              return (
+                <Pressable
+                  key={p.type}
+                  onPress={() => setProductType(active ? null : p.type)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  style={[styles.chip, { backgroundColor: active ? theme.colors.primary : theme.colors.surface, borderColor: active ? theme.colors.primary : theme.colors.border }]}
+                >
+                  <AppText variant="caption" style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
+                    {t(p.labelKey)}
+                  </AppText>
+                </Pressable>
+              );
+            })}
 
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.kindChips}
-              style={{ flex: 1 }}
-            >
-              {CLINIC_KIND_FILTERS.map((opt) => {
-                const active = kindFilter === opt.value;
-                return (
-                  <Pressable
-                    key={opt.value}
-                    onPress={() => setKindFilter(opt.value)}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
-                    style={[
-                      styles.chip,
-                      { backgroundColor: active ? theme.colors.primary : theme.colors.surface, borderColor: active ? theme.colors.primary : theme.colors.border },
-                    ]}
-                  >
-                    <AppText variant="caption" style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
-                      {t(opt.labelKey)}
-                    </AppText>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
-          </View>
+            {/* Clinic filters only when browsing clinics, not products */}
+            {!productType ? (
+              <>
+                <Pressable
+                  onPress={toggleNearMe}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: !!near }}
+                  style={[styles.chip, styles.nearChip, { backgroundColor: near ? theme.colors.primary : theme.colors.surface, borderColor: near ? theme.colors.primary : theme.colors.border }]}
+                >
+                  {locating ? (
+                    <ActivityIndicator size="small" color={near ? theme.colors.textOnPrimary : theme.colors.primary} />
+                  ) : (
+                    <Feather name="navigation" size={13} color={near ? theme.colors.textOnPrimary : theme.colors.primary} />
+                  )}
+                  <AppText variant="caption" style={{ color: near ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
+                    {t('clinics.nearMe', 'Near me')}
+                  </AppText>
+                </Pressable>
+                {CLINIC_KIND_FILTERS.map((opt) => {
+                  const active = kindFilter === opt.value;
+                  return (
+                    <Pressable
+                      key={opt.value}
+                      onPress={() => setKindFilter(opt.value)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                      style={[styles.chip, { backgroundColor: active ? theme.colors.primary : theme.colors.surface, borderColor: active ? theme.colors.primary : theme.colors.border }]}
+                    >
+                      <AppText variant="caption" style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
+                        {t(opt.labelKey)}
+                      </AppText>
+                    </Pressable>
+                  );
+                })}
+              </>
+            ) : null}
+          </ScrollView>
         ) : null}
       </View>
 
@@ -276,6 +293,8 @@ export const VetsScreen: React.FC = () => {
       <View style={styles.body}>
         {isError ? (
           <ErrorState onRetry={refetch} />
+        ) : productType ? (
+          <MarketplaceFeed type={productType} onOpenStore={openClinic} />
         ) : (
           <>
             <ClinicsMap
