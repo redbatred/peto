@@ -32,6 +32,7 @@ import {
   RescheduleBookingSchema,
   UpdateProfileSchema,
   UpsertServiceSchema,
+  UpsertListingSchema,
 } from './business.schemas';
 
 type CustomerStatus = 'vip' | 'new' | 'active' | 'follow_up' | 'inactive';
@@ -269,6 +270,51 @@ router.delete('/services/:id', requireBusinessAuth, async (req: BusinessAuthedRe
     });
     if (!existing) return res.status(404).json({ error: 'Service not found' });
     await prisma.service.delete({ where: { id: req.params.id } });
+    res.status(204).send();
+  } catch (err) { next(err); }
+});
+
+// ── Shop listings (products: food / items / pets) ───────────────────────────────
+
+router.get('/listings', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const listings = await prisma.listing.findMany({
+      where: { clinicId: req.clinicId! },
+      orderBy: { createdAt: 'desc' },
+    });
+    res.json(listings);
+  } catch (err) { next(err); }
+});
+
+router.post('/listings', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const data = UpsertListingSchema.parse(req.body);
+    const listing = await prisma.listing.create({
+      data: { ...data, category: (data.category ?? '').trim(), clinicId: req.clinicId! },
+    });
+    res.status(201).json(listing);
+  } catch (err) { next(err); }
+});
+
+router.patch('/listings/:id', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const existing = await prisma.listing.findFirst({
+      where: { id: req.params.id, clinicId: req.clinicId! },
+    });
+    if (!existing) return res.status(404).json({ error: 'Listing not found' });
+    const data = UpsertListingSchema.partial().parse(req.body);
+    const listing = await prisma.listing.update({ where: { id: req.params.id }, data });
+    res.json(listing);
+  } catch (err) { next(err); }
+});
+
+router.delete('/listings/:id', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const existing = await prisma.listing.findFirst({
+      where: { id: req.params.id, clinicId: req.clinicId! },
+    });
+    if (!existing) return res.status(404).json({ error: 'Listing not found' });
+    await prisma.listing.delete({ where: { id: req.params.id } });
     res.status(204).send();
   } catch (err) { next(err); }
 });

@@ -130,6 +130,30 @@ export interface Service {
   media?: ClinicMedia[];
 }
 
+// ---------- Shop listing (product) ----------
+export type ListingType = 'food' | 'item' | 'pet';
+
+export interface ListingAttribute {
+  label: string;
+  value: string;
+}
+
+export interface Listing {
+  id: ID;
+  clinicId: ID;
+  name: string;
+  type: ListingType;
+  category: string;
+  priceCents: number;
+  currency: 'ALL' | 'EUR' | 'USD';
+  description?: string;
+  media?: ClinicMedia[];
+  available: boolean;
+  stock?: number | null;
+  attributes?: ListingAttribute[];
+  createdAt?: string;
+}
+
 // ---------- Appointment ----------
 // Lifecycle (see server/src/modules/appointments/lifecycle.ts):
 //   pending -> confirmed -> awaiting_outcome -> completed | no_show

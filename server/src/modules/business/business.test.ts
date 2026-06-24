@@ -297,4 +297,39 @@ describe('business', () => {
     const clinics = await api.get('/api/clinics');
     expect((clinics.body as { id: string }[]).some((c) => c.id === clinic.id)).toBe(false);
   });
+
+  it('manages shop listings (create / update / delete) scoped to the clinic', async () => {
+    const { token } = await registerBusiness('shop-biz@test.dev');
+
+    const created = await api.post('/api/business/listings').set(bearer(token)).send({
+      name: 'Premium kibble', type: 'food', category: 'Dog food',
+      priceCents: 1999, currency: 'EUR', description: 'Grain-free, 2kg',
+      attributes: [{ label: 'Brand', value: 'Royal Canin' }, { label: 'Weight', value: '2kg' }],
+    });
+    expect(created.status).toBe(201);
+    expect(created.body).toMatchObject({ name: 'Premium kibble', type: 'food', available: true });
+    const id = created.body.id as string;
+
+    const list = await api.get('/api/business/listings').set(bearer(token));
+    expect(list.status).toBe(200);
+    expect((list.body as { id: string }[]).some((l) => l.id === id)).toBe(true);
+
+    const upd = await api.patch(`/api/business/listings/${id}`).set(bearer(token)).send({ available: false, stock: 0 });
+    expect(upd.status).toBe(200);
+    expect(upd.body).toMatchObject({ available: false, stock: 0 });
+
+    // another business cannot touch it
+    const { token: other } = await registerBusiness('shop-other@test.dev');
+    expect((await api.patch(`/api/business/listings/${id}`).set(bearer(other)).send({ name: 'x' })).status).toBe(404);
+    expect((await api.delete(`/api/business/listings/${id}`).set(bearer(other))).status).toBe(404);
+
+    expect((await api.delete(`/api/business/listings/${id}`).set(bearer(token))).status).toBe(204);
+    expect((await api.get('/api/business/listings').set(bearer(token))).body).toEqual([]);
+  });
+
+  it('rejects an invalid listing (bad type / negative price)', async () => {
+    const { token } = await registerBusiness('shop-bad@test.dev');
+    expect((await api.post('/api/business/listings').set(bearer(token)).send({ name: 'X', type: 'spaceship', priceCents: 100 })).status).toBe(400);
+    expect((await api.post('/api/business/listings').set(bearer(token)).send({ name: 'X', type: 'item', priceCents: -5 })).status).toBe(400);
+  });
 });

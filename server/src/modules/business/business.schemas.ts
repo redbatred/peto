@@ -86,3 +86,25 @@ export const UpsertServiceSchema = z.object({
   })).max(20).optional(),
 });
 export type UpsertServiceInput = z.infer<typeof UpsertServiceSchema>;
+
+export const UpsertListingSchema = z.object({
+  name:        z.string().min(1).max(80),
+  type:        z.enum(['food', 'item', 'pet']).default('item'),
+  // Free-form, business-defined category. Optional.
+  category:    z.string().max(40).optional(),
+  priceCents:  z.number().int().nonnegative(),
+  currency:    z.enum(['ALL', 'EUR', 'USD']).default('ALL'),
+  description: z.string().max(2000).optional(),
+  available:   z.boolean().optional(),
+  stock:       z.number().int().nonnegative().nullable().optional(),
+  media: z.array(z.object({
+    url:  z.string().min(1),
+    type: z.enum(['image', 'video']),
+  })).max(20).optional(),
+  // Whatever extra details the seller wants to show (brand, weight, breed, age…).
+  attributes: z.array(z.object({
+    label: z.string().min(1).max(40),
+    value: z.string().min(1).max(160),
+  })).max(20).optional(),
+});
+export type UpsertListingInput = z.infer<typeof UpsertListingSchema>;

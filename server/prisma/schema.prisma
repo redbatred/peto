@@ -172,6 +172,30 @@ model Clinic {
   favoritedBy   Favorite[]
   commissionEntries CommissionEntry[]
   statements        Statement[]
+  listings          Listing[]
+}
+
+// A shop product a business sells: food, an item, or a pet. Unlike a Service
+// (which is booked into an appointment), a Listing is a sellable catalogue entry
+// with flexible, business-defined details.
+model Listing {
+  id          String  @id @default(cuid())
+  clinicId    String
+  clinic      Clinic  @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  name        String
+  type        String  @default("item") // food | item | pet
+  category    String  @default("")
+  priceCents  Int
+  currency    String  @default("ALL")
+  description String?
+  media       Json?   // ClinicMedia[]: { url, type: 'image' | 'video' }
+  available   Boolean @default(true)
+  stock       Int?    // optional quantity on hand
+  attributes  Json?   // [{ label, value }] free-form details the seller chooses
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([clinicId])
 }
 
 // A pet owner's saved/bookmarked clinic.

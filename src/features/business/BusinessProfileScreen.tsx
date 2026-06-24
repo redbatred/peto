@@ -752,6 +752,24 @@ export const BusinessProfileScreen: React.FC = () => {
           </Pressable>
         </Card>
 
+        {/* ── Shop: products for sale (food, items, pets) ────────────────── */}
+        <Card style={{ marginHorizontal: H_PAD, marginBottom: theme.spacing.lg }}>
+          <Pressable
+            onPress={() => router.push('/(business)/listings' as never)}
+            accessibilityRole="button"
+            style={styles.manageRow}
+          >
+            <View style={[styles.menuIconBox, { borderRadius: theme.radii.md }]}>
+              <Feather name="shopping-bag" size={18} color={theme.colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText variant="body" style={{ fontWeight: '600' }}>{t('business.manageShop')}</AppText>
+              <AppText variant="bodySm" color="secondary">{t('business.manageShopHint')}</AppText>
+            </View>
+            <Feather name="chevron-right" size={18} color={theme.colors.textTertiary} />
+          </Pressable>
+        </Card>
+
         {/* ── Tab navigation ────────────────────────────────────────────── */}
         <TopTabs
           tabs={PROFILE_TABS.map((tab) => ({ key: tab.key, label: t(tab.labelKey) }))}

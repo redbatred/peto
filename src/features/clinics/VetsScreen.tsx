@@ -59,7 +59,7 @@ export const VetsScreen: React.FC = () => {
 
   const [near, setNear] = useState<Coords | null>(null); // user centre, for distance + sort
   const [bounds, setBounds] = useState<MapBounds | null>(null); // currently visible map box
-  const [detent, setDetent] = useState<SheetDetent>('peek');
+  const [detent, setDetent] = useState<SheetDetent>('full'); // default to the list
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [searching, setSearching] = useState(false);
 
@@ -292,6 +292,7 @@ export const VetsScreen: React.FC = () => {
             <MapListSheet
               ref={sheetRef}
               peekHeight={PEEK_HEIGHT}
+              initialDetent="full"
               onDetentChange={setDetent}
               header={
                 <View style={styles.sheetHeader}>

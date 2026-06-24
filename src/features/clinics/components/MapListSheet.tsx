@@ -23,6 +23,8 @@ interface MapListSheetProps {
   children: React.ReactNode;
   /** Visible height when collapsed (handle + header). */
   peekHeight?: number;
+  /** Resting detent the sheet first opens at (default 'peek' = map showing). */
+  initialDetent?: SheetDetent;
   /** Reports the resting detent so the caller can flip a Map/List toggle icon. */
   onDetentChange?: (detent: SheetDetent) => void;
 }
@@ -37,7 +39,7 @@ const HALF_FRACTION = 0.46; // fraction of the area covered at the half detent
  * (Distinct from the modal `BottomSheet`, which is single-position + dismissible.)
  */
 export const MapListSheet = forwardRef<MapListSheetHandle, MapListSheetProps>(
-  function MapListSheet({ header, children, peekHeight = 124, onDetentChange }, ref) {
+  function MapListSheet({ header, children, peekHeight = 124, initialDetent = 'peek', onDetentChange }, ref) {
     const theme = useTheme();
     const ty = useSharedValue(2000); // off-screen until the area is measured
     const startY = useSharedValue(0);
@@ -65,8 +67,8 @@ export const MapListSheet = forwardRef<MapListSheetHandle, MapListSheetProps>(
       areaH.value = h;
       if (!ready.current) {
         ready.current = true;
-        ty.value = Math.max(0, h - peekHeight); // open at the peek detent
-        report('peek');
+        ty.value = valueFor(initialDetent, h); // open at the requested detent
+        report(initialDetent);
       }
     };
 
