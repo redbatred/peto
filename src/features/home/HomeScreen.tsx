@@ -20,6 +20,7 @@ import {
   HealthRecordsIcon,
   MyPetsIcon,
 } from '@/components/icons';
+import { BowlFoodIcon } from 'phosphor-react-native';
 import { useTheme } from '@/theme';
 import { resolveToneColors, type QuickActionTone } from '@/utils/toneUtils';
 import type { Reminder, Vaccine } from '@/types';
@@ -55,6 +56,12 @@ interface QuickAction {
 // ── Static data ───────────────────────────────────────────────────────────────
 
 const QUICK_ACTIONS: QuickAction[] = [
+  {
+    id: 'food',
+    labelKey: 'storefront.catFood',
+    renderIcon: (sz, c) => <BowlFoodIcon size={sz} color={c} weight="duotone" />,
+    tone: 'accent',
+  },
   {
     id: 'vet',
     labelKey: 'misc.bookVet',
@@ -219,6 +226,10 @@ export const HomeScreen: React.FC = () => {
               // somewhere sensible (never a dead tap).
               let onPress: () => void;
               switch (a.id) {
+                case 'food':
+                  onPress = () =>
+                    router.push({ pathname: '/(tabs)/vets', params: { productType: 'food' } } as unknown as Href);
+                  break;
                 case 'vet':
                   onPress = () =>
                     requireAuth(() =>

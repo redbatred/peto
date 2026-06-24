@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Keyboard, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useRouter, type Href } from 'expo-router';
+import { useRouter, useLocalSearchParams, type Href } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 
@@ -66,6 +66,11 @@ export const VetsScreen: React.FC = () => {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // When set, the screen browses marketplace products of this type instead of clinics.
   const [productType, setProductType] = useState<ListingType | null>(null);
+  // Home quick-actions can deep-link straight into a product category (e.g. Food).
+  const { productType: ptParam } = useLocalSearchParams<{ productType?: string }>();
+  useEffect(() => {
+    if (ptParam === 'food' || ptParam === 'item' || ptParam === 'pet') setProductType(ptParam);
+  }, [ptParam]);
 
   const [near, setNear] = useState<Coords | null>(null); // user centre, for distance + sort
   const [bounds, setBounds] = useState<MapBounds | null>(null); // currently visible map box
@@ -235,10 +240,44 @@ export const VetsScreen: React.FC = () => {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.kindChips}
           >
-            {/* Clinic filters: always visible so the bar never changes; tapping one
-                returns to clinic browsing. While viewing products they show inactive. */}
+            {/* Order: Near me, All, then the product pills (Food/Pet essentials/Pets)
+                right after All, then the remaining clinic kinds. The bar is always
+                visible so it never feels like a different screen; clinic pills show
+                inactive while a product type is selected. */}
             {(() => {
               const nearActive = !productType && !!near;
+              const renderKind = (opt: (typeof CLINIC_KIND_FILTERS)[number]) => {
+                const active = !productType && kindFilter === opt.value;
+                return (
+                  <Pressable
+                    key={opt.value}
+                    onPress={() => { setProductType(null); setKindFilter(opt.value); }}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    style={[styles.chip, { backgroundColor: active ? theme.colors.primary : theme.colors.surface, borderColor: active ? theme.colors.primary : theme.colors.border }]}
+                  >
+                    <AppText variant="caption" style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
+                      {t(opt.labelKey)}
+                    </AppText>
+                  </Pressable>
+                );
+              };
+              const renderProduct = (p: (typeof PRODUCT_PILLS)[number]) => {
+                const active = productType === p.type;
+                return (
+                  <Pressable
+                    key={p.type}
+                    onPress={() => setProductType(active ? null : p.type)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    style={[styles.chip, { backgroundColor: active ? theme.colors.primary : theme.colors.surface, borderColor: active ? theme.colors.primary : theme.colors.border }]}
+                  >
+                    <AppText variant="caption" style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
+                      {t(p.labelKey)}
+                    </AppText>
+                  </Pressable>
+                );
+              };
               return (
                 <>
                   <Pressable
@@ -256,43 +295,12 @@ export const VetsScreen: React.FC = () => {
                       {t('clinics.nearMe', 'Near me')}
                     </AppText>
                   </Pressable>
-                  {CLINIC_KIND_FILTERS.map((opt) => {
-                    const active = !productType && kindFilter === opt.value;
-                    return (
-                      <Pressable
-                        key={opt.value}
-                        onPress={() => { setProductType(null); setKindFilter(opt.value); }}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected: active }}
-                        style={[styles.chip, { backgroundColor: active ? theme.colors.primary : theme.colors.surface, borderColor: active ? theme.colors.primary : theme.colors.border }]}
-                      >
-                        <AppText variant="caption" style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
-                          {t(opt.labelKey)}
-                        </AppText>
-                      </Pressable>
-                    );
-                  })}
+                  {CLINIC_KIND_FILTERS.filter((o) => o.value === 'all').map(renderKind)}
+                  {PRODUCT_PILLS.map(renderProduct)}
+                  {CLINIC_KIND_FILTERS.filter((o) => o.value !== 'all').map(renderKind)}
                 </>
               );
             })()}
-
-            {/* Product categories last: Food, Pet essentials, Pets (tap to browse) */}
-            {PRODUCT_PILLS.map((p) => {
-              const active = productType === p.type;
-              return (
-                <Pressable
-                  key={p.type}
-                  onPress={() => setProductType(active ? null : p.type)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  style={[styles.chip, { backgroundColor: active ? theme.colors.primary : theme.colors.surface, borderColor: active ? theme.colors.primary : theme.colors.border }]}
-                >
-                  <AppText variant="caption" style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
-                    {t(p.labelKey)}
-                  </AppText>
-                </Pressable>
-              );
-            })}
           </ScrollView>
         ) : null}
       </View>
