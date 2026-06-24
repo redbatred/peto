@@ -845,7 +845,8 @@
     "sortBy": "Sırala",
     "onPeto": "Peto'da",
     "places": "Yerler",
-    "searchHint": "Şehir, veteriner, kuaför veya mağaza ara"
+    "searchHint": "Şehir, veteriner, kuaför veya mağaza ara",
+    "products": "Ürünler"
   },
   "pets": {
     "myPets": "Evcil Hayvanlarım",

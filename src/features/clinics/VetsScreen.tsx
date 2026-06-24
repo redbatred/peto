@@ -165,6 +165,10 @@ export const VetsScreen: React.FC = () => {
     exitSearch();
     openClinic(c.id);
   };
+  const onPickProduct = (id: string) => {
+    exitSearch();
+    router.push(`/product/${id}` as unknown as Href);
+  };
 
   return (
     <ScreenContainer padded={false}>
@@ -294,7 +298,7 @@ export const VetsScreen: React.FC = () => {
         {isError ? (
           <ErrorState onRetry={refetch} />
         ) : productType ? (
-          <MarketplaceFeed type={productType} onOpenStore={openClinic} />
+          <MarketplaceFeed type={productType} />
         ) : (
           <>
             <ClinicsMap
@@ -384,6 +388,7 @@ export const VetsScreen: React.FC = () => {
               near={coords}
               onPickPlace={onPickPlace}
               onPickClinic={onPickClinic}
+              onPickProduct={(l) => onPickProduct(l.id)}
             />
           </View>
         ) : null}

@@ -845,7 +845,8 @@
     "sortBy": "Sortuj według",
     "onPeto": "W Peto",
     "places": "Miejsca",
-    "searchHint": "Szukaj miasta, weterynarza, groomera lub sklepu"
+    "searchHint": "Szukaj miasta, weterynarza, groomera lub sklepu",
+    "products": "Produkty"
   },
   "pets": {
     "myPets": "Moje zwierzaki",

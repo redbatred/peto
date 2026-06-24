@@ -845,7 +845,8 @@
     "sortBy": "Sortieren nach",
     "onPeto": "Auf Peto",
     "places": "Orte",
-    "searchHint": "Suche nach Stadt, Tierarzt, Hundefriseur oder Shop"
+    "searchHint": "Suche nach Stadt, Tierarzt, Hundefriseur oder Shop",
+    "products": "Produkte"
   },
   "pets": {
     "myPets": "Meine Tiere",

@@ -845,7 +845,8 @@
     "sortBy": "Ordina per",
     "onPeto": "Su Peto",
     "places": "Luoghi",
-    "searchHint": "Cerca una città, un veterinario, un toelettatore o un negozio"
+    "searchHint": "Cerca una città, un veterinario, un toelettatore o un negozio",
+    "products": "Prodotti"
   },
   "pets": {
     "myPets": "I miei animali",

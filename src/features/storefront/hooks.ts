@@ -65,6 +65,17 @@ export function useMarketplaceListings(type: ListingType | null) {
   });
 }
 
+/** Free-text product search across every store (name match), for the discovery search. */
+export function useProductSearch(query: string) {
+  const q = query.trim();
+  return useQuery<MarketplaceListing[]>({
+    queryKey: ['product-search', q],
+    queryFn:  () => api.get<MarketplaceListing[]>(`/listings?q=${encodeURIComponent(q)}`),
+    enabled:  q.length >= 2,
+    staleTime: 30_000,
+  });
+}
+
 /** The signed-in customer's orders. */
 export function useMyOrders() {
   return useQuery<Order[]>({

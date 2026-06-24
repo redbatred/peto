@@ -845,7 +845,8 @@
     "sortBy": "Ordenar por",
     "onPeto": "En Peto",
     "places": "Lugares",
-    "searchHint": "Busca una ciudad, veterinario, peluquería o tienda"
+    "searchHint": "Busca una ciudad, veterinario, peluquería o tienda",
+    "products": "Productos"
   },
   "pets": {
     "myPets": "Mis mascotas",

@@ -855,7 +855,8 @@
     "sortBy": "Sort by",
     "onPeto": "On Peto",
     "places": "Places",
-    "searchHint": "Search for a city, vet, groomer or store"
+    "searchHint": "Search for a city, vet, groomer or store",
+    "products": "Products"
   },
   "pets": {
     "myPets": "My Pets",

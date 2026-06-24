@@ -125,7 +125,7 @@ const Detail: React.FC<{ icon: React.ComponentProps<typeof Feather>['name']; lab
       <Feather name={icon} size={16} color={theme.colors.textSecondary} />
       <View style={{ flex: 1 }}>
         <AppText variant="caption" color="secondary">{label}</AppText>
-        <AppText variant="bodySm" style={{ fontWeight: '600', color: valueColor }} numberOfLines={2}>{value}</AppText>
+        <AppText variant="bodySm" style={[{ fontWeight: '600' }, valueColor ? { color: valueColor } : null]} numberOfLines={2}>{value}</AppText>
       </View>
     </View>
   );

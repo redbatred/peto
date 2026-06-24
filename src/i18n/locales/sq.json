@@ -845,7 +845,8 @@
     "sortBy": "Rendit sipas",
     "onPeto": "Në Peto",
     "places": "Vende",
-    "searchHint": "Kërko një qytet, veteriner, parukeri ose dyqan"
+    "searchHint": "Kërko një qytet, veteriner, parukeri ose dyqan",
+    "products": "Produkte"
   },
   "pets": {
     "myPets": "Kafshët e mia",
