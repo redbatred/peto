@@ -1470,7 +1470,13 @@
     "card": "Karte",
     "payOnPickup": "Du zahlst bei der Abholung deiner Bestellung.",
     "payOnDelivery": "Du zahlst bei Lieferung deiner Bestellung.",
-    "unpaid": "Unbezahlt"
+    "unpaid": "Unbezahlt",
+    "soldOut": "Ausverkauft",
+    "description": "Beschreibung",
+    "details": "Details",
+    "addToCartCta": "In den Warenkorb",
+    "added": "Zum Warenkorb hinzugefügt",
+    "fromStore": "Von {{store}}"
   },
   "tracking": {
     "title": "Bestellung",

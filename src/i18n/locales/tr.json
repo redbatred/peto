@@ -1470,7 +1470,13 @@
     "card": "Kart",
     "payOnPickup": "Siparişini teslim alırken ödeyeceksin.",
     "payOnDelivery": "Siparişin geldiğinde ödeyeceksin.",
-    "unpaid": "Ödenmedi"
+    "unpaid": "Ödenmedi",
+    "soldOut": "Tükendi",
+    "description": "Açıklama",
+    "details": "Ayrıntılar",
+    "addToCartCta": "Sepete ekle",
+    "added": "Sepete eklendi",
+    "fromStore": "{{store}} mağazasından"
   },
   "tracking": {
     "title": "Sipariş",

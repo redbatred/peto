@@ -1470,7 +1470,13 @@
     "card": "Card",
     "payOnPickup": "You'll pay when you collect your order.",
     "payOnDelivery": "You'll pay when your order arrives.",
-    "unpaid": "Unpaid"
+    "unpaid": "Unpaid",
+    "soldOut": "Sold out",
+    "description": "Description",
+    "details": "Details",
+    "addToCartCta": "Add to cart",
+    "added": "Added to cart",
+    "fromStore": "From {{store}}"
   },
   "tracking": {
     "title": "Order",

@@ -1470,7 +1470,13 @@
     "card": "Kartica",
     "payOnPickup": "Platićeš pri preuzimanju narudžbe.",
     "payOnDelivery": "Platićeš pri dostavi narudžbe.",
-    "unpaid": "Neplaćeno"
+    "unpaid": "Neplaćeno",
+    "soldOut": "Rasprodato",
+    "description": "Opis",
+    "details": "Detalji",
+    "addToCartCta": "Dodaj u korpu",
+    "added": "Dodato u korpu",
+    "fromStore": "Iz {{store}}"
   },
   "tracking": {
     "title": "Narudžba",

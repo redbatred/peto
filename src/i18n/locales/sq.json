@@ -1470,7 +1470,13 @@
     "card": "Kartë",
     "payOnPickup": "Do të paguash kur ta marrësh porosinë.",
     "payOnDelivery": "Do të paguash kur të mbërrijë porosia.",
-    "unpaid": "Pa paguar"
+    "unpaid": "Pa paguar",
+    "soldOut": "Mbaruan",
+    "description": "Përshkrimi",
+    "details": "Detaje",
+    "addToCartCta": "Shto në shportë",
+    "added": "U shtua në shportë",
+    "fromStore": "Nga {{store}}"
   },
   "tracking": {
     "title": "Porosia",

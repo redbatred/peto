@@ -1,6 +1,7 @@
 import React from 'react';
 import { FlatList, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 
 import { useTheme } from '@/theme';
@@ -11,9 +12,10 @@ import { useMarketplaceListings } from './hooks';
 import type { ListingType } from '@/types';
 
 /** A scrollable feed of products of one type across all stores. */
-export const MarketplaceFeed: React.FC<{ type: ListingType; onOpenStore: (clinicId: string) => void }> = ({ type, onOpenStore }) => {
+export const MarketplaceFeed: React.FC<{ type: ListingType }> = ({ type }) => {
   const { t } = useTranslation();
   const theme = useTheme();
+  const router = useRouter();
   const { data, isLoading } = useMarketplaceListings(type);
 
   if (isLoading) return <LoadingState />;
@@ -24,7 +26,7 @@ export const MarketplaceFeed: React.FC<{ type: ListingType; onOpenStore: (clinic
       keyExtractor={(l) => l.id}
       renderItem={({ item }) => (
         <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
-          <MarketplaceProductCard listing={item} onPress={() => item.clinic && onOpenStore(item.clinic.id)} />
+          <MarketplaceProductCard listing={item} onPress={() => router.push(`/product/${item.id}` as never)} />
         </View>
       )}
       ListEmptyComponent={

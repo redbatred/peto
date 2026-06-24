@@ -1470,7 +1470,13 @@
     "card": "Carta",
     "payOnPickup": "Pagherai al ritiro del tuo ordine.",
     "payOnDelivery": "Pagherai alla consegna del tuo ordine.",
-    "unpaid": "Non pagato"
+    "unpaid": "Non pagato",
+    "soldOut": "Esaurito",
+    "description": "Descrizione",
+    "details": "Dettagli",
+    "addToCartCta": "Aggiungi al carrello",
+    "added": "Aggiunto al carrello",
+    "fromStore": "Da {{store}}"
   },
   "tracking": {
     "title": "Ordine",

@@ -15,11 +15,11 @@ import { Feather } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/theme';
-import type { OpeningHourSlot, Service, Listing, ListingType } from '@/types';
+import type { OpeningHourSlot, Service } from '@/types';
 import { useClinic } from './hooks/useClinic';
 import { useClinicReviews } from './hooks/useClinicReviews';
 import { useClinicListings } from '@/features/storefront/hooks';
-import { ProductCard } from '@/features/storefront/components/ProductCard';
+import { ProductCatalog } from '@/features/storefront/components/ProductCatalog';
 import { CartBar } from '@/features/storefront/components/CartBar';
 import { useAppointments } from '@/features/appointments/hooks/useAppointments';
 import { useStartConversation, useReport } from '@/features/chat/hooks';
@@ -61,11 +61,6 @@ const KIND_LABEL_KEYS: Record<string, string> = {
   walker: 'clinics.kindWalker',
 };
 
-const LISTING_TYPE_LABEL: Record<ListingType, string> = {
-  food: 'business.listingsTypeFood',
-  item: 'business.listingsTypeItem',
-  pet: 'business.listingsTypePet',
-};
 
 function computeIsOpen(hours: OpeningHourSlot[]): boolean {
   const now = new Date();
@@ -208,19 +203,6 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
     });
     return Array.from(map.entries());
   }, [clinic]);
-
-  // Shop products grouped into a catalog/menu: by category, or by type when a
-  // product has no category (so everything sits under a clear heading).
-  const groupedListings = React.useMemo<[string, Listing[]][]>(() => {
-    const map = new Map<string, Listing[]>();
-    (listings ?? []).forEach((l) => {
-      const key = l.category?.trim() ? l.category.trim() : `@${l.type}`;
-      const arr = map.get(key) ?? [];
-      arr.push(l);
-      map.set(key, arr);
-    });
-    return Array.from(map.entries());
-  }, [listings]);
 
   // ── Guards ────────────────────────────────────────────────────────────────
 
@@ -594,30 +576,14 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
           </View>
         ) : null}
 
-        {/* ── Shop (catalog grouped by category, menu-style) ── */}
-        {groupedListings.length > 0 ? (
+        {/* ── Shop: a food-app style product catalogue ── */}
+        {(listings ?? []).length > 0 ? (
           <View style={{ paddingHorizontal: theme.spacing.lg, marginTop: theme.spacing.xl }}>
             <SectionHeader title={t('storefront.shop')} />
-            {groupedListings.map(([key, items]) => {
-              const label = key.startsWith('@')
-                ? t(LISTING_TYPE_LABEL[key.slice(1) as ListingType])
-                : key.replace(/-/g, ' ');
-              return (
-                <View key={key} style={{ marginBottom: theme.spacing.md }}>
-                  <AppText
-                    variant="caption"
-                    style={{ textTransform: 'uppercase', color: theme.colors.textSecondary, marginBottom: theme.spacing.xs, letterSpacing: 0.5 }}
-                  >
-                    {label}
-                  </AppText>
-                  <View style={{ gap: 10 }}>
-                    {items.map((l) => (
-                      <ProductCard key={l.id} listing={l} />
-                    ))}
-                  </View>
-                </View>
-              );
-            })}
+            <ProductCatalog
+              listings={listings ?? []}
+              onOpen={(l) => router.push(`/product/${l.id}` as never)}
+            />
           </View>
         ) : null}
 

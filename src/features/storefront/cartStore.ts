@@ -14,6 +14,8 @@ interface CartState {
   clinicId: string | null;
   lines: Record<string, CartLine>;
   add: (listing: Listing) => void;
+  /** Set an absolute quantity for a listing (used by the product detail screen). */
+  setLine: (listing: Listing, qty: number) => void;
   setQty: (listingId: string, qty: number) => void;
   remove: (listingId: string) => void;
   clear: () => void;
@@ -28,6 +30,13 @@ export const useCartStore = create<CartState>((set, get) => ({
       const existing = lines[listing.id];
       lines[listing.id] = { listing, qty: (existing?.qty ?? 0) + 1 };
       return { clinicId: listing.clinicId, lines };
+    }),
+  setLine: (listing, qty) =>
+    set((s) => {
+      const lines = listing.clinicId === s.clinicId ? { ...s.lines } : {};
+      if (qty <= 0) delete lines[listing.id];
+      else lines[listing.id] = { listing, qty };
+      return { lines, clinicId: Object.keys(lines).length ? listing.clinicId : null };
     }),
   setQty: (id, qty) =>
     set((s) => {

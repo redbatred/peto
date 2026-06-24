@@ -25,4 +25,16 @@ router.get('/', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+// GET /listings/:id — a single product (for the detail screen), with its store.
+router.get('/:id', async (req, res, next) => {
+  try {
+    const listing = await prisma.listing.findUnique({
+      where: { id: req.params.id },
+      include: { clinic: { select: { id: true, name: true, imageUrl: true, city: true } } },
+    });
+    if (!listing) return res.status(404).json({ error: 'Product not found' });
+    res.json(listing);
+  } catch (err) { next(err); }
+});
+
 export default router;

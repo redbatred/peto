@@ -12,6 +12,16 @@ export function useClinicListings(clinicId: string) {
   });
 }
 
+/** A single product (with its store) for the product detail screen. */
+export function useListing(id: string) {
+  return useQuery<MarketplaceListing>({
+    queryKey: ['listing', id],
+    queryFn:  () => api.get<MarketplaceListing>(`/listings/${id}`),
+    enabled:  !!id,
+    staleTime: 60_000,
+  });
+}
+
 /** Public marketplace feed: available products of a type across all stores. */
 export function useMarketplaceListings(type: ListingType | null) {
   return useQuery<MarketplaceListing[]>({

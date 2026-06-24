@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
@@ -85,6 +85,13 @@ export const CheckoutScreen: React.FC = () => {
             {entries.map((l) => (
               <Card key={l.listing.id} padded={false}>
                 <View style={styles.line}>
+                  {l.listing.media?.[0]?.url ? (
+                    <Image source={{ uri: l.listing.media[0].url }} style={styles.thumb} />
+                  ) : (
+                    <View style={[styles.thumb, { backgroundColor: theme.colors.surface, alignItems: 'center', justifyContent: 'center' }]}>
+                      <Feather name="shopping-bag" size={18} color={theme.colors.textTertiary} />
+                    </View>
+                  )}
                   <View style={{ flex: 1 }}>
                     <AppText variant="bodySm" style={{ fontWeight: '700' }} numberOfLines={1}>{l.listing.name}</AppText>
                     <AppText variant="caption" color="secondary">{formatMoney(l.listing.priceCents, currency)}</AppText>
@@ -168,7 +175,8 @@ export const CheckoutScreen: React.FC = () => {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, borderBottomWidth: 1 },
   back: { width: 22 },
-  line: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10 },
+  thumb: { width: 44, height: 44, borderRadius: 11 },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 999, paddingHorizontal: 6, height: 34 },
   stepBtn: { width: 24, height: 34, alignItems: 'center', justifyContent: 'center' },
   footer: { padding: 20, borderTopWidth: 1, gap: 12 },
