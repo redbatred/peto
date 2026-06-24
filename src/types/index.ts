@@ -111,6 +111,13 @@ export interface Clinic {
   services?: Service[];
   /** When true, customer bookings are confirmed instantly; otherwise pending. */
   autoConfirm?: boolean;
+  // ── Business mode (Services / Store / Both) ──
+  /** Service business: takes appointment bookings. */
+  takesBookings?: boolean;
+  /** Store: sells products (gets Orders + a Shop instead of/with bookings). */
+  sellsProducts?: boolean;
+  /** What a store sells. */
+  productTypes?: ListingType[];
 }
 
 // ---------- Service ----------
@@ -152,6 +159,29 @@ export interface Listing {
   stock?: number | null;
   attributes?: ListingAttribute[];
   createdAt?: string;
+}
+
+// ---------- Order (store) ----------
+export type OrderStatus = 'pending' | 'confirmed' | 'fulfilled' | 'canceled';
+
+export interface OrderItem {
+  listingId: ID;
+  name: string;
+  priceCents: number;
+  qty: number;
+}
+
+export interface Order {
+  id: ID;
+  clinicId: ID;
+  userId?: ID | null;
+  user?: { id: ID; fullName: string } | null;
+  status: OrderStatus;
+  totalCents: number;
+  currency: string;
+  items: OrderItem[];
+  note?: string;
+  createdAt: string;
 }
 
 // ---------- Appointment ----------

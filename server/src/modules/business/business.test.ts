@@ -332,4 +332,31 @@ describe('business', () => {
     expect((await api.post('/api/business/listings').set(bearer(token)).send({ name: 'X', type: 'spaceship', priceCents: 100 })).status).toBe(400);
     expect((await api.post('/api/business/listings').set(bearer(token)).send({ name: 'X', type: 'item', priceCents: -5 })).status).toBe(400);
   });
+
+  it('signs up a STORE business (no bookings, sells products) and exposes its mode + orders', async () => {
+    const res = await api.post('/api/business/auth/signup').send({
+      email: 'store-biz@test.dev', password: 'password123', fullName: 'Shop Owner',
+      clinicName: 'Paws Pet Shop', kind: 'petshop',
+      takesBookings: false, sellsProducts: true, productTypes: ['food', 'item'],
+      addressLine: 'St 9', city: 'Tirana',
+    });
+    expect(res.status).toBe(201);
+    const token = res.body.accessToken as string;
+    expect(res.body.clinic).toMatchObject({ takesBookings: false, sellsProducts: true });
+
+    const profile = await api.get('/api/business/profile').set(bearer(token));
+    expect(profile.body).toMatchObject({ takesBookings: false, sellsProducts: true });
+    expect(profile.body.productTypes).toEqual(['food', 'item']);
+
+    // Orders endpoint exists and starts empty (consumer storefront lands next).
+    const orders = await api.get('/api/business/orders').set(bearer(token));
+    expect(orders.status).toBe(200);
+    expect(orders.body).toEqual([]);
+  });
+
+  it('defaults a business with no mode flags to a service business', async () => {
+    const { token } = await registerBusiness('legacy-biz@test.dev');
+    const profile = await api.get('/api/business/profile').set(bearer(token));
+    expect(profile.body).toMatchObject({ takesBookings: true, sellsProducts: false });
+  });
 });

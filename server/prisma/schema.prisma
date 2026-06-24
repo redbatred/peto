@@ -39,6 +39,7 @@ model User {
   emailVerifications EmailVerification[]
   blocks         Block[]
   favorites      Favorite[]
+  orders         Order[]
 }
 
 // Short-lived email-verification codes (hashed), one outstanding per user.
@@ -140,7 +141,12 @@ model PetPassport {
 model Clinic {
   id           String   @id @default(cuid())
   name         String
-  kind         String   // vet | grooming | both
+  kind         String   // vet | grooming | both | petshop | walker
+  // Business mode (chosen at sign-up): a service business takes bookings, a store
+  // sells products (and gets Orders instead of Bookings), and "both" does both.
+  takesBookings Boolean @default(true)
+  sellsProducts Boolean @default(false)
+  productTypes  Json?   // string[] of what a store sells: 'food' | 'item' | 'pet'
   rating       Float    @default(0)
   reviewCount  Int      @default(0)
   addressLine  String
@@ -173,6 +179,27 @@ model Clinic {
   commissionEntries CommissionEntry[]
   statements        Statement[]
   listings          Listing[]
+  orders            Order[]
+}
+
+// A customer's purchase of one or more shop Listings from a store. The consumer
+// storefront (placing orders) lands next; for now stores can read + manage them.
+model Order {
+  id         String   @id @default(cuid())
+  clinicId   String
+  clinic     Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status     String   @default("pending") // pending | confirmed | fulfilled | canceled
+  totalCents Int
+  currency   String   @default("ALL")
+  items      Json     // [{ listingId, name, priceCents, qty }]
+  note       String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([clinicId])
+  @@index([userId])
 }
 
 // A shop product a business sells: food, an item, or a pet. Unlike a Service

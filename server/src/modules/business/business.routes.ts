@@ -319,6 +319,31 @@ router.delete('/listings/:id', requireBusinessAuth, async (req: BusinessAuthedRe
   } catch (err) { next(err); }
 });
 
+// ── Orders (store side; consumers place them via the storefront, landing next) ──
+
+const ORDER_STATUSES = ['pending', 'confirmed', 'fulfilled', 'canceled'] as const;
+
+router.get('/orders', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const orders = await prisma.order.findMany({
+      where: { clinicId: req.clinicId! },
+      orderBy: { createdAt: 'desc' },
+      include: { user: { select: { id: true, fullName: true } } },
+    });
+    res.json(orders);
+  } catch (err) { next(err); }
+});
+
+router.patch('/orders/:id/status', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const status = z.enum(ORDER_STATUSES).parse((req.body as { status?: string }).status);
+    const existing = await prisma.order.findFirst({ where: { id: req.params.id, clinicId: req.clinicId! } });
+    if (!existing) return res.status(404).json({ error: 'Order not found' });
+    const order = await prisma.order.update({ where: { id: req.params.id }, data: { status } });
+    res.json(order);
+  } catch (err) { next(err); }
+});
+
 // ── Bookings ──────────────────────────────────────────────────────────────────
 
 router.get('/bookings', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {

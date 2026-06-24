@@ -21,14 +21,27 @@ import { SelectField } from '@/components/inputs/SelectField';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { StepProgressBar, type StepConfig } from '@/components/navigation/StepProgressBar';
 import { useBusinessSignUp } from '@/features/business/hooks/useBusinessSignUp';
+import type { ListingType } from '@/types';
 
 
+// Service categories (the store category, petshop, is implied by Store focus).
 const KIND_OPTIONS = [
   { labelKey: 'business.kindVet',      value: 'vet' as const },
   { labelKey: 'business.kindGrooming', value: 'grooming' as const },
   { labelKey: 'business.kindBoth',     value: 'both' as const },
-  { labelKey: 'business.kindPetshop',  value: 'petshop' as const },
   { labelKey: 'business.kindWalker',   value: 'walker' as const },
+];
+
+type Focus = 'services' | 'store' | 'both';
+const FOCUS_OPTIONS: Array<{ value: Focus; icon: React.ComponentProps<typeof Feather>['name']; titleKey: string; subKey: string }> = [
+  { value: 'services', icon: 'calendar',     titleKey: 'business.focusServices', subKey: 'business.focusServicesSub' },
+  { value: 'store',    icon: 'shopping-bag', titleKey: 'business.focusStore',    subKey: 'business.focusStoreSub' },
+  { value: 'both',     icon: 'layers',       titleKey: 'business.focusBoth',     subKey: 'business.focusBothSub' },
+];
+const PRODUCT_TYPE_OPTIONS: Array<{ value: ListingType; labelKey: string }> = [
+  { value: 'food', labelKey: 'business.listingsTypeFood' },
+  { value: 'item', labelKey: 'business.listingsTypeItem' },
+  { value: 'pet',  labelKey: 'business.listingsTypePet' },
 ];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -50,7 +63,7 @@ interface Step2 {
   password: string;
   confirmPassword: string;
 }
-interface Step1Errors { clinicName?: string; kind?: string; addressLine?: string; city?: string }
+interface Step1Errors { clinicName?: string; focus?: string; kind?: string; productTypes?: string; addressLine?: string; city?: string }
 interface Step2Errors { fullName?: string; email?: string; password?: string; confirmPassword?: string }
 
 export const BusinessSignUpScreen: React.FC = () => {
@@ -65,6 +78,8 @@ export const BusinessSignUpScreen: React.FC = () => {
   const [step, setStep] = useState(0);
 
   const [s1, setS1] = useState<Step1>({ clinicName: '', kind: '', addressLine: '', city: '', phone: '' });
+  const [focus, setFocusState] = useState<Focus | ''>('');
+  const [productTypes, setProductTypes] = useState<ListingType[]>([]);
   const [s2, setS2] = useState<Step2>({ fullName: '', email: '', password: '', confirmPassword: '' });
   const [e1, setE1] = useState<Step1Errors>({});
   const [e2, setE2] = useState<Step2Errors>({});
@@ -80,10 +95,24 @@ export const BusinessSignUpScreen: React.FC = () => {
     setE2((p) => ({ ...p, [k]: undefined }));
   };
 
+  const setFocus = (f: Focus) => {
+    setFocusState(f);
+    setE1((p) => ({ ...p, focus: undefined }));
+  };
+  const toggleProductType = (ty: ListingType) => {
+    setProductTypes((p) => (p.includes(ty) ? p.filter((x) => x !== ty) : [...p, ty]));
+    setE1((p) => ({ ...p, productTypes: undefined }));
+  };
+
+  const needsKind = focus === 'services' || focus === 'both';
+  const needsProducts = focus === 'store' || focus === 'both';
+
   const validateStep1 = (): boolean => {
     const e: Step1Errors = {};
     if (!s1.clinicName.trim()) e.clinicName = t('business.errBusinessNameRequired');
-    if (!s1.kind) e.kind = t('business.errSelectType');
+    if (!focus) e.focus = t('business.errSelectFocus');
+    if (needsKind && !s1.kind) e.kind = t('business.errSelectType');
+    if (needsProducts && productTypes.length === 0) e.productTypes = t('business.errSelectProducts');
     if (!s1.addressLine.trim()) e.addressLine = t('business.errAddressRequired');
     if (!s1.city.trim()) e.city = t('business.errCityRequired');
     setE1(e);
@@ -107,10 +136,16 @@ export const BusinessSignUpScreen: React.FC = () => {
       if (validateStep1()) setStep(1);
     } else {
       if (!validateStep2()) return;
+      const takesBookings = focus !== 'store';
+      const sellsProducts = focus !== 'services';
+      const kind = focus === 'store' ? 'petshop' : (s1.kind as 'vet' | 'grooming' | 'both' | 'walker');
       signUp(
         {
           clinicName:  s1.clinicName.trim(),
-          kind:        s1.kind as 'vet' | 'grooming' | 'both' | 'petshop' | 'walker',
+          kind,
+          takesBookings,
+          sellsProducts,
+          productTypes: sellsProducts ? productTypes : undefined,
           addressLine: s1.addressLine.trim(),
           city:        s1.city.trim(),
           phone:       s1.phone.trim() || undefined,
@@ -154,15 +189,77 @@ export const BusinessSignUpScreen: React.FC = () => {
                   error={e1.clinicName}
                   style={styles.field}
                 />
-                <SelectField
-                  label={t('business.fieldType')}
-                  placeholder={t('business.phSelectType')}
-                  options={kindOptions}
-                  value={s1.kind || undefined}
-                  onChange={(v) => setF1('kind', v)}
-                  error={e1.kind}
-                  style={styles.field}
-                />
+                {/* What does your business do? */}
+                <View style={styles.field}>
+                  <AppText variant="label" style={{ marginBottom: 8 }}>{t('business.fieldFocus')}</AppText>
+                  <View style={{ gap: 10 }}>
+                    {FOCUS_OPTIONS.map((opt) => {
+                      const active = focus === opt.value;
+                      return (
+                        <Pressable
+                          key={opt.value}
+                          onPress={() => setFocus(opt.value)}
+                          style={[
+                            styles.focusCard,
+                            active
+                              ? { borderColor: theme.colors.primary, backgroundColor: theme.colors.primarySoft }
+                              : { borderColor: theme.colors.border },
+                          ]}
+                        >
+                          <Feather name={opt.icon} size={22} color={active ? theme.colors.primary : theme.colors.textSecondary} />
+                          <View style={{ flex: 1 }}>
+                            <AppText variant="body" style={{ fontWeight: '700', color: active ? theme.colors.primary : theme.colors.textPrimary }}>
+                              {t(opt.titleKey)}
+                            </AppText>
+                            <AppText variant="caption" color="secondary">{t(opt.subKey)}</AppText>
+                          </View>
+                          {active ? <Feather name="check-circle" size={20} color={theme.colors.primary} /> : null}
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                  {e1.focus ? <AppText variant="caption" color="danger" style={{ marginTop: 6 }}>{e1.focus}</AppText> : null}
+                </View>
+
+                {needsKind ? (
+                  <SelectField
+                    label={t('business.fieldType')}
+                    placeholder={t('business.phSelectType')}
+                    options={kindOptions}
+                    value={s1.kind || undefined}
+                    onChange={(v) => setF1('kind', v)}
+                    error={e1.kind}
+                    style={styles.field}
+                  />
+                ) : null}
+
+                {needsProducts ? (
+                  <View style={styles.field}>
+                    <AppText variant="label" style={{ marginBottom: 8 }}>{t('business.fieldWhatYouSell')}</AppText>
+                    <View style={styles.productRow}>
+                      {PRODUCT_TYPE_OPTIONS.map((opt) => {
+                        const active = productTypes.includes(opt.value);
+                        return (
+                          <Pressable
+                            key={opt.value}
+                            onPress={() => toggleProductType(opt.value)}
+                            style={[
+                              styles.productChip,
+                              active
+                                ? { borderColor: theme.colors.primary, backgroundColor: theme.colors.primarySoft }
+                                : { borderColor: theme.colors.border },
+                            ]}
+                          >
+                            <AppText variant="caption" style={{ color: active ? theme.colors.primary : theme.colors.textSecondary, fontWeight: active ? '700' : '400' }}>
+                              {t(opt.labelKey)}
+                            </AppText>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                    {e1.productTypes ? <AppText variant="caption" color="danger" style={{ marginTop: 6 }}>{e1.productTypes}</AppText> : null}
+                  </View>
+                ) : null}
                 <TextInputField
                   label={t('business.fieldStreetAddress')}
                   placeholder={t('business.phStreetAddress')}
@@ -295,6 +392,9 @@ const styles = StyleSheet.create({
   scroll:    { flexGrow: 1, paddingTop: 16, paddingBottom: 40 },
   backBtn:   { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   field:     { marginBottom: 12 },
+  focusCard: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 16, borderWidth: 1.5 },
+  productRow:  { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  productChip: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, borderWidth: 1.5 },
   footer:    { flexDirection: 'row', justifyContent: 'center', marginTop: 24 },
   terms:     { marginTop: 16, paddingHorizontal: 8, lineHeight: 17 },
   cardRegion:  { marginTop: 4 },

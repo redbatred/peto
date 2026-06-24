@@ -15,6 +15,7 @@ import { format, formatDistanceToNow } from 'date-fns';
 
 import { useTheme } from '@/theme';
 import { useBusinessAuthStore } from '@/store/businessAuthStore';
+import { isStoreOnly } from '@/features/business/businessMode';
 import { useBusinessBookings } from './hooks/useBusinessBookings';
 import { useBusinessCustomers } from './hooks/useBusinessCustomers';
 import { useBusinessConversations } from '@/features/chat/hooks';
@@ -61,6 +62,7 @@ export const BusinessDashboardScreen: React.FC = () => {
   const theme = useTheme();
   const router = useRouter();
   const { clinic, businessUser } = useBusinessAuthStore();
+  const storeMode = isStoreOnly(clinic);
   const { bookings, isLoading, refetch } = useBusinessBookings();
   const { customers } = useBusinessCustomers();
   const { data: conversations } = useBusinessConversations();
@@ -310,7 +312,7 @@ export const BusinessDashboardScreen: React.FC = () => {
         <View style={{ paddingHorizontal: H_PAD, marginTop: 28 }}>
           <SectionHeader title={t('business.dashboardQuickActions')} />
           <View style={styles.quickRow}>
-            {QUICK_ACTIONS.map((action) => {
+            {(storeMode ? STORE_QUICK_ACTIONS : QUICK_ACTIONS).map((action) => {
               const { fg } = resolveToneColors(action.tone, theme);
               return (
                 <QuickActionCard
@@ -541,6 +543,14 @@ const QUICK_ACTIONS: Array<{
   { labelKey: 'business.dashboardActionAddClient', icon: 'user-plus',      tone: 'secondary', route: '/(business)/customers' },
   { labelKey: 'business.dashboardActionMessages',  icon: 'message-circle', tone: 'accent',    route: '/business-messages' },
   { labelKey: 'business.dashboardActionServices',  icon: 'grid',           tone: 'primary',   route: '/(business)/services' },
+];
+
+// Store businesses don't take bookings, so their quick actions point at the shop.
+const STORE_QUICK_ACTIONS: typeof QUICK_ACTIONS = [
+  { labelKey: 'business.dashboardActionShop',     icon: 'shopping-bag',   tone: 'primary',   route: '/(business)/listings' },
+  { labelKey: 'business.dashboardActionOrders',   icon: 'file-text',      tone: 'secondary', route: '/(business)/orders' },
+  { labelKey: 'business.dashboardActionAddClient', icon: 'user-plus',     tone: 'accent',    route: '/(business)/customers' },
+  { labelKey: 'business.dashboardActionMessages', icon: 'message-circle', tone: 'primary',   route: '/business-messages' },
 ];
 
 // ── Styles ────────────────────────────────────────────────────────────────────

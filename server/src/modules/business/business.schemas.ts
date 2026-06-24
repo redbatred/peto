@@ -1,10 +1,16 @@
 import { z } from 'zod';
 
 export const CLINIC_KINDS = ['vet', 'grooming', 'both', 'petshop', 'walker'] as const;
+export const PRODUCT_TYPES = ['food', 'item', 'pet'] as const;
 
 export const BusinessRegisterSchema = z.object({
   clinicName:  z.string().min(2),
   kind:        z.enum(CLINIC_KINDS),
+  // Business mode (Services / Store / Both). Optional for back-compat: a payload
+  // without these defaults to a service business (takesBookings true).
+  takesBookings: z.boolean().optional(),
+  sellsProducts: z.boolean().optional(),
+  productTypes:  z.array(z.enum(PRODUCT_TYPES)).optional(),
   addressLine: z.string().min(3),
   city:        z.string().min(2),
   phone:       z.string().optional(),
@@ -35,6 +41,9 @@ export type BusinessResetPasswordInput = z.infer<typeof BusinessResetPasswordSch
 export const UpdateProfileSchema = z.object({
   name:         z.string().min(2).optional(),
   kind:         z.enum(CLINIC_KINDS).optional(),
+  takesBookings: z.boolean().optional(),
+  sellsProducts: z.boolean().optional(),
+  productTypes:  z.array(z.enum(PRODUCT_TYPES)).optional(),
   description:  z.string().optional(),
   phone:        z.string().optional(),
   email:        z.string().email().optional(),

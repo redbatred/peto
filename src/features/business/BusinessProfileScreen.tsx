@@ -20,6 +20,7 @@ import { LanguageSelector } from '@/components/flags/LanguageSelector';
 import { useTheme, useThemeController } from '@/theme';
 import type { ThemePreference } from '@/theme/ThemeProvider';
 import { useBusinessAuthStore } from '@/store/businessAuthStore';
+import { useShopAccess, isStoreOnly } from '@/features/business/businessMode';
 import { useBusinessNotificationPrefs } from './hooks/useBusinessAccount';
 import { useDeleteBusinessAccount } from './hooks/useDeleteBusinessAccount';
 import { useQueryClient } from '@tanstack/react-query';
@@ -138,6 +139,8 @@ export const BusinessProfileScreen: React.FC = () => {
   const { freeMode } = useAppConfig();
 
   const { clinic, businessUser, clearAuth } = useBusinessAuthStore();
+  const { lockedBehindPro } = useShopAccess();
+  const storeMode = isStoreOnly(clinic);
   const { setPrefs: setNotifyPrefs } = useBusinessNotificationPrefs();
   const queryClient = useQueryClient();
   const { deleteAccount } = useDeleteBusinessAccount();
@@ -734,28 +737,30 @@ export const BusinessProfileScreen: React.FC = () => {
           </ScrollView>
         </View>
 
-        {/* ── Manage services & pricing ─────────────────────────────────── */}
-        <Card style={{ marginHorizontal: H_PAD, marginBottom: theme.spacing.lg }}>
-          <Pressable
-            onPress={() => router.push('/(business)/services' as never)}
-            accessibilityRole="button"
-            style={styles.manageRow}
-          >
-            <View style={[styles.menuIconBox, { borderRadius: theme.radii.md }]}>
-              <Feather name="grid" size={18} color={theme.colors.primary} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <AppText variant="body" style={{ fontWeight: '600' }}>{t('business.manageServices')}</AppText>
-              <AppText variant="bodySm" color="secondary">{t('business.manageServicesHint')}</AppText>
-            </View>
-            <Feather name="chevron-right" size={18} color={theme.colors.textTertiary} />
-          </Pressable>
-        </Card>
+        {/* ── Manage services & pricing (service businesses only) ───────── */}
+        {!storeMode ? (
+          <Card style={{ marginHorizontal: H_PAD, marginBottom: theme.spacing.lg }}>
+            <Pressable
+              onPress={() => router.push('/(business)/services' as never)}
+              accessibilityRole="button"
+              style={styles.manageRow}
+            >
+              <View style={[styles.menuIconBox, { borderRadius: theme.radii.md }]}>
+                <Feather name="grid" size={18} color={theme.colors.primary} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <AppText variant="body" style={{ fontWeight: '600' }}>{t('business.manageServices')}</AppText>
+                <AppText variant="bodySm" color="secondary">{t('business.manageServicesHint')}</AppText>
+              </View>
+              <Feather name="chevron-right" size={18} color={theme.colors.textTertiary} />
+            </Pressable>
+          </Card>
+        ) : null}
 
         {/* ── Shop: products for sale (food, items, pets) ────────────────── */}
         <Card style={{ marginHorizontal: H_PAD, marginBottom: theme.spacing.lg }}>
           <Pressable
-            onPress={() => router.push('/(business)/listings' as never)}
+            onPress={() => router.push((lockedBehindPro ? '/peto-pro' : '/(business)/listings') as never)}
             accessibilityRole="button"
             style={styles.manageRow}
           >
@@ -764,9 +769,15 @@ export const BusinessProfileScreen: React.FC = () => {
             </View>
             <View style={{ flex: 1 }}>
               <AppText variant="body" style={{ fontWeight: '600' }}>{t('business.manageShop')}</AppText>
-              <AppText variant="bodySm" color="secondary">{t('business.manageShopHint')}</AppText>
+              <AppText variant="bodySm" color="secondary">
+                {lockedBehindPro ? t('business.manageShopProHint') : t('business.manageShopHint')}
+              </AppText>
             </View>
-            <Feather name="chevron-right" size={18} color={theme.colors.textTertiary} />
+            {lockedBehindPro ? (
+              <Feather name="lock" size={16} color={theme.colors.textTertiary} />
+            ) : (
+              <Feather name="chevron-right" size={18} color={theme.colors.textTertiary} />
+            )}
           </Pressable>
         </Card>
 

@@ -25,10 +25,16 @@ export const businessService = {
     const passwordHash = await hashPassword(input.password);
 
     const result = await prisma.$transaction(async (tx) => {
+      // Default to a service business unless the signup says otherwise.
+      const sellsProducts = input.sellsProducts ?? false;
+      const takesBookings = input.takesBookings ?? true;
       const clinic = await tx.clinic.create({
         data: {
           name:        input.clinicName,
           kind:        input.kind,
+          takesBookings,
+          sellsProducts,
+          productTypes: sellsProducts ? (input.productTypes ?? []) : undefined,
           addressLine: input.addressLine,
           city:        input.city,
           phone:       input.phone,

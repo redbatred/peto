@@ -9,6 +9,9 @@ export function useBusinessSignUp() {
     mutationFn: (input: {
       clinicName: string;
       kind: 'vet' | 'grooming' | 'both' | 'petshop' | 'walker';
+      takesBookings?: boolean;
+      sellsProducts?: boolean;
+      productTypes?: Array<'food' | 'item' | 'pet'>;
       addressLine: string;
       city: string;
       phone?: string;

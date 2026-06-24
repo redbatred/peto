@@ -11,6 +11,8 @@ import {
   PawPrintIcon,
   UsersIcon,
   UserIcon,
+  ReceiptIcon,
+  StorefrontIcon,
 } from 'phosphor-react-native';
 
 import { useTranslation } from 'react-i18next';
@@ -23,6 +25,7 @@ import { useBusinessUnreadBadge } from '@/features/chat/useUnreadBadge';
 import { useBusinessProfile } from '@/features/business/hooks/useBusinessProfile';
 import { BottomTabBar, type TabItem } from '@/components/navigation/BottomTabBar';
 import { useTabBarBackHandler } from '@/hooks/useTabBarBackHandler';
+import { isStoreOnly } from '@/features/business/businessMode';
 
 export default function BusinessLayout() {
   const { accessToken } = useBusinessAuthStore();
@@ -46,44 +49,74 @@ export default function BusinessLayout() {
   const screen    = (segments as string[])[1];
   const activeKey = screen ? `/(business)/${screen}` : '/(business)';
 
-  const tabs: TabItem[] = [
-    {
-      key: '/(business)',
-      label: t('business.navDashboard'),
-      renderIcon: ({ color, size, active }) => (
-        <HouseIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
-      ),
-    },
-    {
-      key: '/(business)/bookings',
-      label: t('business.navBookings'),
-      renderIcon: ({ color, size, active }) => (
-        <CalendarCheckIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
-      ),
-    },
-    {
-      key: '/(business)/pets',
-      label: t('business.navPets'),
-      raised: true,
-      renderIcon: ({ color, size, active }) => (
-        <PawPrintIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
-      ),
-    },
-    {
-      key: '/(business)/customers',
-      label: t('business.navCustomers'),
-      renderIcon: ({ color, size, active }) => (
-        <UsersIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
-      ),
-    },
-    {
-      key: '/(business)/profile',
-      label: t('business.navProfile'),
-      renderIcon: ({ color, size, active }) => (
-        <UserIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
-      ),
-    },
-  ];
+  // Store-only businesses don't take bookings — they sell products, so their app
+  // swaps Bookings -> Orders and Pets -> Shop. Service businesses are unchanged.
+  const clinic    = useBusinessAuthStore((s) => s.clinic);
+  const storeMode = isStoreOnly(clinic);
+
+  const dashboardTab: TabItem = {
+    key: '/(business)',
+    label: t('business.navDashboard'),
+    renderIcon: ({ color, size, active }) => (
+      <HouseIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+    ),
+  };
+  const customersTab: TabItem = {
+    key: '/(business)/customers',
+    label: t('business.navCustomers'),
+    renderIcon: ({ color, size, active }) => (
+      <UsersIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+    ),
+  };
+  const profileTab: TabItem = {
+    key: '/(business)/profile',
+    label: t('business.navProfile'),
+    renderIcon: ({ color, size, active }) => (
+      <UserIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+    ),
+  };
+
+  const tabs: TabItem[] = storeMode
+    ? [
+        dashboardTab,
+        {
+          key: '/(business)/orders',
+          label: t('business.navOrders'),
+          renderIcon: ({ color, size, active }) => (
+            <ReceiptIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+          ),
+        },
+        {
+          key: '/(business)/listings',
+          label: t('business.navShop'),
+          raised: true,
+          renderIcon: ({ color, size, active }) => (
+            <StorefrontIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+          ),
+        },
+        customersTab,
+        profileTab,
+      ]
+    : [
+        dashboardTab,
+        {
+          key: '/(business)/bookings',
+          label: t('business.navBookings'),
+          renderIcon: ({ color, size, active }) => (
+            <CalendarCheckIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+          ),
+        },
+        {
+          key: '/(business)/pets',
+          label: t('business.navPets'),
+          raised: true,
+          renderIcon: ({ color, size, active }) => (
+            <PawPrintIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+          ),
+        },
+        customersTab,
+        profileTab,
+      ];
 
   const navigate = (key: string) => {
     router.navigate(key as never);
