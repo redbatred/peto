@@ -1494,7 +1494,19 @@
     "allStores": "Të gjitha dyqanet",
     "productsCount": "{{count}} produkte",
     "onlyLeft": "Vetëm {{count}} të mbetura",
-    "feedFilteredEmpty": "Asnjë produkt nuk përputhet me filtrat"
+    "feedFilteredEmpty": "Asnjë produkt nuk përputhet me filtrat",
+    "reviewsTitle": "Vlerësime",
+    "writeReview": "Shkruaj një vlerësim",
+    "editReview": "Ndrysho vlerësimin",
+    "noReviews": "Ende pa vlerësime",
+    "you": "Ti",
+    "rateProduct": "Vlerëso këtë produkt",
+    "reviewCommentLabel": "Shto një koment",
+    "reviewCommentPlaceholder": "Ndaj mendimin tënd...",
+    "submitReview": "Dërgo",
+    "productsReviewCount": "{{count}} vlerësime",
+    "reviewThanks": "Faleminderit për vlerësimin!",
+    "reviewFailed": "Vlerësimi nuk u dërgua"
   },
   "tracking": {
     "title": "Porosia",

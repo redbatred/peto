@@ -1494,7 +1494,19 @@
     "allStores": "All stores",
     "productsCount": "{{count}} products",
     "onlyLeft": "Only {{count}} left",
-    "feedFilteredEmpty": "No products match your filters"
+    "feedFilteredEmpty": "No products match your filters",
+    "reviewsTitle": "Reviews",
+    "writeReview": "Write a review",
+    "editReview": "Edit your review",
+    "noReviews": "No reviews yet",
+    "you": "You",
+    "rateProduct": "Rate this product",
+    "reviewCommentLabel": "Add a comment",
+    "reviewCommentPlaceholder": "Share what you think...",
+    "submitReview": "Submit",
+    "productsReviewCount": "{{count}} reviews",
+    "reviewThanks": "Thanks for your review!",
+    "reviewFailed": "Couldn't submit your review"
   },
   "tracking": {
     "title": "Order",

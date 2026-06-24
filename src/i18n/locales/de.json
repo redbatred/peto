@@ -1494,7 +1494,19 @@
     "allStores": "Alle Shops",
     "productsCount": "{{count}} Produkte",
     "onlyLeft": "Nur noch {{count}}",
-    "feedFilteredEmpty": "Keine Produkte entsprechen deinen Filtern"
+    "feedFilteredEmpty": "Keine Produkte entsprechen deinen Filtern",
+    "reviewsTitle": "Bewertungen",
+    "writeReview": "Bewertung schreiben",
+    "editReview": "Bewertung bearbeiten",
+    "noReviews": "Noch keine Bewertungen",
+    "you": "Du",
+    "rateProduct": "Produkt bewerten",
+    "reviewCommentLabel": "Kommentar hinzufügen",
+    "reviewCommentPlaceholder": "Teile deine Meinung...",
+    "submitReview": "Senden",
+    "productsReviewCount": "{{count}} Bewertungen",
+    "reviewThanks": "Danke für deine Bewertung!",
+    "reviewFailed": "Bewertung konnte nicht gesendet werden"
   },
   "tracking": {
     "title": "Bestellung",

@@ -1494,7 +1494,19 @@
     "allStores": "Tüm mağazalar",
     "productsCount": "{{count}} ürün",
     "onlyLeft": "Sadece {{count}} kaldı",
-    "feedFilteredEmpty": "Filtrelerinize uygun ürün yok"
+    "feedFilteredEmpty": "Filtrelerinize uygun ürün yok",
+    "reviewsTitle": "Değerlendirmeler",
+    "writeReview": "Değerlendirme yaz",
+    "editReview": "Değerlendirmeni düzenle",
+    "noReviews": "Henüz değerlendirme yok",
+    "you": "Sen",
+    "rateProduct": "Bu ürünü değerlendir",
+    "reviewCommentLabel": "Yorum ekle",
+    "reviewCommentPlaceholder": "Ne düşündüğünü paylaş...",
+    "submitReview": "Gönder",
+    "productsReviewCount": "{{count}} değerlendirme",
+    "reviewThanks": "Değerlendirmen için teşekkürler!",
+    "reviewFailed": "Değerlendirme gönderilemedi"
   },
   "tracking": {
     "title": "Sipariş",

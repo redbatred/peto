@@ -34,6 +34,7 @@ model User {
   pets           Pet[]
   pushTokens     PushToken[]
   reviews        Review[]
+  productReviews ProductReview[]
   conversations  Conversation[]
   passwordResets PasswordReset[]
   emailVerifications EmailVerification[]
@@ -242,10 +243,29 @@ model Listing {
   available   Boolean @default(true)
   stock       Int?    // optional quantity on hand
   attributes  Json?   // [{ label, value }] free-form details the seller chooses
+  rating      Float   @default(0)  // denormalized avg of ProductReview.rating
+  reviewCount Int     @default(0)
+  reviews     ProductReview[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   @@index([clinicId])
+}
+
+// A buyer's rating of a product. Gated to customers with a fulfilled order that
+// contained the product (mirrors the clinic Review model).
+model ProductReview {
+  id        String   @id @default(cuid())
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int      // 1-5
+  comment   String?
+  createdAt DateTime @default(now())
+
+  @@unique([listingId, userId])
+  @@index([listingId])
 }
 
 // A pet owner's saved/bookmarked clinic.

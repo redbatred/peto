@@ -1494,7 +1494,19 @@
     "allStores": "Сите продавници",
     "productsCount": "{{count}} производи",
     "onlyLeft": "Само {{count}} преостанати",
-    "feedFilteredEmpty": "Нема производи што одговараат на филтрите"
+    "feedFilteredEmpty": "Нема производи што одговараат на филтрите",
+    "reviewsTitle": "Рецензии",
+    "writeReview": "Напиши рецензија",
+    "editReview": "Измени рецензија",
+    "noReviews": "Сè уште нема рецензии",
+    "you": "Вие",
+    "rateProduct": "Оцени го производот",
+    "reviewCommentLabel": "Додај коментар",
+    "reviewCommentPlaceholder": "Сподели го твоето мислење...",
+    "submitReview": "Испрати",
+    "productsReviewCount": "{{count}} рецензии",
+    "reviewThanks": "Ви благодариме за рецензијата!",
+    "reviewFailed": "Рецензијата не е испратена"
   },
   "tracking": {
     "title": "Нарачка",

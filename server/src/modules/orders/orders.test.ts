@@ -158,4 +158,31 @@ describe('orders (storefront)', () => {
     const anon = await api.post('/api/orders').send({ clinicId, items: [{ listingId: 'x', qty: 1 }] });
     expect(anon.status).toBe(401);
   });
+
+  it('gates product reviews to fulfilled-order buyers and aggregates the rating', async () => {
+    const { token: storeToken, clinicId } = await registerStore('rev-store@test.dev');
+    const listing = await api.post('/api/business/listings').set(bearer(storeToken)).send({ name: 'Kibble', type: 'food', priceCents: 700, currency: 'EUR' });
+    const id = listing.body.id as string;
+    const { token: buyer } = await registerUser('rev-buyer@test.dev');
+    const { token: stranger } = await registerUser('rev-stranger@test.dev');
+
+    // No order at all -> cannot review.
+    expect((await api.post(`/api/listings/${id}/reviews`).set(bearer(stranger)).send({ rating: 5 })).status).toBe(403);
+
+    // Ordered but not yet fulfilled -> still cannot review.
+    const order = await api.post('/api/orders').set(bearer(buyer)).send({ clinicId, items: [{ listingId: id, qty: 1 }] });
+    expect((await api.post(`/api/listings/${id}/reviews`).set(bearer(buyer)).send({ rating: 4 })).status).toBe(403);
+
+    // Fulfilled -> review allowed; product aggregates update.
+    await api.patch(`/api/business/orders/${order.body.id}/status`).set(bearer(storeToken)).send({ status: 'fulfilled' });
+    expect((await api.post(`/api/listings/${id}/reviews`).set(bearer(buyer)).send({ rating: 4, comment: 'Good' })).status).toBe(201);
+    expect((await api.get(`/api/listings/${id}`)).body).toMatchObject({ rating: 4, reviewCount: 1 });
+    const reviews = (await api.get(`/api/listings/${id}/reviews`)).body as Array<{ rating: number; comment: string }>;
+    expect(reviews).toHaveLength(1);
+    expect(reviews[0]).toMatchObject({ rating: 4, comment: 'Good' });
+
+    // Re-reviewing updates in place (count stays 1).
+    await api.post(`/api/listings/${id}/reviews`).set(bearer(buyer)).send({ rating: 5 });
+    expect((await api.get(`/api/listings/${id}`)).body).toMatchObject({ rating: 5, reviewCount: 1 });
+  });
 });

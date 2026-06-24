@@ -13,8 +13,10 @@ import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { showToast } from '@/components/feedback/toastStore';
+import { RatingStars } from '@/components/feedback/RatingStars';
 import { formatMoney } from '@/utils/money';
 import { useCartStore } from './cartStore';
+import { ProductReviews } from './components/ProductReviews';
 import { useListing } from './hooks';
 import type { ListingType } from '@/types';
 
@@ -98,6 +100,11 @@ export const ProductDetailScreen: React.FC = () => {
 
           <AppText variant="h1" style={{ marginTop: 10 }}>{listing.name}</AppText>
           <AppText variant="h2" style={{ marginTop: 4, color: theme.colors.primary }}>{formatMoney(listing.priceCents, listing.currency)}</AppText>
+          {listing.reviewCount ? (
+            <View style={{ marginTop: 8 }}>
+              <RatingStars rating={listing.rating ?? 0} count={listing.reviewCount} compact size={14} />
+            </View>
+          ) : null}
 
           {listing.clinic?.name ? (
             <Pressable onPress={() => listing.clinic && router.push(`/clinic/${listing.clinic.id}` as never)} style={styles.storeRow}>
@@ -127,6 +134,8 @@ export const ProductDetailScreen: React.FC = () => {
               </View>
             </View>
           ) : null}
+
+          <ProductReviews listingId={listing.id} rating={listing.rating ?? 0} reviewCount={listing.reviewCount ?? 0} />
         </View>
       </ScrollView>
 

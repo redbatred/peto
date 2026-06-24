@@ -1494,7 +1494,19 @@
     "allStores": "Tutti i negozi",
     "productsCount": "{{count}} prodotti",
     "onlyLeft": "Solo {{count}} rimasti",
-    "feedFilteredEmpty": "Nessun prodotto corrisponde ai filtri"
+    "feedFilteredEmpty": "Nessun prodotto corrisponde ai filtri",
+    "reviewsTitle": "Recensioni",
+    "writeReview": "Scrivi una recensione",
+    "editReview": "Modifica la recensione",
+    "noReviews": "Ancora nessuna recensione",
+    "you": "Tu",
+    "rateProduct": "Valuta questo prodotto",
+    "reviewCommentLabel": "Aggiungi un commento",
+    "reviewCommentPlaceholder": "Condividi la tua opinione...",
+    "submitReview": "Invia",
+    "productsReviewCount": "{{count}} recensioni",
+    "reviewThanks": "Grazie per la recensione!",
+    "reviewFailed": "Impossibile inviare la recensione"
   },
   "tracking": {
     "title": "Ordine",

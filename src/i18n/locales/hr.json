@@ -1494,7 +1494,19 @@
     "allStores": "Sve trgovine",
     "productsCount": "{{count}} proizvoda",
     "onlyLeft": "Još samo {{count}}",
-    "feedFilteredEmpty": "Nema proizvoda koji odgovaraju filtrima"
+    "feedFilteredEmpty": "Nema proizvoda koji odgovaraju filtrima",
+    "reviewsTitle": "Recenzije",
+    "writeReview": "Napiši recenziju",
+    "editReview": "Uredi recenziju",
+    "noReviews": "Još nema recenzija",
+    "you": "Vi",
+    "rateProduct": "Ocijeni ovaj proizvod",
+    "reviewCommentLabel": "Dodaj komentar",
+    "reviewCommentPlaceholder": "Podijeli svoje mišljenje...",
+    "submitReview": "Pošalji",
+    "productsReviewCount": "{{count}} recenzija",
+    "reviewThanks": "Hvala na recenziji!",
+    "reviewFailed": "Recenzija nije poslana"
   },
   "tracking": {
     "title": "Narudžba",

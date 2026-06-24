@@ -8,6 +8,7 @@ import { BowlFoodIcon, PackageIcon, PawPrintIcon, type IconProps } from 'phospho
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 import { Card } from '@/components/cards/Card';
+import { RatingStars } from '@/components/feedback/RatingStars';
 import { formatMoney } from '@/utils/money';
 import { useCartStore } from '../cartStore';
 import type { MarketplaceListing, ListingType } from '@/types';
@@ -60,6 +61,7 @@ export const MarketplaceProductCard: React.FC<{ listing: MarketplaceListing; onP
             <AppText variant="bodySm" style={{ fontWeight: '700', color: theme.colors.primary }}>
               {formatMoney(listing.priceCents, listing.currency)}
             </AppText>
+            {listing.reviewCount ? <RatingStars rating={listing.rating ?? 0} count={listing.reviewCount} compact /> : null}
             {listing.stock != null && listing.stock > 0 && listing.stock <= 3 ? (
               <AppText variant="caption" style={{ color: theme.colors.warning, fontWeight: '700' }}>
                 {t('storefront.onlyLeft', { count: listing.stock })}

@@ -158,12 +158,24 @@ export interface Listing {
   available: boolean;
   stock?: number | null;
   attributes?: ListingAttribute[];
+  rating?: number;
+  reviewCount?: number;
   createdAt?: string;
 }
 
 /** A listing in the public marketplace feed, with the store it belongs to. */
 export interface MarketplaceListing extends Listing {
   clinic?: { id: ID; name: string; imageUrl?: string | null; city?: string };
+}
+
+export interface ProductReview {
+  id: ID;
+  listingId: ID;
+  userId: ID;
+  rating: number;
+  comment?: string | null;
+  createdAt: string;
+  user?: { id: ID; fullName: string; avatarUrl?: string | null };
 }
 
 // ---------- Saved delivery address ----------

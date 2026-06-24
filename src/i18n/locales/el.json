@@ -1494,7 +1494,19 @@
     "allStores": "Όλα τα καταστήματα",
     "productsCount": "{{count}} προϊόντα",
     "onlyLeft": "Μόνο {{count}} ακόμα",
-    "feedFilteredEmpty": "Κανένα προϊόν δεν ταιριάζει με τα φίλτρα"
+    "feedFilteredEmpty": "Κανένα προϊόν δεν ταιριάζει με τα φίλτρα",
+    "reviewsTitle": "Κριτικές",
+    "writeReview": "Γράψτε κριτική",
+    "editReview": "Επεξεργασία κριτικής",
+    "noReviews": "Δεν υπάρχουν κριτικές ακόμη",
+    "you": "Εσείς",
+    "rateProduct": "Αξιολογήστε το προϊόν",
+    "reviewCommentLabel": "Προσθέστε σχόλιο",
+    "reviewCommentPlaceholder": "Πείτε μας τη γνώμη σας...",
+    "submitReview": "Υποβολή",
+    "productsReviewCount": "{{count}} κριτικές",
+    "reviewThanks": "Ευχαριστούμε για την κριτική!",
+    "reviewFailed": "Αδυναμία υποβολής κριτικής"
   },
   "tracking": {
     "title": "Παραγγελία",

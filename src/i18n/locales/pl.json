@@ -1494,7 +1494,19 @@
     "allStores": "Wszystkie sklepy",
     "productsCount": "{{count}} produktów",
     "onlyLeft": "Tylko {{count}} szt.",
-    "feedFilteredEmpty": "Brak produktów pasujących do filtrów"
+    "feedFilteredEmpty": "Brak produktów pasujących do filtrów",
+    "reviewsTitle": "Opinie",
+    "writeReview": "Napisz opinię",
+    "editReview": "Edytuj opinię",
+    "noReviews": "Brak opinii",
+    "you": "Ty",
+    "rateProduct": "Oceń ten produkt",
+    "reviewCommentLabel": "Dodaj komentarz",
+    "reviewCommentPlaceholder": "Podziel się opinią...",
+    "submitReview": "Wyślij",
+    "productsReviewCount": "{{count}} opinii",
+    "reviewThanks": "Dziękujemy za opinię!",
+    "reviewFailed": "Nie udało się wysłać opinii"
   },
   "tracking": {
     "title": "Zamówienie",

@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/apiClient';
-import type { Listing, MarketplaceListing, Order, ListingType, SavedAddress } from '@/types';
+import type { Listing, MarketplaceListing, Order, ListingType, SavedAddress, ProductReview } from '@/types';
 
 export interface NewAddress {
   label: string;
@@ -62,6 +62,30 @@ export function useMarketplaceListings(type: ListingType | null) {
     queryFn:  () => api.get<MarketplaceListing[]>(`/listings${type ? `?type=${type}` : ''}`),
     enabled:  !!type,
     staleTime: 60_000,
+  });
+}
+
+/** A product's reviews (public). */
+export function useProductReviews(id: string) {
+  return useQuery<ProductReview[]>({
+    queryKey: ['product-reviews', id],
+    queryFn:  () => api.get<ProductReview[]>(`/listings/${id}/reviews`),
+    enabled:  !!id,
+    staleTime: 30_000,
+  });
+}
+
+/** Submit (or update) a star rating for a product. */
+export function useSubmitProductReview(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { rating: number; comment?: string }) =>
+      api.post<ProductReview>(`/listings/${id}/reviews`, input),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['product-reviews', id] });
+      qc.invalidateQueries({ queryKey: ['listing', id] });
+      qc.invalidateQueries({ queryKey: ['marketplace-listings'] });
+    },
   });
 }
 
