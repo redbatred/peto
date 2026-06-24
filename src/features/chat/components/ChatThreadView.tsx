@@ -696,7 +696,8 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
             try {
               await actions.forward(msgId, targetId);
             } finally {
-              router.push(`${chatRoutePrefix}/${targetId}` as never);
+              // Switch into the target chat; back then returns to the list.
+              router.replace(`${chatRoutePrefix}/${targetId}` as never);
             }
           }}
         />
