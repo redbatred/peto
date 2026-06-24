@@ -235,42 +235,46 @@ export const VetsScreen: React.FC = () => {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.kindChips}
           >
-            {/* Clinic filters first, when browsing clinics (not products) */}
-            {!productType ? (
-              <>
-                <Pressable
-                  onPress={toggleNearMe}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: !!near }}
-                  style={[styles.chip, styles.nearChip, { backgroundColor: near ? theme.colors.primary : theme.colors.surface, borderColor: near ? theme.colors.primary : theme.colors.border }]}
-                >
-                  {locating ? (
-                    <ActivityIndicator size="small" color={near ? theme.colors.textOnPrimary : theme.colors.primary} />
-                  ) : (
-                    <Feather name="navigation" size={13} color={near ? theme.colors.textOnPrimary : theme.colors.primary} />
-                  )}
-                  <AppText variant="caption" style={{ color: near ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
-                    {t('clinics.nearMe', 'Near me')}
-                  </AppText>
-                </Pressable>
-                {CLINIC_KIND_FILTERS.map((opt) => {
-                  const active = kindFilter === opt.value;
-                  return (
-                    <Pressable
-                      key={opt.value}
-                      onPress={() => setKindFilter(opt.value)}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: active }}
-                      style={[styles.chip, { backgroundColor: active ? theme.colors.primary : theme.colors.surface, borderColor: active ? theme.colors.primary : theme.colors.border }]}
-                    >
-                      <AppText variant="caption" style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
-                        {t(opt.labelKey)}
-                      </AppText>
-                    </Pressable>
-                  );
-                })}
-              </>
-            ) : null}
+            {/* Clinic filters: always visible so the bar never changes; tapping one
+                returns to clinic browsing. While viewing products they show inactive. */}
+            {(() => {
+              const nearActive = !productType && !!near;
+              return (
+                <>
+                  <Pressable
+                    onPress={() => { setProductType(null); toggleNearMe(); }}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: nearActive }}
+                    style={[styles.chip, styles.nearChip, { backgroundColor: nearActive ? theme.colors.primary : theme.colors.surface, borderColor: nearActive ? theme.colors.primary : theme.colors.border }]}
+                  >
+                    {locating ? (
+                      <ActivityIndicator size="small" color={nearActive ? theme.colors.textOnPrimary : theme.colors.primary} />
+                    ) : (
+                      <Feather name="navigation" size={13} color={nearActive ? theme.colors.textOnPrimary : theme.colors.primary} />
+                    )}
+                    <AppText variant="caption" style={{ color: nearActive ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
+                      {t('clinics.nearMe', 'Near me')}
+                    </AppText>
+                  </Pressable>
+                  {CLINIC_KIND_FILTERS.map((opt) => {
+                    const active = !productType && kindFilter === opt.value;
+                    return (
+                      <Pressable
+                        key={opt.value}
+                        onPress={() => { setProductType(null); setKindFilter(opt.value); }}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: active }}
+                        style={[styles.chip, { backgroundColor: active ? theme.colors.primary : theme.colors.surface, borderColor: active ? theme.colors.primary : theme.colors.border }]}
+                      >
+                        <AppText variant="caption" style={{ color: active ? theme.colors.textOnPrimary : theme.colors.textSecondary, fontWeight: '600' }}>
+                          {t(opt.labelKey)}
+                        </AppText>
+                      </Pressable>
+                    );
+                  })}
+                </>
+              );
+            })()}
 
             {/* Product categories last: Food, Pet essentials, Pets (tap to browse) */}
             {PRODUCT_PILLS.map((p) => {
