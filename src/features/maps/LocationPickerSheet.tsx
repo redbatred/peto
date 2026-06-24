@@ -202,17 +202,22 @@ export const LocationPickerSheet: React.FC<Props> = ({ visible, initial, onClose
                       { borderBottomColor: c.border, opacity: pressed ? 0.6 : 1 },
                     ]}
                   >
-                    <Feather name="map-pin" size={16} color={c.primary} style={{ marginTop: 2 }} />
-                    <View style={{ flex: 1 }}>
-                      <AppText variant="bodySm" numberOfLines={1} style={{ fontWeight: '600' }}>
-                        {r.addressLine || r.label}
-                      </AppText>
-                      {!!r.city && (
-                        <AppText variant="caption" style={{ color: c.textSecondary }} numberOfLines={1}>
-                          {r.city}
-                        </AppText>
-                      )}
-                    </View>
+                    <Feather name={r.name ? 'map-pin' : 'navigation'} size={16} color={c.primary} style={{ marginTop: 2 }} />
+                    {(() => {
+                      const primary = r.name || r.addressLine || r.city || r.label;
+                      const detail = [r.name ? r.addressLine : null, r.city]
+                        .filter(Boolean)
+                        .filter((v, i, a) => a.indexOf(v) === i && v !== primary)
+                        .join(', ');
+                      return (
+                        <View style={{ flex: 1 }}>
+                          <AppText variant="bodySm" numberOfLines={1} style={{ fontWeight: '600' }}>{primary}</AppText>
+                          {detail ? (
+                            <AppText variant="caption" style={{ color: c.textSecondary }} numberOfLines={1}>{detail}</AppText>
+                          ) : null}
+                        </View>
+                      );
+                    })()}
                   </Pressable>
                 ))}
               </ScrollView>

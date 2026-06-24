@@ -78,7 +78,7 @@ export const ProductDetailScreen: React.FC = () => {
           ) : null}
 
           <Pressable onPress={() => goBack(router)} hitSlop={8} style={[styles.backBtn, { top: insets.top + 8 }]}>
-            <Feather name="arrow-left" size={20} color={theme.colors.textPrimary} />
+            <Feather name="arrow-left" size={20} color="#0D1B2A" />
           </Pressable>
         </View>
 
@@ -167,7 +167,11 @@ const styles = StyleSheet.create({
   heroPlaceholder: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
   dots: { position: 'absolute', bottom: 12, alignSelf: 'center', flexDirection: 'row', gap: 5 },
   dot: { height: 6, borderRadius: 3 },
-  backBtn: { position: 'absolute', left: 14, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' },
+  backBtn: {
+    position: 'absolute', left: 14, width: 40, height: 40, borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.95)', alignItems: 'center', justifyContent: 'center',
+    shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 4,
+  },
   body: { padding: 20, marginTop: -20, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
   chipsRow: { flexDirection: 'row', gap: 8 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },

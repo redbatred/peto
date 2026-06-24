@@ -7,6 +7,8 @@
 export interface GeoPlace {
   /** One-line human label for the search result row. */
   label: string;
+  /** The place/POI name when this is a named place (shop, park, landmark…). */
+  name: string;
   /** Street + number, suitable for `addressLine`. */
   addressLine: string;
   city: string;
@@ -47,11 +49,12 @@ function toPlace(f: PhotonFeature): GeoPlace {
   const [longitude, latitude] = f.geometry.coordinates;
   const street = streetOf(p);
   const city = cityOf(p);
-  const label = [p.name && p.name !== street ? p.name : null, street, city]
+  const name = p.name && p.name !== street ? p.name : '';
+  const label = [name || null, street, city]
     .filter(Boolean)
     .filter((v, i, a) => a.indexOf(v) === i)
     .join(', ') || [city, p.country].filter(Boolean).join(', ');
-  return { label: label || 'Unnamed place', addressLine: street || city, city, latitude, longitude };
+  return { label: label || 'Unnamed place', name, addressLine: street || city, city, latitude, longitude };
 }
 
 /** Autocomplete search. `signal` lets callers cancel in-flight requests. */
@@ -61,7 +64,9 @@ export async function searchPlaces(
 ): Promise<GeoPlace[]> {
   const q = query.trim();
   if (q.length < 2) return [];
-  const params = new URLSearchParams({ q, limit: '6', lang: opts.lang ?? 'en' });
+  // No osm_tag filter -> Photon returns everything: POIs (shops, parks,
+  // landmarks), streets and cities, ranked by importance + proximity.
+  const params = new URLSearchParams({ q, limit: '10', lang: opts.lang ?? 'en' });
   if (opts.near) {
     params.set('lat', String(opts.near.latitude));
     params.set('lon', String(opts.near.longitude));
