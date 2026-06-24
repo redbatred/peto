@@ -1404,6 +1404,36 @@
     "canceledByCustomerTitle": "Prenotazione annullata",
     "rescheduledByCustomerTitle": "Prenotazione riprogrammata",
     "selfBookingSent": "Prenotazione inviata",
-    "noShowTitle": "Segnato come assente"
+    "noShowTitle": "Segnato come assente",
+    "newOrderTitle": "Nuovo ordine",
+    "orderCanceledByCustomer": "Ordine annullato",
+    "orderConfirmedTitle": "Ordine confermato",
+    "orderFulfilledTitle": "Ordine pronto",
+    "orderCanceledTitle": "Ordine annullato"
+  },
+  "storefront": {
+    "shop": "Negozio",
+    "addToCart": "Aggiungi {{name}}",
+    "viewCart": "Vedi carrello",
+    "checkoutTitle": "Pagamento",
+    "cartEmptyTitle": "Il tuo carrello è vuoto",
+    "cartEmptyBody": "Aggiungi qualche prodotto per iniziare.",
+    "noteLabel": "Nota per il negozio (facoltativo)",
+    "notePlaceholder": "Qualcosa che il negozio dovrebbe sapere?",
+    "payAtStoreHint": "Concorderai il pagamento con il negozio.",
+    "total": "Totale",
+    "placeOrder": "Ordina",
+    "orderPlacedTitle": "Ordine effettuato!",
+    "orderPlacedBody": "Il negozio è stato avvisato.",
+    "orderFailed": "Impossibile effettuare l'ordine",
+    "myOrders": "I miei ordini",
+    "myOrdersTitle": "I miei ordini",
+    "myOrdersEmptyTitle": "Ancora nessun ordine",
+    "myOrdersEmptyBody": "Esplora un negozio per fare il tuo primo ordine.",
+    "store": "Negozio",
+    "cancelOrder": "Annulla ordine",
+    "cancelOrderTitle": "Annullare questo ordine?",
+    "cancelOrderMessage": "Il negozio sarà avvisato.",
+    "cancelOrderConfirm": "Annulla ordine"
   }
 }

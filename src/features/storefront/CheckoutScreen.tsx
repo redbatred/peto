@@ -1,0 +1,124 @@
+import React, { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { useRouter } from 'expo-router';
+import { Feather } from '@expo/vector-icons';
+
+import { useTheme } from '@/theme';
+import { goBack } from '@/lib/goBack';
+import { AppText } from '@/components/typography/AppText';
+import { Card } from '@/components/cards/Card';
+import { ScreenContainer } from '@/components/layout/ScreenContainer';
+import { EmptyState } from '@/components/feedback/EmptyState';
+import { PrimaryButton } from '@/components/buttons/PrimaryButton';
+import { TextAreaField } from '@/components/inputs/TextAreaField';
+import { showToast } from '@/components/feedback/toastStore';
+import { formatMoney } from '@/utils/money';
+import { useCartStore, cartTotal } from './cartStore';
+import { usePlaceOrder } from './hooks';
+
+export const CheckoutScreen: React.FC = () => {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const router = useRouter();
+
+  const clinicId = useCartStore((s) => s.clinicId);
+  const lines = useCartStore((s) => s.lines);
+  const setQty = useCartStore((s) => s.setQty);
+  const clear = useCartStore((s) => s.clear);
+  const total = useCartStore(cartTotal);
+  const placeOrder = usePlaceOrder();
+
+  const [note, setNote] = useState('');
+  const entries = Object.values(lines);
+  const currency = entries[0]?.listing.currency ?? 'ALL';
+
+  const submit = () => {
+    if (!clinicId || entries.length === 0) return;
+    placeOrder.mutate(
+      { clinicId, items: entries.map((l) => ({ listingId: l.listing.id, qty: l.qty })), note: note.trim() || undefined },
+      {
+        onSuccess: () => {
+          clear();
+          showToast({ title: t('storefront.orderPlacedTitle'), message: t('storefront.orderPlacedBody'), icon: 'check-circle', accent: 'success' });
+          router.replace('/orders' as never);
+        },
+        onError: () => {
+          showToast({ title: t('storefront.orderFailed'), icon: 'x-circle', accent: 'danger' });
+        },
+      },
+    );
+  };
+
+  return (
+    <ScreenContainer padded={false} keyboardAvoiding>
+      <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
+        <Pressable onPress={() => goBack(router)} hitSlop={8} style={styles.back}>
+          <Feather name="arrow-left" size={22} color={theme.colors.textPrimary} />
+        </Pressable>
+        <AppText variant="h3">{t('storefront.checkoutTitle')}</AppText>
+        <View style={{ width: 22 }} />
+      </View>
+
+      {entries.length === 0 ? (
+        <EmptyState title={t('storefront.cartEmptyTitle')} description={t('storefront.cartEmptyBody')} />
+      ) : (
+        <>
+          <ScrollView contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+            {entries.map((l) => (
+              <Card key={l.listing.id} padded={false}>
+                <View style={styles.line}>
+                  <View style={{ flex: 1 }}>
+                    <AppText variant="bodySm" style={{ fontWeight: '700' }} numberOfLines={1}>{l.listing.name}</AppText>
+                    <AppText variant="caption" color="secondary">{formatMoney(l.listing.priceCents, currency)}</AppText>
+                  </View>
+                  <View style={[styles.stepper, { borderColor: theme.colors.border }]}>
+                    <Pressable onPress={() => setQty(l.listing.id, l.qty - 1)} hitSlop={6} style={styles.stepBtn}>
+                      <Feather name={l.qty === 1 ? 'trash-2' : 'minus'} size={15} color={l.qty === 1 ? theme.colors.danger : theme.colors.primary} />
+                    </Pressable>
+                    <AppText variant="bodySm" style={{ fontWeight: '700', minWidth: 16, textAlign: 'center' }}>{l.qty}</AppText>
+                    <Pressable onPress={() => setQty(l.listing.id, l.qty + 1)} hitSlop={6} style={styles.stepBtn}>
+                      <Feather name="plus" size={15} color={theme.colors.primary} />
+                    </Pressable>
+                  </View>
+                  <AppText variant="bodySm" style={{ fontWeight: '700', minWidth: 64, textAlign: 'right' }}>
+                    {formatMoney(l.listing.priceCents * l.qty, currency)}
+                  </AppText>
+                </View>
+              </Card>
+            ))}
+
+            <TextAreaField
+              label={t('storefront.noteLabel')}
+              placeholder={t('storefront.notePlaceholder')}
+              value={note}
+              onChangeText={setNote}
+            />
+
+            <AppText variant="caption" color="tertiary" align="center" style={{ marginTop: 4 }}>
+              {t('storefront.payAtStoreHint')}
+            </AppText>
+          </ScrollView>
+
+          <View style={[styles.footer, { borderTopColor: theme.colors.border }]}>
+            <View style={styles.totalRow}>
+              <AppText variant="body" color="secondary">{t('storefront.total')}</AppText>
+              <AppText variant="h3" style={{ color: theme.colors.primary }}>{formatMoney(total, currency)}</AppText>
+            </View>
+            <PrimaryButton label={t('storefront.placeOrder')} fullWidth loading={placeOrder.isPending} onPress={submit} />
+          </View>
+        </>
+      )}
+    </ScreenContainer>
+  );
+};
+
+const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, borderBottomWidth: 1 },
+  back: { width: 22 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 999, paddingHorizontal: 6, height: 34 },
+  stepBtn: { width: 24, height: 34, alignItems: 'center', justifyContent: 'center' },
+  footer: { padding: 20, borderTopWidth: 1, gap: 12 },
+  totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+});

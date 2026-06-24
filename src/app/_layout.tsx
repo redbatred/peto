@@ -187,6 +187,14 @@ function RouterStack() {
         options={{ animation: 'slide_from_right', headerShown: false, gestureEnabled: false }}
       />
       <Stack.Screen
+        name="checkout"
+        options={{ animation: 'slide_from_bottom', headerShown: false }}
+      />
+      <Stack.Screen
+        name="orders"
+        options={{ animation: 'slide_from_right', headerShown: false }}
+      />
+      <Stack.Screen
         name="forgot-password"
         options={{ animation: 'slide_from_right', headerShown: false }}
       />

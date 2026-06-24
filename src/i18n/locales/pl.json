@@ -1404,6 +1404,36 @@
     "canceledByCustomerTitle": "Rezerwacja anulowana",
     "rescheduledByCustomerTitle": "Rezerwacja przełożona",
     "selfBookingSent": "Rezerwacja wysłana",
-    "noShowTitle": "Oznaczono jako nieobecność"
+    "noShowTitle": "Oznaczono jako nieobecność",
+    "newOrderTitle": "Nowe zamówienie",
+    "orderCanceledByCustomer": "Zamówienie anulowane",
+    "orderConfirmedTitle": "Zamówienie potwierdzone",
+    "orderFulfilledTitle": "Zamówienie gotowe",
+    "orderCanceledTitle": "Zamówienie anulowane"
+  },
+  "storefront": {
+    "shop": "Sklep",
+    "addToCart": "Dodaj {{name}}",
+    "viewCart": "Zobacz koszyk",
+    "checkoutTitle": "Zamówienie",
+    "cartEmptyTitle": "Twój koszyk jest pusty",
+    "cartEmptyBody": "Dodaj kilka produktów, aby zacząć.",
+    "noteLabel": "Notatka dla sklepu (opcjonalnie)",
+    "notePlaceholder": "Czy sklep powinien coś wiedzieć?",
+    "payAtStoreHint": "Płatność ustalisz ze sklepem.",
+    "total": "Razem",
+    "placeOrder": "Złóż zamówienie",
+    "orderPlacedTitle": "Zamówienie złożone!",
+    "orderPlacedBody": "Sklep został powiadomiony.",
+    "orderFailed": "Nie udało się złożyć zamówienia",
+    "myOrders": "Moje zamówienia",
+    "myOrdersTitle": "Moje zamówienia",
+    "myOrdersEmptyTitle": "Brak zamówień",
+    "myOrdersEmptyBody": "Przeglądaj sklep, aby złożyć pierwsze zamówienie.",
+    "store": "Sklep",
+    "cancelOrder": "Anuluj zamówienie",
+    "cancelOrderTitle": "Anulować to zamówienie?",
+    "cancelOrderMessage": "Sklep zostanie powiadomiony.",
+    "cancelOrderConfirm": "Anuluj zamówienie"
   }
 }

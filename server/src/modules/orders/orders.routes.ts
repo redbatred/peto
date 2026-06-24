@@ -1,0 +1,83 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { prisma } from '@/prisma/client';
+import { requireAuth, type AuthedRequest } from '@/middleware/auth';
+import { HttpError } from '@/middleware/error';
+import { notifyClinic } from '@/utils/notify';
+import { emitToClinic } from '@/realtime/io';
+import { RT } from '@/realtime/events';
+
+const router = Router();
+
+const PlaceOrderSchema = z.object({
+  clinicId: z.string().min(1),
+  items: z.array(z.object({
+    listingId: z.string().min(1),
+    qty: z.number().int().min(1).max(99),
+  })).min(1).max(50),
+  note: z.string().max(500).optional(),
+});
+
+// POST /orders — place an order for a store's products.
+router.post('/', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    const { clinicId, items, note } = PlaceOrderSchema.parse(req.body);
+    const clinic = await prisma.clinic.findUnique({
+      where: { id: clinicId }, select: { id: true, name: true, sellsProducts: true },
+    });
+    if (!clinic || !clinic.sellsProducts) throw new HttpError(404, 'Store not found');
+
+    // Price the order from the live listings (never trust client prices).
+    const ids = [...new Set(items.map((i) => i.listingId))];
+    const listings = await prisma.listing.findMany({ where: { id: { in: ids }, clinicId, available: true } });
+    if (listings.length !== ids.length) throw new HttpError(400, 'Some products are no longer available');
+    const byId = new Map(listings.map((l) => [l.id, l]));
+
+    const lineItems = items.map((i) => {
+      const l = byId.get(i.listingId)!;
+      return { listingId: l.id, name: l.name, priceCents: l.priceCents, qty: i.qty };
+    });
+    const totalCents = lineItems.reduce((s, i) => s + i.priceCents * i.qty, 0);
+
+    const order = await prisma.order.create({
+      data: {
+        clinicId, userId: req.userId!, status: 'pending',
+        totalCents, currency: listings[0].currency, items: lineItems, note,
+      },
+    });
+
+    const count = lineItems.reduce((s, i) => s + i.qty, 0);
+    void notifyClinic(clinicId, 'New order 🛍️', `A customer ordered ${count} item(s).`, { screen: 'orders', orderId: order.id });
+    emitToClinic(clinicId, RT.orderNew, { orderId: order.id });
+
+    res.status(201).json(order);
+  } catch (err) { next(err); }
+});
+
+// GET /orders — the signed-in customer's orders.
+router.get('/', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    const orders = await prisma.order.findMany({
+      where: { userId: req.userId! },
+      orderBy: { createdAt: 'desc' },
+      include: { clinic: { select: { id: true, name: true, imageUrl: true } } },
+    });
+    res.json(orders);
+  } catch (err) { next(err); }
+});
+
+// PATCH /orders/:id/cancel — customer cancels their own (still-open) order.
+router.patch('/:id/cancel', requireAuth, async (req: AuthedRequest, res, next) => {
+  try {
+    const existing = await prisma.order.findFirst({ where: { id: req.params.id, userId: req.userId! } });
+    if (!existing) throw new HttpError(404, 'Order not found');
+    if (existing.status !== 'pending' && existing.status !== 'confirmed') {
+      throw new HttpError(400, 'This order can no longer be cancelled');
+    }
+    const order = await prisma.order.update({ where: { id: req.params.id }, data: { status: 'canceled' } });
+    emitToClinic(existing.clinicId, RT.orderUpdated, { orderId: order.id, kind: 'canceled' });
+    res.json(order);
+  } catch (err) { next(err); }
+});
+
+export default router;

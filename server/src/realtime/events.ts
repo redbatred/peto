@@ -17,6 +17,10 @@ export const RT = {
   bookingNew: 'booking:new',
   /** A booking/appointment changed (status/cancel). Payload: { appointmentId } */
   bookingUpdated: 'booking:updated',
+  /** A shop order was placed. Payload: { orderId } */
+  orderNew: 'order:new',
+  /** A shop order changed status. Payload: { orderId, kind } */
+  orderUpdated: 'order:updated',
   /** Typing indicator in a thread. Payload: { conversationId, typing, from } */
   typing: 'typing',
   /** An identity came online or went offline. Payload: { kind, id, online } */

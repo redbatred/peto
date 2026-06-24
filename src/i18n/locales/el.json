@@ -1404,6 +1404,36 @@
     "canceledByCustomerTitle": "Η κράτηση ακυρώθηκε",
     "rescheduledByCustomerTitle": "Η κράτηση επαναπρογραμματίστηκε",
     "selfBookingSent": "Η κράτηση στάλθηκε",
-    "noShowTitle": "Σημειώθηκε ως μη εμφάνιση"
+    "noShowTitle": "Σημειώθηκε ως μη εμφάνιση",
+    "newOrderTitle": "Νέα παραγγελία",
+    "orderCanceledByCustomer": "Η παραγγελία ακυρώθηκε",
+    "orderConfirmedTitle": "Η παραγγελία επιβεβαιώθηκε",
+    "orderFulfilledTitle": "Η παραγγελία είναι έτοιμη",
+    "orderCanceledTitle": "Η παραγγελία ακυρώθηκε"
+  },
+  "storefront": {
+    "shop": "Κατάστημα",
+    "addToCart": "Προσθήκη {{name}}",
+    "viewCart": "Δες το καλάθι",
+    "checkoutTitle": "Ολοκλήρωση",
+    "cartEmptyTitle": "Το καλάθι σου είναι άδειο",
+    "cartEmptyBody": "Πρόσθεσε μερικά προϊόντα για να ξεκινήσεις.",
+    "noteLabel": "Σημείωση για το κατάστημα (προαιρετικό)",
+    "notePlaceholder": "Κάτι που πρέπει να ξέρει το κατάστημα;",
+    "payAtStoreHint": "Θα κανονίσεις την πληρωμή με το κατάστημα.",
+    "total": "Σύνολο",
+    "placeOrder": "Παραγγελία",
+    "orderPlacedTitle": "Η παραγγελία καταχωρήθηκε!",
+    "orderPlacedBody": "Το κατάστημα ειδοποιήθηκε.",
+    "orderFailed": "Η παραγγελία απέτυχε",
+    "myOrders": "Οι παραγγελίες μου",
+    "myOrdersTitle": "Οι παραγγελίες μου",
+    "myOrdersEmptyTitle": "Δεν υπάρχουν παραγγελίες",
+    "myOrdersEmptyBody": "Περιήγησε σε ένα κατάστημα για την πρώτη σου παραγγελία.",
+    "store": "Κατάστημα",
+    "cancelOrder": "Ακύρωση παραγγελίας",
+    "cancelOrderTitle": "Ακύρωση αυτής της παραγγελίας;",
+    "cancelOrderMessage": "Το κατάστημα θα ειδοποιηθεί.",
+    "cancelOrderConfirm": "Ακύρωση παραγγελίας"
   }
 }

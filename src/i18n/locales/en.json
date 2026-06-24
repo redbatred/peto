@@ -1404,6 +1404,36 @@
     "canceledByCustomerTitle": "Booking cancelled",
     "rescheduledByCustomerTitle": "Booking rescheduled",
     "selfBookingSent": "Booking sent",
-    "noShowTitle": "Marked as no-show"
+    "noShowTitle": "Marked as no-show",
+    "newOrderTitle": "New order",
+    "orderCanceledByCustomer": "Order cancelled",
+    "orderConfirmedTitle": "Order confirmed",
+    "orderFulfilledTitle": "Order ready",
+    "orderCanceledTitle": "Order cancelled"
+  },
+  "storefront": {
+    "shop": "Shop",
+    "addToCart": "Add {{name}}",
+    "viewCart": "View cart",
+    "checkoutTitle": "Checkout",
+    "cartEmptyTitle": "Your cart is empty",
+    "cartEmptyBody": "Add some products to get started.",
+    "noteLabel": "Note for the store (optional)",
+    "notePlaceholder": "Anything the store should know?",
+    "payAtStoreHint": "You'll arrange payment with the store.",
+    "total": "Total",
+    "placeOrder": "Place order",
+    "orderPlacedTitle": "Order placed!",
+    "orderPlacedBody": "The store has been notified.",
+    "orderFailed": "Couldn't place the order",
+    "myOrders": "My orders",
+    "myOrdersTitle": "My orders",
+    "myOrdersEmptyTitle": "No orders yet",
+    "myOrdersEmptyBody": "Browse a shop to place your first order.",
+    "store": "Store",
+    "cancelOrder": "Cancel order",
+    "cancelOrderTitle": "Cancel this order?",
+    "cancelOrderMessage": "The store will be notified.",
+    "cancelOrderConfirm": "Cancel order"
   }
 }

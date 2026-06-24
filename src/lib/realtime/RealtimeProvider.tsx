@@ -26,6 +26,7 @@ import {
   type TypingPayload,
   type PresencePayload,
   type BookingPayload,
+  type OrderPayload,
 } from './events';
 import { useRealtimeStore } from './realtimeStore';
 import { registerSocket } from './socketRegistry';
@@ -66,6 +67,29 @@ function bookingToast(role: Role, p: BookingPayload): void {
   }
   if (!cfg) return;
   showToast({ title: cfg.title, message, icon: cfg.icon, accent: cfg.accent, onPress: cfg.onPress });
+}
+
+/** Map a real-time shop-order event to a localized toast for the right side. */
+function orderToast(role: Role, p: OrderPayload): void {
+  const t = i18n.t.bind(i18n);
+  if (role === 'business') {
+    const cancelled = p.kind === 'canceled';
+    showToast({
+      title: cancelled ? t('toast.orderCanceledByCustomer') : t('toast.newOrderTitle'),
+      icon: 'shopping-bag',
+      accent: cancelled ? 'warning' : 'primary',
+      onPress: () => router.push('/(business)/orders' as never),
+    });
+    return;
+  }
+  const map: Record<string, { title: string; accent: ToastAccent }> = {
+    confirmed: { title: t('toast.orderConfirmedTitle'), accent: 'success' },
+    fulfilled: { title: t('toast.orderFulfilledTitle'), accent: 'success' },
+    canceled:  { title: t('toast.orderCanceledTitle'),  accent: 'warning' },
+  };
+  const cfg = p.kind ? map[p.kind] : undefined;
+  if (!cfg) return;
+  showToast({ title: cfg.title, icon: 'shopping-bag', accent: cfg.accent, onPress: () => router.push('/orders' as never) });
 }
 
 type Role = 'user' | 'business';
@@ -170,6 +194,16 @@ function connect(token: string, role: Role, qc: QueryClient): () => void {
   };
   socket.on(RT.bookingNew, onBooking);
   socket.on(RT.bookingUpdated, onBooking);
+
+  socket.on(RT.orderNew, (payload?: OrderPayload) => {
+    qc.invalidateQueries({ queryKey: ['business-orders'] });
+    if (payload) orderToast(role, payload);
+  });
+  socket.on(RT.orderUpdated, (payload?: OrderPayload) => {
+    if (role === 'business') qc.invalidateQueries({ queryKey: ['business-orders'] });
+    else qc.invalidateQueries({ queryKey: ['orders'] });
+    if (payload) orderToast(role, payload);
+  });
 
   // Typing: reflect the other party, auto-clearing if the stop event is lost.
   const typingTimers = new Map<string, ReturnType<typeof setTimeout>>();

@@ -1404,6 +1404,36 @@
     "canceledByCustomerTitle": "Rezervasyon iptal edildi",
     "rescheduledByCustomerTitle": "Rezervasyon ertelendi",
     "selfBookingSent": "Rezervasyon gönderildi",
-    "noShowTitle": "Gelmedi olarak işaretlendi"
+    "noShowTitle": "Gelmedi olarak işaretlendi",
+    "newOrderTitle": "Yeni sipariş",
+    "orderCanceledByCustomer": "Sipariş iptal edildi",
+    "orderConfirmedTitle": "Sipariş onaylandı",
+    "orderFulfilledTitle": "Sipariş hazır",
+    "orderCanceledTitle": "Sipariş iptal edildi"
+  },
+  "storefront": {
+    "shop": "Mağaza",
+    "addToCart": "{{name}} ekle",
+    "viewCart": "Sepeti gör",
+    "checkoutTitle": "Ödeme",
+    "cartEmptyTitle": "Sepetin boş",
+    "cartEmptyBody": "Başlamak için birkaç ürün ekle.",
+    "noteLabel": "Mağaza için not (isteğe bağlı)",
+    "notePlaceholder": "Mağazanın bilmesi gereken bir şey var mı?",
+    "payAtStoreHint": "Ödemeyi mağazayla ayarlayacaksın.",
+    "total": "Toplam",
+    "placeOrder": "Sipariş ver",
+    "orderPlacedTitle": "Sipariş verildi!",
+    "orderPlacedBody": "Mağaza bilgilendirildi.",
+    "orderFailed": "Sipariş verilemedi",
+    "myOrders": "Siparişlerim",
+    "myOrdersTitle": "Siparişlerim",
+    "myOrdersEmptyTitle": "Henüz sipariş yok",
+    "myOrdersEmptyBody": "İlk siparişin için bir mağazaya göz at.",
+    "store": "Mağaza",
+    "cancelOrder": "Siparişi iptal et",
+    "cancelOrderTitle": "Bu sipariş iptal edilsin mi?",
+    "cancelOrderMessage": "Mağaza bilgilendirilecek.",
+    "cancelOrderConfirm": "Siparişi iptal et"
   }
 }

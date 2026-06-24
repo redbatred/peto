@@ -1404,6 +1404,36 @@
     "canceledByCustomerTitle": "Rezervimi u anulua",
     "rescheduledByCustomerTitle": "Rezervimi u riplanifikua",
     "selfBookingSent": "Rezervimi u dërgua",
-    "noShowTitle": "Shënuar si mosparaqitje"
+    "noShowTitle": "Shënuar si mosparaqitje",
+    "newOrderTitle": "Porosi e re",
+    "orderCanceledByCustomer": "Porosia u anulua",
+    "orderConfirmedTitle": "Porosia u konfirmua",
+    "orderFulfilledTitle": "Porosia është gati",
+    "orderCanceledTitle": "Porosia u anulua"
+  },
+  "storefront": {
+    "shop": "Dyqani",
+    "addToCart": "Shto {{name}}",
+    "viewCart": "Shiko shportën",
+    "checkoutTitle": "Pagesa",
+    "cartEmptyTitle": "Shporta jote është bosh",
+    "cartEmptyBody": "Shto disa produkte për të filluar.",
+    "noteLabel": "Shënim për dyqanin (opsional)",
+    "notePlaceholder": "Diçka që duhet të dijë dyqani?",
+    "payAtStoreHint": "Pagesën do ta rregullosh me dyqanin.",
+    "total": "Totali",
+    "placeOrder": "Bëj porosinë",
+    "orderPlacedTitle": "Porosia u bë!",
+    "orderPlacedBody": "Dyqani u njoftua.",
+    "orderFailed": "Porosia nuk u krye",
+    "myOrders": "Porositë e mia",
+    "myOrdersTitle": "Porositë e mia",
+    "myOrdersEmptyTitle": "Ende pa porosi",
+    "myOrdersEmptyBody": "Shfleto një dyqan për porosinë tënde të parë.",
+    "store": "Dyqan",
+    "cancelOrder": "Anulo porosinë",
+    "cancelOrderTitle": "Të anulohet kjo porosi?",
+    "cancelOrderMessage": "Dyqani do të njoftohet.",
+    "cancelOrderConfirm": "Anulo porosinë"
   }
 }

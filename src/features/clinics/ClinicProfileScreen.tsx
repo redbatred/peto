@@ -18,6 +18,9 @@ import { useTheme } from '@/theme';
 import type { OpeningHourSlot, Service } from '@/types';
 import { useClinic } from './hooks/useClinic';
 import { useClinicReviews } from './hooks/useClinicReviews';
+import { useClinicListings } from '@/features/storefront/hooks';
+import { ProductCard } from '@/features/storefront/components/ProductCard';
+import { CartBar } from '@/features/storefront/components/CartBar';
 import { useAppointments } from '@/features/appointments/hooks/useAppointments';
 import { useStartConversation, useReport } from '@/features/chat/hooks';
 import type { ReportReason } from '@/types';
@@ -88,6 +91,7 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
   const router = useRouter();
   const { t } = useTranslation();
   const { clinic, isLoading, isError, refetch } = useClinic(clinicId);
+  const { data: listings } = useClinicListings(clinicId);
   const { mutate: startConversation } = useStartConversation();
   const { mutate: report } = useReport();
   const { requireAuth } = useRequireAuth();
@@ -397,15 +401,17 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
           </AppText>
         ) : null}
 
-        {/* ── Book CTA ── */}
-        <View
-          style={{
-            paddingHorizontal: theme.spacing.lg,
-            marginTop: theme.spacing.md,
-          }}
-        >
-          <PrimaryButton label={t('clinics.bookAppointment')} onPress={handleBook} fullWidth />
-        </View>
+        {/* ── Book CTA (service businesses only; stores sell, not book) ── */}
+        {clinic.takesBookings !== false ? (
+          <View
+            style={{
+              paddingHorizontal: theme.spacing.lg,
+              marginTop: theme.spacing.md,
+            }}
+          >
+            <PrimaryButton label={t('clinics.bookAppointment')} onPress={handleBook} fullWidth />
+          </View>
+        ) : null}
 
         {/* ── About ── */}
         {clinic.description ? (
@@ -569,6 +575,18 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
           </View>
         ) : null}
 
+        {/* ── Shop (products for sale) ── */}
+        {(listings ?? []).length > 0 ? (
+          <View style={{ paddingHorizontal: theme.spacing.lg, marginTop: theme.spacing.xl }}>
+            <SectionHeader title={t('storefront.shop')} />
+            <View style={{ gap: 10 }}>
+              {(listings ?? []).map((l) => (
+                <ProductCard key={l.id} listing={l} />
+              ))}
+            </View>
+          </View>
+        ) : null}
+
         {/* ── Contact section (phone/email/website, unlocked after booking) ──
             Location lives in the header + Directions action, so it isn't
             repeated here as a confusing clickable row. */}
@@ -693,7 +711,12 @@ export const ClinicProfileScreen: React.FC<ClinicProfileScreenProps> = ({
           <Feather name="flag" size={14} color={theme.colors.textTertiary} />
           <AppText variant="caption" color="tertiary">{t('clinics.reportClinic')}</AppText>
         </Pressable>
+
+        {/* room for the floating cart bar */}
+        <View style={{ height: 96 }} />
       </ScrollView>
+
+      <CartBar clinicId={clinic.id} onPress={() => router.push('/checkout' as never)} />
 
       <WriteReviewModal
         clinicId={clinic.id}

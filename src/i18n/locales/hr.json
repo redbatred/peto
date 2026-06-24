@@ -1404,6 +1404,36 @@
     "canceledByCustomerTitle": "Rezervacija otkazana",
     "rescheduledByCustomerTitle": "Rezervacija pomaknuta",
     "selfBookingSent": "Rezervacija poslana",
-    "noShowTitle": "Označeno kao nedolazak"
+    "noShowTitle": "Označeno kao nedolazak",
+    "newOrderTitle": "Nova narudžba",
+    "orderCanceledByCustomer": "Narudžba otkazana",
+    "orderConfirmedTitle": "Narudžba potvrđena",
+    "orderFulfilledTitle": "Narudžba spremna",
+    "orderCanceledTitle": "Narudžba otkazana"
+  },
+  "storefront": {
+    "shop": "Trgovina",
+    "addToCart": "Dodaj {{name}}",
+    "viewCart": "Pogledaj košaricu",
+    "checkoutTitle": "Naplata",
+    "cartEmptyTitle": "Tvoja košarica je prazna",
+    "cartEmptyBody": "Dodaj nekoliko proizvoda za početak.",
+    "noteLabel": "Napomena za trgovinu (neobavezno)",
+    "notePlaceholder": "Treba li trgovina nešto znati?",
+    "payAtStoreHint": "Plaćanje ćeš dogovoriti s trgovinom.",
+    "total": "Ukupno",
+    "placeOrder": "Naruči",
+    "orderPlacedTitle": "Narudžba poslana!",
+    "orderPlacedBody": "Trgovina je obaviještena.",
+    "orderFailed": "Narudžba nije uspjela",
+    "myOrders": "Moje narudžbe",
+    "myOrdersTitle": "Moje narudžbe",
+    "myOrdersEmptyTitle": "Još nema narudžbi",
+    "myOrdersEmptyBody": "Pregledaj trgovinu za svoju prvu narudžbu.",
+    "store": "Trgovina",
+    "cancelOrder": "Otkaži narudžbu",
+    "cancelOrderTitle": "Otkazati ovu narudžbu?",
+    "cancelOrderMessage": "Trgovina će biti obaviještena.",
+    "cancelOrderConfirm": "Otkaži narudžbu"
   }
 }

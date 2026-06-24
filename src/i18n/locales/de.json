@@ -1404,6 +1404,36 @@
     "canceledByCustomerTitle": "Buchung storniert",
     "rescheduledByCustomerTitle": "Buchung verschoben",
     "selfBookingSent": "Buchung gesendet",
-    "noShowTitle": "Als Nichterscheinen markiert"
+    "noShowTitle": "Als Nichterscheinen markiert",
+    "newOrderTitle": "Neue Bestellung",
+    "orderCanceledByCustomer": "Bestellung storniert",
+    "orderConfirmedTitle": "Bestellung bestätigt",
+    "orderFulfilledTitle": "Bestellung bereit",
+    "orderCanceledTitle": "Bestellung storniert"
+  },
+  "storefront": {
+    "shop": "Shop",
+    "addToCart": "{{name}} hinzufügen",
+    "viewCart": "Warenkorb ansehen",
+    "checkoutTitle": "Kasse",
+    "cartEmptyTitle": "Dein Warenkorb ist leer",
+    "cartEmptyBody": "Füge ein paar Produkte hinzu.",
+    "noteLabel": "Notiz für den Shop (optional)",
+    "notePlaceholder": "Soll der Shop etwas wissen?",
+    "payAtStoreHint": "Die Zahlung vereinbarst du mit dem Shop.",
+    "total": "Gesamt",
+    "placeOrder": "Bestellen",
+    "orderPlacedTitle": "Bestellung aufgegeben!",
+    "orderPlacedBody": "Der Shop wurde benachrichtigt.",
+    "orderFailed": "Bestellung fehlgeschlagen",
+    "myOrders": "Meine Bestellungen",
+    "myOrdersTitle": "Meine Bestellungen",
+    "myOrdersEmptyTitle": "Noch keine Bestellungen",
+    "myOrdersEmptyBody": "Stöbere in einem Shop für deine erste Bestellung.",
+    "store": "Shop",
+    "cancelOrder": "Bestellung stornieren",
+    "cancelOrderTitle": "Diese Bestellung stornieren?",
+    "cancelOrderMessage": "Der Shop wird benachrichtigt.",
+    "cancelOrderConfirm": "Stornieren"
   }
 }

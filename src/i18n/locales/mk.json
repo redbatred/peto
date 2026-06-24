@@ -1404,6 +1404,36 @@
     "canceledByCustomerTitle": "Резервацијата е откажана",
     "rescheduledByCustomerTitle": "Резервацијата е презакажана",
     "selfBookingSent": "Резервацијата е испратена",
-    "noShowTitle": "Означено како непојавување"
+    "noShowTitle": "Означено како непојавување",
+    "newOrderTitle": "Нова нарачка",
+    "orderCanceledByCustomer": "Нарачката е откажана",
+    "orderConfirmedTitle": "Нарачката е потврдена",
+    "orderFulfilledTitle": "Нарачката е готова",
+    "orderCanceledTitle": "Нарачката е откажана"
+  },
+  "storefront": {
+    "shop": "Продавница",
+    "addToCart": "Додај {{name}}",
+    "viewCart": "Погледни кошничка",
+    "checkoutTitle": "Плаќање",
+    "cartEmptyTitle": "Твојата кошничка е празна",
+    "cartEmptyBody": "Додај неколку производи за почеток.",
+    "noteLabel": "Белешка за продавницата (опционално)",
+    "notePlaceholder": "Дали продавницата треба нешто да знае?",
+    "payAtStoreHint": "Плаќањето ќе го договориш со продавницата.",
+    "total": "Вкупно",
+    "placeOrder": "Нарачај",
+    "orderPlacedTitle": "Нарачката е направена!",
+    "orderPlacedBody": "Продавницата е известена.",
+    "orderFailed": "Нарачката не успеа",
+    "myOrders": "Мои нарачки",
+    "myOrdersTitle": "Мои нарачки",
+    "myOrdersEmptyTitle": "Сè уште нема нарачки",
+    "myOrdersEmptyBody": "Разгледај продавница за првата нарачка.",
+    "store": "Продавница",
+    "cancelOrder": "Откажи нарачка",
+    "cancelOrderTitle": "Да се откаже оваа нарачка?",
+    "cancelOrderMessage": "Продавницата ќе биде известена.",
+    "cancelOrderConfirm": "Откажи нарачка"
   }
 }

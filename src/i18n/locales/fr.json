@@ -1404,6 +1404,36 @@
     "canceledByCustomerTitle": "Réservation annulée",
     "rescheduledByCustomerTitle": "Réservation reprogrammée",
     "selfBookingSent": "Réservation envoyée",
-    "noShowTitle": "Marqué comme absent"
+    "noShowTitle": "Marqué comme absent",
+    "newOrderTitle": "Nouvelle commande",
+    "orderCanceledByCustomer": "Commande annulée",
+    "orderConfirmedTitle": "Commande confirmée",
+    "orderFulfilledTitle": "Commande prête",
+    "orderCanceledTitle": "Commande annulée"
+  },
+  "storefront": {
+    "shop": "Boutique",
+    "addToCart": "Ajouter {{name}}",
+    "viewCart": "Voir le panier",
+    "checkoutTitle": "Paiement",
+    "cartEmptyTitle": "Votre panier est vide",
+    "cartEmptyBody": "Ajoutez des produits pour commencer.",
+    "noteLabel": "Note pour la boutique (facultatif)",
+    "notePlaceholder": "Quelque chose à signaler à la boutique ?",
+    "payAtStoreHint": "Vous réglerez le paiement avec la boutique.",
+    "total": "Total",
+    "placeOrder": "Commander",
+    "orderPlacedTitle": "Commande passée !",
+    "orderPlacedBody": "La boutique a été notifiée.",
+    "orderFailed": "Échec de la commande",
+    "myOrders": "Mes commandes",
+    "myOrdersTitle": "Mes commandes",
+    "myOrdersEmptyTitle": "Aucune commande",
+    "myOrdersEmptyBody": "Parcourez une boutique pour passer votre première commande.",
+    "store": "Boutique",
+    "cancelOrder": "Annuler la commande",
+    "cancelOrderTitle": "Annuler cette commande ?",
+    "cancelOrderMessage": "La boutique sera notifiée.",
+    "cancelOrderConfirm": "Annuler la commande"
   }
 }

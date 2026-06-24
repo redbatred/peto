@@ -176,6 +176,7 @@ export interface Order {
   clinicId: ID;
   userId?: ID | null;
   user?: { id: ID; fullName: string } | null;
+  clinic?: { id: ID; name: string; imageUrl?: string | null } | null;
   status: OrderStatus;
   totalCents: number;
   currency: string;

@@ -194,6 +194,17 @@ const reviewSchema = z.object({
   comment: z.string().max(500).optional(),
 });
 
+// GET /clinics/:id/listings  (public storefront: a store's available products)
+router.get('/:id/listings', async (req, res, next) => {
+  try {
+    const listings = await prisma.listing.findMany({
+      where:   { clinicId: req.params.id, available: true },
+      orderBy: { createdAt: 'desc' },
+    });
+    res.json(listings);
+  } catch (err) { next(err); }
+});
+
 // GET /clinics/:id/reviews
 router.get('/:id/reviews', async (req, res, next) => {
   try {

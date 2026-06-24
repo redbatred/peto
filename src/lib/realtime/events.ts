@@ -12,6 +12,8 @@ export const RT = {
   messageRead: 'message:read',
   bookingNew: 'booking:new',
   bookingUpdated: 'booking:updated',
+  orderNew: 'order:new',
+  orderUpdated: 'order:updated',
   typing: 'typing',
   presence: 'presence',
 } as const;
@@ -52,4 +54,10 @@ export interface BookingPayload {
   kind?: BookingToastKind;
   petName?: string;
   serviceName?: string;
+}
+
+export interface OrderPayload {
+  orderId: string;
+  /** New order status for the customer-facing toast (confirmed/fulfilled/...). */
+  kind?: string;
 }

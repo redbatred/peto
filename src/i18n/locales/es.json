@@ -1404,6 +1404,36 @@
     "canceledByCustomerTitle": "Reserva cancelada",
     "rescheduledByCustomerTitle": "Reserva reprogramada",
     "selfBookingSent": "Reserva enviada",
-    "noShowTitle": "Marcado como no asistió"
+    "noShowTitle": "Marcado como no asistió",
+    "newOrderTitle": "Nuevo pedido",
+    "orderCanceledByCustomer": "Pedido cancelado",
+    "orderConfirmedTitle": "Pedido confirmado",
+    "orderFulfilledTitle": "Pedido listo",
+    "orderCanceledTitle": "Pedido cancelado"
+  },
+  "storefront": {
+    "shop": "Tienda",
+    "addToCart": "Añadir {{name}}",
+    "viewCart": "Ver carrito",
+    "checkoutTitle": "Pago",
+    "cartEmptyTitle": "Tu carrito está vacío",
+    "cartEmptyBody": "Añade algunos productos para empezar.",
+    "noteLabel": "Nota para la tienda (opcional)",
+    "notePlaceholder": "¿Algo que deba saber la tienda?",
+    "payAtStoreHint": "Acordarás el pago con la tienda.",
+    "total": "Total",
+    "placeOrder": "Realizar pedido",
+    "orderPlacedTitle": "¡Pedido realizado!",
+    "orderPlacedBody": "La tienda ha sido notificada.",
+    "orderFailed": "No se pudo realizar el pedido",
+    "myOrders": "Mis pedidos",
+    "myOrdersTitle": "Mis pedidos",
+    "myOrdersEmptyTitle": "Aún no hay pedidos",
+    "myOrdersEmptyBody": "Explora una tienda para hacer tu primer pedido.",
+    "store": "Tienda",
+    "cancelOrder": "Cancelar pedido",
+    "cancelOrderTitle": "¿Cancelar este pedido?",
+    "cancelOrderMessage": "La tienda será notificada.",
+    "cancelOrderConfirm": "Cancelar pedido"
   }
 }
