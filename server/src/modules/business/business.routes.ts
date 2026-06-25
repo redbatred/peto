@@ -21,6 +21,7 @@ import { commissionService } from '@/modules/commissions/commission.service';
 import { paymentsService } from '@/modules/payments/payments.service';
 import { ORDER_STATUSES } from '@/modules/orders/orderFlow';
 import { restoreOrderStock } from '@/modules/orders/stock';
+import { notifyOrderStatus, emailOrderReceipt } from '@/utils/orderNotify';
 import { audit } from '@/utils/audit';
 import { notifyUserBooking } from '@/utils/notify';
 import { emitToUser } from '@/realtime/io';
@@ -348,6 +349,11 @@ router.patch('/orders/:id/status', requireBusinessAuth, async (req: BusinessAuth
     if (status === 'canceled' && existing.status !== 'canceled') await restoreOrderStock(existing.items);
     // Let the customer know live (toast + refresh) when their order moves.
     if (existing.userId) emitToUser(existing.userId, RT.orderUpdated, { orderId: order.id, kind: status });
+    // Push the customer on the change, and email a receipt once it's complete.
+    if (status !== existing.status) {
+      void notifyOrderStatus(order.id, status);
+      if (status === 'fulfilled') emailOrderReceipt(order.id);
+    }
     res.json(order);
   } catch (err) { next(err); }
 });

@@ -8,6 +8,7 @@ import { emitToClinic } from '@/realtime/io';
 import { RT } from '@/realtime/events';
 import { OPEN_STATUSES } from './orderFlow';
 import { restoreOrderStock } from './stock';
+import { emailOrderPlaced } from '@/utils/orderNotify';
 
 const router = Router();
 
@@ -82,6 +83,8 @@ router.post('/', requireAuth, async (req: AuthedRequest, res, next) => {
     const count = lineItems.reduce((s, i) => s + i.qty, 0);
     void notifyClinic(clinicId, 'New order 🛍️', `A customer ordered ${count} item(s).`, { screen: 'orders', orderId: order.id });
     emitToClinic(clinicId, RT.orderNew, { orderId: order.id });
+    // Email the customer their order confirmation + line items.
+    emailOrderPlaced(order.id);
 
     res.status(201).json(order);
   } catch (err) { next(err); }

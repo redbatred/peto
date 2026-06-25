@@ -206,15 +206,16 @@ export const VetsScreen: React.FC = () => {
           <AnimatedSearchBar
             value={query}
             onChangeText={setQuery}
-            placeholder={t('clinics.searchPlaceholder')}
-            onFocus={() => setSearching(true)}
+            placeholder={productType ? t('storefront.searchProducts') : t('clinics.searchPlaceholder')}
+            // In product mode the same bar filters the feed inline (no overlay).
+            onFocus={() => { if (!productType) setSearching(true); }}
             style={{ flex: 1 }}
           />
           {searching ? (
             <Pressable onPress={exitSearch} accessibilityRole="button" hitSlop={6} style={styles.cancelBtn}>
               <AppText variant="body" color="brand" style={{ fontWeight: '700' }}>{t('common.cancel')}</AppText>
             </Pressable>
-          ) : (
+          ) : productType ? null : (
             <Pressable
               onPress={() => setFiltersOpen(true)}
               accessibilityRole="button"
@@ -310,7 +311,7 @@ export const VetsScreen: React.FC = () => {
         {isError ? (
           <ErrorState onRetry={refetch} />
         ) : productType ? (
-          <MarketplaceFeed type={productType} />
+          <MarketplaceFeed type={productType} searchOverride={query} />
         ) : (
           <>
             <ClinicsMap

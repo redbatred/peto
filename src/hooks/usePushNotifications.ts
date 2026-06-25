@@ -79,7 +79,7 @@ export function usePushNotifications() {
           if (response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
 
           const data = response.notification.request.content.data as
-            | { screen?: string; id?: string; appointmentId?: string; conversationId?: string; clinicId?: string }
+            | { screen?: string; id?: string; appointmentId?: string; conversationId?: string; clinicId?: string; orderId?: string }
             | undefined;
           if (!data?.screen) return;
 
@@ -93,6 +93,8 @@ export function usePushNotifications() {
             openChat(data.conversationId);
           } else if (data.screen === 'clinic' && data.clinicId) {
             router.push(`/clinic/${data.clinicId}` as any);
+          } else if (data.screen === 'order' && data.orderId) {
+            router.push(`/order/${data.orderId}` as any);
           }
         },
       );

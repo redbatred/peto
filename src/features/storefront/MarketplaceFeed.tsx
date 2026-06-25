@@ -20,14 +20,20 @@ const SORTS: { key: SortKey; labelKey: string }[] = [
   { key: 'name', labelKey: 'storefront.sortNameAz' },
 ];
 
-/** A scrollable feed of products of one type across all stores, with search, sort and a per-store filter. */
-export const MarketplaceFeed: React.FC<{ type: ListingType }> = ({ type }) => {
+/**
+ * A scrollable feed of products of one type across all stores, with sort and a
+ * per-store filter. `searchOverride` lets the screen's own (single) search bar
+ * drive the filter, so we never show two search inputs at once.
+ */
+export const MarketplaceFeed: React.FC<{ type: ListingType; searchOverride?: string }> = ({ type, searchOverride }) => {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
   const { data, isLoading } = useMarketplaceListings(type);
 
-  const [search, setSearch] = useState('');
+  const [internalSearch, setInternalSearch] = useState('');
+  const ownsSearch = searchOverride === undefined;
+  const search = searchOverride ?? internalSearch;
   const [sort, setSort] = useState<SortKey>('recommended');
   const [storeId, setStoreId] = useState<string | null>(null);
 
@@ -60,23 +66,26 @@ export const MarketplaceFeed: React.FC<{ type: ListingType }> = ({ type }) => {
 
   const header = (
     <View style={styles.header}>
-      {/* Search within this category */}
-      <View style={[styles.searchBox, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
-        <Feather name="search" size={16} color={theme.colors.textTertiary} />
-        <TextInput
-          value={search}
-          onChangeText={setSearch}
-          placeholder={t('storefront.searchProducts')}
-          placeholderTextColor={theme.colors.textTertiary}
-          style={[styles.searchInput, { color: theme.colors.textPrimary }]}
-          returnKeyType="search"
-        />
-        {search.length > 0 ? (
-          <Pressable onPress={() => setSearch('')} hitSlop={8}>
-            <Feather name="x" size={16} color={theme.colors.textTertiary} />
-          </Pressable>
-        ) : null}
-      </View>
+      {/* Search within this category — only when the screen isn't already
+          providing a single shared search bar above. */}
+      {ownsSearch ? (
+        <View style={[styles.searchBox, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+          <Feather name="search" size={16} color={theme.colors.textTertiary} />
+          <TextInput
+            value={internalSearch}
+            onChangeText={setInternalSearch}
+            placeholder={t('storefront.searchProducts')}
+            placeholderTextColor={theme.colors.textTertiary}
+            style={[styles.searchInput, { color: theme.colors.textPrimary }]}
+            returnKeyType="search"
+          />
+          {internalSearch.length > 0 ? (
+            <Pressable onPress={() => setInternalSearch('')} hitSlop={8}>
+              <Feather name="x" size={16} color={theme.colors.textTertiary} />
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
 
       {/* Sort */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow} keyboardShouldPersistTaps="handled">
