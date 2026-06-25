@@ -637,7 +637,13 @@
     "minOrderLabel": "Minimalne zamówienie",
     "deliveryEtaLabel": "Czas dostawy (minuty)",
     "dashboardNewOrders": "{{count}} nowych zamówień",
-    "dashboardNewOrdersHint": "Dotknij, aby sprawdzić i zaakceptować"
+    "dashboardNewOrdersHint": "Dotknij, aby sprawdzić i zaakceptować",
+    "barNewOrder": "Nowe zamówienie",
+    "barItems": "{{count}} przedm.",
+    "barAccept": "Akceptuj",
+    "barActiveOrders": "{{count}} aktywnych zamówień",
+    "barNew": "{{count}} nowych",
+    "barTapManage": "Dotknij, aby zarządzać"
   },
   "chat": {
     "messagesTitle": "Wiadomości",

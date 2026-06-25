@@ -647,7 +647,13 @@
     "minOrderLabel": "Minimum order",
     "deliveryEtaLabel": "Delivery time (minutes)",
     "dashboardNewOrders": "{{count}} new orders",
-    "dashboardNewOrdersHint": "Tap to review and accept"
+    "dashboardNewOrdersHint": "Tap to review and accept",
+    "barNewOrder": "New order",
+    "barItems": "{{count}} items",
+    "barAccept": "Accept",
+    "barActiveOrders": "{{count}} active orders",
+    "barNew": "{{count}} new",
+    "barTapManage": "Tap to manage"
   },
   "chat": {
     "messagesTitle": "Messages",

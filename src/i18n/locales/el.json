@@ -637,7 +637,13 @@
     "minOrderLabel": "Ελάχιστη παραγγελία",
     "deliveryEtaLabel": "Χρόνος παράδοσης (λεπτά)",
     "dashboardNewOrders": "{{count}} νέες παραγγελίες",
-    "dashboardNewOrdersHint": "Πάτησε για έλεγχο και αποδοχή"
+    "dashboardNewOrdersHint": "Πάτησε για έλεγχο και αποδοχή",
+    "barNewOrder": "Νέα παραγγελία",
+    "barItems": "{{count}} είδη",
+    "barAccept": "Αποδοχή",
+    "barActiveOrders": "{{count}} ενεργές παραγγελίες",
+    "barNew": "{{count}} νέες",
+    "barTapManage": "Πάτησε για διαχείριση"
   },
   "chat": {
     "messagesTitle": "Μηνύματα",

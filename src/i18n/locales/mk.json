@@ -637,7 +637,13 @@
     "minOrderLabel": "Минимална нарачка",
     "deliveryEtaLabel": "Време на достава (минути)",
     "dashboardNewOrders": "{{count}} нови нарачки",
-    "dashboardNewOrdersHint": "Допри за преглед и прифаќање"
+    "dashboardNewOrdersHint": "Допри за преглед и прифаќање",
+    "barNewOrder": "Нова нарачка",
+    "barItems": "{{count}} ставки",
+    "barAccept": "Прифати",
+    "barActiveOrders": "{{count}} активни нарачки",
+    "barNew": "{{count}} нови",
+    "barTapManage": "Допри за управување"
   },
   "chat": {
     "messagesTitle": "Пораки",

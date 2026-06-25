@@ -27,6 +27,7 @@ import { BottomTabBar, type TabItem } from '@/components/navigation/BottomTabBar
 import { useTabBarBackHandler } from '@/hooks/useTabBarBackHandler';
 import { businessFocus } from '@/features/business/businessMode';
 import { useBusinessOrders } from '@/features/business/hooks/useBusinessOrders';
+import { BusinessActiveOrdersBar } from '@/features/business/components/BusinessActiveOrdersBar';
 
 export default function BusinessLayout() {
   const { accessToken } = useBusinessAuthStore();
@@ -161,6 +162,9 @@ export default function BusinessLayout() {
           <Slot />
         </View>
       </SafeAreaInsetsContext.Provider>
+      {/* Persistent live order bar (any business that takes orders), above the tab
+          bar. Hidden on the Orders tab itself, where it'd be redundant. */}
+      {focus !== 'services' && activeKey !== '/(business)/orders' ? <BusinessActiveOrdersBar /> : null}
       <BottomTabBar
         tabs={tabs}
         activeKey={activeKey}

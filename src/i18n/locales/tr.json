@@ -637,7 +637,13 @@
     "minOrderLabel": "Minimum sipariş",
     "deliveryEtaLabel": "Teslimat süresi (dakika)",
     "dashboardNewOrders": "{{count}} yeni sipariş",
-    "dashboardNewOrdersHint": "İncelemek ve kabul etmek için dokun"
+    "dashboardNewOrdersHint": "İncelemek ve kabul etmek için dokun",
+    "barNewOrder": "Yeni sipariş",
+    "barItems": "{{count}} ürün",
+    "barAccept": "Kabul et",
+    "barActiveOrders": "{{count}} aktif sipariş",
+    "barNew": "{{count}} yeni",
+    "barTapManage": "Yönetmek için dokun"
   },
   "chat": {
     "messagesTitle": "Mesajlar",

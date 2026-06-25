@@ -637,7 +637,13 @@
     "minOrderLabel": "Minimalna narudžba",
     "deliveryEtaLabel": "Vrijeme dostave (minute)",
     "dashboardNewOrders": "{{count}} novih narudžbi",
-    "dashboardNewOrdersHint": "Dodirni za pregled i prihvatanje"
+    "dashboardNewOrdersHint": "Dodirni za pregled i prihvatanje",
+    "barNewOrder": "Nova narudžba",
+    "barItems": "{{count}} artikala",
+    "barAccept": "Prihvati",
+    "barActiveOrders": "{{count}} aktivnih narudžbi",
+    "barNew": "{{count}} novih",
+    "barTapManage": "Dodirni za upravljanje"
   },
   "chat": {
     "messagesTitle": "Poruke",

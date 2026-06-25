@@ -637,7 +637,13 @@
     "minOrderLabel": "Porosia minimale",
     "deliveryEtaLabel": "Koha e dorëzimit (minuta)",
     "dashboardNewOrders": "{{count}} porosi të reja",
-    "dashboardNewOrdersHint": "Prek për të shqyrtuar dhe pranuar"
+    "dashboardNewOrdersHint": "Prek për të shqyrtuar dhe pranuar",
+    "barNewOrder": "Porosi e re",
+    "barItems": "{{count}} artikuj",
+    "barAccept": "Prano",
+    "barActiveOrders": "{{count}} porosi aktive",
+    "barNew": "{{count}} të reja",
+    "barTapManage": "Prek për të menaxhuar"
   },
   "chat": {
     "messagesTitle": "Mesazhet",

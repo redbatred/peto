@@ -637,7 +637,13 @@
     "minOrderLabel": "Mindestbestellung",
     "deliveryEtaLabel": "Lieferzeit (Minuten)",
     "dashboardNewOrders": "{{count}} neue Bestellungen",
-    "dashboardNewOrdersHint": "Zum Prüfen und Annehmen tippen"
+    "dashboardNewOrdersHint": "Zum Prüfen und Annehmen tippen",
+    "barNewOrder": "Neue Bestellung",
+    "barItems": "{{count}} Artikel",
+    "barAccept": "Annehmen",
+    "barActiveOrders": "{{count}} aktive Bestellungen",
+    "barNew": "{{count}} neu",
+    "barTapManage": "Zum Verwalten tippen"
   },
   "chat": {
     "messagesTitle": "Nachrichten",
