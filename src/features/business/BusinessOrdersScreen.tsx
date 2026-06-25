@@ -90,7 +90,7 @@ export const BusinessOrdersScreen: React.FC = () => {
               <OrderCard
                 key={o.id}
                 order={o}
-                onOpen={() => router.push(`/(business)/order/${o.id}` as never)}
+                onOpen={() => router.push(`/(business)/order-record/${o.id}` as never)}
                 onStatus={(status) => setStatus({ id: o.id, status })}
                 onPaid={() => setPaid({ id: o.id, paid: true })}
                 busy={isUpdating}

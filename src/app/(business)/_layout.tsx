@@ -104,9 +104,9 @@ export default function BusinessLayout() {
     ),
   });
 
-  // Store-only: Orders + Shop. A vet/groomer that ALSO sells (focus "both") keeps
-  // Bookings but gets a raised Orders tab so it has a real home to accept orders;
-  // Pets + Shop move to dashboard shortcuts. Service-only is unchanged.
+  // Store-only businesses swap Bookings -> Orders, Pets -> Shop. Service AND "both"
+  // (vet/groomer that also sells) keep the original layout (Pets in the middle);
+  // a "both" business reaches Orders via the live orders bar + dashboard, NOT a tab.
   const focus = businessFocus(clinic, (listings?.length ?? 0) > 0 || orders.length > 0);
   const tabs: TabItem[] =
     focus === 'store'
@@ -124,22 +124,20 @@ export default function BusinessLayout() {
           customersTab,
           profileTab,
         ]
-      : focus === 'both'
-        ? [dashboardTab, bookingsTab, ordersTab(true), customersTab, profileTab]
-        : [
-            dashboardTab,
-            bookingsTab,
-            {
-              key: '/(business)/pets',
-              label: t('business.navPets'),
-              raised: true,
-              renderIcon: ({ color, size, active }) => (
-                <PawPrintIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
-              ),
-            },
-            customersTab,
-            profileTab,
-          ];
+      : [
+          dashboardTab,
+          bookingsTab,
+          {
+            key: '/(business)/pets',
+            label: t('business.navPets'),
+            raised: true,
+            renderIcon: ({ color, size, active }) => (
+              <PawPrintIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+            ),
+          },
+          customersTab,
+          profileTab,
+        ];
 
   const navigate = (key: string) => {
     router.navigate(key as never);

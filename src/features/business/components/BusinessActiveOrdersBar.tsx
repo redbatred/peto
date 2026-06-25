@@ -69,7 +69,7 @@ export const BusinessActiveOrdersBar: React.FC = () => {
   const onPressOut = () => { press.value = withTiming(1, { duration: 150 }); };
 
   const single = active.length === 1 ? active[0] : null;
-  const openTarget = single ? () => router.push(`/(business)/order/${single.id}` as never) : goToOrders;
+  const openTarget = single ? () => router.push(`/(business)/order-record/${single.id}` as never) : goToOrders;
   const accentBg = urgent ? theme.colors.primary : theme.colors.card;
   const onAccent = urgent ? '#fff' : theme.colors.textPrimary;
   const subColor = urgent ? 'rgba(255,255,255,0.85)' : theme.colors.textSecondary;
