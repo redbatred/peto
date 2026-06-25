@@ -10,20 +10,17 @@ import Animated, {
 
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
+import { OrderStageIcon } from '@/components/icons';
 import { formatMoney } from '@/utils/money';
 import { useBusinessOrders } from '../hooks/useBusinessOrders';
 import { nextStatus, advanceLabelKey, statusLabelKey } from '@/features/storefront/orderFlow';
-import type { Order, OrderStatus } from '@/types';
+import type { Order } from '@/types';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const isActive = (o: Order) => o.status !== 'fulfilled' && o.status !== 'canceled';
 // New first, then oldest-active first (FIFO, the next one to work on).
 const urgency = (o: Order) => (o.status === 'pending' ? 0 : 1);
-
-const EMOJI: Record<OrderStatus, string> = {
-  pending: '🔔', confirmed: '✅', preparing: '👩‍🍳', ready: '🛍️', out_for_delivery: '🛵', fulfilled: '🎉', canceled: '✖️',
-};
 
 /**
  * Persistent merchant order bar, docked above the business tab bar whenever there
@@ -79,7 +76,16 @@ export const BusinessActiveOrdersBar: React.FC = () => {
       <AnimatedPressable onPressIn={onPressIn} onPressOut={onPressOut} onPress={openTarget} style={[styles.shadow, pressStyle]} accessibilityRole="button">
         <View style={[styles.card, { backgroundColor: accentBg, borderColor: urgent ? 'transparent' : theme.colors.border }]}>
           <View style={styles.iconWrap}>
-            <Animated.Text style={[styles.emoji, bobStyle]}>{single ? EMOJI[single.status] : '🛍️'}</Animated.Text>
+            <Animated.View style={bobStyle}>
+              <OrderStageIcon
+                status={single ? single.status : 'ready'}
+                newOrder={urgent}
+                size={26}
+                color={urgent ? onAccent : undefined}
+                accentColor={urgent ? onAccent : theme.colors.primary}
+                variant={theme.mode}
+              />
+            </Animated.View>
             {urgent ? <Animated.View pointerEvents="none" style={[styles.glow, { backgroundColor: onAccent }, glowStyle]} /> : null}
           </View>
 
@@ -155,7 +161,6 @@ const styles = StyleSheet.create({
   },
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 20, borderWidth: 1, overflow: 'hidden' },
   iconWrap: { width: 34, alignItems: 'center', justifyContent: 'center' },
-  emoji: { fontSize: 26, textAlign: 'center' },
   glow: { position: 'absolute', width: 30, height: 30, borderRadius: 15 },
   actionBtn: { paddingHorizontal: 14, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', maxWidth: 150 },
 });

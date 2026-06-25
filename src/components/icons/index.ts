@@ -16,3 +16,4 @@ export { SecurePrivateIcon }  from './SecurePrivateIcon';
 export { AddPetIcon }         from './AddPetIcon';
 export { VaccineStatusIcon }  from './VaccineStatusIcon';
 export { OverdueAlertIcon }   from './OverdueAlertIcon';
+export { OrderStageIcon }     from './OrderStageIcon';

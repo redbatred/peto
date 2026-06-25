@@ -10,16 +10,13 @@ import Animated, {
 
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
+import { OrderStageIcon } from '@/components/icons';
 import { useMyOrders } from '../hooks';
 import { stagesFor, statusLabelKey } from '../orderFlow';
-import type { Order, OrderStatus } from '@/types';
+import type { Order } from '@/types';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 const CARD_W = 460;
-
-const STAGE_EMOJI: Record<OrderStatus, string> = {
-  pending: '🧾', confirmed: '✅', preparing: '👩‍🍳', ready: '🛍️', out_for_delivery: '🛵', fulfilled: '🎉', canceled: '✖️',
-};
 
 const isActive = (o: Order) => o.status !== 'fulfilled' && o.status !== 'canceled';
 
@@ -76,8 +73,10 @@ export const ActiveOrderBar: React.FC = () => {
           {/* soft shine sweep */}
           <Animated.View pointerEvents="none" style={[styles.shine, { backgroundColor: theme.colors.primary }, shineStyle]} />
 
-          {/* bobbing stage emoji */}
-          <Animated.Text style={[styles.emoji, bobStyle]}>{STAGE_EMOJI[order.status]}</Animated.Text>
+          {/* bobbing brand stage icon */}
+          <Animated.View style={[styles.iconWrap, bobStyle]}>
+            <OrderStageIcon status={order.status} size={28} accentColor={theme.colors.primary} variant={theme.mode} />
+          </Animated.View>
 
           <View style={{ flex: 1 }}>
             <AppText variant="bodySm" style={{ fontWeight: '800' }} numberOfLines={1}>
@@ -127,7 +126,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14, paddingVertical: 12, borderRadius: 20, borderWidth: 1, overflow: 'hidden',
   },
   shine: { position: 'absolute', top: -20, bottom: -20, width: 46, left: 0 },
-  emoji: { fontSize: 28, width: 34, textAlign: 'center' },
+  iconWrap: { width: 34, alignItems: 'center', justifyContent: 'center' },
   dots: { flexDirection: 'row', alignItems: 'center', marginTop: 7 },
   dot: { width: 7, height: 7, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
   glow: { position: 'absolute', width: 7, height: 7, borderRadius: 4 },
