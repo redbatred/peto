@@ -210,7 +210,7 @@ export interface Order {
   id: ID;
   clinicId: ID;
   userId?: ID | null;
-  user?: { id: ID; fullName: string } | null;
+  user?: { id: ID; fullName: string; phone?: string | null; email?: string | null } | null;
   clinic?: { id: ID; name: string; imageUrl?: string | null } | null;
   status: OrderStatus;
   fulfillment: OrderFulfillment;

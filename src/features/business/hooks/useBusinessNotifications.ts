@@ -32,14 +32,15 @@ export function useBusinessNotifications() {
   useEffect(() => {
     const sub = Notifications.addNotificationResponseReceivedListener((response) => {
       const data = response.notification.request.content.data as
-        | { screen?: string; appointmentId?: string; conversationId?: string }
+        | { screen?: string; appointmentId?: string; conversationId?: string; orderId?: string }
         | undefined;
       if (!data?.screen) return;
 
       if (data.screen === 'booking' && data.appointmentId) {
         router.push(`/(business)/booking/${data.appointmentId}` as any);
       } else if (data.screen === 'orders') {
-        router.push('/(business)/orders' as any);
+        // Deep-link straight to the specific order's record when we have its id.
+        router.push((data.orderId ? `/(business)/order/${data.orderId}` : '/(business)/orders') as any);
       } else if (data.screen === 'chat' && data.conversationId) {
         // Replace an open chat (Back -> conversation list), else push.
         const href = `/business-chat/${data.conversationId}` as any;

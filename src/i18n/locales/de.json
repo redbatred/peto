@@ -643,7 +643,16 @@
     "barAccept": "Annehmen",
     "barActiveOrders": "{{count}} aktive Bestellungen",
     "barNew": "{{count}} neu",
-    "barTapManage": "Zum Verwalten tippen"
+    "barTapManage": "Zum Verwalten tippen",
+    "orderDetailTitle": "Bestellung",
+    "orderCustomer": "Kunde",
+    "orderCall": "Anrufen",
+    "orderFulfillmentTitle": "Erfüllung",
+    "orderItemsTitle": "Artikel",
+    "orderPaymentTitle": "Zahlung",
+    "orderNoteTitle": "Kundennotiz",
+    "orderPlaced": "Aufgegeben {{when}}",
+    "ordersUnpaid": "Unbezahlt"
   },
   "chat": {
     "messagesTitle": "Nachrichten",

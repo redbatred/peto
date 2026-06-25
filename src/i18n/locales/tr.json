@@ -643,7 +643,16 @@
     "barAccept": "Kabul et",
     "barActiveOrders": "{{count}} aktif sipariş",
     "barNew": "{{count}} yeni",
-    "barTapManage": "Yönetmek için dokun"
+    "barTapManage": "Yönetmek için dokun",
+    "orderDetailTitle": "Sipariş",
+    "orderCustomer": "Müşteri",
+    "orderCall": "Ara",
+    "orderFulfillmentTitle": "Teslimat",
+    "orderItemsTitle": "Ürünler",
+    "orderPaymentTitle": "Ödeme",
+    "orderNoteTitle": "Müşteri notu",
+    "orderPlaced": "Verildi {{when}}",
+    "ordersUnpaid": "Ödenmedi"
   },
   "chat": {
     "messagesTitle": "Mesajlar",

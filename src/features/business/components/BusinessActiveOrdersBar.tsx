@@ -69,13 +69,14 @@ export const BusinessActiveOrdersBar: React.FC = () => {
   const onPressOut = () => { press.value = withTiming(1, { duration: 150 }); };
 
   const single = active.length === 1 ? active[0] : null;
+  const openTarget = single ? () => router.push(`/(business)/order/${single.id}` as never) : goToOrders;
   const accentBg = urgent ? theme.colors.primary : theme.colors.card;
   const onAccent = urgent ? '#fff' : theme.colors.textPrimary;
   const subColor = urgent ? 'rgba(255,255,255,0.85)' : theme.colors.textSecondary;
 
   return (
     <Animated.View entering={FadeInUp.springify().damping(15)} exiting={FadeOutDown.duration(180)} style={styles.docked}>
-      <AnimatedPressable onPressIn={onPressIn} onPressOut={onPressOut} onPress={goToOrders} style={[styles.shadow, pressStyle]} accessibilityRole="button">
+      <AnimatedPressable onPressIn={onPressIn} onPressOut={onPressOut} onPress={openTarget} style={[styles.shadow, pressStyle]} accessibilityRole="button">
         <View style={[styles.card, { backgroundColor: accentBg, borderColor: urgent ? 'transparent' : theme.colors.border }]}>
           <View style={styles.iconWrap}>
             <Animated.Text style={[styles.emoji, bobStyle]}>{single ? EMOJI[single.status] : '🛍️'}</Animated.Text>

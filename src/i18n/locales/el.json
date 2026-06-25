@@ -643,7 +643,16 @@
     "barAccept": "Αποδοχή",
     "barActiveOrders": "{{count}} ενεργές παραγγελίες",
     "barNew": "{{count}} νέες",
-    "barTapManage": "Πάτησε για διαχείριση"
+    "barTapManage": "Πάτησε για διαχείριση",
+    "orderDetailTitle": "Παραγγελία",
+    "orderCustomer": "Πελάτης",
+    "orderCall": "Κλήση",
+    "orderFulfillmentTitle": "Εκτέλεση",
+    "orderItemsTitle": "Είδη",
+    "orderPaymentTitle": "Πληρωμή",
+    "orderNoteTitle": "Σημείωση πελάτη",
+    "orderPlaced": "Έγινε {{when}}",
+    "ordersUnpaid": "Απλήρωτο"
   },
   "chat": {
     "messagesTitle": "Μηνύματα",

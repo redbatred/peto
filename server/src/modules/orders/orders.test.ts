@@ -180,6 +180,22 @@ describe('orders (storefront)', () => {
     expect(pick.body).toMatchObject({ deliveryFeeCents: 0, totalCents: 500 });
   });
 
+  it('exposes a single order record (with customer contact) only to its own store', async () => {
+    const { token: storeToken, clinicId } = await registerStore('rec-store@test.dev');
+    const listing = await api.post('/api/business/listings').set(bearer(storeToken)).send({ name: 'Bowl', type: 'item', priceCents: 400, currency: 'EUR' });
+    const { token: buyer } = await registerUser('rec-buyer@test.dev');
+    const order = await api.post('/api/orders').set(bearer(buyer)).send({ clinicId, items: [{ listingId: listing.body.id, qty: 2 }] });
+
+    const rec = await api.get(`/api/business/orders/${order.body.id}`).set(bearer(storeToken));
+    expect(rec.status).toBe(200);
+    expect(rec.body).toMatchObject({ id: order.body.id, totalCents: 800 });
+    expect(rec.body.user).toMatchObject({ email: 'rec-buyer@test.dev' });
+
+    // A different store cannot read another store's order.
+    const { token: otherStore } = await registerStore('rec-other@test.dev');
+    expect((await api.get(`/api/business/orders/${order.body.id}`).set(bearer(otherStore))).status).toBe(404);
+  });
+
   it('gates product reviews to fulfilled-order buyers and aggregates the rating', async () => {
     const { token: storeToken, clinicId } = await registerStore('rev-store@test.dev');
     const listing = await api.post('/api/business/listings').set(bearer(storeToken)).send({ name: 'Kibble', type: 'food', priceCents: 700, currency: 'EUR' });

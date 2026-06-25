@@ -653,7 +653,16 @@
     "barAccept": "Accept",
     "barActiveOrders": "{{count}} active orders",
     "barNew": "{{count}} new",
-    "barTapManage": "Tap to manage"
+    "barTapManage": "Tap to manage",
+    "orderDetailTitle": "Order",
+    "orderCustomer": "Customer",
+    "orderCall": "Call",
+    "orderFulfillmentTitle": "Fulfillment",
+    "orderItemsTitle": "Items",
+    "orderPaymentTitle": "Payment",
+    "orderNoteTitle": "Customer note",
+    "orderPlaced": "Placed {{when}}",
+    "ordersUnpaid": "Unpaid"
   },
   "chat": {
     "messagesTitle": "Messages",

@@ -643,7 +643,16 @@
     "barAccept": "Prano",
     "barActiveOrders": "{{count}} porosi aktive",
     "barNew": "{{count}} të reja",
-    "barTapManage": "Prek për të menaxhuar"
+    "barTapManage": "Prek për të menaxhuar",
+    "orderDetailTitle": "Porosi",
+    "orderCustomer": "Klienti",
+    "orderCall": "Telefono",
+    "orderFulfillmentTitle": "Dorëzimi",
+    "orderItemsTitle": "Artikujt",
+    "orderPaymentTitle": "Pagesa",
+    "orderNoteTitle": "Shënim i klientit",
+    "orderPlaced": "Bërë {{when}}",
+    "ordersUnpaid": "Pa paguar"
   },
   "chat": {
     "messagesTitle": "Mesazhet",

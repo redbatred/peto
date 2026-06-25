@@ -339,6 +339,19 @@ router.get('/orders', requireBusinessAuth, async (req: BusinessAuthedRequest, re
   } catch (err) { next(err); }
 });
 
+// Full order record for the business (incl. the customer's contact, since the
+// store has a real transaction with them and needs it to fulfil/deliver).
+router.get('/orders/:id', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const order = await prisma.order.findFirst({
+      where: { id: req.params.id, clinicId: req.clinicId! },
+      include: { user: { select: { id: true, fullName: true, phone: true, email: true } } },
+    });
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+    res.json(order);
+  } catch (err) { next(err); }
+});
+
 router.patch('/orders/:id/status', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
   try {
     const status = z.enum(ORDER_STATUSES).parse((req.body as { status?: string }).status);

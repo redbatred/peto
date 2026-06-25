@@ -643,7 +643,16 @@
     "barAccept": "Prihvati",
     "barActiveOrders": "{{count}} aktivnih narudžbi",
     "barNew": "{{count}} novih",
-    "barTapManage": "Dodirni za upravljanje"
+    "barTapManage": "Dodirni za upravljanje",
+    "orderDetailTitle": "Narudžba",
+    "orderCustomer": "Kupac",
+    "orderCall": "Pozovi",
+    "orderFulfillmentTitle": "Isporuka",
+    "orderItemsTitle": "Stavke",
+    "orderPaymentTitle": "Plaćanje",
+    "orderNoteTitle": "Napomena kupca",
+    "orderPlaced": "Naručeno {{when}}",
+    "ordersUnpaid": "Neplaćeno"
   },
   "chat": {
     "messagesTitle": "Poruke",

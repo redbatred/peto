@@ -643,7 +643,16 @@
     "barAccept": "Accetta",
     "barActiveOrders": "{{count}} ordini attivi",
     "barNew": "{{count}} nuovi",
-    "barTapManage": "Tocca per gestire"
+    "barTapManage": "Tocca per gestire",
+    "orderDetailTitle": "Ordine",
+    "orderCustomer": "Cliente",
+    "orderCall": "Chiama",
+    "orderFulfillmentTitle": "Evasione",
+    "orderItemsTitle": "Articoli",
+    "orderPaymentTitle": "Pagamento",
+    "orderNoteTitle": "Nota del cliente",
+    "orderPlaced": "Effettuato {{when}}",
+    "ordersUnpaid": "Non pagato"
   },
   "chat": {
     "messagesTitle": "Messaggi",

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { ReceiptIcon } from 'phosphor-react-native';
 
@@ -44,6 +45,7 @@ const ACTIVE_STATUSES: OrderStatus[] = ['confirmed', 'preparing', 'ready', 'out_
 export const BusinessOrdersScreen: React.FC = () => {
   const { t } = useTranslation();
   const theme = useTheme();
+  const router = useRouter();
   const { orders, isLoading, refetch, setStatus, setPaid, isUpdating } = useBusinessOrders();
   const [tab, setTab] = useState<OrderTab>('all');
   const [refreshing, setRefreshing] = useState(false);
@@ -88,6 +90,7 @@ export const BusinessOrdersScreen: React.FC = () => {
               <OrderCard
                 key={o.id}
                 order={o}
+                onOpen={() => router.push(`/(business)/order/${o.id}` as never)}
                 onStatus={(status) => setStatus({ id: o.id, status })}
                 onPaid={() => setPaid({ id: o.id, paid: true })}
                 busy={isUpdating}
@@ -102,7 +105,7 @@ export const BusinessOrdersScreen: React.FC = () => {
 
 const OPEN: OrderStatus[] = ['pending', 'confirmed', 'preparing', 'ready', 'out_for_delivery'];
 
-const OrderCard: React.FC<{ order: Order; onStatus: (s: OrderStatus) => void; onPaid: () => void; busy: boolean }> = ({ order, onStatus, onPaid, busy }) => {
+const OrderCard: React.FC<{ order: Order; onOpen: () => void; onStatus: (s: OrderStatus) => void; onPaid: () => void; busy: boolean }> = ({ order, onOpen, onStatus, onPaid, busy }) => {
   const { t } = useTranslation();
   const theme = useTheme();
   const meta = STATUS_META[order.status];
@@ -112,7 +115,7 @@ const OrderCard: React.FC<{ order: Order; onStatus: (s: OrderStatus) => void; on
   const isOpen = OPEN.includes(order.status);
 
   return (
-    <Card>
+    <Card onPress={onOpen}>
       <View style={styles.cardTop}>
         <View style={{ flex: 1 }}>
           <AppText variant="h4">{order.user?.fullName ?? t('business.ordersGuest')}</AppText>
