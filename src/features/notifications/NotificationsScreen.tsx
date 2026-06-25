@@ -18,6 +18,8 @@ import { useReminders } from '@/store/RemindersContext';
 import { useAppointments } from '@/store/AppointmentsContext';
 import { isUpcomingStatus } from '@/features/appointments/status';
 import { useConversations } from '@/features/chat/hooks';
+import { useMyOrders } from '@/features/storefront/hooks';
+import { STATUS_ICON, statusLabelKey } from '@/features/storefront/orderFlow';
 
 type Tone = 'danger' | 'primary' | 'secondary';
 
@@ -46,6 +48,7 @@ export const NotificationsScreen: React.FC = () => {
   const { reminders } = useReminders();
   const { appointments } = useAppointments();
   const { data: conversations } = useConversations();
+  const { data: orders } = useMyOrders();
 
   const petName = (petId: string) => pets.find((p) => p.id === petId)?.name ?? t('misc.yourPet');
   const toneColor: Record<Tone, string> = {
@@ -63,6 +66,19 @@ export const NotificationsScreen: React.FC = () => {
       subtitle: c.lastMessage?.body ?? t('misc.newMessage'),
       meta: c.unreadCount > 1 ? t('misc.countNew', { count: c.unreadCount }) : t('misc.new'),
       onPress: () => router.push({ pathname: '/chat/[id]', params: { id: c.id } } as unknown as Href),
+    }));
+
+  // Live orders (in progress) — tap through to their tracking screen.
+  const orderItems: NotifItem[] = (orders ?? [])
+    .filter((o) => o.status !== 'fulfilled' && o.status !== 'canceled')
+    .map((o) => ({
+      id: `order-${o.id}`,
+      icon: STATUS_ICON[o.status] as keyof typeof Feather.glyphMap,
+      tone: 'primary',
+      title: o.clinic?.name ?? t('storefront.store'),
+      subtitle: t(statusLabelKey(o.status, o.fulfillment)),
+      meta: whenLabel(o.createdAt, t),
+      onPress: () => router.push(`/order/${o.id}` as unknown as Href),
     }));
 
   const overdueItems: NotifItem[] = reminders
@@ -116,7 +132,7 @@ export const NotificationsScreen: React.FC = () => {
     );
   upcoming.sort((a, b) => a.ts - b.ts);
 
-  const isEmpty = !messageItems.length && !overdueItems.length && !upcoming.length;
+  const isEmpty = !messageItems.length && !overdueItems.length && !upcoming.length && !orderItems.length;
 
   const renderRow = (item: NotifItem) => (
     <Pressable key={item.id} onPress={item.onPress} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
@@ -163,6 +179,12 @@ export const NotificationsScreen: React.FC = () => {
             <>
               <SectionHeader title={t('misc.needsAttention')} />
               {overdueItems.map(renderRow)}
+            </>
+          ) : null}
+          {orderItems.length ? (
+            <>
+              <SectionHeader title={t('misc.orders')} />
+              {orderItems.map(renderRow)}
             </>
           ) : null}
           {messageItems.length ? (

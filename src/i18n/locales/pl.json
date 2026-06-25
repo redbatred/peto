@@ -652,7 +652,8 @@
     "orderPaymentTitle": "Płatność",
     "orderNoteTitle": "Notatka klienta",
     "orderPlaced": "Złożono {{when}}",
-    "ordersUnpaid": "Nieopłacone"
+    "ordersUnpaid": "Nieopłacone",
+    "notifOrdersSection": "Zamówienia"
   },
   "chat": {
     "messagesTitle": "Wiadomości",
@@ -1332,7 +1333,8 @@
     "yourPet": "twój pupil",
     "googleSignInFailed": "Logowanie przez Google nie powiodło się.",
     "signOutConfirmTitle": "Wyloguj się",
-    "signOutConfirmMessage": "Czy na pewno chcesz się wylogować?"
+    "signOutConfirmMessage": "Czy na pewno chcesz się wylogować?",
+    "orders": "Zamówienia"
   },
   "maps": {
     "pinHint": "Dotknij mapy lub przeciągnij pinezkę",

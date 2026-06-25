@@ -652,7 +652,8 @@
     "orderPaymentTitle": "Плаќање",
     "orderNoteTitle": "Белешка од клиент",
     "orderPlaced": "Направено {{when}}",
-    "ordersUnpaid": "Неплатено"
+    "ordersUnpaid": "Неплатено",
+    "notifOrdersSection": "Нарачки"
   },
   "chat": {
     "messagesTitle": "Пораки",
@@ -1332,7 +1333,8 @@
     "yourPet": "вашиот миленик",
     "googleSignInFailed": "Најавата со Google не успеа.",
     "signOutConfirmTitle": "Одјава",
-    "signOutConfirmMessage": "Дали сте сигурни дека сакате да се одјавите?"
+    "signOutConfirmMessage": "Дали сте сигурни дека сакате да се одјавите?",
+    "orders": "Нарачки"
   },
   "maps": {
     "pinHint": "Допри ја картата или повлечи го пинот",

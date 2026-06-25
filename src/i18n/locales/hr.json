@@ -652,7 +652,8 @@
     "orderPaymentTitle": "Plaćanje",
     "orderNoteTitle": "Napomena kupca",
     "orderPlaced": "Naručeno {{when}}",
-    "ordersUnpaid": "Neplaćeno"
+    "ordersUnpaid": "Neplaćeno",
+    "notifOrdersSection": "Narudžbe"
   },
   "chat": {
     "messagesTitle": "Poruke",
@@ -1332,7 +1333,8 @@
     "yourPet": "vaš ljubimac",
     "googleSignInFailed": "Prijava putem Googlea nije uspjela.",
     "signOutConfirmTitle": "Odjava",
-    "signOutConfirmMessage": "Jeste li sigurni da se želite odjaviti?"
+    "signOutConfirmMessage": "Jeste li sigurni da se želite odjaviti?",
+    "orders": "Narudžbe"
   },
   "maps": {
     "pinHint": "Dodirni kartu ili povuci oznaku",

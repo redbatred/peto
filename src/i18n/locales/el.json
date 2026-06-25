@@ -652,7 +652,8 @@
     "orderPaymentTitle": "Πληρωμή",
     "orderNoteTitle": "Σημείωση πελάτη",
     "orderPlaced": "Έγινε {{when}}",
-    "ordersUnpaid": "Απλήρωτο"
+    "ordersUnpaid": "Απλήρωτο",
+    "notifOrdersSection": "Παραγγελίες"
   },
   "chat": {
     "messagesTitle": "Μηνύματα",
@@ -1332,7 +1333,8 @@
     "yourPet": "το κατοικίδιό σας",
     "googleSignInFailed": "Η σύνδεση μέσω Google απέτυχε.",
     "signOutConfirmTitle": "Αποσύνδεση",
-    "signOutConfirmMessage": "Σίγουρα θέλετε να αποσυνδεθείτε;"
+    "signOutConfirmMessage": "Σίγουρα θέλετε να αποσυνδεθείτε;",
+    "orders": "Παραγγελίες"
   },
   "maps": {
     "pinHint": "Πατήστε τον χάρτη ή σύρετε την πινέζα",

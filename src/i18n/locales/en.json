@@ -662,7 +662,8 @@
     "orderPaymentTitle": "Payment",
     "orderNoteTitle": "Customer note",
     "orderPlaced": "Placed {{when}}",
-    "ordersUnpaid": "Unpaid"
+    "ordersUnpaid": "Unpaid",
+    "notifOrdersSection": "Orders"
   },
   "chat": {
     "messagesTitle": "Messages",
@@ -1342,7 +1343,8 @@
     "yourPet": "your pet",
     "googleSignInFailed": "Google sign-in failed.",
     "signOutConfirmTitle": "Sign out",
-    "signOutConfirmMessage": "Are you sure you want to sign out?"
+    "signOutConfirmMessage": "Are you sure you want to sign out?",
+    "orders": "Orders"
   },
   "reviews": {
     "promptTitle": "How was your visit?",

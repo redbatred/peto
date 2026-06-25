@@ -652,7 +652,8 @@
     "orderPaymentTitle": "Zahlung",
     "orderNoteTitle": "Kundennotiz",
     "orderPlaced": "Aufgegeben {{when}}",
-    "ordersUnpaid": "Unbezahlt"
+    "ordersUnpaid": "Unbezahlt",
+    "notifOrdersSection": "Bestellungen"
   },
   "chat": {
     "messagesTitle": "Nachrichten",
@@ -1332,7 +1333,8 @@
     "yourPet": "dein Haustier",
     "googleSignInFailed": "Google-Anmeldung fehlgeschlagen.",
     "signOutConfirmTitle": "Abmelden",
-    "signOutConfirmMessage": "Möchtest du dich wirklich abmelden?"
+    "signOutConfirmMessage": "Möchtest du dich wirklich abmelden?",
+    "orders": "Bestellungen"
   },
   "maps": {
     "pinHint": "Tippe auf die Karte oder zieh die Nadel",

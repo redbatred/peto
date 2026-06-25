@@ -652,7 +652,8 @@
     "orderPaymentTitle": "Ödeme",
     "orderNoteTitle": "Müşteri notu",
     "orderPlaced": "Verildi {{when}}",
-    "ordersUnpaid": "Ödenmedi"
+    "ordersUnpaid": "Ödenmedi",
+    "notifOrdersSection": "Siparişler"
   },
   "chat": {
     "messagesTitle": "Mesajlar",
@@ -1332,7 +1333,8 @@
     "yourPet": "evcil hayvanınız",
     "googleSignInFailed": "Google ile giriş başarısız oldu.",
     "signOutConfirmTitle": "Çıkış yap",
-    "signOutConfirmMessage": "Çıkmak istediğinize emin misiniz?"
+    "signOutConfirmMessage": "Çıkmak istediğinize emin misiniz?",
+    "orders": "Siparişler"
   },
   "maps": {
     "pinHint": "Haritaya dokun veya iğneyi sürükle",

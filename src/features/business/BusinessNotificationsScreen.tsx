@@ -14,8 +14,10 @@ import { EmptyState } from '@/components/feedback/EmptyState';
 import { AppText } from '@/components/typography/AppText';
 import { useTheme } from '@/theme';
 import { useBusinessBookings } from './hooks/useBusinessBookings';
+import { useBusinessOrders } from './hooks/useBusinessOrders';
 import { isUpcomingStatus } from '@/features/appointments/status';
 import { useBusinessConversations } from '@/features/chat/hooks';
+import { STATUS_ICON, statusLabelKey } from '@/features/storefront/orderFlow';
 
 type Tone = 'danger' | 'primary' | 'secondary';
 
@@ -43,6 +45,7 @@ export const BusinessNotificationsScreen: React.FC = () => {
   const theme = useTheme();
   const router = useRouter();
   const { bookings } = useBusinessBookings();
+  const { orders } = useBusinessOrders();
   const { data: conversations } = useBusinessConversations();
 
   const toneColor: Record<Tone, string> = {
@@ -50,6 +53,19 @@ export const BusinessNotificationsScreen: React.FC = () => {
     primary: theme.colors.primary,
     secondary: theme.colors.secondary,
   };
+
+  // Live orders (new + in progress) -> tap to the order record.
+  const orderItems: NotifItem[] = (orders ?? [])
+    .filter((o) => o.status !== 'fulfilled' && o.status !== 'canceled')
+    .map((o) => ({
+      id: `order-${o.id}`,
+      icon: STATUS_ICON[o.status] as keyof typeof Feather.glyphMap,
+      tone: o.status === 'pending' ? 'danger' : 'primary',
+      title: o.user?.fullName ?? t('business.barNewOrder'),
+      subtitle: t(statusLabelKey(o.status, o.fulfillment)),
+      meta: o.status === 'pending' ? t('business.notifNew') : whenLabel(o.createdAt, t),
+      onPress: () => router.push(`/(business)/order-record/${o.id}` as never),
+    }));
 
   const messageItems: NotifItem[] = (conversations ?? [])
     .filter((c) => c.unreadCount > 0)
@@ -82,7 +98,7 @@ export const BusinessNotificationsScreen: React.FC = () => {
     }))
     .sort((a, b) => a.ts - b.ts);
 
-  const isEmpty = !messageItems.length && !upcoming.length;
+  const isEmpty = !messageItems.length && !upcoming.length && !orderItems.length;
 
   const renderRow = (item: NotifItem) => (
     <Pressable key={item.id} onPress={item.onPress} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
@@ -122,6 +138,12 @@ export const BusinessNotificationsScreen: React.FC = () => {
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+          {orderItems.length ? (
+            <>
+              <SectionHeader title={t('business.notifOrdersSection')} />
+              {orderItems.map(renderRow)}
+            </>
+          ) : null}
           {messageItems.length ? (
             <>
               <SectionHeader title={t('business.notifMessagesSection')} />

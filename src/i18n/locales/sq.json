@@ -652,7 +652,8 @@
     "orderPaymentTitle": "Pagesa",
     "orderNoteTitle": "Shënim i klientit",
     "orderPlaced": "Bërë {{when}}",
-    "ordersUnpaid": "Pa paguar"
+    "ordersUnpaid": "Pa paguar",
+    "notifOrdersSection": "Porositë"
   },
   "chat": {
     "messagesTitle": "Mesazhet",
@@ -1332,7 +1333,8 @@
     "yourPet": "kafsha juaj",
     "googleSignInFailed": "Hyrja me Google dështoi.",
     "signOutConfirmTitle": "Dil",
-    "signOutConfirmMessage": "Je i sigurt që dëshiron të dalësh?"
+    "signOutConfirmMessage": "Je i sigurt që dëshiron të dalësh?",
+    "orders": "Porositë"
   },
   "maps": {
     "pinHint": "Trokit hartën ose tërhiq gjilpërën",
