@@ -17,7 +17,7 @@ import { useNotifications } from './hooks';
 import type { AppNotification } from '@/types';
 
 const ICON: Record<string, keyof typeof Feather.glyphMap> = {
-  order: 'shopping-bag', booking: 'calendar', message: 'message-circle', general: 'bell',
+  order: 'shopping-bag', booking: 'calendar', reminder: 'clock', message: 'message-circle', general: 'bell',
 };
 
 /** Route a tapped notification to its target screen (mirrors the push-tap routing). */

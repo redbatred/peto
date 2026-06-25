@@ -19,6 +19,7 @@ function notifTypeFromData(data?: Record<string, string>): string {
   const s = data?.screen;
   if (s === 'order' || s === 'orders') return 'order';
   if (s === 'appointment' || s === 'booking') return 'booking';
+  if (s === 'edit-reminder' || s === 'reminder') return 'reminder';
   if (s === 'chat') return 'message';
   return 'general';
 }

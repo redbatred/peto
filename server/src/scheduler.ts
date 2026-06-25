@@ -2,6 +2,7 @@ import cron from 'node-cron';
 import { startOfDay, endOfDay, addDays } from 'date-fns';
 import { prisma } from '@/prisma/client';
 import { sendPushNotifications } from '@/utils/pushNotifications';
+import { recordNotification } from '@/utils/notify';
 import { emailBooking } from '@/utils/mailNotify';
 
 function tomorrowRange() {
@@ -45,6 +46,10 @@ async function sendDayBeforeAlerts() {
       data:   { screen: 'appointment', id: a.id },
     })),
   ];
+
+  // Record each alert in the bell inbox too (these go out via the raw sender, not
+  // notifyUser, so they'd otherwise never reach the in-app notification center).
+  notifications.forEach((n) => void recordNotification({ userId: n.userId, title: n.title, body: n.body, data: n.data }));
 
   if (notifications.length > 0) {
     await sendPushNotifications(notifications);
