@@ -1538,7 +1538,8 @@
     "rateOrderTitle": "Si ishte porosia jote?",
     "rateOrderBody": "Vlerëso atë që more nga {{store}}",
     "rateOrderReminderTitle": "Vlerëso porosinë",
-    "rateOrderReminderBody": "Si ishte porosia nga {{store}}? Prek për të vlerësuar."
+    "rateOrderReminderBody": "Si ishte porosia nga {{store}}? Prek për të vlerësuar.",
+    "ordersInProgress": "{{count}} porosi në proces"
   },
   "tracking": {
     "title": "Porosia",

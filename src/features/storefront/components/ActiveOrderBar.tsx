@@ -32,10 +32,12 @@ export const ActiveOrderBar: React.FC = () => {
   const router = useRouter();
   const { data: orders = [] } = useMyOrders();
 
-  const order = useMemo(
-    () => orders.filter(isActive).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0] ?? null,
+  const active = useMemo(
+    () => orders.filter(isActive).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)),
     [orders],
   );
+  const order = active[0] ?? null;
+  const multiple = active.length > 1;
   const present = !!order;
 
   const bob = useSharedValue(0);
@@ -65,7 +67,7 @@ export const ActiveOrderBar: React.FC = () => {
       <AnimatedPressable
         onPressIn={() => { press.value = withTiming(0.97, { duration: 110 }); }}
         onPressOut={() => { press.value = withTiming(1, { duration: 150 }); }}
-        onPress={() => router.push(`/order/${order.id}` as never)}
+        onPress={() => router.push((multiple ? '/orders' : `/order/${order.id}`) as never)}
         style={[styles.shadow, pressStyle]}
         accessibilityRole="button"
       >
@@ -73,40 +75,54 @@ export const ActiveOrderBar: React.FC = () => {
           {/* soft shine sweep */}
           <Animated.View pointerEvents="none" style={[styles.shine, { backgroundColor: theme.colors.primary }, shineStyle]} />
 
-          {/* bobbing brand stage icon */}
+          {/* bobbing brand stage icon (with a count when several orders are live) */}
           <Animated.View style={[styles.iconWrap, bobStyle]}>
             <OrderStageIcon status={order.status} size={28} accentColor={theme.colors.primary} variant={theme.mode} />
+            {multiple ? (
+              <View style={[styles.countBadge, { backgroundColor: theme.colors.primary, borderColor: theme.colors.card }]}>
+                <AppText style={styles.countText}>{active.length}</AppText>
+              </View>
+            ) : null}
           </Animated.View>
 
-          <View style={{ flex: 1 }}>
-            <AppText variant="bodySm" style={{ fontWeight: '800' }} numberOfLines={1}>
-              {t(statusLabelKey(order.status, order.fulfillment))}
-            </AppText>
-            <AppText variant="caption" color="secondary" numberOfLines={1}>
-              {order.clinic?.name ?? t('tracking.tapToTrack')}
-            </AppText>
-
-            {/* stage journey dots */}
-            <View style={styles.dots}>
-              {stages.map((st, i) => {
-                const done = i < activeIdx;
-                const current = i === activeIdx;
-                const color = done || current ? theme.colors.primary : theme.colors.border;
-                return (
-                  <React.Fragment key={st}>
-                    <View style={[styles.dot, { backgroundColor: color, transform: [{ scale: current ? 1.25 : 1 }] }]}>
-                      {current ? (
-                        <Animated.View style={[styles.glow, { backgroundColor: theme.colors.primary }, glowStyle]} />
-                      ) : null}
-                    </View>
-                    {i < stages.length - 1 ? (
-                      <View style={[styles.segment, { backgroundColor: i < activeIdx ? theme.colors.primary : theme.colors.border }]} />
-                    ) : null}
-                  </React.Fragment>
-                );
-              })}
+          {multiple ? (
+            <View style={{ flex: 1 }}>
+              <AppText variant="bodySm" style={{ fontWeight: '800' }} numberOfLines={1}>
+                {t('storefront.ordersInProgress', { count: active.length })}
+              </AppText>
+              <AppText variant="caption" color="secondary" numberOfLines={1}>{t('tracking.tapToTrack')}</AppText>
             </View>
-          </View>
+          ) : (
+            <View style={{ flex: 1 }}>
+              <AppText variant="bodySm" style={{ fontWeight: '800' }} numberOfLines={1}>
+                {t(statusLabelKey(order.status, order.fulfillment))}
+              </AppText>
+              <AppText variant="caption" color="secondary" numberOfLines={1}>
+                {order.clinic?.name ?? t('tracking.tapToTrack')}
+              </AppText>
+
+              {/* stage journey dots */}
+              <View style={styles.dots}>
+                {stages.map((st, i) => {
+                  const done = i < activeIdx;
+                  const current = i === activeIdx;
+                  const color = done || current ? theme.colors.primary : theme.colors.border;
+                  return (
+                    <React.Fragment key={st}>
+                      <View style={[styles.dot, { backgroundColor: color, transform: [{ scale: current ? 1.25 : 1 }] }]}>
+                        {current ? (
+                          <Animated.View style={[styles.glow, { backgroundColor: theme.colors.primary }, glowStyle]} />
+                        ) : null}
+                      </View>
+                      {i < stages.length - 1 ? (
+                        <View style={[styles.segment, { backgroundColor: i < activeIdx ? theme.colors.primary : theme.colors.border }]} />
+                      ) : null}
+                    </React.Fragment>
+                  );
+                })}
+              </View>
+            </View>
+          )}
 
           <Feather name="chevron-right" size={20} color={theme.colors.primary} />
         </View>
@@ -127,6 +143,8 @@ const styles = StyleSheet.create({
   },
   shine: { position: 'absolute', top: -20, bottom: -20, width: 46, left: 0 },
   iconWrap: { width: 34, alignItems: 'center', justifyContent: 'center' },
+  countBadge: { position: 'absolute', top: -6, right: -4, minWidth: 17, height: 17, borderRadius: 9, paddingHorizontal: 4, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  countText: { color: '#fff', fontSize: 10, fontWeight: '800' },
   dots: { flexDirection: 'row', alignItems: 'center', marginTop: 7 },
   dot: { width: 7, height: 7, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
   glow: { position: 'absolute', width: 7, height: 7, borderRadius: 4 },

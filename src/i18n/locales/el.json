@@ -1538,7 +1538,8 @@
     "rateOrderTitle": "Πώς ήταν η παραγγελία σου;",
     "rateOrderBody": "Αξιολόγησε ό,τι πήρες από {{store}}",
     "rateOrderReminderTitle": "Αξιολόγησε την παραγγελία",
-    "rateOrderReminderBody": "Πώς ήταν η παραγγελία από {{store}}; Πάτησε για αξιολόγηση."
+    "rateOrderReminderBody": "Πώς ήταν η παραγγελία από {{store}}; Πάτησε για αξιολόγηση.",
+    "ordersInProgress": "{{count}} παραγγελίες σε εξέλιξη"
   },
   "tracking": {
     "title": "Παραγγελία",

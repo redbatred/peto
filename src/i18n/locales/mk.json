@@ -1538,7 +1538,8 @@
     "rateOrderTitle": "Како беше нарачката?",
     "rateOrderBody": "Оцени го тоа што го доби од {{store}}",
     "rateOrderReminderTitle": "Оцени ја нарачката",
-    "rateOrderReminderBody": "Како беше нарачката од {{store}}? Допри за оцена."
+    "rateOrderReminderBody": "Како беше нарачката од {{store}}? Допри за оцена.",
+    "ordersInProgress": "{{count}} нарачки во тек"
   },
   "tracking": {
     "title": "Нарачка",

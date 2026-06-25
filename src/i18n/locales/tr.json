@@ -1538,7 +1538,8 @@
     "rateOrderTitle": "Siparişin nasıldı?",
     "rateOrderBody": "{{store}} mağazasından aldıklarını değerlendir",
     "rateOrderReminderTitle": "Siparişini değerlendir",
-    "rateOrderReminderBody": "{{store}} siparişin nasıldı? Değerlendirmek için dokun."
+    "rateOrderReminderBody": "{{store}} siparişin nasıldı? Değerlendirmek için dokun.",
+    "ordersInProgress": "{{count}} sipariş devam ediyor"
   },
   "tracking": {
     "title": "Sipariş",

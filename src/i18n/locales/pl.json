@@ -1538,7 +1538,8 @@
     "rateOrderTitle": "Jak Twoje zamówienie?",
     "rateOrderBody": "Oceń to, co otrzymałeś od {{store}}",
     "rateOrderReminderTitle": "Oceń zamówienie",
-    "rateOrderReminderBody": "Jak zamówienie od {{store}}? Dotknij, aby ocenić."
+    "rateOrderReminderBody": "Jak zamówienie od {{store}}? Dotknij, aby ocenić.",
+    "ordersInProgress": "{{count}} zamówień w toku"
   },
   "tracking": {
     "title": "Zamówienie",

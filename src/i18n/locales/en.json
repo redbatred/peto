@@ -1538,7 +1538,8 @@
     "rateOrderTitle": "How was your order?",
     "rateOrderBody": "Rate what you got from {{store}}",
     "rateOrderReminderTitle": "Rate your order",
-    "rateOrderReminderBody": "How was your order from {{store}}? Tap to rate."
+    "rateOrderReminderBody": "How was your order from {{store}}? Tap to rate.",
+    "ordersInProgress": "{{count}} orders in progress"
   },
   "tracking": {
     "title": "Order",

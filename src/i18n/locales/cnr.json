@@ -1538,7 +1538,8 @@
     "rateOrderTitle": "Kakva je bila tvoja narudžba?",
     "rateOrderBody": "Ocijeni što si dobio od {{store}}",
     "rateOrderReminderTitle": "Ocijeni narudžbu",
-    "rateOrderReminderBody": "Kakva je bila narudžba od {{store}}? Dodirni za ocjenu."
+    "rateOrderReminderBody": "Kakva je bila narudžba od {{store}}? Dodirni za ocjenu.",
+    "ordersInProgress": "{{count}} narudžbi u toku"
   },
   "tracking": {
     "title": "Narudžba",

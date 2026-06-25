@@ -1538,7 +1538,8 @@
     "rateOrderTitle": "¿Qué tal tu pedido?",
     "rateOrderBody": "Valora lo que recibiste de {{store}}",
     "rateOrderReminderTitle": "Valora tu pedido",
-    "rateOrderReminderBody": "¿Qué tal tu pedido de {{store}}? Toca para valorar."
+    "rateOrderReminderBody": "¿Qué tal tu pedido de {{store}}? Toca para valorar.",
+    "ordersInProgress": "{{count}} pedidos en curso"
   },
   "tracking": {
     "title": "Pedido",
