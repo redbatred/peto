@@ -635,7 +635,9 @@
     "deliverySettingsHint": "Εμφανίζεται στους πελάτες στο ταμείο. Αφήστε κενό για δωρεάν παράδοση ή χωρίς ελάχιστο.",
     "deliveryFeeLabel": "Έξοδα παράδοσης",
     "minOrderLabel": "Ελάχιστη παραγγελία",
-    "deliveryEtaLabel": "Χρόνος παράδοσης (λεπτά)"
+    "deliveryEtaLabel": "Χρόνος παράδοσης (λεπτά)",
+    "dashboardNewOrders": "{{count}} νέες παραγγελίες",
+    "dashboardNewOrdersHint": "Πάτησε για έλεγχο και αποδοχή"
   },
   "chat": {
     "messagesTitle": "Μηνύματα",

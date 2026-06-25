@@ -635,7 +635,9 @@
     "deliverySettingsHint": "Wyświetlane klientom przy płatności. Pozostaw puste dla darmowej dostawy lub bez minimum.",
     "deliveryFeeLabel": "Opłata za dostawę",
     "minOrderLabel": "Minimalne zamówienie",
-    "deliveryEtaLabel": "Czas dostawy (minuty)"
+    "deliveryEtaLabel": "Czas dostawy (minuty)",
+    "dashboardNewOrders": "{{count}} nowych zamówień",
+    "dashboardNewOrdersHint": "Dotknij, aby sprawdzić i zaakceptować"
   },
   "chat": {
     "messagesTitle": "Wiadomości",

@@ -15,10 +15,11 @@ import { format, formatDistanceToNow } from 'date-fns';
 
 import { useTheme } from '@/theme';
 import { useBusinessAuthStore } from '@/store/businessAuthStore';
-import { isStoreOnly } from '@/features/business/businessMode';
+import { isStoreOnly, businessFocus } from '@/features/business/businessMode';
 import { BusinessStoreDashboard } from './BusinessStoreDashboard';
 import { useBusinessBookings } from './hooks/useBusinessBookings';
 import { useBusinessCustomers } from './hooks/useBusinessCustomers';
+import { useBusinessOrders } from './hooks/useBusinessOrders';
 import { useBusinessConversations } from '@/features/chat/hooks';
 import { AppText } from '@/components/typography/AppText';
 import { Card } from '@/components/cards/Card';
@@ -64,8 +65,11 @@ export const BusinessDashboardScreen: React.FC = () => {
   const router = useRouter();
   const { clinic, businessUser } = useBusinessAuthStore();
   const storeMode = isStoreOnly(clinic);
+  const focus = businessFocus(clinic);
   const { bookings, isLoading, refetch } = useBusinessBookings();
   const { customers } = useBusinessCustomers();
+  const { orders } = useBusinessOrders();
+  const pendingOrders = orders.filter((o) => o.status === 'pending').length;
   const { data: conversations } = useBusinessConversations();
   const unreadMessages = (conversations ?? []).reduce((sum, c) => sum + c.unreadCount, 0);
   const [refreshing, setRefreshing] = React.useState(false);
@@ -208,6 +212,26 @@ export const BusinessDashboardScreen: React.FC = () => {
           </AppText>
         </View>
 
+        {/* ── New orders banner (a vet/groomer that also sells) ─────────────── */}
+        {focus === 'both' && pendingOrders > 0 ? (
+          <Pressable
+            onPress={() => router.push('/(business)/orders' as any)}
+            style={[styles.ordersBanner, { backgroundColor: theme.colors.primary }]}
+            accessibilityRole="button"
+          >
+            <Feather name="shopping-bag" size={20} color="#fff" />
+            <View style={{ flex: 1 }}>
+              <AppText variant="body" style={{ color: '#fff', fontWeight: '800' }}>
+                {t('business.dashboardNewOrders', { count: pendingOrders })}
+              </AppText>
+              <AppText variant="caption" style={{ color: 'rgba(255,255,255,0.85)' }}>
+                {t('business.dashboardNewOrdersHint')}
+              </AppText>
+            </View>
+            <Feather name="arrow-right" size={18} color="#fff" />
+          </Pressable>
+        ) : null}
+
         {/* ── Stats horizontal scroll ───────────────────────────────────────── */}
         <ScrollView
           horizontal
@@ -316,7 +340,7 @@ export const BusinessDashboardScreen: React.FC = () => {
         <View style={{ paddingHorizontal: H_PAD, marginTop: 28 }}>
           <SectionHeader title={t('business.dashboardQuickActions')} />
           <View style={styles.quickRow}>
-            {(storeMode ? STORE_QUICK_ACTIONS : QUICK_ACTIONS).map((action) => {
+            {(focus === 'store' ? STORE_QUICK_ACTIONS : focus === 'both' ? BOTH_QUICK_ACTIONS : QUICK_ACTIONS).map((action) => {
               const { fg } = resolveToneColors(action.tone, theme);
               return (
                 <QuickActionCard
@@ -557,6 +581,15 @@ const STORE_QUICK_ACTIONS: typeof QUICK_ACTIONS = [
   { labelKey: 'business.dashboardActionMessages', icon: 'message-circle', tone: 'primary',   route: '/business-messages' },
 ];
 
+// A "both" business (vet/groomer + shop) gets Orders as a tab; its quick actions
+// surface the shop + the pets/patients screen that no longer has its own tab.
+const BOTH_QUICK_ACTIONS: typeof QUICK_ACTIONS = [
+  { labelKey: 'business.dashboardActionOrders',   icon: 'file-text',      tone: 'primary',   route: '/(business)/orders' },
+  { labelKey: 'business.dashboardActionShop',     icon: 'shopping-bag',   tone: 'secondary', route: '/(business)/listings' },
+  { labelKey: 'business.navPets',                 icon: 'heart',          tone: 'accent',    route: '/(business)/pets' },
+  { labelKey: 'business.dashboardActionMessages', icon: 'message-circle', tone: 'primary',   route: '/business-messages' },
+];
+
 // ── Styles ────────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
@@ -636,6 +669,11 @@ const styles = StyleSheet.create({
   quickRow: {
     flexDirection: 'row',
     gap: 12,
+  },
+  ordersBanner: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    marginHorizontal: H_PAD, marginBottom: 16, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 16,
+    shadowColor: '#0D1B2A', shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 5,
   },
   legendRow: {
     flexDirection: 'row',

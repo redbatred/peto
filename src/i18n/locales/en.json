@@ -645,7 +645,9 @@
     "deliverySettingsHint": "Shown to customers at checkout. Leave blank for free delivery or no minimum.",
     "deliveryFeeLabel": "Delivery fee",
     "minOrderLabel": "Minimum order",
-    "deliveryEtaLabel": "Delivery time (minutes)"
+    "deliveryEtaLabel": "Delivery time (minutes)",
+    "dashboardNewOrders": "{{count}} new orders",
+    "dashboardNewOrdersHint": "Tap to review and accept"
   },
   "chat": {
     "messagesTitle": "Messages",

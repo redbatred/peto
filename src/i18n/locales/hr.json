@@ -635,7 +635,9 @@
     "deliverySettingsHint": "Prikazuje se kupcima na naplati. Ostavite prazno za besplatnu dostavu ili bez minimuma.",
     "deliveryFeeLabel": "Naknada za dostavu",
     "minOrderLabel": "Minimalna narudžba",
-    "deliveryEtaLabel": "Vrijeme dostave (minute)"
+    "deliveryEtaLabel": "Vrijeme dostave (minute)",
+    "dashboardNewOrders": "{{count}} novih narudžbi",
+    "dashboardNewOrdersHint": "Dodirni za pregled i prihvaćanje"
   },
   "chat": {
     "messagesTitle": "Poruke",

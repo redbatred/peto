@@ -635,7 +635,9 @@
     "deliverySettingsHint": "Shfaqet te klientët gjatë pagesës. Lëre bosh për dorëzim falas ose pa minimum.",
     "deliveryFeeLabel": "Tarifa e dorëzimit",
     "minOrderLabel": "Porosia minimale",
-    "deliveryEtaLabel": "Koha e dorëzimit (minuta)"
+    "deliveryEtaLabel": "Koha e dorëzimit (minuta)",
+    "dashboardNewOrders": "{{count}} porosi të reja",
+    "dashboardNewOrdersHint": "Prek për të shqyrtuar dhe pranuar"
   },
   "chat": {
     "messagesTitle": "Mesazhet",

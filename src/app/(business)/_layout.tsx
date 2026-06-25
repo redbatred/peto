@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Redirect, Slot, useSegments, useRouter } from 'expo-router';
 import {
   SafeAreaInsetsContext,
@@ -25,7 +25,8 @@ import { useBusinessUnreadBadge } from '@/features/chat/useUnreadBadge';
 import { useBusinessProfile } from '@/features/business/hooks/useBusinessProfile';
 import { BottomTabBar, type TabItem } from '@/components/navigation/BottomTabBar';
 import { useTabBarBackHandler } from '@/hooks/useTabBarBackHandler';
-import { isStoreOnly } from '@/features/business/businessMode';
+import { businessFocus } from '@/features/business/businessMode';
+import { useBusinessOrders } from '@/features/business/hooks/useBusinessOrders';
 
 export default function BusinessLayout() {
   const { accessToken } = useBusinessAuthStore();
@@ -52,7 +53,7 @@ export default function BusinessLayout() {
   // Store-only businesses don't take bookings — they sell products, so their app
   // swaps Bookings -> Orders and Pets -> Shop. Service businesses are unchanged.
   const clinic    = useBusinessAuthStore((s) => s.clinic);
-  const storeMode = isStoreOnly(clinic);
+  const { orders } = useBusinessOrders();
 
   const dashboardTab: TabItem = {
     key: '/(business)',
@@ -76,47 +77,66 @@ export default function BusinessLayout() {
     ),
   };
 
-  const tabs: TabItem[] = storeMode
-    ? [
-        dashboardTab,
-        {
-          key: '/(business)/orders',
-          label: t('business.navOrders'),
-          renderIcon: ({ color, size, active }) => (
-            <ReceiptIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
-          ),
-        },
-        {
-          key: '/(business)/listings',
-          label: t('business.navShop'),
-          raised: true,
-          renderIcon: ({ color, size, active }) => (
-            <StorefrontIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
-          ),
-        },
-        customersTab,
-        profileTab,
-      ]
-    : [
-        dashboardTab,
-        {
-          key: '/(business)/bookings',
-          label: t('business.navBookings'),
-          renderIcon: ({ color, size, active }) => (
-            <CalendarCheckIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
-          ),
-        },
-        {
-          key: '/(business)/pets',
-          label: t('business.navPets'),
-          raised: true,
-          renderIcon: ({ color, size, active }) => (
-            <PawPrintIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
-          ),
-        },
-        customersTab,
-        profileTab,
-      ];
+  const bookingsTab: TabItem = {
+    key: '/(business)/bookings',
+    label: t('business.navBookings'),
+    renderIcon: ({ color, size, active }) => (
+      <CalendarCheckIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+    ),
+  };
+  const pendingOrders = orders.filter((o) => o.status === 'pending').length;
+  const ordersTab = (raised: boolean): TabItem => ({
+    key: '/(business)/orders',
+    label: t('business.navOrders'),
+    raised,
+    renderIcon: ({ color, size, active }) => (
+      <View>
+        <ReceiptIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+        {pendingOrders > 0 ? (
+          <View style={[styles.tabBadge, { backgroundColor: theme.colors.danger, borderColor: theme.colors.background }]}>
+            <Text style={styles.tabBadgeText}>{pendingOrders > 9 ? '9+' : pendingOrders}</Text>
+          </View>
+        ) : null}
+      </View>
+    ),
+  });
+
+  // Store-only: Orders + Shop. A vet/groomer that ALSO sells (focus "both") keeps
+  // Bookings but gets a raised Orders tab so it has a real home to accept orders;
+  // Pets + Shop move to dashboard shortcuts. Service-only is unchanged.
+  const focus = businessFocus(clinic);
+  const tabs: TabItem[] =
+    focus === 'store'
+      ? [
+          dashboardTab,
+          ordersTab(false),
+          {
+            key: '/(business)/listings',
+            label: t('business.navShop'),
+            raised: true,
+            renderIcon: ({ color, size, active }) => (
+              <StorefrontIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+            ),
+          },
+          customersTab,
+          profileTab,
+        ]
+      : focus === 'both'
+        ? [dashboardTab, bookingsTab, ordersTab(true), customersTab, profileTab]
+        : [
+            dashboardTab,
+            bookingsTab,
+            {
+              key: '/(business)/pets',
+              label: t('business.navPets'),
+              raised: true,
+              renderIcon: ({ color, size, active }) => (
+                <PawPrintIcon size={size} color={color} weight={active ? 'fill' : 'regular'} />
+              ),
+            },
+            customersTab,
+            profileTab,
+          ];
 
   const navigate = (key: string) => {
     router.navigate(key as never);
@@ -149,3 +169,11 @@ export default function BusinessLayout() {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  tabBadge: {
+    position: 'absolute', top: -5, right: -9, minWidth: 16, height: 16, borderRadius: 8,
+    paddingHorizontal: 4, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center',
+  },
+  tabBadgeText: { color: '#fff', fontSize: 9.5, fontWeight: '800' },
+});

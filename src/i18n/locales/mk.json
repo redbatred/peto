@@ -635,7 +635,9 @@
     "deliverySettingsHint": "Се прикажува на клиентите при наплата. Оставете празно за бесплатна достава или без минимум.",
     "deliveryFeeLabel": "Цена за достава",
     "minOrderLabel": "Минимална нарачка",
-    "deliveryEtaLabel": "Време на достава (минути)"
+    "deliveryEtaLabel": "Време на достава (минути)",
+    "dashboardNewOrders": "{{count}} нови нарачки",
+    "dashboardNewOrdersHint": "Допри за преглед и прифаќање"
   },
   "chat": {
     "messagesTitle": "Пораки",

@@ -635,7 +635,9 @@
     "deliverySettingsHint": "Mostrato ai clienti al pagamento. Lascia vuoto per consegna gratuita o senza minimo.",
     "deliveryFeeLabel": "Spese di consegna",
     "minOrderLabel": "Ordine minimo",
-    "deliveryEtaLabel": "Tempo di consegna (minuti)"
+    "deliveryEtaLabel": "Tempo di consegna (minuti)",
+    "dashboardNewOrders": "{{count}} nuovi ordini",
+    "dashboardNewOrdersHint": "Tocca per rivedere e accettare"
   },
   "chat": {
     "messagesTitle": "Messaggi",

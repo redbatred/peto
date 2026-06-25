@@ -635,7 +635,9 @@
     "deliverySettingsHint": "Ödeme sırasında müşterilere gösterilir. Ücretsiz teslimat veya minimum yok için boş bırakın.",
     "deliveryFeeLabel": "Teslimat ücreti",
     "minOrderLabel": "Minimum sipariş",
-    "deliveryEtaLabel": "Teslimat süresi (dakika)"
+    "deliveryEtaLabel": "Teslimat süresi (dakika)",
+    "dashboardNewOrders": "{{count}} yeni sipariş",
+    "dashboardNewOrdersHint": "İncelemek ve kabul etmek için dokun"
   },
   "chat": {
     "messagesTitle": "Mesajlar",

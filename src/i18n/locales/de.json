@@ -635,7 +635,9 @@
     "deliverySettingsHint": "Wird Kunden an der Kasse angezeigt. Leer lassen für Gratis-Lieferung oder ohne Mindestbestellung.",
     "deliveryFeeLabel": "Liefergebühr",
     "minOrderLabel": "Mindestbestellung",
-    "deliveryEtaLabel": "Lieferzeit (Minuten)"
+    "deliveryEtaLabel": "Lieferzeit (Minuten)",
+    "dashboardNewOrders": "{{count}} neue Bestellungen",
+    "dashboardNewOrdersHint": "Zum Prüfen und Annehmen tippen"
   },
   "chat": {
     "messagesTitle": "Nachrichten",

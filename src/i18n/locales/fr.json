@@ -635,7 +635,9 @@
     "deliverySettingsHint": "Affiché aux clients au paiement. Laissez vide pour une livraison gratuite ou sans minimum.",
     "deliveryFeeLabel": "Frais de livraison",
     "minOrderLabel": "Commande minimum",
-    "deliveryEtaLabel": "Délai de livraison (minutes)"
+    "deliveryEtaLabel": "Délai de livraison (minutes)",
+    "dashboardNewOrders": "{{count}} nouvelles commandes",
+    "dashboardNewOrdersHint": "Touchez pour examiner et accepter"
   },
   "chat": {
     "messagesTitle": "Messages",
