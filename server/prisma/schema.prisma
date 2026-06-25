@@ -35,6 +35,7 @@ model User {
   pushTokens     PushToken[]
   reviews        Review[]
   productReviews ProductReview[]
+  notifications  Notification[]
   conversations  Conversation[]
   passwordResets PasswordReset[]
   emailVerifications EmailVerification[]
@@ -201,6 +202,27 @@ model Clinic {
   statements        Statement[]
   listings          Listing[]
   orders            Order[]
+  notifications     Notification[]
+}
+
+// A persisted in-app notification (the inbox behind the bell). Every server push
+// also records one of these so the user/business has a full history with
+// read/unread state, regardless of OS push delivery.
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String?
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clinicId  String?
+  clinic    Clinic?   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  type      String    @default("general") // order | booking | message | general
+  title     String
+  body      String
+  data      Json?     // deep-link payload, e.g. { screen, orderId }
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@index([clinicId, createdAt])
 }
 
 // A customer's purchase of one or more shop Listings from a store. The consumer

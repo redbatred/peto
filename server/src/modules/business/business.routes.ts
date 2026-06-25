@@ -350,6 +350,24 @@ router.get('/orders', requireBusinessAuth, async (req: BusinessAuthedRequest, re
   } catch (err) { next(err); }
 });
 
+// GET /business/notifications — the clinic's inbox (newest first) + unread count.
+router.get('/notifications', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    const [items, unread] = await Promise.all([
+      prisma.notification.findMany({ where: { clinicId: req.clinicId! }, orderBy: { createdAt: 'desc' }, take: 60 }),
+      prisma.notification.count({ where: { clinicId: req.clinicId!, readAt: null } }),
+    ]);
+    res.json({ items, unread });
+  } catch (err) { next(err); }
+});
+
+router.post('/notifications/read-all', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
+  try {
+    await prisma.notification.updateMany({ where: { clinicId: req.clinicId!, readAt: null }, data: { readAt: new Date() } });
+    res.json({ ok: true });
+  } catch (err) { next(err); }
+});
+
 // Full order record for the business (incl. the customer's contact, since the
 // store has a real transaction with them and needs it to fulfil/deliver).
 router.get('/orders/:id', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {

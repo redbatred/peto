@@ -172,6 +172,16 @@ export interface MarketplaceListing extends Listing {
   clinic?: { id: ID; name: string; imageUrl?: string | null; city?: string };
 }
 
+export interface AppNotification {
+  id: ID;
+  type: string; // order | booking | message | general
+  title: string;
+  body: string;
+  data?: Record<string, string> | null;
+  readAt?: string | null;
+  createdAt: string;
+}
+
 export interface ProductReview {
   id: ID;
   listingId: ID;

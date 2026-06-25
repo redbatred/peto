@@ -15,6 +15,38 @@ import { sendPushNotifications } from './pushNotifications';
 // their background queries can't race the per-test table truncation.
 const skip = env.NODE_ENV === 'test';
 
+function notifTypeFromData(data?: Record<string, string>): string {
+  const s = data?.screen;
+  if (s === 'order' || s === 'orders') return 'order';
+  if (s === 'appointment' || s === 'booking') return 'booking';
+  if (s === 'chat') return 'message';
+  return 'general';
+}
+
+/**
+ * Persist an in-app notification (the bell inbox). Every event push records one
+ * so there's a full read/unread history, independent of OS push delivery.
+ */
+export async function recordNotification(input: {
+  userId?: string; clinicId?: string; title: string; body: string; data?: Record<string, string>;
+}): Promise<void> {
+  if (skip || (!input.userId && !input.clinicId)) return;
+  try {
+    await prisma.notification.create({
+      data: {
+        userId: input.userId ?? null,
+        clinicId: input.clinicId ?? null,
+        type: notifTypeFromData(input.data),
+        title: input.title,
+        body: input.body,
+        data: input.data ?? undefined,
+      },
+    });
+  } catch (err) {
+    console.error('[notify] recordNotification failed:', err);
+  }
+}
+
 /** Notify a pet owner across all their registered devices. */
 export async function notifyUser(
   userId: string,
@@ -23,6 +55,7 @@ export async function notifyUser(
   data?: Record<string, string>,
   categoryId?: string,
 ): Promise<void> {
+  void recordNotification({ userId, title, body, data });
   if (skip) return;
   try {
     await sendPushNotifications([{ userId, title, body, data, categoryId }]);
@@ -38,6 +71,7 @@ export async function notifyUserBooking(
   body: string,
   data?: Record<string, string>,
 ): Promise<void> {
+  void recordNotification({ userId, title, body, data });
   if (skip) return;
   try {
     const u = await prisma.user.findUnique({ where: { id: userId }, select: { notifyBookings: true } });
@@ -127,6 +161,7 @@ export async function notifyClinic(
   data?: Record<string, string>,
   categoryId?: string,
 ): Promise<void> {
+  void recordNotification({ clinicId, title, body, data });
   if (skip) return;
   try {
     const businessUser = await prisma.businessUser.findUnique({

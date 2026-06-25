@@ -190,9 +190,14 @@ function connect(token: string, role: Role, qc: QueryClient): () => void {
     });
   });
 
+  // Keep the bell inbox fresh for whichever side received the event.
+  const refreshInbox = () =>
+    qc.invalidateQueries({ queryKey: role === 'business' ? ['business-notifications-feed'] : ['notifications-feed'] });
+
   const onBooking = (payload?: BookingPayload) => {
     if (role === 'user') qc.invalidateQueries({ queryKey: ['appointments'] });
     else qc.invalidateQueries({ queryKey: ['business-bookings'] });
+    refreshInbox();
     if (payload) bookingToast(role, payload);
   };
   socket.on(RT.bookingNew, onBooking);
@@ -200,6 +205,7 @@ function connect(token: string, role: Role, qc: QueryClient): () => void {
 
   socket.on(RT.orderNew, (payload?: OrderPayload) => {
     qc.invalidateQueries({ queryKey: ['business-orders'] });
+    refreshInbox();
     if (payload) orderToast(role, payload);
   });
   socket.on(RT.orderUpdated, (payload?: OrderPayload) => {
@@ -209,6 +215,7 @@ function connect(token: string, role: Role, qc: QueryClient): () => void {
       qc.invalidateQueries({ queryKey: ['orders'] });
       if (payload?.orderId) qc.invalidateQueries({ queryKey: ['order', payload.orderId] });
     }
+    refreshInbox();
     if (payload) orderToast(role, payload);
   });
 

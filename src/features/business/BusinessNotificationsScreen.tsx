@@ -1,122 +1,64 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href, type Router } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
-import { format, isToday, isTomorrow } from 'date-fns';
+import { formatDistanceToNowStrict } from 'date-fns';
 
 import { goBack } from '@/lib/goBack';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import { Header } from '@/components/layout/Header';
-import { SectionHeader } from '@/components/layout/SectionHeader';
 import { Card } from '@/components/cards/Card';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { LoadingState } from '@/components/feedback/LoadingState';
 import { AppText } from '@/components/typography/AppText';
 import { useTheme } from '@/theme';
-import { useBusinessBookings } from './hooks/useBusinessBookings';
-import { useBusinessOrders } from './hooks/useBusinessOrders';
-import { isUpcomingStatus } from '@/features/appointments/status';
-import { useBusinessConversations } from '@/features/chat/hooks';
-import { STATUS_ICON, statusLabelKey } from '@/features/storefront/orderFlow';
+import { useBusinessNotificationsFeed } from '@/features/notifications/hooks';
+import type { AppNotification } from '@/types';
 
-type Tone = 'danger' | 'primary' | 'secondary';
+const ICON: Record<string, keyof typeof Feather.glyphMap> = {
+  order: 'shopping-bag', booking: 'calendar', message: 'message-circle', general: 'bell',
+};
 
-interface NotifItem {
-  id: string;
-  icon: keyof typeof Feather.glyphMap;
-  tone: Tone;
-  title: string;
-  subtitle: string;
-  meta: string;
-  onPress: () => void;
+/** Route a tapped business notification to its target screen. */
+function navTo(router: Router, data?: Record<string, string> | null): void {
+  const screen = data?.screen;
+  if (!screen) return;
+  const { orderId, appointmentId, conversationId, id } = data ?? {};
+  if ((screen === 'orders' || screen === 'order') && orderId) router.push(`/(business)/order-record/${orderId}` as Href);
+  else if ((screen === 'booking' || screen === 'appointment') && (appointmentId ?? id)) router.push(`/(business)/booking/${appointmentId ?? id}` as Href);
+  else if (screen === 'chat' && conversationId) router.push(`/business-chat/${conversationId}` as Href);
 }
 
-type TFn = ReturnType<typeof useTranslation>['t'];
-
-function whenLabel(iso: string, t: TFn): string {
-  const d = new Date(iso);
-  if (isToday(d)) return `${t('common.today')}, ${format(d, 'h:mm a')}`;
-  if (isTomorrow(d)) return `${t('common.tomorrow')}, ${format(d, 'h:mm a')}`;
-  return format(d, 'EEE, MMM d');
+function timeAgo(iso: string): string {
+  try { return formatDistanceToNowStrict(new Date(iso), { addSuffix: false }); } catch { return ''; }
 }
 
 export const BusinessNotificationsScreen: React.FC = () => {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
-  const { bookings } = useBusinessBookings();
-  const { orders } = useBusinessOrders();
-  const { data: conversations } = useBusinessConversations();
+  const { items, isLoading, markAllRead } = useBusinessNotificationsFeed();
 
-  const toneColor: Record<Tone, string> = {
-    danger: theme.colors.danger,
-    primary: theme.colors.primary,
-    secondary: theme.colors.secondary,
-  };
+  useEffect(() => {
+    const id = setTimeout(() => markAllRead(), 1200);
+    return () => clearTimeout(id);
+  }, [markAllRead]);
 
-  // Live orders (new + in progress) -> tap to the order record.
-  const orderItems: NotifItem[] = (orders ?? [])
-    .filter((o) => o.status !== 'fulfilled' && o.status !== 'canceled')
-    .map((o) => ({
-      id: `order-${o.id}`,
-      icon: STATUS_ICON[o.status] as keyof typeof Feather.glyphMap,
-      tone: o.status === 'pending' ? 'danger' : 'primary',
-      title: o.user?.fullName ?? t('business.barNewOrder'),
-      subtitle: t(statusLabelKey(o.status, o.fulfillment)),
-      meta: o.status === 'pending' ? t('business.notifNew') : whenLabel(o.createdAt, t),
-      onPress: () => router.push(`/(business)/order-record/${o.id}` as never),
-    }));
-
-  const messageItems: NotifItem[] = (conversations ?? [])
-    .filter((c) => c.unreadCount > 0)
-    .map((c) => ({
-      id: `msg-${c.id}`,
-      icon: 'message-circle',
-      tone: 'primary',
-      title: c.customer.fullName,
-      subtitle: c.lastMessage?.body ?? t('business.notifNewMessage'),
-      meta: c.unreadCount > 1 ? t('business.notifCountNew_other', { count: c.unreadCount }) : t('business.notifNew'),
-      onPress: () => router.push(`/business-chat/${c.id}` as never),
-    }));
-
-  const now = Date.now();
-  const horizon = now + 14 * 86400_000;
-  const upcoming: (NotifItem & { ts: number })[] = bookings
-    .filter((b) => {
-      const t = new Date(b.startsAt).getTime();
-      return isUpcomingStatus(b.status) && t >= now && t <= horizon;
-    })
-    .map((b): NotifItem & { ts: number } => ({
-      id: `apt-${b.id}`,
-      icon: 'calendar',
-      tone: 'secondary',
-      title: t('business.notifPetWithOwner', { pet: b.pet.name, owner: b.pet.owner.fullName }),
-      subtitle: b.service?.name ?? t('business.notifAppointment'),
-      meta: whenLabel(b.startsAt, t),
-      ts: new Date(b.startsAt).getTime(),
-      onPress: () => router.push(`/(business)/booking/${b.id}` as never),
-    }))
-    .sort((a, b) => a.ts - b.ts);
-
-  const isEmpty = !messageItems.length && !upcoming.length && !orderItems.length;
-
-  const renderRow = (item: NotifItem) => (
-    <Pressable key={item.id} onPress={item.onPress} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
-      <Card padded style={styles.row}>
+  const renderRow = (n: AppNotification) => (
+    <Pressable key={n.id} onPress={() => navTo(router, n.data)} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+      <Card padded style={[styles.row, !n.readAt && { backgroundColor: theme.colors.primarySoft }]}>
         <View style={styles.iconWrap}>
-          <Feather name={item.icon} size={18} color={toneColor[item.tone]} />
+          <Feather name={ICON[n.type] ?? 'bell'} size={18} color={n.type === 'order' ? theme.colors.primary : theme.colors.secondary} />
         </View>
         <View style={{ flex: 1 }}>
-          <AppText variant="body" numberOfLines={1} style={{ fontWeight: '600' }}>
-            {item.title}
-          </AppText>
-          <AppText variant="bodySm" color="secondary" numberOfLines={1}>
-            {item.subtitle}
-          </AppText>
+          <AppText variant="body" numberOfLines={1} style={{ fontWeight: n.readAt ? '600' : '800' }}>{n.title}</AppText>
+          <AppText variant="bodySm" color="secondary" numberOfLines={2}>{n.body}</AppText>
         </View>
-        <AppText variant="caption" style={{ color: toneColor[item.tone], fontWeight: '600' }}>
-          {item.meta}
-        </AppText>
+        <View style={styles.metaCol}>
+          <AppText variant="caption" color="tertiary">{timeAgo(n.createdAt)}</AppText>
+          {!n.readAt ? <View style={[styles.dot, { backgroundColor: theme.colors.primary }]} /> : null}
+        </View>
       </Card>
     </Pressable>
   );
@@ -128,7 +70,9 @@ export const BusinessNotificationsScreen: React.FC = () => {
         onBack={() => goBack(router)}
         style={{ paddingHorizontal: theme.spacing.lg }}
       />
-      {isEmpty ? (
+      {isLoading ? (
+        <LoadingState />
+      ) : items.length === 0 ? (
         <View style={styles.empty}>
           <EmptyState
             icon={<Feather name="bell" size={28} color={theme.colors.primary} />}
@@ -138,24 +82,7 @@ export const BusinessNotificationsScreen: React.FC = () => {
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-          {orderItems.length ? (
-            <>
-              <SectionHeader title={t('business.notifOrdersSection')} />
-              {orderItems.map(renderRow)}
-            </>
-          ) : null}
-          {messageItems.length ? (
-            <>
-              <SectionHeader title={t('business.notifMessagesSection')} />
-              {messageItems.map(renderRow)}
-            </>
-          ) : null}
-          {upcoming.length ? (
-            <>
-              <SectionHeader title={t('business.notifUpcomingSection')} />
-              {upcoming.map(renderRow)}
-            </>
-          ) : null}
+          {items.map(renderRow)}
         </ScrollView>
       )}
     </ScreenContainer>
@@ -163,28 +90,10 @@ export const BusinessNotificationsScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  scroll: {
-    paddingHorizontal: 20,
-    paddingTop: 8,
-    paddingBottom: 24,
-    gap: 10,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  iconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  empty: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 32,
-  },
+  scroll: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24, gap: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  iconWrap: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  metaCol: { alignItems: 'flex-end', gap: 5 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
 });
