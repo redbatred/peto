@@ -162,11 +162,22 @@ router.post('/auth/verify-email/confirm', requireBusinessAuth, emailConfirmLimit
 
 router.get('/profile', requireBusinessAuth, async (req: BusinessAuthedRequest, res, next) => {
   try {
-    const clinic = await prisma.clinic.findUnique({
+    let clinic = await prisma.clinic.findUnique({
       where:   { id: req.clinicId! },
       include: { services: { orderBy: { name: 'asc' } } },
     });
     if (!clinic) return res.status(404).json({ error: 'Not found' });
+    // Self-heal: a clinic that has products sells products. Corrects shops created
+    // before the flag was auto-set, so they reliably get the Orders UI.
+    if (!clinic.sellsProducts) {
+      const hasListing = await prisma.listing.findFirst({ where: { clinicId: clinic.id }, select: { id: true } });
+      if (hasListing) {
+        clinic = await prisma.clinic.update({
+          where: { id: clinic.id }, data: { sellsProducts: true },
+          include: { services: { orderBy: { name: 'asc' } } },
+        });
+      }
+    }
     res.json(clinic);
   } catch (err) { next(err); }
 });

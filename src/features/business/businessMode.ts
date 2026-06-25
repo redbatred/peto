@@ -6,17 +6,22 @@ export type BusinessFocus = 'services' | 'store' | 'both';
 
 type ModeClinic = Pick<Clinic, 'takesBookings' | 'sellsProducts'> | null | undefined;
 
-/** Derive the focus a business chose at sign-up (defaults to a service business). */
-export function businessFocus(clinic: ModeClinic): BusinessFocus {
+/**
+ * Derive the focus a business chose at sign-up (defaults to a service business).
+ * `hasListings` is a robustness fallback: a business that has products IS a shop
+ * even if its `sellsProducts` flag is stale (e.g. the shop predates the auto-set),
+ * so a vet/groomer with products reliably gets the Orders UI.
+ */
+export function businessFocus(clinic: ModeClinic, hasListings = false): BusinessFocus {
   const books = clinic?.takesBookings ?? true;
-  const sells = clinic?.sellsProducts ?? false;
+  const sells = (clinic?.sellsProducts ?? false) || hasListings;
   if (sells && !books) return 'store';
   if (sells && books) return 'both';
   return 'services';
 }
 
 /** A store-only business: sells products, takes no bookings → Orders, not Bookings. */
-export const isStoreOnly = (clinic: ModeClinic): boolean => businessFocus(clinic) === 'store';
+export const isStoreOnly = (clinic: ModeClinic, hasListings = false): boolean => businessFocus(clinic, hasListings) === 'store';
 
 /**
  * Whether the business can use the Shop, and whether it's locked behind Pro.

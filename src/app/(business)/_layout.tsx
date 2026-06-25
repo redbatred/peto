@@ -27,6 +27,7 @@ import { BottomTabBar, type TabItem } from '@/components/navigation/BottomTabBar
 import { useTabBarBackHandler } from '@/hooks/useTabBarBackHandler';
 import { businessFocus } from '@/features/business/businessMode';
 import { useBusinessOrders } from '@/features/business/hooks/useBusinessOrders';
+import { useBusinessListings } from '@/features/business/hooks/useBusinessListings';
 import { BusinessActiveOrdersBar } from '@/features/business/components/BusinessActiveOrdersBar';
 
 export default function BusinessLayout() {
@@ -55,6 +56,7 @@ export default function BusinessLayout() {
   // swaps Bookings -> Orders and Pets -> Shop. Service businesses are unchanged.
   const clinic    = useBusinessAuthStore((s) => s.clinic);
   const { orders } = useBusinessOrders();
+  const { listings } = useBusinessListings();
 
   const dashboardTab: TabItem = {
     key: '/(business)',
@@ -105,7 +107,7 @@ export default function BusinessLayout() {
   // Store-only: Orders + Shop. A vet/groomer that ALSO sells (focus "both") keeps
   // Bookings but gets a raised Orders tab so it has a real home to accept orders;
   // Pets + Shop move to dashboard shortcuts. Service-only is unchanged.
-  const focus = businessFocus(clinic);
+  const focus = businessFocus(clinic, (listings?.length ?? 0) > 0 || orders.length > 0);
   const tabs: TabItem[] =
     focus === 'store'
       ? [
