@@ -3,20 +3,31 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
-import Animated, { FadeInUp, FadeOutDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, {
+  FadeInUp, FadeOutDown, useAnimatedStyle, useSharedValue,
+  withDelay, withRepeat, withSequence, withTiming, Easing,
+} from 'react-native-reanimated';
 
 import { useTheme } from '@/theme';
 import { AppText } from '@/components/typography/AppText';
 import { useMyOrders } from '../hooks';
-import { STATUS_ICON, stagesFor, statusLabelKey } from '../orderFlow';
-import type { Order } from '@/types';
+import { stagesFor, statusLabelKey } from '../orderFlow';
+import type { Order, OrderStatus } from '@/types';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+const CARD_W = 460;
+
+const STAGE_EMOJI: Record<OrderStatus, string> = {
+  pending: '🧾', confirmed: '✅', preparing: '👩‍🍳', ready: '🛍️', out_for_delivery: '🛵', fulfilled: '🎉', canceled: '✖️',
+};
 
 const isActive = (o: Order) => o.status !== 'fulfilled' && o.status !== 'canceled';
 
 /**
- * A persistent "track your order" bar (like big delivery apps) docked above the
- * tab bar whenever the customer has an order in progress. Live status + a thin
- * stage progress bar; tap to open full tracking.
+ * A delightful "order journey" tracker, docked just above the tab bar whenever an
+ * order is in progress: a bobbing per-stage emoji, a row of stage dots with a
+ * glowing active node, a soft shine sweep, and press feedback. Tap to open
+ * full tracking.
  */
 export const ActiveOrderBar: React.FC = () => {
   const { t } = useTranslation();
@@ -28,57 +39,97 @@ export const ActiveOrderBar: React.FC = () => {
     () => orders.filter(isActive).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0] ?? null,
     [orders],
   );
+  const present = !!order;
 
-  // Gentle pulse on the live status dot.
-  const pulse = useSharedValue(1);
+  const bob = useSharedValue(0);
+  const pulse = useSharedValue(0);
+  const shine = useSharedValue(0);
+  const press = useSharedValue(1);
+
   useEffect(() => {
-    pulse.value = withRepeat(withTiming(0.4, { duration: 900 }), -1, true);
-  }, [pulse]);
-  const dot = useAnimatedStyle(() => ({ opacity: pulse.value }));
+    if (!present) return;
+    bob.value = withRepeat(withSequence(withTiming(-3, { duration: 900, easing: Easing.inOut(Easing.quad) }), withTiming(3, { duration: 900, easing: Easing.inOut(Easing.quad) })), -1, true);
+    pulse.value = withRepeat(withTiming(1, { duration: 1500, easing: Easing.out(Easing.quad) }), -1, false);
+    shine.value = withRepeat(withDelay(2400, withTiming(1, { duration: 1000, easing: Easing.inOut(Easing.quad) })), -1, false);
+  }, [present, bob, pulse, shine]);
+
+  const bobStyle = useAnimatedStyle(() => ({ transform: [{ translateY: bob.value }] }));
+  const glowStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 + pulse.value * 1.1 }], opacity: 0.5 * (1 - pulse.value) }));
+  const shineStyle = useAnimatedStyle(() => ({ transform: [{ translateX: -80 + shine.value * (CARD_W + 160) }, { rotate: '14deg' }], opacity: shine.value > 0.04 && shine.value < 0.96 ? 0.14 : 0 }));
+  const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: press.value }] }));
 
   if (!order) return null;
 
   const stages = stagesFor(order.fulfillment);
-  const idx = Math.max(0, stages.indexOf(order.status));
-  const progress = (idx + 1) / stages.length;
+  const activeIdx = Math.max(0, stages.indexOf(order.status));
 
   return (
-    <Animated.View entering={FadeInUp.springify().damping(16)} exiting={FadeOutDown.duration(180)} style={styles.docked}>
-      <Pressable
+    <Animated.View entering={FadeInUp.springify().damping(15)} exiting={FadeOutDown.duration(180)} style={styles.docked}>
+      <AnimatedPressable
+        onPressIn={() => { press.value = withTiming(0.97, { duration: 110 }); }}
+        onPressOut={() => { press.value = withTiming(1, { duration: 150 }); }}
         onPress={() => router.push(`/order/${order.id}` as never)}
-        style={[styles.bar, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
+        style={[styles.shadow, pressStyle]}
         accessibilityRole="button"
       >
-        <View style={styles.iconWrap}>
-          <Feather name={STATUS_ICON[order.status]} size={18} color={theme.colors.primary} />
-          <Animated.View style={[styles.liveDot, { backgroundColor: theme.colors.success, borderColor: theme.colors.card }, dot]} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <AppText variant="bodySm" style={{ fontWeight: '700' }} numberOfLines={1}>
-            {t(statusLabelKey(order.status, order.fulfillment))}
-          </AppText>
-          <AppText variant="caption" color="secondary" numberOfLines={1}>
-            {order.clinic?.name ?? t('tracking.tapToTrack')}
-          </AppText>
-          <View style={[styles.track, { backgroundColor: theme.colors.border }]}>
-            <View style={[styles.fill, { backgroundColor: theme.colors.primary, width: `${Math.round(progress * 100)}%` }]} />
+        <View style={[styles.card, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
+          {/* soft shine sweep */}
+          <Animated.View pointerEvents="none" style={[styles.shine, { backgroundColor: theme.colors.primary }, shineStyle]} />
+
+          {/* bobbing stage emoji */}
+          <Animated.Text style={[styles.emoji, bobStyle]}>{STAGE_EMOJI[order.status]}</Animated.Text>
+
+          <View style={{ flex: 1 }}>
+            <AppText variant="bodySm" style={{ fontWeight: '800' }} numberOfLines={1}>
+              {t(statusLabelKey(order.status, order.fulfillment))}
+            </AppText>
+            <AppText variant="caption" color="secondary" numberOfLines={1}>
+              {order.clinic?.name ?? t('tracking.tapToTrack')}
+            </AppText>
+
+            {/* stage journey dots */}
+            <View style={styles.dots}>
+              {stages.map((st, i) => {
+                const done = i < activeIdx;
+                const current = i === activeIdx;
+                const color = done || current ? theme.colors.primary : theme.colors.border;
+                return (
+                  <React.Fragment key={st}>
+                    <View style={[styles.dot, { backgroundColor: color, transform: [{ scale: current ? 1.25 : 1 }] }]}>
+                      {current ? (
+                        <Animated.View style={[styles.glow, { backgroundColor: theme.colors.primary }, glowStyle]} />
+                      ) : null}
+                    </View>
+                    {i < stages.length - 1 ? (
+                      <View style={[styles.segment, { backgroundColor: i < activeIdx ? theme.colors.primary : theme.colors.border }]} />
+                    ) : null}
+                  </React.Fragment>
+                );
+              })}
+            </View>
           </View>
+
+          <Feather name="chevron-right" size={20} color={theme.colors.primary} />
         </View>
-        <Feather name="chevron-right" size={18} color={theme.colors.textTertiary} />
-      </Pressable>
+      </AnimatedPressable>
     </Animated.View>
   );
 };
 
 const styles = StyleSheet.create({
-  docked: { alignItems: 'center', paddingHorizontal: 16, paddingTop: 6 },
-  bar: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    width: '100%', maxWidth: 460, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 16, borderWidth: 1,
-    shadowColor: '#0D1B2A', shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6,
+  docked: { alignItems: 'center', paddingHorizontal: 14, paddingTop: 8, paddingBottom: 4 },
+  shadow: {
+    width: '100%', maxWidth: CARD_W, borderRadius: 20,
+    shadowColor: '#0D1B2A', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 10,
   },
-  iconWrap: { width: 26, alignItems: 'center', justifyContent: 'center' },
-  liveDot: { position: 'absolute', top: -2, right: -2, width: 9, height: 9, borderRadius: 5, borderWidth: 1.5 },
-  track: { height: 4, borderRadius: 2, marginTop: 6, overflow: 'hidden' },
-  fill: { height: 4, borderRadius: 2 },
+  card: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    paddingHorizontal: 14, paddingVertical: 12, borderRadius: 20, borderWidth: 1, overflow: 'hidden',
+  },
+  shine: { position: 'absolute', top: -20, bottom: -20, width: 46, left: 0 },
+  emoji: { fontSize: 28, width: 34, textAlign: 'center' },
+  dots: { flexDirection: 'row', alignItems: 'center', marginTop: 7 },
+  dot: { width: 7, height: 7, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
+  glow: { position: 'absolute', width: 7, height: 7, borderRadius: 4 },
+  segment: { flex: 1, height: 2.5, borderRadius: 2, marginHorizontal: 3, maxWidth: 34 },
 });
