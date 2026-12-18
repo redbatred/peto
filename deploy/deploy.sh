@@ -1,13 +1,11 @@
 #!/bin/bash
-# Deploy the Peto backend to the shared server, fully isolated under /root/peto.
-# It never touches /root/merr or any other project. Mirrors the merr deploy flow
-# (rsync + pm2), but with its own dir, DB, pm2 process and port.
+# Deploy the Peto backend (and the landing page) to the server named in
+# PETO_SERVER: rsync the code to /root/peto/backend, then build, migrate and
+# (re)start it under pm2.
 #
 # Usage:  ./deploy/deploy.sh            (run from the repo root)
 set -euo pipefail
 
-SERVER="root@91.98.172.28"
-SSH_KEY="$HOME/.ssh/merr_server"
 REMOTE_DIR="/root/peto/backend"
 APP_NAME="peto-api"
 PORT="4000"
@@ -15,7 +13,7 @@ PORT="4000"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/.." && pwd)"
 
-# ─── Secrets ──────────────────────────────────────────────────────────────────
+# ─── Target and secrets ───────────────────────────────────────────────────────
 SECRETS_FILE="$HERE/deploy.secrets.sh"
 if [ ! -f "$SECRETS_FILE" ]; then
   echo "ERROR: $SECRETS_FILE not found." >&2
@@ -30,6 +28,9 @@ source "$SECRETS_FILE"
 : "${PETO_GOOGLE_WEB_CLIENT_ID:?missing in deploy.secrets.sh}"
 : "${PETO_GOOGLE_IOS_CLIENT_ID:?missing in deploy.secrets.sh}"
 : "${PETO_GOOGLE_ANDROID_CLIENT_ID:?missing in deploy.secrets.sh}"
+
+SERVER="${PETO_SERVER:?set PETO_SERVER to user@host}"
+SSH_KEY="${PETO_SSH_KEY:-$HOME/.ssh/id_ed25519}"
 
 SSH="ssh -i $SSH_KEY -o BatchMode=yes"
 

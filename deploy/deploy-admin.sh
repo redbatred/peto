@@ -5,12 +5,19 @@
 # Usage:  ./deploy/deploy-admin.sh            (run from the repo root)
 set -euo pipefail
 
-SERVER="root@91.98.172.28"
-SSH_KEY="$HOME/.ssh/merr_server"
 REMOTE_DIR="/var/www/peto-admin"
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/.." && pwd)"
+
+# PETO_SERVER and PETO_SSH_KEY can come from the environment or from
+# deploy/deploy.secrets.sh (see deploy.secrets.example.sh).
+if [ -f "$HERE/deploy.secrets.sh" ]; then
+  # shellcheck source=/dev/null
+  source "$HERE/deploy.secrets.sh"
+fi
+SERVER="${PETO_SERVER:?set PETO_SERVER to user@host}"
+SSH_KEY="${PETO_SSH_KEY:-$HOME/.ssh/id_ed25519}"
 
 echo "→ Building admin SPA..."
 cd "$REPO/admin"
