@@ -18,8 +18,7 @@ expo-env.d.ts
 # @end expo-cli
 
 # Android signing secrets — never commit
-credentials.json
-credentials/
+credentials*
 *.keystore
 
 # Firebase app config (supply your own; see README)
