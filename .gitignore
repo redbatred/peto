@@ -22,6 +22,9 @@ credentials.json
 credentials/
 *.keystore
 
+# Firebase app config (supply your own; see README)
+google-services.json
+
 # Peto deploy secrets (never commit)
 deploy/deploy.secrets.sh
 
