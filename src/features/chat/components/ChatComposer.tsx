@@ -379,8 +379,8 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   );
 };
 
-// WhatsApp-style attachment tile colours (the user asked for their layout, which
-// uses coloured round icons).
+// Attachment tile colours: each option gets its own coloured round icon, in the
+// familiar messaging-app layout.
 const TILE = {
   camera: '#EC407A',
   gallery: '#C44CE6',
